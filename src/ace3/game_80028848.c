@@ -714,26 +714,26 @@ void cdSectorReady(u_char com, u_char *response)
     status = 0;
     size = 0x200;
     if (com == 1) {
-        tmp = cdReadRequestPtr->f0 | 0x1000000;
-        cdReadRequestPtr->f0 = tmp;
+        tmp = cdReadRequestPtr->flags | 0x1000000;
+        cdReadRequestPtr->flags = tmp;
         if (tmp & 0x10)
-            cdReadRequestPtr->f0 = tmp & ~0x10;
+            cdReadRequestPtr->flags = tmp & ~0x10;
         CdGetSector(header.words, 3);
         pos = CdPosToInt(&header.pos);
-        if (cdReadRequestPtr->f24 == 0) {
-            if (pos != cdReadRequestPtr->f10)
+        if (cdReadRequestPtr->lastSector == 0) {
+            if (pos != cdReadRequestPtr->startSector)
                 status = 3;
         } else {
-            if (pos != cdReadRequestPtr->f24 + 1)
+            if (pos != cdReadRequestPtr->lastSector + 1)
                 status = 4;
         }
-        cdReadRequestPtr->f24 = pos;
-        if (cdReadRequestPtr->f14 < size)
-            size = cdReadRequestPtr->f14;
-        CdGetSector((void *)(unsigned long)cdReadRequestPtr->f18, size);
-        cdReadRequestPtr->f18 += size * 4;
-        cdReadRequestPtr->f14 -= size;
-        if (cdReadRequestPtr->f14 <= 0) {
+        cdReadRequestPtr->lastSector = pos;
+        if (cdReadRequestPtr->remaining < size)
+            size = cdReadRequestPtr->remaining;
+        CdGetSector((void *)(unsigned long)cdReadRequestPtr->readCursor, size);
+        cdReadRequestPtr->readCursor += size * 4;
+        cdReadRequestPtr->remaining -= size;
+        if (cdReadRequestPtr->remaining <= 0) {
             CdReadyCallback(0);
             CdControlF(9, 0);
         }
@@ -741,12 +741,12 @@ void cdSectorReady(u_char com, u_char *response)
         status = 2;
     }
     if (status != 0) {
-        cdReadRequestPtr->f20 = 0xFF;
+        cdReadRequestPtr->state = 0xFF;
         cdReadRequestPtr->f34 = status;
-        cdReadRequestPtr->f0 = (cdReadRequestPtr->f0 | 0x20) & ~0x10;
-        if (cdReadRequestPtr->f24 != 0) {
-            cdReadRequestPtr->f10 = cdReadRequestPtr->f24 + 1;
-            cdReadRequestPtr->f24 = 0;
+        cdReadRequestPtr->flags = (cdReadRequestPtr->flags | 0x20) & ~0x10;
+        if (cdReadRequestPtr->lastSector != 0) {
+            cdReadRequestPtr->startSector = cdReadRequestPtr->lastSector + 1;
+            cdReadRequestPtr->lastSector = 0;
         }
         CdReadyCallback(0);
         CdControlF(9, 0);
@@ -762,28 +762,28 @@ void readStreamSector(void)
     int channel = 0x100;
     int pos, flags;
 
-    flags = cdReadRequestPtr->f0 | 0x1000000;
-    cdReadRequestPtr->f0 = flags;
+    flags = cdReadRequestPtr->flags | 0x1000000;
+    cdReadRequestPtr->flags = flags;
     if (flags & 0x10)
-        cdReadRequestPtr->f0 = flags & ~0x10;
+        cdReadRequestPtr->flags = flags & ~0x10;
     CdGetSector(header.words, 3);
     if (~header.xa.sub[2] & 8)
         return;
     pos = CdPosToInt(&header.xa.pos);
-    if (cdReadRequestPtr->f0 & 0x1000)
+    if (cdReadRequestPtr->flags & 0x1000)
         channel = header.xa.sub[1];
-    cdReadRequestPtr->f14 = cdReadRequestPtr->f2C - pos;
-    cdReadRequestPtr->f24 = pos;
-    cdReadRequestPtr->f44 = *cdDriveStatePtr->tick;
-    cdReadRequestPtr->f3C = cdReadRequestPtr->f44 + 2;
-    cdReadRequestPtr->f3C += (cdReadRequestPtr->f14 * 6) / 15;
-    if (channel == 0 && (cdReadRequestPtr->f0 & 0x4000)) {
+    cdReadRequestPtr->remaining = cdReadRequestPtr->endSector - pos;
+    cdReadRequestPtr->lastSector = pos;
+    cdReadRequestPtr->lastSectorTick = *cdDriveStatePtr->tick;
+    cdReadRequestPtr->deadlineTick = cdReadRequestPtr->lastSectorTick + 2;
+    cdReadRequestPtr->deadlineTick += (cdReadRequestPtr->remaining * 6) / 15;
+    if (channel == 0 && (cdReadRequestPtr->flags & 0x4000)) {
         CdGetSector2(streamChannelsPtr, 0x81);
-    } else if ((~cdReadRequestPtr->f0 & 0x400) &&
-               ((~cdReadRequestPtr->f0 & 0x2000) || channel == cdReadRequestPtr->f1D)) {
+    } else if ((~cdReadRequestPtr->flags & 0x400) &&
+               ((~cdReadRequestPtr->flags & 0x2000) || channel == cdReadRequestPtr->channel)) {
         readStreamChunkSector(header.xa.sub);
     }
-    if (cdReadRequestPtr->f14 <= 0) {
+    if (cdReadRequestPtr->remaining <= 0) {
         setSpuCdMixMuted(1);
         CdReadyCallback(0);
         CdControlF(9, 0);
@@ -823,9 +823,9 @@ void startCdRequest(void)
 
     p = cdReadRequestPtr;
     streamSectorPending = 0;
-    p->f20 = 0;
-    p->f0 = (p->f0 | 0x80000000) & 0xFCFFEFEF;
-    CdIntToPos(p->f10, &loc);
+    p->state = 0;
+    p->flags = (p->flags | 0x80000000) & 0xFCFFEFEF;
+    CdIntToPos(p->startSector, &loc);
     CdSyncCallback(handleCdRequestSync);
     q = cdDriveStatePtr->result;
     *q++ = 0;
@@ -840,41 +840,41 @@ void advanceCdRead(int *result)
     u_char param[8];
     int f;
 
-    switch (s->f20) {
+    switch (s->state) {
     case 0:
         param[0] = 0xA0;
-        s->f20 = 1;
+        s->state = 1;
         CdControlF(0xE, param);
         break;
     case 1:
-        s->f24 = 0;
+        s->lastSector = 0;
         CdReadyCallback(cdSectorReady);
-        cdReadRequestPtr->f20 = 2;
+        cdReadRequestPtr->state = 2;
         CdControlF(6, 0);
         break;
     case 2:
-        s->f30 = 0x12C;
-        s->f20 = 3;
-        s->f0 |= 0x10;
+        s->timeoutCounter = 0x12C;
+        s->state = 3;
+        s->flags |= 0x10;
         break;
     case 3:
-        if (s->f14 > 0)
+        if (s->remaining > 0)
             break;
-        s->f0 &= 0x7EFFFFFF;
+        s->flags &= 0x7EFFFFFF;
         CdSyncCallback(0);
-        if (cdReadRequestPtr->f8)
-            cdReadRequestPtr->f8(0);
+        if (cdReadRequestPtr->complete)
+            cdReadRequestPtr->complete(0);
         break;
     default:
-        f = cdReadRequestPtr->f0;
+        f = cdReadRequestPtr->flags;
         if (f & 0x20) {
-            cdReadRequestPtr->f0 = f & ~0x20;
+            cdReadRequestPtr->flags = f & ~0x20;
             startCdRequest();
         } else {
-            cdReadRequestPtr->f0 = f | 0x80;
+            cdReadRequestPtr->flags = f | 0x80;
             CdSyncCallback(0);
-            if (cdReadRequestPtr->f8)
-                cdReadRequestPtr->f8(-2);
+            if (cdReadRequestPtr->complete)
+                cdReadRequestPtr->complete(-2);
         }
         break;
     }
@@ -885,64 +885,64 @@ void advanceCdStream(int *result)
     CdReadRequest *s = cdReadRequestPtr;
     u_char buf[8];
 
-    switch (s->f20) {
+    switch (s->state) {
     case 0:
-        s->f20 = 0x10;
-        CdControlF(0xD, &s->f1C);
+        s->state = 0x10;
+        CdControlF(0xD, &s->filterByte0);
         break;
     case 0x10:
         buf[0] = 0xE8;
-        s->f20 = 0x20;
-        s->f0 = s->f0 | 0x1000;
+        s->state = 0x20;
+        s->flags = s->flags | 0x1000;
         CdControlF(0xE, buf);
         break;
     case 0x20:
-        s->f24 = 0;
+        s->lastSector = 0;
         CdReadyCallback(cdStreamSectorReady);
-        cdReadRequestPtr->f20 = 0x30;
+        cdReadRequestPtr->state = 0x30;
         CdControlF(0x1B, 0);
         break;
     case 0x30:
         setSpuCdMixMuted(0);
-        cdReadRequestPtr->f30 = 0x12C;
-        cdReadRequestPtr->f20 = 0x40;
-        cdReadRequestPtr->f0 = (cdReadRequestPtr->f0 & 0xBFFFFFFF) | 0x10;
+        cdReadRequestPtr->timeoutCounter = 0x12C;
+        cdReadRequestPtr->state = 0x40;
+        cdReadRequestPtr->flags = (cdReadRequestPtr->flags & 0xBFFFFFFF) | 0x10;
         break;
     case 0x40:
-        if (s->f14 <= 0) {
-            s->f0 = s->f0 & 0x7EFFFFFF;
+        if (s->remaining <= 0) {
+            s->flags = s->flags & 0x7EFFFFFF;
             CdSyncCallback(0);
-            cdReadRequestPtr->f4 = 0;
+            cdReadRequestPtr->poll = 0;
             streamChannelsPtr->busy = 0;
-            if (cdReadRequestPtr->f8 != 0)
-                cdReadRequestPtr->f8(0);
+            if (cdReadRequestPtr->complete != 0)
+                cdReadRequestPtr->complete(0);
         } else {
-            unsigned f = s->f0;
+            unsigned f = s->flags;
             if (f & 0x40000000) {
                 if (f & 0x2000000) {
-                    s->f0 = f & 0xFCFFFFFF;
+                    s->flags = f & 0xFCFFFFFF;
                     /* Resume after callback installation. */
-                    s->f20 = 0x30;
+                    s->state = 0x30;
                     CdControlF(0x1B, 0);
                 } else {
-                    s->f0 = f | 0x2000000;
+                    s->flags = f | 0x2000000;
                 }
             }
         }
         break;
     default: {
         CdReadRequest *p = cdReadRequestPtr;
-        unsigned f = p->f0;
+        unsigned f = p->flags;
         if (f & 0x20) {
-            p->f0 = f & ~0x20;
+            p->flags = f & ~0x20;
             startCdRequest();
         } else {
-            p->f0 = f | 0x80;
+            p->flags = f | 0x80;
             CdSyncCallback(0);
-            cdReadRequestPtr->f4 = 0;
+            cdReadRequestPtr->poll = 0;
             streamChannelsPtr->busy = 0;
-            if (cdReadRequestPtr->f8 != 0)
-                cdReadRequestPtr->f8(-2);
+            if (cdReadRequestPtr->complete != 0)
+                cdReadRequestPtr->complete(-2);
         }
         break;
     }
@@ -961,15 +961,15 @@ void handleCdRequestSync(unsigned char a0, u_char *response)
     if (a0 == 5)
     {
         p = cdReadRequestPtr;
-        if (~p->f0 & 0x80)
+        if (~p->flags & 0x80)
         {
-            p->f20 = 0xFF;
+            p->state = 0xFF;
             p->f34 = 1;
-            p->f0 = (p->f0 | 0x20) & ~0x10;
-            if (p->f24)
+            p->flags = (p->flags | 0x20) & ~0x10;
+            if (p->lastSector)
             {
-                p->f10 = p->f24 + 1;
-                p->f24 = 0;
+                p->startSector = p->lastSector + 1;
+                p->lastSector = 0;
             }
         }
         else
@@ -982,7 +982,7 @@ void handleCdRequestSync(unsigned char a0, u_char *response)
         return;
     }
 
-    fn = cdReadRequestPtr->fC;
+    fn = cdReadRequestPtr->advance;
     if (fn)
         fn(a1);
 }

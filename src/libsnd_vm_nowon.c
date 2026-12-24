@@ -51,7 +51,7 @@ void _SsVmKeyOnNow(int unused, u16 pitch)
     ((u16 *)voiceRegisters)[offset] = left;
     ((u16 *)voiceRegisters)[offset + 1] = right;
     voiceDirty[(s16)bootVoiceState.voice] |= 7;
-    soundVoices[(s16)bootVoiceState.voice].f4 = pitch;
+    soundVoices[(s16)bootVoiceState.voice].pitch = pitch;
     if ((s16)bootVoiceState.voice < 16) {
         low = 1 << (s16)bootVoiceState.voice;
         high = 0;

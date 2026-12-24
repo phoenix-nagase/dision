@@ -61,12 +61,12 @@ void vmNoiseOn(u8 ch)
         low = 0;
         high = 1 << (voice - 16);
     }
-    soundVoices[ch].f4 = 10;
+    soundVoices[ch].pitch = 10;
     for (i = 0; i < voiceLimit; i++) {
         if (!(voiceExclusionMask & (1 << i)))
-            soundVoices[i].f1D &= 1;
+            soundVoices[i].keyState &= 1;
     }
-    soundVoices[ch].f1D = 2;
+    soundVoices[ch].keyState = 2;
     pendingKeyOnLow |= low;
     pendingKeyOnHigh |= high;
     pendingKeyOffLow &= ~pendingKeyOnLow;

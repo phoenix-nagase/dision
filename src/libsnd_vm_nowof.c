@@ -13,9 +13,9 @@ void _SsVmKeyOffNow(int unused)
         low = 0;
         high = 1 << (ch - 16);
     }
-    soundVoices[ch].f1D = 0;
-    soundVoices[ch].f4 = 0;
-    soundVoices[ch].f0 = 0;
+    soundVoices[ch].keyState = 0;
+    soundVoices[ch].pitch = 0;
+    soundVoices[ch].sample = 0;
     pendingKeyOffLow |= low;
     pendingKeyOffHigh |= high;
     pendingKeyOnLow &= ~pendingKeyOffLow;

@@ -93,14 +93,14 @@ void stepCdDrive(void)
         } else {
             r = 0;
             s = CdSync(1, (u_char *)cdDriveStatePtr->result);
-            if (cdReadRequestPtr->f4) {
-                r = cdReadRequestPtr->f4(s);
+            if (cdReadRequestPtr->poll) {
+                r = cdReadRequestPtr->poll(s);
             }
-            if (cdReadRequestPtr->f0 & 0x10) {
+            if (cdReadRequestPtr->flags & 0x10) {
                 if (r == 0) {
-                    if (cdReadRequestPtr->f30-- <= 0) {
-                        cdReadRequestPtr->f20 = 0xFF;
-                        cdReadRequestPtr->f0 = (cdReadRequestPtr->f0 | 0x20) & ~0x10;
+                    if (cdReadRequestPtr->timeoutCounter-- <= 0) {
+                        cdReadRequestPtr->state = 0xFF;
+                        cdReadRequestPtr->flags = (cdReadRequestPtr->flags | 0x20) & ~0x10;
                         CdControlF(9, 0);
                     }
                 }
@@ -152,46 +152,46 @@ s32 pollCdStream(s32 status)
     CdReadRequest *r;
     s32 done;
 
-    if (REQ->f0 & 0x1000000) {
-        if (~REQ->f0 & 0x40000000) {
-            REQ->f28 = REQ->f24 + (((*CDS->tick - REQ->f44) * 5) >> 1);
+    if (REQ->flags & 0x1000000) {
+        if (~REQ->flags & 0x40000000) {
+            REQ->f28 = REQ->lastSector + (((*CDS->tick - REQ->lastSectorTick) * 5) >> 1);
         }
-        if (REQ->f0 & 0x10) {
-            REQ->f0 &= ~0x10;
+        if (REQ->flags & 0x10) {
+            REQ->flags &= ~0x10;
         }
-        if (REQ->f14 <= 0 || *CDS->tick >= REQ->f3C) {
-            if (status == 2 && (~REQ->f0 & 0x40000000)) {
+        if (REQ->remaining <= 0 || *CDS->tick >= REQ->deadlineTick) {
+            if (status == 2 && (~REQ->flags & 0x40000000)) {
                 setSpuCdMixMuted(1);
-                REQ->f14 = 0;
+                REQ->remaining = 0;
                 CdReadyCallback(0);
                 CdControlF(9, 0);
                 return 1;
             }
         }
-        if ((REQ->f0 & 0x40) && status == 2) {
-            REQ->f0 &= ~0x40;
-            if (~REQ->f0 & 0x40000000) {
-                REQ->f0 |= 0x40000000;
+        if ((REQ->flags & 0x40) && status == 2) {
+            REQ->flags &= ~0x40;
+            if (~REQ->flags & 0x40000000) {
+                REQ->flags |= 0x40000000;
             }
             CdControlF(9, 0);
             return 1;
         }
         r = REQ;
-        if (~r->f0 & 0x40000000) {
-            s32 t = r->f24 - r->f10;
+        if (~r->flags & 0x40000000) {
+            s32 t = r->lastSector - r->startSector;
 
             t = t * 6 / 15;
-            r->f40 = t + *CDS->tick - r->f44;
+            r->streamTicks = t + *CDS->tick - r->lastSectorTick;
         }
     } else {
         done = 0;
-        if (REQ->f0 < 0) {
-            if (~REQ->f0 & 0x40000000) {
-                done = *CDS->tick >= REQ->f3C;
+        if (REQ->flags < 0) {
+            if (~REQ->flags & 0x40000000) {
+                done = *CDS->tick >= REQ->deadlineTick;
             }
-            if ((~REQ->f0 & 0x40000010) == 0x40000010) {
-                REQ->f30--;
-                if ((~*(u8 *)CDS->result & 2) || REQ->f30 <= 0) {
+            if ((~REQ->flags & 0x40000010) == 0x40000010) {
+                REQ->timeoutCounter--;
+                if ((~*(u8 *)CDS->result & 2) || REQ->timeoutCounter <= 0) {
                     done = 1;
                 }
             }
@@ -200,15 +200,15 @@ s32 pollCdStream(s32 status)
             CdReadRequest *q;
 
             setSpuCdMixMuted(1);
-            REQ->f14 = 0;
+            REQ->remaining = 0;
             CdReadyCallback(0);
-            REQ->f0 &= 0x7FFFFFFF;
+            REQ->flags &= 0x7FFFFFFF;
             CdSyncCallback(0);
             q = REQ;
-            q->f4 = 0;
+            q->poll = 0;
             streamChannelsPtr->busy = 0;
-            if (q->f8 != 0) {
-                q->f8(-1);
+            if (q->complete != 0) {
+                q->complete(-1);
             }
             if (CdControl(9, 0, (u_char *)CDS->result) == 0) {
                 CdReset(0);
@@ -248,30 +248,30 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         return 1;
     }
     CDS->f24 = 0;
-    REQ->f0 = 0;
-    REQ->f10 = entry[1];
-    REQ->f40 = 0;
+    REQ->flags = 0;
+    REQ->startSector = entry[1];
+    REQ->streamTicks = 0;
     REQ->f34 = 0;
-    REQ->f8 = done;
+    REQ->complete = done;
     kind = (entry[0] >> 27) & 3;
     tick = *CDS->tick;
     switch (kind) {
     case 0:
-        REQ->fC = advanceCdRead;
-        REQ->f4 = 0;
-        REQ->f18 = arg1;
-        REQ->f14 = entry[0] & 0x7FFFF;
-        REQ->f2C = REQ->f10 + (s32)((entry[0] & 0x7FFFF) - 1) / 512;
+        REQ->advance = advanceCdRead;
+        REQ->poll = 0;
+        REQ->readCursor = arg1;
+        REQ->remaining = entry[0] & 0x7FFFF;
+        REQ->endSector = REQ->startSector + (s32)((entry[0] & 0x7FFFF) - 1) / 512;
         break;
     case 1:
-        REQ->fC = advanceCdStream;
-        REQ->f4 = pollCdStream;
-        REQ->f18 = arg1;
-        REQ->f0 |= 0x2000;
-        REQ->f1C = 1;
-        REQ->f1D = (entry[0] >> 19) & 0x1F;
-        REQ->f14 = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
-        REQ->f2C = REQ->f10 + REQ->f14 - 1;
+        REQ->advance = advanceCdStream;
+        REQ->poll = pollCdStream;
+        REQ->readCursor = arg1;
+        REQ->flags |= 0x2000;
+        REQ->filterByte0 = 1;
+        REQ->channel = (entry[0] >> 19) & 0x1F;
+        REQ->remaining = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
+        REQ->endSector = REQ->startSector + REQ->remaining - 1;
         if (flags & 0x2000) {
             wait = 1;
         } else {
@@ -282,51 +282,51 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         }
         initStreamRing((s32 *)arg1, arg2, wait);
         clearStreamRingStates();
-        REQ->f3C = tick + 2;
-        REQ->f3C += REQ->f14 * 6 / 15;
+        REQ->deadlineTick = tick + 2;
+        REQ->deadlineTick += REQ->remaining * 6 / 15;
         break;
     case 2:
         setSpuCdMixMuted(1);
         if (flags & 0x1000) {
-            REQ->f0 |= 0x4000;
+            REQ->flags |= 0x4000;
         }
-        REQ->fC = advanceCdStream;
-        REQ->f4 = pollCdStream;
-        REQ->f0 |= 0x400;
-        REQ->f1C = 1;
-        REQ->f1D = (entry[0] >> 19) & 0x1F;
-        REQ->f14 = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
-        REQ->f2C = REQ->f10 + REQ->f14 - 1;
-        REQ->f3C = tick + 2;
-        REQ->f3C += REQ->f14 * 6 / 15;
+        REQ->advance = advanceCdStream;
+        REQ->poll = pollCdStream;
+        REQ->flags |= 0x400;
+        REQ->filterByte0 = 1;
+        REQ->channel = (entry[0] >> 19) & 0x1F;
+        REQ->remaining = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
+        REQ->endSector = REQ->startSector + REQ->remaining - 1;
+        REQ->deadlineTick = tick + 2;
+        REQ->deadlineTick += REQ->remaining * 6 / 15;
         break;
     case 3:
         setSpuCdMixMuted(1);
         if (flags & 0x1000) {
-            REQ->f0 |= 0x4000;
+            REQ->flags |= 0x4000;
         } else if (flags & 0x4000) {
-            REQ->f0 |= 0x8000;
+            REQ->flags |= 0x8000;
         }
         if (flags & 0x800) {
             CDS->f24 = 1;
         }
-        REQ->fC = advanceCdStream;
-        REQ->f4 = pollCdStream;
-        REQ->f0 |= 0x2000;
-        REQ->f18 = arg1;
-        REQ->f1C = 1;
-        REQ->f1D = (entry[0] >> 19) & 0x1F;
-        REQ->f14 = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
+        REQ->advance = advanceCdStream;
+        REQ->poll = pollCdStream;
+        REQ->flags |= 0x2000;
+        REQ->readCursor = arg1;
+        REQ->filterByte0 = 1;
+        REQ->channel = (entry[0] >> 19) & 0x1F;
+        REQ->remaining = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
         if (flags & 0x2000) {
             wait = 1;
         } else {
             wait = 0;
         }
-        REQ->f2C = REQ->f10 + REQ->f14 - 1;
+        REQ->endSector = REQ->startSector + REQ->remaining - 1;
         initStreamRing((s32 *)arg1, arg2, wait);
         clearStreamRingStates();
-        REQ->f3C = tick + 2;
-        REQ->f3C += REQ->f14 * 6 / 15;
+        REQ->deadlineTick = tick + 2;
+        REQ->deadlineTick += REQ->remaining * 6 / 15;
         break;
     default:
         return -1;
@@ -344,7 +344,7 @@ int requestCdStreamPause(int requested)
     int bit;
 
     p = cdReadRequestPtr;
-    v = p->f0;
+    v = p->flags;
     bit = (v & 0x40000000) != 0;
 
     if (~v & 0x80000000)
@@ -353,11 +353,11 @@ int requestCdStreamPause(int requested)
     if (requested != 0) {
         if (v & 0x40000000)
             return bit;
-        p->f0 = v | 0x40;
+        p->flags = v | 0x40;
     } else {
         if (~v & 0x40000000)
             return bit;
-        p->f0 = v | 0x40;
+        p->flags = v | 0x40;
     }
 
     return bit;
@@ -368,9 +368,9 @@ int resetCdCommand(int mode)
     int cmd;
     CdReadyCallback(0);
     CdSyncCallback(0);
-    cdReadRequestPtr->f0 = 0;
-    cdReadRequestPtr->f4 = 0;
-    cdReadRequestPtr->f20 = 0;
+    cdReadRequestPtr->flags = 0;
+    cdReadRequestPtr->poll = 0;
+    cdReadRequestPtr->state = 0;
     streamChannelsPtr->busy = 0;
     setSpuCdMixMuted(1);
     if (CdSync(1, (u_char *)cdDriveStatePtr->result) != 2)
@@ -679,17 +679,17 @@ int getCdRecoveryPhase(void)
 
 int getCdRequestFlags(void)
 {
-    return cdReadRequestPtr->f0;
+    return cdReadRequestPtr->flags;
 }
 
 int getCdStreamTicks(void)
 {
-    return cdReadRequestPtr->f40;
+    return cdReadRequestPtr->streamTicks;
 }
 
 s32 *getBusyStreamSlot(void)
 {
-    unsigned int channel = cdReadRequestPtr->f1D;
+    unsigned int channel = cdReadRequestPtr->channel;
 
     if (channel >= 32 || !(streamChannelsPtr->busy & (1u << channel)))
         return 0;
@@ -698,7 +698,7 @@ s32 *getBusyStreamSlot(void)
 
 u32 getCdReadCursor(void)
 {
-    return cdReadRequestPtr->f18;
+    return cdReadRequestPtr->readCursor;
 }
 
 void initStreamRing(s32 *base, s32 size, s32 mode)
@@ -853,9 +853,9 @@ s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
     s32 *src;
     s32 *dst;
 
-    if (cdReadRequestPtr->f20 != 0x40 || streamCursorPtr->readyChunkCount <= 0) {
-        s32 slot = cdReadRequestPtr->f1D;
-        if (cdReadRequestPtr->f0 & 0x8000) {
+    if (cdReadRequestPtr->state != 0x40 || streamCursorPtr->readyChunkCount <= 0) {
+        s32 slot = cdReadRequestPtr->channel;
+        if (cdReadRequestPtr->flags & 0x8000) {
             streamChannelsPtr->busy &= ~(1u << slot);
         }
         return 1;
@@ -873,10 +873,10 @@ s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
     if (state != 2) {
         return 1;
     }
-    if (cdReadRequestPtr->f0 & 0x8000) {
+    if (cdReadRequestPtr->flags & 0x8000) {
         src = (s32 *)&e->f10;
         n = 0;
-        channel = cdReadRequestPtr->f1D;
+        channel = cdReadRequestPtr->channel;
         dst = streamChannelsPtr->slots[channel];
         streamChannelsPtr->busy |= 1u << channel;
         for (; n < sizeof(streamChannelsPtr->slots[channel]) / sizeof(*dst); n++) {
@@ -925,7 +925,7 @@ int releaseStreamChunk(Unk8002B9EC *arg)
 
 int getReadyStreamChunkCount(void)
 {
-    if (cdReadRequestPtr->f20 != 0x40) {
+    if (cdReadRequestPtr->state != 0x40) {
         return 0;
     }
     return streamCursorPtr->readyChunkCount;

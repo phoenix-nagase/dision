@@ -4,7 +4,7 @@
 extern int spuEnvironment;
 extern volatile int spuRequestMask;
 extern volatile unsigned int spuPendingKeys;
-extern unsigned int D_80194864;
+extern unsigned int spuKeyOnMask;
 extern volatile unsigned short *spuRegs;
 extern volatile unsigned short spuRequests[10];
 
@@ -31,7 +31,7 @@ void SpuSetKey(int on_off, unsigned int voice_bit)
         } else {
             spuRegs[0xC4] = v_lo;
             spuRegs[0xC5] = v_hi;
-            D_80194864 |= voice_bit;
+            spuKeyOnMask |= voice_bit;
         }
         break;
     case 0:
@@ -47,7 +47,7 @@ void SpuSetKey(int on_off, unsigned int voice_bit)
         } else {
             spuRegs[0xC6] = v_lo;
             spuRegs[0xC7] = v_hi;
-            D_80194864 &= ~voice_bit;
+            spuKeyOnMask &= ~voice_bit;
         }
         break;
     }

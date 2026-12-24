@@ -773,11 +773,11 @@ s32 projectTargetMarkers(void)
             if ((~objectSlotFlags[i] & 0x1000000) && q2->onScreenTicks >= lim) {
                 objectSlotFlags[i] |= 0x1000000;
                 if (i < 0x20) {
-                    script = (u8 *)primaryObjectBindings[i].f38;
+                    script = (u8 *)primaryObjectBindings[i].onScreenScript;
                 } else {
                     s32 k = i - 0x20;
 
-                    script = (u8 *)secondaryObjectBindings[k].f20;
+                    script = (u8 *)secondaryObjectBindings[k].onScreenScript;
                 }
                 if (script != 0)
                     runMissionScript(script);
@@ -786,11 +786,11 @@ s32 projectTargetMarkers(void)
                 if ((~objectSlotFlags[i] & 0x2000000) && q2->onScreenTicks >= lim) {
                     objectSlotFlags[i] |= 0x2000000;
                     if (i < 0x20) {
-                        script = (u8 *)primaryObjectBindings[i].f3C;
+                        script = (u8 *)primaryObjectBindings[i].positiveArgOnScreenScript;
                     } else {
                         s32 k = i - 0x20;
 
-                        script = (u8 *)secondaryObjectBindings[k].f24;
+                        script = (u8 *)secondaryObjectBindings[k].positiveArgOnScreenScript;
                     }
                     if (script != 0)
                         runMissionScript(script);
@@ -2631,7 +2631,7 @@ s32 updateLockReticle(void)
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
-            requestPanelCue(8, 0, primaryObjectBindings[r->slot].f10->f3);
+            requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->f3);
         r->state = 2;
         return 0;
     }
@@ -2662,7 +2662,7 @@ s32 updateLockReticle(void)
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
-            requestPanelCue(8, 0, primaryObjectBindings[r->slot].f10->f3);
+            requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->f3);
         r->state = 2;
         return 0;
     }
@@ -4079,7 +4079,7 @@ s32 stepDirectLeveling(s32 idx)
 
     p = sceneObjectSlots[idx];
     q = objectControllers + idx;
-    params = primaryObjectBindings[idx].f14;
+    params = primaryObjectBindings[idx].flightParams;
     q->pendingTurn.vz = 0;
     q->pendingTurn.vy = 0;
     q->pendingTurn.vx = 0;
@@ -4164,7 +4164,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
     if (p->pendingTurn.vz != 0)
         return 1;
     ang = angleAtan2(-((arg1->vy - e->position.vy) >> 12), 0x800);
-    lim = primaryObjectBindings[arg0].f14->f16;
+    lim = primaryObjectBindings[arg0].flightParams->f16;
     if (lim == 0)
         lim = 0xE38;
     if (ang > lim)
@@ -4182,7 +4182,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
 
 s32 stepBankedHeading(s32 index, VECTOR *target)
 {
-    Unk800BCF24 *params = primaryObjectBindings[index].f14;
+    Unk800BCF24 *params = primaryObjectBindings[index].flightParams;
     Unk800BCE4C *entity = sceneObjectSlots[index];
     ObjectController *state = &objectControllers[index];
     s16 limit = params->f14;
@@ -4252,8 +4252,8 @@ s32 updateObjectRollRate(s32 index, s32 distance)
 {
     PrimaryObjectBinding *h = primaryObjectBindings;
     ObjectController *p = &objectControllers[index];
-    Unk800BCF24 *q = h[index].f14;
-    s32 scale = h[index].f18->f1 + 1;
+    Unk800BCF24 *q = h[index].flightParams;
+    s32 scale = h[index].behaviorParams->f1 + 1;
     s32 speed = (s16)q->f18;
     s16 limit = (speed * 3 + ((speed * scale) >> 3)) >> 2;
 
@@ -4293,7 +4293,7 @@ s32 updateObjectRollRate(s32 index, s32 distance)
 s32 updateObjectPitchRate(s32 index, s32 distance)
 {
     ObjectController *p = &objectControllers[index];
-    Unk800BCF24 *q = primaryObjectBindings[index].f14;
+    Unk800BCF24 *q = primaryObjectBindings[index].flightParams;
 
     if (distance >= 0) {
         u16 s = p->pitchRate;
@@ -4305,7 +4305,7 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
             s32 step = distance;
             if (distance >= (s16)q->f1A)
                 step = (s16)q->f1A;
-            if (primaryObjectBindings[index].f18->f1 >= (stageScene->sceneTicks & 3))
+            if (primaryObjectBindings[index].behaviorParams->f1 >= (stageScene->sceneTicks & 3))
                 p->pitchRate = s + 1 + (step >> 4);
         }
         if (p->pitchRate > (s16)q->f1A)
@@ -4319,7 +4319,7 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
         } else {
             if (distance <= (s16)q->f1C)
                 distance = (s16)q->f1C;
-            if (primaryObjectBindings[index].f18->f1 >= (stageScene->sceneTicks & 3))
+            if (primaryObjectBindings[index].behaviorParams->f1 >= (stageScene->sceneTicks & 3))
                 p->pitchRate = s + (distance >> 4);
         }
         if (p->pitchRate < (s16)q->f1C)
@@ -4331,7 +4331,7 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
 s32 updateObjectYawRate(s32 arg0, s32 arg1)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF24 *e = primaryObjectBindings[arg0].f14;
+    Unk800BCF24 *e = primaryObjectBindings[arg0].flightParams;
 
     if (arg1 == 0) {
         p->yawRate = 0;

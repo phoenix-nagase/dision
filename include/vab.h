@@ -53,13 +53,13 @@ int _SsVmVSetUp(short, short);
 /* The boot voice manager advances by 54 bytes in both setup and flush. */
 enum { SOUND_VOICES = 24 };
 typedef struct {
-    s16 f0, f2, f4;
-    u16 f6;
-    s16 f8;
-    u8 fA, padB;
-    s16 fC, fE;
-    s16 sequence, f12, f14, f16, f18;
-    u8 pad1A[3], f1D;
+    s16 sample, f2, pitch;
+    u16 envelopeLevel;
+    s16 volume;
+    u8 pan, padB;
+    s16 trackGainIndex, note;
+    s16 sequence, toneGroup, program, tone, bank;
+    u8 pad1A[3], keyState;
     s16 f1E, f20, f22, f24, f26;
     u8 pad28[2];
     s16 f2A, f2C, f2E, f30, f32, f34;

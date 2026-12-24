@@ -195,7 +195,7 @@ void dispatchObjectTasks(void)
         }
         if (p->pursuitTargetSlot == 0xFF || (u32)(p->taskId - 9) < 2)
             continue;
-        if (p->closeTargetCounter > primaryObjectBindings[i].f18->f14) {
+        if (p->closeTargetCounter > primaryObjectBindings[i].behaviorParams->f14) {
             p->pursuitTargetSlot = detachObjectLink(i);
             continue;
         }
@@ -329,9 +329,9 @@ void updateObjectSteering(void)
         }
         switch (p->currentSteeringId) {
         case 4:
-            if (primaryObjectBindings[i].f14->f0 == 1) {
+            if (primaryObjectBindings[i].flightParams->f0 == 1) {
                 stepBankedGoalTracking(i);
-            } else if ((p->currentActionId != 3 && primaryObjectBindings[i].f18->f0 == 0) ||
+            } else if ((p->currentActionId != 3 && primaryObjectBindings[i].behaviorParams->f0 == 0) ||
                        gameDisplayState->missionSlot == 32 || gameDisplayState->missionSlot == 47 ||
                        gameDisplayState->missionSlot == 53) {
                 stepAimThenAdjustHeight(i);
@@ -340,9 +340,9 @@ void updateObjectSteering(void)
             }
             break;
         case 5:
-            if (primaryObjectBindings[i].f14->f0 == 1)
+            if (primaryObjectBindings[i].flightParams->f0 == 1)
                 stepBankedGoalTracking(i);
-            else if (primaryObjectBindings[i].f14->f0 == 3)
+            else if (primaryObjectBindings[i].flightParams->f0 == 3)
                 stepGoalYawAndHeight(i);
             else
                 stepPointSteering(i);
@@ -395,8 +395,8 @@ void updateObjectSteering(void)
 s32 checkObjectFloorApproach(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].f14;
-    s32 lim = primaryObjectBindings[arg0].f18->f8;
+    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
+    s32 lim = primaryObjectBindings[arg0].behaviorParams->f8;
     s32 y = e->position.vy;
     s32 t;
     s32 a;
@@ -427,8 +427,8 @@ s32 checkObjectFloorApproach(s32 arg0)
 s32 checkObjectCeilingApproach(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].f14;
-    s32 lim = primaryObjectBindings[arg0].f18->f4;
+    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
+    s32 lim = primaryObjectBindings[arg0].behaviorParams->f4;
     s32 y = e->position.vy;
     s32 t;
     s32 a;
@@ -542,13 +542,13 @@ s32 updatePrimaryGun(s32 i)
     s32 score = 0;
     ObjectController *p = &objectControllers[i];
     Unk800BCE4C *obj = sceneObjectSlots[i];
-    Unk800BCF40 *rule = primaryObjectBindings[i].f20;
+    Unk800BCF40 *rule = primaryObjectBindings[i].gunParams;
     VECTOR *pos;
 
     if (!rule)
         return 1;
     if (p->targetDistance < rule->f4) {
-        switch (primaryObjectBindings[i].f18->f0) {
+        switch (primaryObjectBindings[i].behaviorParams->f0) {
         case 0:
             if (p->targetAngle > 0x800 && p->targetAngle < 0x2000)
                 score++;
@@ -624,8 +624,8 @@ s32 updatePrimaryLauncher(s32 i)
     ObjectController *p = &objectControllers[i];
     Unk800BCE4C *obj = sceneObjectSlots[i];
     Unk800BCE4C *target = sceneObjectSlots[p->pursuitTargetSlot];
-    Unk800BCF38 *cfg = primaryObjectBindings[i].f1C;
-    Unk800BCF44 *params = primaryObjectBindings[i].f18;
+    Unk800BCF38 *cfg = primaryObjectBindings[i].launcherParams;
+    Unk800BCF44 *params = primaryObjectBindings[i].behaviorParams;
     s32 delay;
     s32 kind;
     s32 mode;
@@ -680,7 +680,7 @@ s32 updatePrimaryLauncher(s32 i)
             if (gameDisplayState->difficulty == 0 && (obj->flags & 0x80))
                 mode = 0;
             else
-                mode = primaryObjectBindings[i].f18->f0;
+                mode = primaryObjectBindings[i].behaviorParams->f0;
             switch (mode) {
             case 0:
                 flags = 0x8000002;
@@ -721,9 +721,9 @@ s32 updatePrimaryLauncher(s32 i)
         p->weaponCounters.parts.timer = 0;
         if (objectSlotFlags[i] & 0x800000) {
             if ((sceneObjectSlots[i]->flags & 0x40) && p->pursuitTargetSlot < 32)
-                requestPanelCue(3, 0, primaryObjectBindings[i].f10->f3);
+                requestPanelCue(3, 0, primaryObjectBindings[i].kindParams->f3);
             if (sceneObjectSlots[i]->flags & 0x80)
-                requestPanelCue(7, 0, primaryObjectBindings[i].f10->f3);
+                requestPanelCue(7, 0, primaryObjectBindings[i].kindParams->f3);
         }
     }
     if (p->pursuitTargetSlot)
@@ -732,7 +732,7 @@ s32 updatePrimaryLauncher(s32 i)
         objectViewState.f2C |= 1;
     if (p->weaponCounters.parts.timer == (delay >> 2)) {
         if ((objectSlotFlags[i] & 0x800000) && (obj->flags & 0x80))
-            requestPanelCue(6, 0, primaryObjectBindings[i].f10->f3);
+            requestPanelCue(6, 0, primaryObjectBindings[i].kindParams->f3);
         else
             requestPanelCue(0, 0, 0);
     }
@@ -1425,7 +1425,7 @@ s32 stepBankedGoalTracking(s32 i)
 void stepGoalYawAndHeight(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].f14;
+    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
     ObjectController *p;
     s32 dy;
     s16 d;
@@ -1758,7 +1758,7 @@ s32 stepRollAndPitch(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
 
-    if (primaryObjectBindings[arg0].f18->f0 < 2 || gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
+    if (primaryObjectBindings[arg0].behaviorParams->f0 < 2 || gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
         switch (p->steeringPhase) {
         case 0:
             p->pendingTurn.vz = p->steeringGoal.f10.vz;
@@ -1808,7 +1808,7 @@ s32 stepPitchAndSpeedRecovery(s32 a)
 {
     Unk800BCE4C *obj = sceneObjectSlots[a];
     ObjectController *p = &objectControllers[a];
-    Unk800BCF24 *q = primaryObjectBindings[a].f14;
+    Unk800BCF24 *q = primaryObjectBindings[a].flightParams;
     s32 t;
     s32 v;
     s32 c;
@@ -1943,7 +1943,7 @@ s32 stepVerticalClimb(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].f14;
+    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
 
     p->speedMode = 9;
     switch (p->steeringPhase) {
@@ -2028,7 +2028,7 @@ void stepVerticalLimitRecovery(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF44 *h = primaryObjectBindings[arg0].f18;
+    Unk800BCF44 *h = primaryObjectBindings[arg0].behaviorParams;
     s32 hi = h->f8;
     s32 lo = h->f4;
     VECTOR v;
@@ -2303,7 +2303,7 @@ void stepAccelerationAndPitchUp(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].f14;
+    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
 
     switch (p->steeringPhase) {
     case 0:
@@ -2324,7 +2324,7 @@ void stepAccelerationAndPitchUp(s32 arg0)
         }
         break;
     case 2:
-        if (e->position.vy < primaryObjectBindings[arg0].f18->f8) {
+        if (e->position.vy < primaryObjectBindings[arg0].behaviorParams->f8) {
             p->steeringPhase = 3;
         }
         break;
@@ -2914,30 +2914,30 @@ void initPrimaryObjectBindings(void)
     primaryObjectBindings = (PrimaryObjectBinding *)allocResidentBytes(primaryObjectCount * sizeof(PrimaryObjectBinding));
     objectControllers = (ObjectController *)allocResidentBytes(0x20 * sizeof(ObjectController));
     for (i = 0; i < primaryObjectCount; i++) {
-        primaryObjectBindings[i].f4 = sceneObjectSlots[i];
-        primaryObjectBindings[i].f8 = &objectControllers[i];
-        primaryObjectBindings[i].fC = &primaryObjectDefs[i];
-        primaryObjectBindings[i].f10 = &D_800BCF2C[primaryObjectDefs[i].f20];
-        primaryObjectBindings[i].f14 = &D_800BCF24[primaryObjectDefs[i].f3];
-        primaryObjectBindings[i].f18 = &D_800BCF44[primaryObjectDefs[i].f21];
+        primaryObjectBindings[i].sceneObject = sceneObjectSlots[i];
+        primaryObjectBindings[i].controller = &objectControllers[i];
+        primaryObjectBindings[i].definition = &primaryObjectDefs[i];
+        primaryObjectBindings[i].kindParams = &D_800BCF2C[primaryObjectDefs[i].f20];
+        primaryObjectBindings[i].flightParams = &D_800BCF24[primaryObjectDefs[i].f3];
+        primaryObjectBindings[i].behaviorParams = &D_800BCF44[primaryObjectDefs[i].f21];
         if (primaryObjectDefs[i].f22 == 0xFF) {
-            primaryObjectBindings[i].f1C = 0;
+            primaryObjectBindings[i].launcherParams = 0;
         } else {
-            primaryObjectBindings[i].f1C = &D_800BCF38[primaryObjectDefs[i].f22];
+            primaryObjectBindings[i].launcherParams = &D_800BCF38[primaryObjectDefs[i].f22];
         }
         if (primaryObjectDefs[i].f23 == 0xFF) {
-            primaryObjectBindings[i].f20 = 0;
+            primaryObjectBindings[i].gunParams = 0;
         } else {
-            primaryObjectBindings[i].f20 = &D_800BCF40[primaryObjectDefs[i].f23];
+            primaryObjectBindings[i].gunParams = &D_800BCF40[primaryObjectDefs[i].f23];
         }
         primaryObjectBindings[i].stepIndex = 0;
         /* Two words copied into bytes: the stores are through a cast, which
            is why every global is loaded again after them. */
         *(s32 *)&primaryObjectBindings[i].stepIds[0] = primaryObjectDefs[i].f24;
         *(s32 *)&primaryObjectBindings[i].stepIds[4] = primaryObjectDefs[i].f28;
-        primaryObjectBindings[i].f3C = 0;
-        primaryObjectBindings[i].f38 = 0;
-        primaryObjectBindings[i].f34 = 0;
+        primaryObjectBindings[i].positiveArgOnScreenScript = 0;
+        primaryObjectBindings[i].onScreenScript = 0;
+        primaryObjectBindings[i].destructionScript = 0;
         primaryObjectBindings[i].activeStep = &missionObjectSteps[primaryObjectBindings[i].stepIds[0]];
     }
 }
@@ -2948,29 +2948,29 @@ void initSecondaryObjectBindings(void)
 
     secondaryObjectBindings = (SecondaryObjectBinding *)allocResidentBytes(secondaryObjectCount * sizeof(SecondaryObjectBinding));
     for (i = 0; i < secondaryObjectCount; i++) {
-        secondaryObjectBindings[i].f4 = extendedSceneObjects[i];
-        secondaryObjectBindings[i].f8 = &secondaryObjectDefs[i];
-        secondaryObjectBindings[i].fC = &D_800BCF2C[secondaryObjectDefs[i].f20];
+        secondaryObjectBindings[i].sceneObject = extendedSceneObjects[i];
+        secondaryObjectBindings[i].definition = &secondaryObjectDefs[i];
+        secondaryObjectBindings[i].kindParams = &D_800BCF2C[secondaryObjectDefs[i].f20];
         if (secondaryObjectDefs[i].f21 == 0xFF) {
-            secondaryObjectBindings[i].f10 = 0;
+            secondaryObjectBindings[i].attackParams = 0;
         } else {
-            secondaryObjectBindings[i].f10 = &D_800BCF28[secondaryObjectDefs[i].f21];
+            secondaryObjectBindings[i].attackParams = &D_800BCF28[secondaryObjectDefs[i].f21];
         }
-        secondaryObjectBindings[i].f14 = &D_800BCF30[secondaryObjectDefs[i].f22];
+        secondaryObjectBindings[i].movementParams = &D_800BCF30[secondaryObjectDefs[i].f22];
         if (secondaryObjectDefs[i].f23 == 0xFF) {
-            secondaryObjectBindings[i].f18 = 0;
+            secondaryObjectBindings[i].sequenceParams = 0;
         } else {
-            secondaryObjectBindings[i].f18 = &D_800BCF20[secondaryObjectDefs[i].f23];
+            secondaryObjectBindings[i].sequenceParams = &D_800BCF20[secondaryObjectDefs[i].f23];
         }
-        secondaryObjectBindings[i].f24 = 0;
-        secondaryObjectBindings[i].f20 = 0;
-        secondaryObjectBindings[i].f1C = 0;
+        secondaryObjectBindings[i].positiveArgOnScreenScript = 0;
+        secondaryObjectBindings[i].onScreenScript = 0;
+        secondaryObjectBindings[i].destructionScript = 0;
     }
 }
 
 void resetPlayerFlightFromMissionPose(s32 unused)
 {
-    PrimaryObjectDef *p = primaryObjectBindings->fC;
+    PrimaryObjectDef *p = primaryObjectBindings->definition;
     Unk80071770 v;
 
     v.f0 = p->f4;
@@ -3016,8 +3016,8 @@ void initPrimaryObjectSlots(void)
     }
     for (i = 2; i < primaryObjectCount; i++) {
         obj = sceneObjectSlots[i];
-        rec = (Unk800BCF00_x *)primaryObjectBindings[i].fC;
-        kind = primaryObjectBindings[i].f10;
+        rec = (Unk800BCF00_x *)primaryObjectBindings[i].definition;
+        kind = primaryObjectBindings[i].kindParams;
         init = primaryObjectBindings[i].activeStep;
         obj->flags |= 0x4000;
         targetMarkerSlots[i] = (TargetMarkerSlot *)allocResidentBytes(sizeof(TargetMarkerSlot));
@@ -3038,7 +3038,7 @@ void initPrimaryObjectSlots(void)
         objectSlotState[i]->playerDistance = worldDistance(&obj->position, &sceneObjectSlots[0]->position);
         obj->localVelocity.vx = 0;
         obj->localVelocity.vy = 0;
-        obj->localVelocity.vz = primaryObjectBindings[i].f14->f4;
+        obj->localVelocity.vz = primaryObjectBindings[i].flightParams->f4;
         obj->orientationDelta.vx = 0;
         obj->orientationDelta.vy = 0;
         obj->orientationDelta.vz = 0;
@@ -3090,7 +3090,7 @@ void applyPrimaryObjectEvents(void)
     for (i = 2; i < 0x20; i++) {
         e = sceneObjectSlots[i];
         if (!(~e->flags & 0x4000) && e->hitPoints > 0) {
-            q = primaryObjectBindings[i].fC;
+            q = primaryObjectBindings[i].definition;
             if (q->f1D == b || q->f1D == (b & 0xF0)) {
                 enablePrimaryObjectModel(i);
             }

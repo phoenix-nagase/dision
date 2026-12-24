@@ -13,12 +13,12 @@
 extern volatile unsigned short *spuRegs;
 extern int spuAddressShift;
 extern unsigned short spuTransferStartUnits;
-extern int D_800B4814;
+extern int spuDmaReading;
 extern int D_800B4818;
 extern int D_800B481C;
-extern volatile unsigned int *D_800B47C8;
-extern volatile unsigned int *D_800B47CC;
-extern volatile unsigned int *D_800B47D0;
+extern volatile unsigned int *spuDmaAddressReg;
+extern volatile unsigned int *spuDmaBlockReg;
+extern volatile unsigned int *spuDmaControlReg;
 extern void setSpuReadDelay();
 extern void setSpuWriteDelay();
 
@@ -35,7 +35,7 @@ int _spu_t(int a, ...)
     case 1:
         p = spuRegs;
         t = spuTransferStartUnits;
-        D_800B4814 = 0;
+        spuDmaReading = 0;
         for (i = 0; p[0xD3] != t; i++) {
             if (i > 0xF00)
                 return -2;
@@ -45,7 +45,7 @@ int _spu_t(int a, ...)
     case 0:
         p = spuRegs;
         t = spuTransferStartUnits;
-        D_800B4814 = 1;
+        spuDmaReading = 1;
         for (i = 0; p[0xD3] != t; i++) {
             if (i > 0xF00)
                 return -2;
@@ -58,22 +58,22 @@ int _spu_t(int a, ...)
         spuRegs[0xD3] = v;
         return 0;
     case 3:
-        m = (D_800B4814 == 1) ? 0x30 : 0x20;
+        m = (spuDmaReading == 1) ? 0x30 : 0x20;
         p = spuRegs;
         for (i = 0; (p[0xD5] & 0x30) != m; i++) {
             if (i > 0xF00)
                 return -2;
         }
-        if (D_800B4814 == 1)
+        if (spuDmaReading == 1)
             setSpuReadDelay();
         else
             setSpuWriteDelay();
         ap++;
         D_800B4818 = ap[-1];
         D_800B481C = (ap[0] >> 6) + ((ap[0] & 0x3F) != 0);
-        *D_800B47C8 = D_800B4818;
-        *D_800B47CC = (D_800B481C << 16) | 0x10;
-        *D_800B47D0 = (D_800B4814 == 1) ? 0x1000201 : 0x1000200;
+        *spuDmaAddressReg = D_800B4818;
+        *spuDmaBlockReg = (D_800B481C << 16) | 0x10;
+        *spuDmaControlReg = (spuDmaReading == 1) ? 0x1000201 : 0x1000200;
         return 0;
     }
     return 0;

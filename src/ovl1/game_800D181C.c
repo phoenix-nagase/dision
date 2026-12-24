@@ -1298,7 +1298,7 @@ void packWorkingAccount(void)
     slot->f45C = gameDisplayState->f39A;
     slot->f2C0 = q->f6D4;
     slot->f2C2 = q->f6D8;
-    slot->f14 = q->f1;
+    slot->fileCursor = q->f1;
     slot->f468 = 0;
     if (gameDisplayState->f39C & 1) {
         slot->f468 = 1;
@@ -1324,7 +1324,7 @@ void packWorkingAccount(void)
 void packWorkingSaveRecord(void)
 {
     s32 i;
-    McSaveRecord *dst = cardState->f314;
+    McSaveRecord *dst = cardState->workingSave;
     Unk800BCE60_95C *q = &gameDisplayState->f95C;
 
     printf("pMcrd->my_data : %8x\n", (u32)dst);
@@ -1363,7 +1363,7 @@ void unpackWorkingAccount(u8 *arg0)
     s32 i;
     s32 j;
 
-    *arg0 = slot->f14;
+    *arg0 = slot->fileCursor;
     strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
     gameDisplayState->f95C.saveId = *(s32 *)(cardState->workingAccount + 4);
     for (i = 0; i < 0x3C; i++) {
@@ -1382,7 +1382,7 @@ void unpackWorkingAccount(u8 *arg0)
     }
     q->f6D4 = slot->f2C0;
     q->f6D8 = slot->f2C2;
-    q->f1 = slot->f14;
+    q->f1 = slot->fileCursor;
     for (j = 0; j < 6; j++) {
         Unk800DDA48_Slot2C4 *src = &slot->f2C4[j];
 
@@ -1464,12 +1464,12 @@ void setTitleAccountNameAndClearSaveMask(int idx)
 {
     if (idx == -1)
     {
-        ((Unk800DDA48_Slot *)cardState->workingAccount)->f16 = 0;
+        ((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask = 0;
         strcpy(cardState->workingAccount + 8, gameDisplayState->playerName);
     }
     else if (idx < 3)
     {
-        ((Unk800DDA48_Slot *)cardState->accounts[idx])->f16 = 0;
+        ((Unk800DDA48_Slot *)cardState->accounts[idx])->saveMask = 0;
         strcpy((char *)cardState->accounts[idx] + 8, gameDisplayState->playerName);
     }
 }
@@ -1520,7 +1520,7 @@ void allocateCardBuffers(void)
         if (i < 6) {
             cardState->f2FC[i] = p;
         } else {
-            cardState->f314 = p;
+            cardState->workingSave = p;
         }
     }
 }
@@ -1607,9 +1607,9 @@ void initializeCardSlots(void)
         } else {
             p = (Unk800DDA48_Slot *)cardState->workingAccount;
         }
-        strcpy(p->f8, "Nemo");
-        p->f14 = 0;
-        p->f16 = 0;
+        strcpy(p->playerName, "Nemo");
+        p->fileCursor = 0;
+        p->saveMask = 0;
         /* Four overlapping 60-byte clears also reach the packed fields at 0x27A. */
         for (i = 0; i < 0x3C; i++) {
             p->f18A[i] = 0;
@@ -1637,7 +1637,7 @@ void initializeCardSlots(void)
         p->f45E = 0xCC;
         p->f462 = 0;
         p->f460 = 0;
-        p->f16 = 0;
+        p->saveMask = 0;
         if (gameDisplayState->input.flags & 4) {
             p->f464 = 0;
         } else {
@@ -1682,8 +1682,8 @@ void resetCardState(void)
     Unk800DDA48 *p;
     s16 i;
 
-    cardState->f358 = 0;
-    cardState->f35A = 0;
+    cardState->retryCount = 0;
+    cardState->retryCountInitialized = 0;
     cardState->f35C = 0;
     initializeCardIndex();
     initializeCardSlots();
@@ -1692,13 +1692,13 @@ void resetCardState(void)
     cardState->f320 = 0;
     cardState->f4C = 0;
     cardState->f4E = 0;
-    cardState->f50 = 0;
+    cardState->readSlot = 0;
     cardState->f52 = 0;
-    cardState->f336 = 0;
+    cardState->transferPending = 0;
     cardState->f334 = 0;
     strcpy(cardState->f338, "empty account");
-    strcpy(cardState->f2B4[0], "bu00:BISLPSP02020AC3ES");
-    strcpy(cardState->f2B4[1], "bu10:BISLPSP02020AC3ES");
+    strcpy(cardState->saveFilePaths[0], "bu00:BISLPSP02020AC3ES");
+    strcpy(cardState->saveFilePaths[1], "bu10:BISLPSP02020AC3ES");
     p = cardState;
     for (i = 0; i < 2; i++) {
         p->f2C[i] = 2;
@@ -1813,7 +1813,7 @@ char *saveDifficultyName(unsigned char idx)
 
 int workingTitleSaveDifficulty(void)
 {
-    return cardState->f314->difficulty;
+    return cardState->workingSave->difficulty;
 }
 
 /* PERFRAME(timer): frames is a count of steps, 30 to the second, written as
@@ -1949,8 +1949,8 @@ s32 stepTitleSaveFileCreation(s32 arg0)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    fd = open(cardState->f2B4[arg0], 0x20200);
-    cardState->f3C = fd;
+    fd = open(cardState->saveFilePaths[arg0], 0x20200);
+    cardState->fileDescriptor = fd;
     if (fd == -1) {
         close(-1);
         resetCardPorts();

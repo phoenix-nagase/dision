@@ -1,10 +1,10 @@
 #include "common.h"
 #include "sdk_internal.h"
 
-extern int D_80194870;
-extern int D_80194874;
+extern int spuReverbReserved;
+extern int spuReverbStartUnits;
 extern int spuAddressShift;
-extern int D_80194908;
+extern int spuAddressMask;
 extern void _spu_gcSPU(void);
 
 int SpuMalloc(int size)
@@ -13,12 +13,12 @@ int SpuMalloc(int size)
     int slot = -1;
     int reserved;
 
-    if (D_80194870 == 0)
+    if (spuReverbReserved == 0)
         reserved = 0;
     else
-        reserved = (0x10000 - D_80194874) << spuAddressShift;
-    if (size & ~D_80194908)
-        size += D_80194908;
+        reserved = (0x10000 - spuReverbStartUnits) << spuAddressShift;
+    if (size & ~spuAddressMask)
+        size += spuAddressMask;
     size >>= spuAddressShift;
     size <<= spuAddressShift;
 

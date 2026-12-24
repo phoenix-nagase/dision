@@ -3,7 +3,7 @@
 #include "sdk_internal.h"
 
 extern volatile unsigned short *spuRegs;
-extern unsigned int D_800B4750;
+extern unsigned int spuKeyOnMask;
 
 int SpuRGetAllKeysStatus(int start, int end, char *status)
 {
@@ -23,7 +23,7 @@ int SpuRGetAllKeysStatus(int start, int end, char *status)
     for (i = start; i < end; i++) {
         /* FAKE(expr): non-volatile envx view matches the retail load order. */
         envelope = ((SpuVoiceRegs *)spuRegs)[i].envx;
-        if (D_800B4750 & (1 << i)) {
+        if (spuKeyOnMask & (1 << i)) {
             if (envelope != 0)
                 status[i] = 1;
             else
@@ -52,7 +52,7 @@ void SpuGetAllKeysStatus(char *out)
     for (; i < n; i++, p++) {
         /* FAKE(expr): same non-volatile voice view as the range query. */
         h = ((SpuVoiceRegs *)spuRegs)[i].envx;
-        test = D_800B4750 & (one << i);
+        test = spuKeyOnMask & (one << i);
 
         if (test) {
             if (h)

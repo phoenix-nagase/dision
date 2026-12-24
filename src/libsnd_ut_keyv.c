@@ -58,16 +58,16 @@ s16 SsUtKeyOnV(short ch, short bank, short prog, short tone, short note, short f
     }
     bootVoiceState.voice = ch;
     soundVoices[ch].sequence = 33;
-    soundVoices[ch].f18 = bank;
+    soundVoices[ch].bank = bank;
     index = bootVoiceState.index;
-    soundVoices[ch].f14 = prog;
-    soundVoices[ch].f12 = index;
-    soundVoices[ch].f0 = bootVoiceState.sample;
+    soundVoices[ch].program = prog;
+    soundVoices[ch].toneGroup = index;
+    soundVoices[ch].sample = bootVoiceState.sample;
     toneId = bootVoiceState.tone;
-    soundVoices[ch].fE = note;
-    soundVoices[ch].f1D = 1;
+    soundVoices[ch].note = note;
+    soundVoices[ch].keyState = 1;
     soundVoices[ch].f2 = 0;
-    soundVoices[ch].f16 = toneId;
+    soundVoices[ch].tone = toneId;
     _SsVmDoAllocate();
     if (bootVoiceState.sample == 255)
         vmNoiseOn(ch);

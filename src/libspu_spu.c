@@ -16,9 +16,9 @@ void setSpuWriteDelay(void);   /* _spu_FsetDelayW */
 void _spu_FsetPCR(int flag);
 void _spu_FsetRXX(int i, unsigned int v, int shr);
 extern volatile unsigned short *spuRegs;   /* _spu_RXX */
-extern volatile unsigned int *D_801948DC;
-extern volatile unsigned int *D_801948E0;
-extern volatile unsigned int *D_801948E4;
+extern volatile unsigned int *spuDmaAddressReg;
+extern volatile unsigned int *spuDmaBlockReg;
+extern volatile unsigned int *spuDmaControlReg;
 extern volatile unsigned int *spuBusDelay;   /* _spu_delay */
 extern int spuAddressShift;
 int _spu_Fr(int a, int b);   /* _spu_read */
@@ -30,18 +30,18 @@ int _spu_Fw(int a, int b);   /* _spu_write */
 void writeSpuFifo(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
 
 extern int D_801948F8;
-extern int D_801948FC;
-extern int D_80194904;
-extern int D_80194908;
+extern int spuAddressMode;
+extern int spuAddressUnitBytes;
+extern int spuAddressMask;
 extern int spuTransferComplete;
 extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern volatile int D_80194914;
-extern unsigned short D_80194918[];
+extern unsigned short spuInitBlock[];
 extern volatile unsigned short spuRequests[10];
-extern int D_80194928;
+extern int spuDmaReading;
 void _spu_Fw1ts(void);
 
-const char D_801232F8[] = "SPU:T/O [%s]\n";
+const char spuTimeoutFormat[] = "SPU:T/O [%s]\n";
 
 int _spu_init(int hot)
 {
@@ -63,7 +63,7 @@ int _spu_init(int hot)
         for (;;) {
             polls++;
             if (polls >= 0xF01) {
-                printf(D_801232F8, "wait (reset)");
+                printf(spuTimeoutFormat, "wait (reset)");
                 break;
             }
             if ((spuRegs[0xD7] & 0x7FF) == 0)
@@ -71,10 +71,10 @@ int _spu_init(int hot)
         }
     }
     i = 0;
-    D_801948FC = 2;
+    spuAddressMode = 2;
     spuAddressShift = 3;
-    D_80194904 = 8;
-    D_80194908 = 7;
+    spuAddressUnitBytes = 8;
+    spuAddressMask = 7;
     spuRegs[0xD6] = 4;
     spuRegs[0xC2] = 0;
     spuRegs[0xC3] = 0;
@@ -97,7 +97,7 @@ int _spu_init(int hot)
         spuRegs[0xD9] = 0;
         spuRegs[0xDA] = 0;
         spuRegs[0xDB] = 0;
-        writeSpuFifo(D_80194918, 0x10);
+        writeSpuFifo(spuInitBlock, 0x10);
         q = spuRegs;
         for (i = 0; i < 0x18; i++) {
             q[0] = 0;
@@ -154,7 +154,7 @@ void writeSpuFifo(unsigned short *src, unsigned int size)
                 for (;;) {
                     polls++;
                     if (polls >= 0xF01) {
-                        printf(D_801232F8, "wait (wrdy H -> L)");
+                        printf(spuTimeoutFormat, "wait (wrdy H -> L)");
                         break;
                     }
                     if (!(spuRegs[0xD7] & 0x400))
@@ -173,7 +173,7 @@ void writeSpuFifo(unsigned short *src, unsigned int size)
         for (;;) {
             polls++;
             if (polls >= 0xF01) {
-                printf(D_801232F8, "wait (dmaf clear/W)");
+                printf(spuTimeoutFormat, "wait (dmaf clear/W)");
                 break;
             }
             if ((spuRegs[0xD7] & 0x7FF) == saved)
@@ -186,7 +186,7 @@ void _spu_FiDMA(void)
 {
     unsigned int i;
 
-    if (D_80194928 == 0)
+    if (spuDmaReading == 0)
         _spu_Fw1ts();
 
     spuRegs[0xD5] &= 0xFFCF;
@@ -212,10 +212,10 @@ void _spu_Fr_(void *dest, int start, int blocks)
     spuRegs[0xD5] |= 0x30;
     _spu_Fw1ts();
     setSpuReadDelay();
-    *D_801948DC = (u32)dest;
-    *D_801948E0 = ((u32)blocks << 16) | 0x10;
-    D_80194928 = 1;
-    *D_801948E4 = 0x01000200;
+    *spuDmaAddressReg = (u32)dest;
+    *spuDmaBlockReg = ((u32)blocks << 16) | 0x10;
+    spuDmaReading = 1;
+    *spuDmaControlReg = 0x01000200;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", _spu_t);
@@ -253,9 +253,9 @@ int _spu_FsetRXXa(int reg, unsigned int addr)
     int index = reg;
     unsigned short value;
 
-    if (D_801948FC && addr % D_80194904) {
-        addr += D_80194904;
-        addr &= ~D_80194908;
+    if (spuAddressMode && addr % spuAddressUnitBytes) {
+        addr += spuAddressUnitBytes;
+        addr &= ~spuAddressMask;
     }
 
     value = addr >> spuAddressShift;
