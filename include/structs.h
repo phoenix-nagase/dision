@@ -12,37 +12,37 @@ typedef struct {
 } CamPose;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    s32 flagsAndSlot;
+    s32 positionX;
+    s32 positionY;
+    s32 positionZ;
     char pad10[4];
-    s16 f14;
-    s16 f16;
-    s16 f18;
+    s16 angleX;
+    s16 angleY;
+    s16 angleZ;
     char pad1A[2];
     s16 f1C;
     s16 f1E;
-    s16 f20;
-    s16 f22;
-    s16 f24;
+    s16 screenWidth;
+    s16 screenHeight;
+    s16 projectionScale;
     char pad26[2];
-    s16 f28;
-    s16 f2A;
+    s16 depthCueNear;
+    s16 depthCueFar;
     s16 f2C;
     s16 f2E;
     s16 f30;
     char pad32[2];
-    void *f34;
-    s32 f38;
-    s32 f3C;
-    s32 f40;
+    void *sourcePose;
+    s32 positionOffsetX;
+    s32 positionOffsetY;
+    s32 positionOffsetZ;
     char pad44[4];
-    s16 f48;
-    s16 f4A;
-    s16 f4C;
+    s16 angleOffsetX;
+    s16 angleOffsetY;
+    s16 angleOffsetZ;
     char pad4E[2];
-    s32 f50;
+    s32 mode;
     char pad54[0x48];
     CamPose delta;
     s16 fB4;
@@ -110,8 +110,8 @@ typedef struct {
 } SceneDrawScratch;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE54_28, f14) == 0x14 &&
-               __builtin_offsetof(Unk800BCE54_28, f24) == 0x24 &&
+_Static_assert(__builtin_offsetof(Unk800BCE54_28, angleX) == 0x14 &&
+               __builtin_offsetof(Unk800BCE54_28, projectionScale) == 0x24 &&
                __builtin_offsetof(Unk800BCE54_28, delta) == 0x9C &&
                __builtin_offsetof(Unk800BCE54_28, delta.rot) == 0xAC &&
                __builtin_offsetof(Unk800BCE54_28, fB4) == 0xB4 &&

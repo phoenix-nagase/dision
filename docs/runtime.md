@@ -1836,7 +1836,7 @@ should bound each read and account for word padding. Matches always finish
 in full. Validate distances and available output space before copying.
 
 Nearby entries at `800AFF74` and `800AFFF0` initialize and step a single
-48-byte context at `D_800BCB44`. No external caller is established. They use
+48-byte context at `ulzStepContext (800BCB44)`. No external caller is established. They use
 mode 2 rules regardless of selector and read literals individually. With a
 positive byte budget, a step decides completion **at entry** by comparing
 budget with signed bytes remaining. A partial step saves input progress,
@@ -1844,6 +1844,14 @@ subtracts actual output and returns zero, even if a match exhausted the
 stream. A final step advances the output pointer and returns it without
 refreshing input cursors or remaining size. Stop on that first nonzero
 return.
+
+The [step context](../include/ace3/ulz.h) stores PS1 addresses. At entry
+the next flag word follows the one already loaded. Initialization leaves
+the final two words untouched. A step writes a completion flag at +0x28
+and the planned byte count at +0x2C before consuming tokens. A match can
+produce more bytes than planned. Entry 800B0118 sets the distance bit
+count at +0x18 to −1. Further steps return zero without emitting bytes
+until the next initialization. The single-call decoder uses no slot.
 
 ## Target tracking and orientation
 
@@ -6809,3 +6817,53 @@ also reads the video mode when `SsSetTickMode` configures the sequence
 clock. For tick modes 0 and 5, only a full mode word of 1 selects
 50 Hz. A value such as 0x101 would select 60 Hz even though its low
 byte would select PAL in the display command.
+
+## Particle writes and callback slots
+
+Several emitters use `Unk800BCF90_1098` for three pools. The allocation
+stride determines how to read the four halfwords after the position.
+
+| Offset | Point or particle, 28 bytes | Burst, 24 bytes |
+| --- | --- | --- |
+| +0x10 | X velocity | Pitch for kind 1 |
+| +0x12 | Y velocity | Yaw for kind 1 |
+| +0x14 | Z velocity | Draw kind |
+| +0x16 | Motion flags | Base size |
+
+The particle view’s `drawParams` at +0x18 exists only in 28-byte slots.
+Point rendering uses bits 4–7 to select a drawer. Particle rendering
+draws a shard for zero and a dot cluster otherwise. For clusters the
+low byte selects a color triple, bits 8–11 give the dot count and
+bit 12 enables a cap based on projected size.
+
+The mask at +0x36C4 in `StageEffects` precedes 32 callback slots of
+20 bytes each. The update scans a snapshot of the mask, increments
+signed `age` and clears the live bit if `age` reaches `lifetime`.
+Otherwise it calls a nonnull `callback` with the new age and the slot
+pointer. Position effects use the three words at +0x04 through +0x0C
+as world coordinates. The screen flash leaves those words untouched.
+
+## Active camera pose and projection
+
+The pointer at scene +0x28 selects the 0x18C-byte camera in both layouts.
+The position words at camera +0x04 have 12 fractional bits. The three
+angle halfwords at +0x14 use 0x4000 units per turn. The stage builds a
+YXZ rotation at scene +0x2C and transposes it into scene +0x4C.
+Overlay setup also halves rows X and Z of the transpose.
+
+When bit 0x100 of `flagsAndSlot` is set, the HUD takes the object slot
+from the low six bits. In that case the camera copies the pose from
+`sourcePose`, adds its offsets, then normalizes the angles.
+The separate `mode` word at +0x50 selects the camera update.
+
+Both draw lists use half the screen width and height at camera +0x20
+and +0x22 for culling. The preview writes 320 × 480 and a projection
+scale of 250. The resident scale setter also uses the depth cue limits
+at +0x28 and +0x2A to update the fog ramp.
+
+## Video mode storage
+
+The boot executable stores its mode at 801946A8. The resident game uses
+800B61B4. Each SDK unit defines one initialized word. Normal object
+alignment accounts for the remaining twelve bytes. Exchanging the mode
+returns the previous value. Reading it does not change the word.

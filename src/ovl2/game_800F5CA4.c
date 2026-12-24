@@ -2379,23 +2379,23 @@ void initOverlaySceneCamera(void)
     initCamera(stageScene->activeCamera, 200, 8000, 0x6D60, &buf);
     initOverlaySceneLighting();
     p = stageScene;
-    p->activeCamera->f4 = 0;
-    p->activeCamera->f8 = 0xFFE00000;
-    p->activeCamera->fC = 0;
-    p->activeCamera->f14 = -0x1000;
-    p->activeCamera->f16 = 0;
-    p->activeCamera->f18 = 0;
+    p->activeCamera->positionX = 0;
+    p->activeCamera->positionY = 0xFFE00000;
+    p->activeCamera->positionZ = 0;
+    p->activeCamera->angleX = -0x1000;
+    p->activeCamera->angleY = 0;
+    p->activeCamera->angleZ = 0;
     p->f2C.t[2] = 0;
     p->f2C.t[1] = 0;
     p->f2C.t[0] = 0;
     p->f4C.t[2] = 0;
     p->f4C.t[1] = 0;
     p->f4C.t[0] = 0;
-    buildYxzRotationQ12((SVECTOR *)&p->activeCamera->f14, &p->f2C);
+    buildYxzRotationQ12((SVECTOR *)&p->activeCamera->angleX, &p->f2C);
     TransposeMatrix(&stageScene->f2C, &stageScene->f4C);
     halveGroundMatrixRowsXZ(&stageScene->f4C);
     SetGeomOffset(0, 0);
-    func_800A7138(stageScene->activeCamera->f24);
+    func_800A7138(stageScene->activeCamera->projectionScale);
 }
 
 void resetPictureMovieDecoder(void) {

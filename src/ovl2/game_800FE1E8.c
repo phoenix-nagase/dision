@@ -3113,7 +3113,7 @@ void *collectPreviewObjects(void *arg)
             continue;
         if (e->f5 & 1) {
             if (sel == i) {
-                if (PREVIEW_CAM->activeCamera->f50 & 6) {
+                if (PREVIEW_CAM->activeCamera->mode & 6) {
                     r->f4 = 2;
                 } else {
                     goto four; /* FAKE(goto): shares the single r->f4 = 4 store of both paths */
@@ -3616,26 +3616,26 @@ void setPreviewPoseAndProjectionOffset(int mode)
         sceneObjectSlots[previewEntries[(unsigned char)previewWorkBuffer[0x4000]].objectIndex]->rotation.vx = 0;
         sceneObjectSlots[previewEntries[(unsigned char)previewWorkBuffer[0x4000]].objectIndex]->rotation.vy = 0x1000;
         sceneObjectSlots[previewEntries[(unsigned char)previewWorkBuffer[0x4000]].objectIndex]->rotation.vz = 0;
-        PREVIEW_CAM->activeCamera->f4 = 0;
-        PREVIEW_CAM->activeCamera->f8 = 0xFFF00000;
-        PREVIEW_CAM->activeCamera->fC = 0;
+        PREVIEW_CAM->activeCamera->positionX = 0;
+        PREVIEW_CAM->activeCamera->positionY = 0xFFF00000;
+        PREVIEW_CAM->activeCamera->positionZ = 0;
     } else if (mode == 1) {
         updatePreviewZoomAndRotation(e->objectIndex, a);
         SetGeomOffset(0xA0, 0xF0);
         sceneObjectSlots[s]->rotation.vx = ((unsigned short *)menuGraphics)[0x80];
         sceneObjectSlots[s]->rotation.vy = ((unsigned short *)menuGraphics)[0x81];
         sceneObjectSlots[s]->rotation.vz = ((unsigned short *)menuGraphics)[0x82];
-        PREVIEW_CAM->activeCamera->f4 = 0;
-        PREVIEW_CAM->activeCamera->f8 = menuGraphics[0x3F];
-        PREVIEW_CAM->activeCamera->fC = 0;
+        PREVIEW_CAM->activeCamera->positionX = 0;
+        PREVIEW_CAM->activeCamera->positionY = menuGraphics[0x3F];
+        PREVIEW_CAM->activeCamera->positionZ = 0;
     } else if (mode == 2) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
         sceneObjectSlots[2]->rotation.vx = 0;
         sceneObjectSlots[2]->rotation.vy = 0x1000;
         sceneObjectSlots[2]->rotation.vz = 0;
-        PREVIEW_CAM->activeCamera->f4 = 0;
-        PREVIEW_CAM->activeCamera->f8 = 0xFFF00000;
-        PREVIEW_CAM->activeCamera->fC = 0;
+        PREVIEW_CAM->activeCamera->positionX = 0;
+        PREVIEW_CAM->activeCamera->positionY = 0xFFF00000;
+        PREVIEW_CAM->activeCamera->positionZ = 0;
     }
 }
 
@@ -3659,9 +3659,9 @@ void drawPreviewScene(int mode)
     SetColorMatrix((MATRIX *)(stageScene + 0x8C));
     SetRotMatrix((MATRIX *)(stageScene + 0x4C));
     SetTransMatrix((MATRIX *)(stageScene + 0x4C));
-    PREVIEW_CAM->activeCamera->f20 = 0x140;
-    PREVIEW_CAM->activeCamera->f22 = 0x1E0;
-    PREVIEW_CAM->activeCamera->f24 = 0xFA;
+    PREVIEW_CAM->activeCamera->screenWidth = 0x140;
+    PREVIEW_CAM->activeCamera->screenHeight = 0x1E0;
+    PREVIEW_CAM->activeCamera->projectionScale = 0xFA;
 
     if (mode == 1) {
         offset = 0x19 - getMenuRampValue(1);

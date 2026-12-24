@@ -460,15 +460,15 @@ void emitShotImpact(void *arg0, int type)
         q->y = y + ((((r >> 3) & 0x7F) - 0x40) * 1024);
         q->z = z + ((((r >> 6) & 0x7F) - 0x40) * 1024);
         r = (r >> 8) | (r << 7);
-        q->f10 = (r & 0x7F) - 0x40;
-        q->f12 = ((r >> 3) & 0x7F) - 0x50;
-        q->f14 = ((r >> 6) & 0x7F) - 0x40;
+        q->velocityXOrBurstPitch = (r & 0x7F) - 0x40;
+        q->velocityYOrBurstYaw = ((r >> 3) & 0x7F) - 0x50;
+        q->velocityZOrBurstKind = ((r >> 6) & 0x7F) - 0x40;
         if (n == 1) {
             v = 0x1604;
-            q->f18 = v;
+            q->drawParams = v;
             v = (r & 0x3F) + 0x6E;
             q->baseSize = v;
-            q->f16 = 0;
+            q->motionFlagsOrBurstSize = 0;
             v = 0x91;
         } else {
             s32 t = (r & 3) + 0xB;
@@ -476,9 +476,9 @@ void emitShotImpact(void *arg0, int type)
             v = n + t;
             q->baseSize = v;
             v = 0x188;
-            q->f18 = 0;
+            q->drawParams = 0;
         }
-        q->f16 = v;
+        q->motionFlagsOrBurstSize = v;
     }
     if ((u32)type < 3) {
         return;
@@ -490,18 +490,18 @@ void emitShotImpact(void *arg0, int type)
     switch ((u32)type) {
     case 3:
         *(s32 *)&q->age = 0xE0001;
-        q->f18 = 0x801;
+        q->drawParams = 0x801;
         q->baseSize = (rand() & 0x1F) + 0x90;
         break;
     case 4:
         *(s32 *)&q->age = 0x120001;
-        q->f18 = 0xC00;
+        q->drawParams = 0xC00;
         q->baseSize = (rand() & 0x1F) + 0xB8;
         break;
     default:
     case 5:
         *(s32 *)&q->age = 0x120001;
-        q->f18 = 0xC03;
+        q->drawParams = 0xC03;
         q->baseSize = (rand() & 0x1F) + 0xB8;
         break;
     }
@@ -509,10 +509,10 @@ void emitShotImpact(void *arg0, int type)
     q->y = y;
     q->z = z;
     r = rand();
-    q->f10 = (r & 0x3F) - 0x20;
-    q->f12 = ((r >> 3) & 0x3F) - 0x84;
-    q->f14 = ((r >> 6) & 0x3F) - 0x20;
-    q->f16 = 0x90;
+    q->velocityXOrBurstPitch = (r & 0x3F) - 0x20;
+    q->velocityYOrBurstYaw = ((r >> 3) & 0x3F) - 0x84;
+    q->velocityZOrBurstKind = ((r >> 6) & 0x3F) - 0x20;
+    q->motionFlagsOrBurstSize = 0x90;
 }
 
 void recordAndEmitShotImpact(void *a0, int a1)
@@ -543,29 +543,29 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
         if (q == 0) {
             return;
         }
-        q->f16 = 0x90;
+        q->motionFlagsOrBurstSize = 0x90;
         q->x = x;
         q->y = y;
         q->z = z;
-        q->f14 = 0;
+        q->velocityZOrBurstKind = 0;
         switch ((u32)type) {
         case 3:
             *(s32 *)&q->age = 0x100000;
-            *(s32 *)&q->f10 = 0xFF800000;
-            q->f18 = 0x601;
+            *(s32 *)&q->velocityXOrBurstPitch = 0xFF800000;
+            q->drawParams = 0x601;
             q->baseSize = (rand() & 0x3F) + 0xD0;
             break;
         case 4:
             *(s32 *)&q->age = 0x140000;
-            *(s32 *)&q->f10 = 0xFF600000;
-            q->f18 = 0x800;
+            *(s32 *)&q->velocityXOrBurstPitch = 0xFF600000;
+            q->drawParams = 0x800;
             q->baseSize = (rand() & 0x3F) + 0x10C;
             break;
         default:
         case 5:
             *(s32 *)&q->age = 0x140000;
-            *(s32 *)&q->f10 = 0xFF600000;
-            q->f18 = 0x803;
+            *(s32 *)&q->velocityXOrBurstPitch = 0xFF600000;
+            q->drawParams = 0x803;
             q->baseSize = (rand() & 0x3F) + 0x10C;
             break;
         }
@@ -597,11 +597,11 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
                     q->y = y + py;
                     q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 8);
                     r = (r >> 8) | (r << 7);
-                    q->f10 = ((r & 0xFF) - 0x80) << 2;
-                    q->f12 = ((r >> 1) & 0x3FC) - 0x280;
-                    q->f14 = (((r >> 6) & 0xFF) - 0x80) << 2;
-                    q->f16 = 0x18A;
-                    q->f18 = 0;
+                    q->velocityXOrBurstPitch = ((r & 0xFF) - 0x80) << 2;
+                    q->velocityYOrBurstYaw = ((r >> 1) & 0x3FC) - 0x280;
+                    q->velocityZOrBurstKind = (((r >> 6) & 0xFF) - 0x80) << 2;
+                    q->motionFlagsOrBurstSize = 0x18A;
+                    q->drawParams = 0;
                     q->baseSize = (i & 3) + 0xE;
                 }
             }
@@ -709,17 +709,17 @@ void emitProjectileImpact(s32 *a0, s32 *a1)
         e->z = z + ((((r >> 6) & 0xFF) - 0x80) * 256);
         r = (r >> 8) | (r << 7);
         speed = bx - 0x80;
-        e->f10 = speed + (r & 0xFF);
+        e->velocityXOrBurstPitch = speed + (r & 0xFF);
         vertical = ((r >> 3) & 0xFF) - 0x100;
-        e->f12 = by + vertical;
-        e->f14 = bz + ((r >> 6) & 0xFF);
+        e->velocityYOrBurstYaw = by + vertical;
+        e->velocityZOrBurstKind = bz + ((r >> 6) & 0xFF);
         if (i < 2) {
-            e->f16 = 0x93;
-            e->f18 = 0x1504;
+            e->motionFlagsOrBurstSize = 0x93;
+            e->drawParams = 0x1504;
             e->baseSize = (r & 0x1F) + 0xF0;
         } else {
-            e->f16 = 0x188;
-            e->f18 = 0;
+            e->motionFlagsOrBurstSize = 0x188;
+            e->drawParams = 0;
             e->baseSize = i + 0x14;
         }
         i++;
@@ -765,9 +765,9 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
         q->x = x;
         q->y = y;
         q->z = z;
-        *(s32 *)&q->f10 = arg2;
-        q->f14 = 1;
-        q->f16 = (n & 0x3F) + 0x190;
+        *(s32 *)&q->velocityXOrBurstPitch = arg2;
+        q->velocityZOrBurstKind = 1;
+        q->motionFlagsOrBurstSize = (n & 0x3F) + 0x190;
     }
     vx = -((s32 *)arg1)[0] >> 11;
     vy = -((s32 *)arg1)[1] >> 11;
@@ -787,18 +787,18 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
         q->y = y + ((((r >> 3) & 0xFF) - 0x80) << 9);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 9);
         r = (r >> 8) | (r << 7);
-        q->f10 = vx + (((r & 0xFF) - 0x80) << 1);
+        q->velocityXOrBurstPitch = vx + (((r & 0xFF) - 0x80) << 1);
         t = ((r >> 2) & 0x1FE) - 0x130;
-        q->f12 = vy + t;
-        q->f14 = vz + ((((r >> 6) & 0xFF) - 0x80) << 1);
+        q->velocityYOrBurstYaw = vy + t;
+        q->velocityZOrBurstKind = vz + ((((r >> 6) & 0xFF) - 0x80) << 1);
         if (i < 2) {
-            q->f16 = 0x8B;
-            q->f18 = 0x1504;
+            q->motionFlagsOrBurstSize = 0x8B;
+            q->drawParams = 0x1504;
             q->baseSize = (r & 0x1F) + 0xF0;
-            q->f12 -= 0x80;
+            q->velocityYOrBurstYaw -= 0x80;
         } else {
-            q->f16 = 0x188;
-            q->f18 = 0;
+            q->motionFlagsOrBurstSize = 0x188;
+            q->drawParams = 0;
             q->baseSize = i + 0x14;
         }
     }
@@ -853,11 +853,11 @@ void emitFanExplosion(s32 x, s32 y, s32 z)
         e->x = px;
         e->y = py;
         e->z = pz;
-        e->f10 = ((r & 0xFF) - 0x80) * 2;
-        e->f12 = ((r >> 2) & 0x1FE) - 0x180;
-        e->f14 = (((r >> 6) & 0xFF) - 0x80) * 2;
-        e->f16 = 0x18E;
-        e->f18 = 0x1A02;
+        e->velocityXOrBurstPitch = ((r & 0xFF) - 0x80) * 2;
+        e->velocityYOrBurstYaw = ((r >> 2) & 0x1FE) - 0x180;
+        e->velocityZOrBurstKind = (((r >> 6) & 0xFF) - 0x80) * 2;
+        e->motionFlagsOrBurstSize = 0x18E;
+        e->drawParams = 0x1A02;
     }
 }
 
@@ -877,11 +877,11 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
         q->x = x;
         q->y = y;
         q->z = z;
-        q->f10 = 0;
-        q->f16 = 0x95;
-        q->f12 = -0x200 - (r & 0x3F);
-        q->f14 = 0;
-        q->f18 = 0x210;
+        q->velocityXOrBurstPitch = 0;
+        q->motionFlagsOrBurstSize = 0x95;
+        q->velocityYOrBurstYaw = -0x200 - (r & 0x3F);
+        q->velocityZOrBurstKind = 0;
+        q->drawParams = 0x210;
         q->baseSize = (r & 0x7F) + 0x2D0;
         for (i = 0; i < 7; i++) {
             q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->f600.f0, 3, 7);
@@ -894,8 +894,8 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
             q->x = x + (((r & 0xFF) - 0x80) << 14);
             q->y = y;
             q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 14);
-            q->f16 = 0;
-            q->f18 = 0x100;
+            q->motionFlagsOrBurstSize = 0;
+            q->drawParams = 0x100;
             q->baseSize = ((r >> 7) & 0x7F) + 0x1F4;
         }
     }
@@ -907,9 +907,9 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
         q->x = x;
         q->y = y;
         q->z = z;
-        q->f14 = 1;
-        q->f16 = (r & 0x7F) + 0x4B0;
-        *(s32 *)&q->f10 = 0x400;
+        q->velocityZOrBurstKind = 1;
+        q->motionFlagsOrBurstSize = (r & 0x7F) + 0x4B0;
+        *(s32 *)&q->velocityXOrBurstPitch = 0x400;
     }
     y -= 0x50000;
     for (i = 0; i < 10; i++) {
@@ -924,11 +924,11 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
         q->y = y;
         q->z = z + ((((r >> 4) & 0xFF) - 0x80) << 13);
         r = rand();
-        q->f10 = ((r & 0xFF) - 0x80) << 1;
-        q->f12 = ((r >> 2) & 0x1FE) - 0x240;
-        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 1;
-        q->f16 = 0x8D;
-        q->f18 = 0x1C04;
+        q->velocityXOrBurstPitch = ((r & 0xFF) - 0x80) << 1;
+        q->velocityYOrBurstYaw = ((r >> 2) & 0x1FE) - 0x240;
+        q->velocityZOrBurstKind = (((r >> 6) & 0xFF) - 0x80) << 1;
+        q->motionFlagsOrBurstSize = 0x8D;
+        q->drawParams = 0x1C04;
         q->baseSize = ((r >> 8) & 0x7F) + 0x320;
     }
 }
@@ -995,13 +995,13 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
         q->x = x + (((n & 0xFF) - 0x80) << 12);
         q->y = y + ((((n >> 3) & 0xFF) - 0x80) << 12);
         q->z = z + ((((n >> 6) & 0xFF) - 0x80) << 12);
-        q->f18 = 0x100;
+        q->drawParams = 0x100;
         {
             s32 t = ((n >> 7) & 0x7F) + 0x12C;
 
             q->baseSize = t - i * 32;
         }
-        q->f16 = 0;
+        q->motionFlagsOrBurstSize = 0;
     }
     /* Likewise the slot of the 0x33C0 pool: halves of f0, s16 at 0x14 and 0x16. */
     q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->f33C0, 1, 6);
@@ -1013,8 +1013,8 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
         q->x = x;
         q->y = y;
         q->z = z;
-        q->f14 = 0;
-        q->f16 = (m & 0xFF) + 0x640;
+        q->velocityZOrBurstKind = 0;
+        q->motionFlagsOrBurstSize = (m & 0xFF) + 0x640;
     }
     dx = ((s32 *)arg1)[0] >> 9;
     dy = ((s32 *)arg1)[1] >> 9;
@@ -1035,19 +1035,19 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
         {
             s32 t = dx - 0x80;
 
-            q->f10 = t + (r & 0xFF);
+            q->velocityXOrBurstPitch = t + (r & 0xFF);
         }
         k = ((r >> 3) & 0xFF) - 0xC0;
-        q->f12 = dy + k;
-        q->f14 = dz + ((r >> 6) & 0xFF);
+        q->velocityYOrBurstYaw = dy + k;
+        q->velocityZOrBurstKind = dz + ((r >> 6) & 0xFF);
         if (i < 3) {
-            q->f16 = 0x8C;
-            q->f18 = 0x1504;
+            q->motionFlagsOrBurstSize = 0x8C;
+            q->drawParams = 0x1504;
             q->baseSize = i * 32 + 0x118;
-            q->f12 -= 0x80;
+            q->velocityYOrBurstYaw -= 0x80;
         } else {
-            q->f16 = 0x188;
-            q->f18 = 0;
+            q->motionFlagsOrBurstSize = 0x188;
+            q->drawParams = 0;
             q->baseSize = i + 0x18;
         }
     }
@@ -1158,8 +1158,8 @@ void emitVelocityTrailFlash(s32 *a, s32 *b)
         p->x = x + (((r & 0xFF) - 0x80) * 512);
         p->y = y + ((((r >> 3) & 0xFF) - 0x80) * 512);
         p->z = z + ((((r >> 6) & 0xFF) - 0x80) * 512);
-        p->f18 = 0x100;
-        p->f16 = 0;
+        p->drawParams = 0x100;
+        p->motionFlagsOrBurstSize = 0;
         p->baseSize = (r & 0x3F) + 0x5A;
     }
     if (r & 1) {
@@ -1171,16 +1171,16 @@ void emitVelocityTrailFlash(s32 *a, s32 *b)
             q->y = y;
             q->z = z;
             r = rand();
-            q->f10 = (bx >> 8) + ((r & 0x7F) - 0x40);
-            q->f12 = (by >> 8) + (((r >> 3) & 0x7F) - 0x40);
-            q->f14 = (bz >> 8) + (((r >> 6) & 0x7F) - 0x40);
+            q->velocityXOrBurstPitch = (bx >> 8) + ((r & 0x7F) - 0x40);
+            q->velocityYOrBurstYaw = (by >> 8) + (((r >> 3) & 0x7F) - 0x40);
+            q->velocityZOrBurstKind = (bz >> 8) + (((r >> 6) & 0x7F) - 0x40);
             if (r & 1) {
-                q->f16 = 0x8D;
-                q->f18 = 0x1504;
+                q->motionFlagsOrBurstSize = 0x8D;
+                q->drawParams = 0x1504;
                 q->baseSize = (r & 0x3F) + 0x96;
             } else {
-                q->f16 = 0x18C;
-                q->f18 = 0;
+                q->motionFlagsOrBurstSize = 0x18C;
+                q->drawParams = 0;
                 q->baseSize = (r & 7) + 0x14;
             }
         }
@@ -1216,16 +1216,16 @@ void emitVelocityTrailAhead(s32 *pos, s32 *vel)
         {
             s32 t = vx - 0x80;
 
-            q->f10 = t + (r & 0xFF);
+            q->velocityXOrBurstPitch = t + (r & 0xFF);
         }
-        q->f12 = vy - 0x100;
+        q->velocityYOrBurstYaw = vy - 0x100;
         {
             s32 t = vz - 0x80;
 
-            q->f14 = t + ((r >> 7) & 0xFF);
+            q->velocityZOrBurstKind = t + ((r >> 7) & 0xFF);
         }
-        q->f16 = 0x84;
-        q->f18 = 0x210;
+        q->motionFlagsOrBurstSize = 0x84;
+        q->drawParams = 0x210;
         q->baseSize = (r & 0x7F) + 0x78;
     }
     q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
@@ -1240,16 +1240,16 @@ void emitVelocityTrailAhead(s32 *pos, s32 *vel)
         {
             s32 t = vx - 0x40;
 
-            q->f10 = t + (r & 0x7F);
+            q->velocityXOrBurstPitch = t + (r & 0x7F);
         }
-        q->f12 = vy - 0x100;
+        q->velocityYOrBurstYaw = vy - 0x100;
         {
             s32 t = vz - 0x40;
 
-            q->f14 = t + ((r >> 7) & 0x7F);
+            q->velocityZOrBurstKind = t + ((r >> 7) & 0x7F);
         }
-        q->f16 = 0x83;
-        q->f18 = 0x1604;
+        q->motionFlagsOrBurstSize = 0x83;
+        q->drawParams = 0x1604;
         q->baseSize = (r & 0x3F) + 0x64;
     }
 }
@@ -1283,16 +1283,16 @@ void emitVelocityTrailBehind(s32 *pos, s32 *vel)
             {
                 s32 t = vx - 0x80;
 
-                q->f10 = t + (r & 0xFF);
+                q->velocityXOrBurstPitch = t + (r & 0xFF);
             }
-            q->f12 = vy - 0xC0;
+            q->velocityYOrBurstYaw = vy - 0xC0;
             {
                 s32 t = vz - 0x80;
 
-                q->f14 = t + ((r >> 7) & 0xFF);
+                q->velocityZOrBurstKind = t + ((r >> 7) & 0xFF);
             }
-            q->f16 = 0x86;
-            q->f18 = 0x1804;
+            q->motionFlagsOrBurstSize = 0x86;
+            q->drawParams = 0x1804;
             q->baseSize = (r & 0xFF) + 0xC8;
         }
     }
@@ -1311,16 +1311,16 @@ void emitVelocityTrailBehind(s32 *pos, s32 *vel)
             {
                 s32 t = vx - 0x40;
 
-                q->f10 = t + (r & 0x7F);
+                q->velocityXOrBurstPitch = t + (r & 0x7F);
             }
-            q->f12 = vy - 0xC0;
+            q->velocityYOrBurstYaw = vy - 0xC0;
             {
                 s32 t = vz - 0x40;
 
-                q->f14 = t + ((r >> 7) & 0x7F);
+                q->velocityZOrBurstKind = t + ((r >> 7) & 0x7F);
             }
-            q->f16 = 0x87;
-            q->f18 = 0x210;
+            q->motionFlagsOrBurstSize = 0x87;
+            q->drawParams = 0x210;
             q->baseSize = (r & 0x7F) + 0xC8;
         }
     }
@@ -1423,17 +1423,17 @@ void emitPlayerCrashExplosion(void *arg0, void *arg1)
         q->y = y + ((((r >> 3) & 0xFF) - 0x80) << 8);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 8);
         r = (r >> 8) | (r << 7);
-        q->f10 = vx + (((r & 0xFF) - 0x80) << 1);
+        q->velocityXOrBurstPitch = vx + (((r & 0xFF) - 0x80) << 1);
         t = ((r >> 2) & 0x1FE) - 0x120;
-        q->f12 = vy + t;
-        q->f14 = vz + ((((r >> 6) & 0xFF) - 0x80) << 1);
+        q->velocityYOrBurstYaw = vy + t;
+        q->velocityZOrBurstKind = vz + ((((r >> 6) & 0xFF) - 0x80) << 1);
         if (i < 6) {
-            q->f16 = 0x8A;
-            q->f18 = 0x1804;
+            q->motionFlagsOrBurstSize = 0x8A;
+            q->drawParams = 0x1804;
             q->baseSize = life;
         } else {
-            q->f16 = 0x188;
-            q->f18 = 0;
+            q->motionFlagsOrBurstSize = 0x188;
+            q->drawParams = 0;
             q->baseSize = (i >> 1) + 0x12;
         }
     }
@@ -1590,20 +1590,20 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
             {
                 s32 t = -vx - 0x80;
 
-                q->f10 = t + (r & 0xFF);
+                q->velocityXOrBurstPitch = t + (r & 0xFF);
             }
             {
                 s32 t = -vy - 0x80;
 
-                q->f12 = t + ((r >> 3) & 0xFF);
+                q->velocityYOrBurstYaw = t + ((r >> 3) & 0xFF);
             }
             {
                 s32 t = -vz - 0x80;
 
-                q->f14 = t + ((r >> 6) & 0xFF);
+                q->velocityZOrBurstKind = t + ((r >> 6) & 0xFF);
             }
-            q->f16 = 0x188;
-            q->f18 = 0;
+            q->motionFlagsOrBurstSize = 0x188;
+            q->drawParams = 0;
             q->baseSize = (r & 7) + 0x10;
         }
     }
@@ -1663,11 +1663,11 @@ void emitAlternatingParticles(s32 *a0, int a1)
         if (q) {
             q->age = 10;
             q->lifetime = (r & 0x1F) + 0x28;
-            q->f10 = r & 0x3F;
-            q->f12 = -0x70;
-            q->f14 = (r >> 6) & 0x3F;
-            q->f16 = 0x80;
-            q->f18 = 0x1604;
+            q->velocityXOrBurstPitch = r & 0x3F;
+            q->velocityYOrBurstYaw = -0x70;
+            q->velocityZOrBurstKind = (r >> 6) & 0x3F;
+            q->motionFlagsOrBurstSize = 0x80;
+            q->drawParams = 0x1604;
             q->x = x;
             q->y = y;
             q->z = z;
@@ -1706,16 +1706,16 @@ void emitPresetTrailParticle(void *pos, void *velocity, int c)
             p->x = a[0] - first - (first >> 2);
             p->y = a[1] - second - (second >> 2);
             p->z = a[2] - z - (z >> 2);
-            p->f10 = first >> 8;
-            p->f12 = second >> 8;
-            p->f14 = z >> 8;
+            p->velocityXOrBurstPitch = first >> 8;
+            p->velocityYOrBurstYaw = second >> 8;
+            p->velocityZOrBurstKind = z >> 8;
             first = ((int *)tab.items)[c * 2];
             second = ((unsigned *)tab.items)[c * 2 + 1];
             x = rand();
             *(u32 *)p = (u32)(first >> 24) << 16;
-            p->f16 = (u32)second >> 16;
+            p->motionFlagsOrBurstSize = (u32)second >> 16;
             y = ((u32)first << 8) >> 24;
-            p->f18 = second;
+            p->drawParams = second;
             p->baseSize = first + (x & y);
         }
     }
@@ -1746,7 +1746,7 @@ void emitScrapeSpark(s32 *a, s32 *b)
     if (p != 0) {
         r = rand();
         *(s32 *)p = ((r & 3) + 9) << 16;
-        p->f18 = 0x1C04;
+        p->drawParams = 0x1C04;
         p->baseSize = (r & 0x3F) + 0x32;
         r = rand();
         b0 = b[0];
@@ -1755,10 +1755,10 @@ void emitScrapeSpark(s32 *a, s32 *b)
         p->x = a[0] + b0 + (((r & 0xFF) - 0x80) << 8);
         p->y = a[1] + b1 + ((((r >> 3) & 0xFF) - 0x80) << 8);
         c = a[2];
-        p->f10 = b0 >> 10;
-        p->f12 = (b1 >> 10) - 0x90;
-        p->f14 = b2 >> 10;
-        p->f16 = 0x8A;
+        p->velocityXOrBurstPitch = b0 >> 10;
+        p->velocityYOrBurstYaw = (b1 >> 10) - 0x90;
+        p->velocityZOrBurstKind = b2 >> 10;
+        p->motionFlagsOrBurstSize = 0x8A;
         p->z = c + b2 + ((((r >> 6) & 0xFF) - 0x80) << 8);
     }
 }
@@ -2090,14 +2090,14 @@ void emitSparkWithOptionalColumn(s32 *a0, int a1)
         first = rand();
         p->age = 10;
         p->lifetime = (first & 0xF) + 0x28;
-        p->f10 = first & 0x3F;
-        p->f12 = -0x160;
-        p->f14 = (first >> 6) & 0x3F;
-        p->f16 = 0x85;
+        p->velocityXOrBurstPitch = first & 0x3F;
+        p->velocityYOrBurstYaw = -0x160;
+        p->velocityZOrBurstKind = (first >> 6) & 0x3F;
+        p->motionFlagsOrBurstSize = 0x85;
         p->x = x;
         p->y = base;
         p->z = z;
-        p->f18 = 0x1804;
+        p->drawParams = 0x1804;
         p->baseSize = (first & 0x7F) + 0xC8;
     }
     height = base;
@@ -2117,12 +2117,12 @@ void emitSparkWithOptionalColumn(s32 *a0, int a1)
             p->y = height + ((((r >> 3) & 0xFF) - 0x80) * 256);
             p->z = z + ((((r >> 6) & 0xFF) - 0x80) * 256);
             r = (r >> 8) | (r << 7);
-            p->f10 = (r & 0xFF) - 0x80;
+            p->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
             speed = velocity - 0x80;
-            p->f12 = speed + ((r >> 3) & 0xFF);
-            p->f14 = ((r >> 6) & 0xFF) - 0x80;
-            p->f16 = 0x85;
-            p->f18 = 0x100;
+            p->velocityYOrBurstYaw = speed + ((r >> 3) & 0xFF);
+            p->velocityZOrBurstKind = ((r >> 6) & 0xFF) - 0x80;
+            p->motionFlagsOrBurstSize = 0x85;
+            p->drawParams = 0x100;
             p->baseSize = size + (r & 0x3F);
             height -= 0x50000;
             nextVelocity = velocity - 0x60;
@@ -2154,15 +2154,15 @@ void emitStationaryParticlePair(int *a, int unused)
         v = v + 0x50;
         p->lifetime = i + (short)((r & 3) + 0x1E);
         i = i + 1;
-        p->f16 = 0x18D;
-        p->f18 = 0x1E00;
+        p->motionFlagsOrBurstSize = 0x18D;
+        p->drawParams = 0x1E00;
         p->age = 0;
         p->x = x;
         p->y = y;
         p->z = z;
-        p->f10 = 0;
-        p->f12 = 0;
-        p->f14 = 0;
+        p->velocityXOrBurstPitch = 0;
+        p->velocityYOrBurstYaw = 0;
+        p->velocityZOrBurstKind = 0;
         p->baseSize = h;
     }
 }
@@ -2184,11 +2184,11 @@ void emitSparkWithOptionalFlash(int *p, int flag)
         e->y = y + ((((r >> 3) & 0xFF) - 0x80) * 1024);
         e->z = z + ((((r >> 6) & 0xFF) - 0x80) * 1024);
         r = (r >> 8) | (r << 7);
-        e->f10 = (r + 0x14) & 0x7F;
-        e->f14 = ((r >> 6) + 0x32) & 0x7F;
-        e->f12 = -0x190;
-        e->f16 = 0x87;
-        e->f18 = 0x1A04;
+        e->velocityXOrBurstPitch = (r + 0x14) & 0x7F;
+        e->velocityZOrBurstKind = ((r >> 6) + 0x32) & 0x7F;
+        e->velocityYOrBurstYaw = -0x190;
+        e->motionFlagsOrBurstSize = 0x87;
+        e->drawParams = 0x1A04;
         e->baseSize = (r & 0x7F) + 0x1F4;
     }
     if (flag) {
@@ -2201,11 +2201,11 @@ void emitSparkWithOptionalFlash(int *p, int flag)
             e->y = y + ((((r >> 3) & 0xFF) - 0x80) * 2048);
             e->z = z + ((((r >> 6) & 0xFF) - 0x80) * 2048);
             r = rand();
-            e->f10 = (r & 0x7F) + 0x14;
-            e->f14 = ((r >> 7) & 0x7F) + 0x32;
-            e->f12 = -0x190 - (r & 0xF);
-            e->f16 = 0x80;
-            e->f18 = 0x210;
+            e->velocityXOrBurstPitch = (r & 0x7F) + 0x14;
+            e->velocityZOrBurstKind = ((r >> 7) & 0x7F) + 0x32;
+            e->velocityYOrBurstYaw = -0x190 - (r & 0xF);
+            e->motionFlagsOrBurstSize = 0x80;
+            e->drawParams = 0x210;
             e->baseSize = ((r >> 4) & 0x7F) + 0x1F4;
         }
     }
@@ -2228,11 +2228,11 @@ void emitSmallSparkWithOptionalFlash(int *p, int flag)
         e->y = y + ((((r >> 3) & 0xFF) - 0x80) * 1024);
         e->z = z + ((((r >> 6) & 0xFF) - 0x80) * 1024);
         r = (r >> 8) | (r << 7);
-        e->f10 = (r + 0x14) & 0x7F;
-        e->f14 = ((r >> 6) + 0x32) & 0x7F;
-        e->f12 = -0x190;
-        e->f16 = 0x87;
-        e->f18 = 0x1904;
+        e->velocityXOrBurstPitch = (r + 0x14) & 0x7F;
+        e->velocityZOrBurstKind = ((r >> 6) + 0x32) & 0x7F;
+        e->velocityYOrBurstYaw = -0x190;
+        e->motionFlagsOrBurstSize = 0x87;
+        e->drawParams = 0x1904;
         e->baseSize = (r & 0x7F) + 0x190;
     }
     if (flag) {
@@ -2245,11 +2245,11 @@ void emitSmallSparkWithOptionalFlash(int *p, int flag)
             e->y = y + ((((r >> 3) & 0xFF) - 0x80) * 1024);
             e->z = z + ((((r >> 6) & 0xFF) - 0x80) * 1024);
             r = rand();
-            e->f10 = (r & 0x7F) + 0x14;
-            e->f14 = ((r >> 7) & 0x7F) + 0x32;
-            e->f12 = -0x190 - (r & 0x1F);
-            e->f16 = 0x80;
-            e->f18 = 0x210;
+            e->velocityXOrBurstPitch = (r & 0x7F) + 0x14;
+            e->velocityZOrBurstKind = ((r >> 7) & 0x7F) + 0x32;
+            e->velocityYOrBurstYaw = -0x190 - (r & 0x1F);
+            e->motionFlagsOrBurstSize = 0x80;
+            e->drawParams = 0x210;
             e->baseSize = ((r >> 4) & 0x7F) + 0x190;
         }
     }
@@ -2746,7 +2746,7 @@ void resetEffectPools(void)
         stageEffects->particleMasks[i] = 0;
     stageEffects->f36C4 = 0;
     for (i = 31; i >= 0; i--)
-        stageEffects->callbacks[i].f10 = 0;
+        stageEffects->callbacks[i].callback = 0;
     stageEffects->f33C0 = 0;
     stageEffects->gun.tick = 0;
     stageEffects->gun.command.packed = 0;
@@ -2850,12 +2850,12 @@ void updateParticlePool(void *p, s32 n)
                 *q &= ~(1u << j);
                 continue;
             }
-            f = (u16)e->f16;
+            f = (u16)e->motionFlagsOrBurstSize;
             if ((f & 0xFF) == 0)
                 continue;
-            vx = e->f10;
-            vy = e->f12;
-            vz = e->f14;
+            vx = e->velocityXOrBurstPitch;
+            vy = e->velocityYOrBurstYaw;
+            vz = e->velocityZOrBurstKind;
             vx *= 256;
             vy *= 256;
             vz *= 256;
@@ -2879,9 +2879,9 @@ void updateParticlePool(void *p, s32 n)
                 else
                     vy += 0x3400;
             }
-            e->f10 = vx >> 8;
-            e->f12 = vy >> 8;
-            e->f14 = vz >> 8;
+            e->velocityXOrBurstPitch = vx >> 8;
+            e->velocityYOrBurstYaw = vy >> 8;
+            e->velocityZOrBurstKind = vz >> 8;
         }
     }
 }
@@ -2976,14 +2976,14 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
 
     sp->f0 = arg0;
     sp->f4 = arg1;
-    sp->f8 = g->activeCamera->f4;
-    sp->fC = g->activeCamera->f8;
-    sp->f10 = g->activeCamera->fC;
-    sp->f14 = g->activeCamera->f14;
-    sp->f16 = g->activeCamera->f16;
-    sp->f18 = g->activeCamera->f18;
-    sp->f1A = g->activeCamera->f24;
-    if ((g->activeCamera->f50 & 0x870) || (gameDisplayState->flags & 0x20000000)) {
+    sp->f8 = g->activeCamera->positionX;
+    sp->fC = g->activeCamera->positionY;
+    sp->f10 = g->activeCamera->positionZ;
+    sp->f14 = g->activeCamera->angleX;
+    sp->f16 = g->activeCamera->angleY;
+    sp->f18 = g->activeCamera->angleZ;
+    sp->f1A = g->activeCamera->projectionScale;
+    if ((g->activeCamera->mode & 0x870) || (gameDisplayState->flags & 0x20000000)) {
         stageEffects->effectFlags |= 1;
     }
     v = *(s16 *)((char *)stageScene->f244.f0 + 0x6C);
@@ -2993,7 +2993,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
         drawStageFlare((struct Unk8008BA8C_e *)e, v, -missionParameters->f4);
         v = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
         if (v != 0) {
-            if (gameDisplayState->stageEntryId == 0x19 && stageScene->activeCamera->f50 == 2) {
+            if (gameDisplayState->stageEntryId == 0x19 && stageScene->activeCamera->mode == 2) {
                 *e |= 4;
             } else {
                 drawMirroredFlareFan((struct Unk8008B310 *)e, v);
@@ -3014,7 +3014,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     drawActiveBursts((u32 *)&stageEffects->f33C0);
     drawGunFlash(&stageEffects->gun);
     drawActiveLineEffects((u16 *)&stageEffects->lineMasks);
-    if (gameDisplayState->f3A5 != 0 || (stageScene->activeCamera->f50 & 0x200)) {
+    if (gameDisplayState->f3A5 != 0 || (stageScene->activeCamera->mode & 0x200)) {
         drawToggledScreenEffects((int *)sp);
     }
     return sp->f4;
@@ -3515,7 +3515,7 @@ typedef struct {
     s32 fC;
     char pad10[6];
     u16 f16;
-    s16 f18;
+    s16 drawParams;
     s16 f1A;
 } Unk8008700C_e;
 
@@ -3858,7 +3858,7 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     gte_swc2o(w, 27, 0x60);
     gte_ldfc123(0x30);
     gte_ldrgbdir(0x6A000000);
-    t = (u16)e->f18;
+    t = (u16)e->drawParams;
     c = t & 0xFF;
     k = t << 16;
     if (c >= 7)
@@ -4011,7 +4011,7 @@ void drawActiveParticles(Unk8008700C *a0)
             e = a0->f28[i];
             do {
                 if (mask & 1) {
-                    if (e->f18 == 0)
+                    if (e->drawParams == 0)
                         drawParticleShard(e, sp, m);
                     else
                         drawParticleDotCluster(e, sp, m);
@@ -4064,11 +4064,11 @@ void emitGroundExplosionFlashes(s32 x, s32 y, s32 z)
     if (e != 0) {
         r = rand();
         *(s32 *)e = 0x28FFFF;
-        e->f16 = 0x86;
-        e->f10 = ((r >> 2) & 0x7F) - 0x40;
-        e->f12 = -0xF0;
-        e->f14 = ((r >> 5) & 0x7F) - 0x40;
-        e->f18 = 0x210;
+        e->motionFlagsOrBurstSize = 0x86;
+        e->velocityXOrBurstPitch = ((r >> 2) & 0x7F) - 0x40;
+        e->velocityYOrBurstYaw = -0xF0;
+        e->velocityZOrBurstKind = ((r >> 5) & 0x7F) - 0x40;
+        e->drawParams = 0x210;
         e->x = x;
         e->y = y;
         e->z = z;
@@ -4087,12 +4087,12 @@ void emitGroundExplosionFlashes(s32 x, s32 y, s32 z)
         e->y = y + ((((r >> 3) & 0xFF) - 0x80) * 2048);
         e->z = z + ((((r >> 6) & 0xFF) - 0x80) * 2048);
         r = rand();
-        e->f12 = k;
+        e->velocityYOrBurstYaw = k;
         k -= 0x50;
-        e->f10 = (r & 0xFF) - 0x80;
-        e->f14 = ((r >> 7) & 0xFF) - 0x80;
-        e->f16 = 0x85;
-        e->f18 = 0x100;
+        e->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
+        e->velocityZOrBurstKind = ((r >> 7) & 0xFF) - 0x80;
+        e->motionFlagsOrBurstSize = 0x85;
+        e->drawParams = 0x100;
         e->baseSize = ((unsigned)i << 6) + (((r >> 4) & 0x7F) + 0x74);
         i++;
     }
@@ -4112,10 +4112,10 @@ void emitGroundExplosionFragments(s32 x, s32 y, s32 z)
         r = rand();
         c = (r & 0xFF) - 0x80;
         e->y = y + (c << 8);
-        e->f10 = c << 2;
+        e->velocityXOrBurstPitch = c << 2;
         c = ((r >> 6) & 0xFF) - 0x80;
         e->x = x + (c << 8);
-        e->f14 = c << 2;
+        e->velocityZOrBurstKind = c << 2;
         d = (r >> 3) & 0xFF;
         c = d - 0x80;
         e->z = z + (c << 8);
@@ -4123,18 +4123,18 @@ void emitGroundExplosionFragments(s32 x, s32 y, s32 z)
         if (i < 8) {
             c -= 0x180;
             e->lifetime = (r & 0xF) + 0x18;
-            e->f18 = 0x1604;
+            e->drawParams = 0x1604;
             e->age = 0;
             e->baseSize = (r & 0xF) * 4 + 0x258;
-            e->f16 = 0x8B;
+            e->motionFlagsOrBurstSize = 0x8B;
         } else {
             e->age = 0;
             e->lifetime = (r & 0xF) + 0x1E;
             e->baseSize = (r & 0xF) + 0x19;
-            e->f18 = 0;
-            e->f16 = 0x195;
+            e->drawParams = 0;
+            e->motionFlagsOrBurstSize = 0x195;
         }
-        e->f12 = c;
+        e->velocityYOrBurstYaw = c;
     }
 }
 
@@ -4178,10 +4178,10 @@ void emitSmallExplosionFragments(s32 x, s32 y, s32 z)
             break;
         r = rand();
         c = (r & 0xFF) - 0x80;
-        e->f10 = c;
+        e->velocityXOrBurstPitch = c;
         e->y = y + (c << 8);
         c = ((r >> 6) & 0xFF) - 0x80;
-        e->f14 = c;
+        e->velocityZOrBurstKind = c;
         e->x = x + (c << 8);
         d = (r >> 3) & 0xFF;
         c = d - 0x80;
@@ -4189,18 +4189,18 @@ void emitSmallExplosionFragments(s32 x, s32 y, s32 z)
         c = d - 0x110;
         if (i < 4) {
             e->lifetime = (r & 0xF) + 0x1A;
-            e->f18 = 0x1804;
+            e->drawParams = 0x1804;
             e->baseSize = (r & 0x7F) + 0x118;
             e->age = 0;
-            e->f16 = 0x8D;
+            e->motionFlagsOrBurstSize = 0x8D;
         } else {
             e->age = 0;
             e->lifetime = (r & 0xF) + 0x1E;
             e->baseSize = (r & 0xF) + 0x19;
-            e->f18 = 0;
-            e->f16 = 0x190;
+            e->drawParams = 0;
+            e->motionFlagsOrBurstSize = 0x190;
         }
-        e->f12 = c;
+        e->velocityYOrBurstYaw = c;
     }
 }
 
@@ -4217,8 +4217,8 @@ void emitStationaryExplosionFlash(int x, int y, int z)
         p->x = x;
         p->y = y;
         p->z = z;
-        p->f16 = 0;
-        p->f18 = 256;
+        p->motionFlagsOrBurstSize = 0;
+        p->drawParams = 256;
         p->baseSize = (r & 127) + 220;
     }
 }
@@ -4264,17 +4264,17 @@ void emitExplosionFlashColumn(s32 a0, s32 a1, s32 a2)
         if (p == 0)
             return;
         r = rand();
-        p->f12 = velocityY;
+        p->velocityYOrBurstYaw = velocityY;
         velocityY -= 0xDC;
         p->y = height;
         height -= 0x100000;
         p->age = -1;
         life = (r & 7) + 0x28;
         p->lifetime = ((unsigned)i << 1) + life;
-        p->f10 = (r & 0xFF) - 0x80;
-        p->f14 = ((r >> 7) & 0xFF) - 0x80;
-        p->f16 = 0x87;
-        p->f18 = 0x210;
+        p->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
+        p->velocityZOrBurstKind = ((r >> 7) & 0xFF) - 0x80;
+        p->motionFlagsOrBurstSize = 0x87;
+        p->drawParams = 0x210;
         p->x = a0;
         p->z = a2;
         p->baseSize = ((unsigned)i << 8) + ((r & 0xFF) + 0x1F4);
@@ -4295,11 +4295,11 @@ void emitExplosionFlashColumn(s32 a0, s32 a1, s32 a2)
         baseY = velocityY - 0x80;
         velocityY -= 0x6E;
         a1 -= 0x50000;
-        p->f10 = (r & 0xFF) - 0x80;
-        p->f12 = baseY + ((r >> 3) & 0xFF);
-        p->f14 = ((r >> 6) & 0xFF) - 0x80;
-        p->f16 = 0x85;
-        p->f18 = 0x100;
+        p->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
+        p->velocityYOrBurstYaw = baseY + ((r >> 3) & 0xFF);
+        p->velocityZOrBurstKind = ((r >> 6) & 0xFF) - 0x80;
+        p->motionFlagsOrBurstSize = 0x85;
+        p->drawParams = 0x100;
         p->baseSize = ((unsigned)i << 7) + (((r >> 4) & 0x7F) + 0x104);
     }
 }
@@ -4319,10 +4319,10 @@ void emitColumnExplosionFragments(s32 x, s32 y, s32 z)
         a = r & 0xFF;
         c = a - 0x80;
         e->y = y + (c << 8);
-        e->f10 = c << 2;
+        e->velocityXOrBurstPitch = c << 2;
         c = ((r >> 6) & 0xFF) - 0x80;
         e->x = x + (c << 8);
-        e->f14 = c << 2;
+        e->velocityZOrBurstKind = c << 2;
         c = ((r >> 3) & 0xFF) - 0x80;
         e->z = z + (c << 8);
         c = (c << 2) - 0x180;
@@ -4330,8 +4330,8 @@ void emitColumnExplosionFragments(s32 x, s32 y, s32 z)
             e->age = 0;
             e->lifetime = (r & 0xF) + 0x1E;
             e->baseSize = (r & 0xF) + 0x19;
-            e->f18 = 0;
-            e->f16 = 0x195;
+            e->drawParams = 0;
+            e->motionFlagsOrBurstSize = 0x195;
         } else {
             t = (i << 6) + 0x190;
             c -= t;
@@ -4339,11 +4339,11 @@ void emitColumnExplosionFragments(s32 x, s32 y, s32 z)
             w = r & 0xF;
             u = i + 0x18;
             e->lifetime = w + u;
-            e->f18 = 0x1804;
+            e->drawParams = 0x1804;
             e->baseSize = a + 0x2BC;
-            e->f16 = 0x8D;
+            e->motionFlagsOrBurstSize = 0x8D;
         }
-        e->f12 = c;
+        e->velocityYOrBurstYaw = c;
     }
 }
 
@@ -4376,15 +4376,15 @@ void emitLargeExplosionFlashes(s32 x, s32 y, s32 z)
         q->y = yy + ((((r >> 3) & 0xFF) - 0x80) << 13);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 13);
         r = rand();
-        q->f10 = (r & 0xFF) - 0x80;
+        q->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
         {
             s32 t = vy - 0x80;
 
-            q->f12 = t + ((r >> 3) & 0xFF);
+            q->velocityYOrBurstYaw = t + ((r >> 3) & 0xFF);
         }
-        q->f14 = ((r >> 6) & 0xFF) - 0x80;
-        q->f16 = 0x86;
-        q->f18 = 0x210;
+        q->velocityZOrBurstKind = ((r >> 6) & 0xFF) - 0x80;
+        q->motionFlagsOrBurstSize = 0x86;
+        q->drawParams = 0x210;
         q->baseSize = (r & 0xFF) + 0x384;
         vy -= 0x64;
         yy -= 0x100000;
@@ -4411,17 +4411,17 @@ void emitLargeExplosionFlashes(s32 x, s32 y, s32 z)
         q->y = y + ((((r >> 3) & 0xFF) - 0x80) << 14);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 14);
         r = rand();
-        q->f12 = vy;
+        q->velocityYOrBurstYaw = vy;
         {
             s32 t = vy - 0x62;
 
             vy = t - (r & 7);
         }
         y -= 0x50000;
-        q->f10 = ((r & 0xFF) - 0x80) << 1;
-        q->f14 = (((r >> 7) & 0xFF) - 0x80) << 1;
-        q->f16 = 0x85;
-        q->f18 = 0x100;
+        q->velocityXOrBurstPitch = ((r & 0xFF) - 0x80) << 1;
+        q->velocityZOrBurstKind = (((r >> 7) & 0xFF) - 0x80) << 1;
+        q->motionFlagsOrBurstSize = 0x85;
+        q->drawParams = 0x100;
         {
             s32 t = ((r >> 2) & 0x7F) + 0x1F0;
 
@@ -4450,11 +4450,11 @@ void emitLargeExplosionFragments(s32 x, s32 y, s32 z)
         q->y = y + ((((r >> 3) & 0xFF) - 0x80) << 12);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 12);
         r = (r >> 8) | (r << 7);
-        q->f10 = ((r & 0xFF) - 0x80) << 2;
-        q->f12 = vy + ((((r >> 3) & 0xFF) - 0x80) << 2);
-        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 2;
-        q->f16 = 0x96;
-        q->f18 = 0x1C04;
+        q->velocityXOrBurstPitch = ((r & 0xFF) - 0x80) << 2;
+        q->velocityYOrBurstYaw = vy + ((((r >> 3) & 0xFF) - 0x80) << 2);
+        q->velocityZOrBurstKind = (((r >> 6) & 0xFF) - 0x80) << 2;
+        q->motionFlagsOrBurstSize = 0x96;
+        q->drawParams = 0x1C04;
         {
             s32 t = ((r >> 1) & 0xFF) + 0x4B0;
 
@@ -4474,11 +4474,11 @@ void emitLargeExplosionFragments(s32 x, s32 y, s32 z)
         q->y = y + ((((r >> 3) & 0xFF) - 0x80) << 12);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 12);
         r = (r >> 8) | (r << 7);
-        q->f10 = ((r & 0xFF) - 0x80) << 1;
-        q->f12 = ((((r >> 3) & 0xFF) - 0x80) << 1) - 0x100;
-        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 1;
-        q->f16 = 0x95;
-        q->f18 = 0;
+        q->velocityXOrBurstPitch = ((r & 0xFF) - 0x80) << 1;
+        q->velocityYOrBurstYaw = ((((r >> 3) & 0xFF) - 0x80) << 1) - 0x100;
+        q->velocityZOrBurstKind = (((r >> 6) & 0xFF) - 0x80) << 1;
+        q->motionFlagsOrBurstSize = 0x95;
+        q->drawParams = 0;
         {
             s32 t = (r & 0x1F) + 0x28;
 
@@ -4493,7 +4493,7 @@ void updateExplosionScreenFlash(int a0, Unk800BCF90_36C4 *a1)
 
     t = ((0x18 - a0) * 0xA00) / 24;
     if (t < 0x100) {
-        a1->f0 = a1->f2;
+        a1->age = a1->lifetime;
     } else {
         stageScene->packetCursor = drawRedScreenFlash(stageScene->activeOrderingTable + 2, stageScene->packetCursor, t);
         stageEffects->effectFlags = 1;
@@ -4510,7 +4510,7 @@ void startScreenFlashExplosion(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x18FFFF;
-        p->f10 = updateExplosionScreenFlash;
+        p->callback = updateExplosionScreenFlash;
     }
 }
 
@@ -4530,11 +4530,11 @@ void emitFlashAndSparkCluster(s32 x, s32 y, s32 z)
         e->y = y + ((((r >> 3) & 0xFF) - 0x80) * 4096);
         e->z = z + ((((r >> 6) & 0xFF) - 0x80) * 4096);
         r = rand();
-        e->f10 = (r & 0x7F) - 0x40;
-        e->f12 = ((r >> 3) & 0x7F) - 0x140;
-        e->f14 = ((r >> 6) & 0x7F) - 0x40;
-        e->f16 = 0x84;
-        e->f18 = 0x210;
+        e->velocityXOrBurstPitch = (r & 0x7F) - 0x40;
+        e->velocityYOrBurstYaw = ((r >> 3) & 0x7F) - 0x140;
+        e->velocityZOrBurstKind = ((r >> 6) & 0x7F) - 0x40;
+        e->motionFlagsOrBurstSize = 0x84;
+        e->drawParams = 0x210;
         e->baseSize = (r & 0xFF) + 0x258;
     }
     i = 0;
@@ -4554,11 +4554,11 @@ void emitFlashAndSparkCluster(s32 x, s32 y, s32 z)
         e->x = px;
         e->y = py;
         e->z = pz;
-        e->f10 = (r & 0x7F) - 0x40;
-        e->f12 = ((r >> 3) & 0x7F) - 0x230;
-        e->f14 = ((r >> 6) & 0x7F) - 0x40;
-        e->f16 = 0x8D;
-        e->f18 = 0x1804;
+        e->velocityXOrBurstPitch = (r & 0x7F) - 0x40;
+        e->velocityYOrBurstYaw = ((r >> 3) & 0x7F) - 0x230;
+        e->velocityZOrBurstKind = ((r >> 6) & 0x7F) - 0x40;
+        e->motionFlagsOrBurstSize = 0x8D;
+        e->drawParams = 0x1804;
         e->baseSize = (r & 0xFF) + 0x2BC;
     } while (i < 3);
 }
@@ -4576,29 +4576,29 @@ void updateStagedGroundExplosion(s32 c, Unk800BCF90_36C4 *r)
         if (e != 0) {
             e->age = 0;
             e->lifetime = (v & 0x1F) + 0x1E;
-            e->x = r->f4 - 0x800000;
-            e->y = r->f8;
-            w = r->fC;
-            e->f10 = (v & 0xFF) - 0x80;
-            e->f12 = ((v >> 3) & 0xFF) - 0x90;
-            e->f14 = ((v >> 6) & 0xFF) - 0x80;
-            e->f16 = 0x88;
-            e->f18 = 0x1704;
+            e->x = r->x - 0x800000;
+            e->y = r->y;
+            w = r->z;
+            e->velocityXOrBurstPitch = (v & 0xFF) - 0x80;
+            e->velocityYOrBurstYaw = ((v >> 3) & 0xFF) - 0x90;
+            e->velocityZOrBurstKind = ((v >> 6) & 0xFF) - 0x80;
+            e->motionFlagsOrBurstSize = 0x88;
+            e->drawParams = 0x1704;
             e->baseSize = (v & 0xFF) + 0xC8;
             e->z = w;
         }
     }
     if (c == 0x5A) {
-        z = r->fC;
-        x = r->f4 - 0x200000;
-        y = r->f8 + 0x5E6000;
+        z = r->z;
+        x = r->x - 0x200000;
+        y = r->y + 0x5E6000;
         for (i = 0; i < 5; i++) {
             emitFlashAndSparkCluster(x, y, z);
             x -= 0x140000;
             y -= 0x78000;
         }
         if (stageScene->flags & 2)
-            retriggerGameSampleAtPosition(0x18, &r->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &r->x, 1);
     }
 }
 
@@ -4622,11 +4622,11 @@ void startStagedGroundExplosion(s32 x, s32 y, s32 z)
         else
             e->x = x - 0x800000;
         i++;
-        e->f10 = (r & 0xFF) - 0x80;
-        e->f12 = ((r >> 3) & 0xFF) - 0xB0;
-        e->f14 = ((r >> 6) & 0xFF) - 0x80;
-        e->f16 = 0x88;
-        e->f18 = 0x1804;
+        e->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
+        e->velocityYOrBurstYaw = ((r >> 3) & 0xFF) - 0xB0;
+        e->velocityZOrBurstKind = ((r >> 6) & 0xFF) - 0x80;
+        e->motionFlagsOrBurstSize = 0x88;
+        e->drawParams = 0x1804;
         e->y = y;
         e->z = z;
         e->baseSize = (r & 0xFF) + 0x12C;
@@ -4634,10 +4634,10 @@ void startStagedGroundExplosion(s32 x, s32 y, s32 z)
     g = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (g != 0) {
         *(s32 *)g = 0x5BFFFF;
-        g->f4 = x;
-        g->f8 = y;
-        g->fC = z;
-        g->f10 = updateStagedGroundExplosion;
+        g->x = x;
+        g->y = y;
+        g->z = z;
+        g->callback = updateStagedGroundExplosion;
     }
 }
 
@@ -4647,14 +4647,14 @@ void updateTwoRowExplosion(int age, Unk800BCF90_36C4 *p)
     Unk800BCF90_1098 *q;
 
     if (age == 0x50 && (stageScene->flags & 2)) {
-        retriggerGameSampleAtPosition(0x18, &p->f4, 1);
+        retriggerGameSampleAtPosition(0x18, &p->x, 1);
     }
     if ((unsigned)(age - 0x50) < 0x10) {
         k = age - 0x50;
         offset = k * 225 << 11;
-        z = p->fC;
-        x = p->f4 - offset;
-        y = p->f8 + 0x3E8000;
+        z = p->z;
+        x = p->x - offset;
+        y = p->y + 0x3E8000;
         for (i = 0; i < 4; i++) {
             q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->f600.f0, 3, 7);
             if (q == 0)
@@ -4664,9 +4664,9 @@ void updateTwoRowExplosion(int age, Unk800BCF90_36C4 *p)
             q->lifetime = (r & 0xF) + 0x14;
             q->x = x + (((r & 0xFF) - 0x80) * 2048);
             q->z = z + ((((r >> 6) & 0xFF) - 0x80) * 2048);
-            q->f18 = 0x130;
+            q->drawParams = 0x130;
             q->y = y;
-            q->f16 = 0;
+            q->motionFlagsOrBurstSize = 0;
             q->baseSize = (r & 0xFF) + 0x140;
             if (i == 1)
                 x += offset << i;
@@ -4678,9 +4678,9 @@ void updateTwoRowExplosion(int age, Unk800BCF90_36C4 *p)
     }
     if (age < 0x50) {
         int seed = rand();
-        py = p->f8 + age * 3 * 0x4000;
-        px = p->f4;
-        pz = p->fC;
+        py = p->y + age * 3 * 0x4000;
+        px = p->x;
+        pz = p->z;
         if (seed & 1)
             pz -= 0x5DC000;
         px += ((seed & 0xFFF) - 0x800) * 2048;
@@ -4709,10 +4709,10 @@ void startTwoRowExplosion(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x61FFFF;
-        p->f4 = a0;
-        p->f8 = a1;
-        p->fC = a2;
-        p->f10 = updateTwoRowExplosion;
+        p->x = a0;
+        p->y = a1;
+        p->z = a2;
+        p->callback = updateTwoRowExplosion;
     }
 }
 
@@ -4721,16 +4721,16 @@ void emitFinalFlashAndSparkRow(int age, Unk800BCF90_36C4 *slot)
     int i;
     int x, y, z;
 
-    if (age == slot->f2 - 1) {
-        x = slot->f4 - 0x1F4000;
-        y = slot->f8;
-        z = slot->fC;
+    if (age == slot->lifetime - 1) {
+        x = slot->x - 0x1F4000;
+        y = slot->y;
+        z = slot->z;
         for (i = 0; i < 4; i++) {
             emitFlashAndSparkCluster(x, y, z);
             x += 0xFA000;
         }
         if (stageScene->flags & 2)
-            retriggerGameSampleAtPosition(0x18, &slot->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &slot->x, 1);
     }
 }
 
@@ -4750,17 +4750,17 @@ void emitShortFlashColumn(s32 a0, s32 a1, s32 a2)
         if (p == 0)
             return;
         r = rand();
-        p->f12 = velocityY;
+        p->velocityYOrBurstYaw = velocityY;
         velocityY -= 0xDC;
         p->y = height;
         height -= 0x100000;
         p->age = -1;
         life = (r & 7) + 0x28;
         p->lifetime = ((unsigned)i << 1) + life;
-        p->f10 = (r & 0xFF) - 0x80;
-        p->f14 = ((r >> 7) & 0xFF) - 0x80;
-        p->f16 = 0x87;
-        p->f18 = 0x210;
+        p->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
+        p->velocityZOrBurstKind = ((r >> 7) & 0xFF) - 0x80;
+        p->motionFlagsOrBurstSize = 0x87;
+        p->drawParams = 0x210;
         p->x = a0;
         p->z = a2;
         p->baseSize = ((unsigned)i << 8) + ((r & 0xFF) + 0x1F4);
@@ -4771,7 +4771,7 @@ void emitShortFlashColumn(s32 a0, s32 a1, s32 a2)
         if (p == 0)
             return;
         r = rand();
-        p->f12 = velocityY;
+        p->velocityYOrBurstYaw = velocityY;
         p->age = -1;
         duration = (r & 3) + 0x18;
         p->lifetime = i + duration;
@@ -4782,10 +4782,10 @@ void emitShortFlashColumn(s32 a0, s32 a1, s32 a2)
         nextY = velocityY - 0x6E;
         velocityY = nextY - (r & 7);
         a1 -= 0x5A000;
-        p->f10 = (r & 0xFF) - 0x80;
-        p->f14 = ((r >> 7) & 0xFF) - 0x80;
-        p->f16 = 0x85;
-        p->f18 = 0x100;
+        p->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
+        p->velocityZOrBurstKind = ((r >> 7) & 0xFF) - 0x80;
+        p->motionFlagsOrBurstSize = 0x85;
+        p->drawParams = 0x100;
         p->baseSize = ((unsigned)i << 7) + (((r >> 4) & 0x7F) + 0xF0);
     }
 }
@@ -4805,10 +4805,10 @@ void emitShortColumnFragments(s32 x, s32 y, s32 z)
         a = r & 0xFF;
         c = a - 0x80;
         e->y = y + (c << 8);
-        e->f10 = c << 2;
+        e->velocityXOrBurstPitch = c << 2;
         c = ((r >> 6) & 0xFF) - 0x80;
         e->x = x + (c << 8);
-        e->f14 = c << 2;
+        e->velocityZOrBurstKind = c << 2;
         c = ((r >> 3) & 0xFF) - 0x80;
         e->z = z + (c << 8);
         c = (c << 2) - 0x180;
@@ -4816,8 +4816,8 @@ void emitShortColumnFragments(s32 x, s32 y, s32 z)
             e->age = 0;
             e->lifetime = (r & 0xF) + 0x24;
             e->baseSize = (r & 0xF) + 0x19;
-            e->f18 = 0;
-            e->f16 = 0x195;
+            e->drawParams = 0;
+            e->motionFlagsOrBurstSize = 0x195;
         } else {
             t = i << 5;
             c -= t;
@@ -4825,11 +4825,11 @@ void emitShortColumnFragments(s32 x, s32 y, s32 z)
             w = r & 0xF;
             u = i + 0x2C;
             e->lifetime = w + u;
-            e->f18 = 0x1804;
+            e->drawParams = 0x1804;
             e->baseSize = a + 0x258;
-            e->f16 = 0x8D;
+            e->motionFlagsOrBurstSize = 0x8D;
         }
-        e->f12 = c;
+        e->velocityYOrBurstYaw = c;
     }
 }
 
@@ -4844,20 +4844,20 @@ void startShortColumnExplosion(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x79FFFF;
-        p->f4 = a0 + 0x384000;
-        p->f8 = a1 + 0x3E8000;
-        p->fC = a2;
-        p->f10 = emitFinalFlashAndSparkRow;
+        p->x = a0 + 0x384000;
+        p->y = a1 + 0x3E8000;
+        p->z = a2;
+        p->callback = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->flags & 2) {
         Unk800BCF90_36C4 *r = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (r != 0) {
             *(s32 *)r = 0x3840001;
-            r->f4 = a0;
-            r->f8 = a1;
-            r->fC = a2;
-            r->f10 = emitPeriodicSmallSpark;
+            r->x = a0;
+            r->y = a1;
+            r->z = a2;
+            r->callback = emitPeriodicSmallSpark;
         }
     }
 }
@@ -4873,21 +4873,21 @@ void startGroundExplosionWithRowAtAge140(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x8DFFFF;
-        p->f4 = a0 + 0xFFDA8000;
-        p->f8 = a1 + 0x3E8000;
-        p->fC = a2 + 0x190000;
-        p->f10 = emitFinalFlashAndSparkRow;
+        p->x = a0 + 0xFFDA8000;
+        p->y = a1 + 0x3E8000;
+        p->z = a2 + 0x190000;
+        p->callback = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->flags & 2) {
         p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
-            p->f2 = 0xE10;
-            p->f0 = 0;
-            p->f4 = a0;
-            p->f8 = a1;
-            p->fC = a2;
-            p->f10 = emitPeriodicSmallSpark;
+            p->lifetime = 0xE10;
+            p->age = 0;
+            p->x = a0;
+            p->y = a1;
+            p->z = a2;
+            p->callback = emitPeriodicSmallSpark;
         }
     }
 }
@@ -4903,21 +4903,21 @@ void startGroundExplosionWithRowAtAge150(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x97FFFF;
-        p->f4 = a0;
-        p->f8 = a1 + 0x1EA000;
-        p->fC = a2 + 0xFFDA8000;
-        p->f10 = emitFinalFlashAndSparkRow;
+        p->x = a0;
+        p->y = a1 + 0x1EA000;
+        p->z = a2 + 0xFFDA8000;
+        p->callback = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->flags & 2) {
         p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
-            p->f2 = 0xE10;
-            p->f0 = 0;
-            p->f4 = a0;
-            p->f8 = a1;
-            p->fC = a2;
-            p->f10 = emitPeriodicSmallSpark;
+            p->lifetime = 0xE10;
+            p->age = 0;
+            p->x = a0;
+            p->y = a1;
+            p->z = a2;
+            p->callback = emitPeriodicSmallSpark;
         }
     }
 }
@@ -4939,7 +4939,7 @@ void updateExplosionAlongZ(int a0, Unk800BCF90_36C4 *a1)
             t = r & 0xFF;
             if (a0 < 0x14 || (r & 1)) {
                 p = (t - 0x80) << 11;
-                emitSmallExplosionFragments(a1->f4 + p, a1->f8, a1->fC + ((r & 1) << 22));
+                emitSmallExplosionFragments(a1->x + p, a1->y, a1->z + ((r & 1) << 22));
             } else {
                 v0 = 0x52;
                 goto L; /* FAKE(goto): the three 0x52 tails share one store */
@@ -4953,15 +4953,15 @@ void updateExplosionAlongZ(int a0, Unk800BCF90_36C4 *a1)
 L:
     if (a0 == v0) {
         if (stageScene->flags & 2) {
-            retriggerGameSampleAtPosition(0x18, &a1->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &a1->x, 1);
         }
     }
     x = a0 - 0x52;
     if ((unsigned)x < 0xB && (a0 & 1)) {
         q = (x << 22) / 10;
-        y = a1->f8 + 0x2D0000;
-        z = a1->f4;
-        emitFlashAndSparkCluster(z, y, a1->fC + q);
+        y = a1->y + 0x2D0000;
+        z = a1->x;
+        emitFlashAndSparkCluster(z, y, a1->z + q);
     }
 }
 
@@ -4972,10 +4972,10 @@ void startExplosionAlongZ(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5DFFFF;
-        p->f4 = a0;
-        p->f8 = a1;
-        p->fC = a2;
-        p->f10 = updateExplosionAlongZ;
+        p->x = a0;
+        p->y = a1;
+        p->z = a2;
+        p->callback = updateExplosionAlongZ;
     }
 }
 
@@ -4987,21 +4987,21 @@ void updateExplosionAlongX(int a0, Unk800BCF90_36C4 *a1)
     if (a0 < 0x28 && (a0 & 3) == 0) {
         r = rand();
         if (a0 < 0x14 || (r & 1)) {
-            emitSmallExplosionFragments(a1->f4 + ((r & 1) << 22),
-                          a1->f8,
-                          a1->fC + (((r & 0xFF) - 0x80) << 11));
+            emitSmallExplosionFragments(a1->x + ((r & 1) << 22),
+                          a1->y,
+                          a1->z + (((r & 0xFF) - 0x80) << 11));
         }
     }
     if (a0 == 0x52) {
         if (stageScene->flags & 2) {
-            retriggerGameSampleAtPosition(0x18, &a1->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &a1->x, 1);
         }
     }
     x = a0 - 0x52;
     if ((unsigned)x < 0xB && (a0 & 1)) {
-        emitFlashAndSparkCluster(a1->f4 + (x << 22) / 10,
-                      a1->f8 + 0x2D0000,
-                      a1->fC);
+        emitFlashAndSparkCluster(a1->x + (x << 22) / 10,
+                      a1->y + 0x2D0000,
+                      a1->z);
     }
 }
 
@@ -5012,10 +5012,10 @@ void startExplosionAlongX(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5DFFFF;
-        p->f4 = a0;
-        p->f8 = a1;
-        p->fC = a2;
-        p->f10 = updateExplosionAlongX;
+        p->x = a0;
+        p->y = a1;
+        p->z = a2;
+        p->callback = updateExplosionAlongX;
     }
 }
 
@@ -5039,11 +5039,11 @@ void emitMovingFlashExplosion(s32 x, s32 y, s32 z)
         q->y = y + ((((r >> 3) & 0xFF) - 0x80) << 11);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 11);
         r = (r << 8) | (r >> 7);
-        q->f10 = ((r & 0xFF) - 0x80) << 1;
-        q->f12 = (((r >> 3) & 0xFF) - 0x80) << 1;
-        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 1;
-        q->f16 = 0x85;
-        q->f18 = 0x100;
+        q->velocityXOrBurstPitch = ((r & 0xFF) - 0x80) << 1;
+        q->velocityYOrBurstYaw = (((r >> 3) & 0xFF) - 0x80) << 1;
+        q->velocityZOrBurstKind = (((r >> 6) & 0xFF) - 0x80) << 1;
+        q->motionFlagsOrBurstSize = 0x85;
+        q->drawParams = 0x100;
         q->baseSize = (r & 0xFF) + 0x12C;
     }
     q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->f33C0, 1, 6);
@@ -5055,8 +5055,8 @@ void emitMovingFlashExplosion(s32 x, s32 y, s32 z)
         q->x = x;
         q->y = y;
         q->z = z;
-        q->f14 = 0;
-        q->f16 = (n & 0xFF) + 0x640;
+        q->velocityZOrBurstKind = 0;
+        q->motionFlagsOrBurstSize = (n & 0xFF) + 0x640;
     }
     for (i = 0; i < 24; i++) {
         s32 r;
@@ -5072,16 +5072,16 @@ void emitMovingFlashExplosion(s32 x, s32 y, s32 z)
         q->y = y + ((((r >> 3) & 0xFF) - 0x80) << 11);
         q->z = z + ((((r >> 6) & 0xFF) - 0x80) << 11);
         r = (r >> 8) | (r << 7);
-        q->f10 = (r & 0xFF) - 0x80;
-        q->f12 = ((r >> 3) & 0xFF) - 0x80;
-        q->f14 = ((r >> 6) & 0xFF) - 0x80;
+        q->velocityXOrBurstPitch = (r & 0xFF) - 0x80;
+        q->velocityYOrBurstYaw = ((r >> 3) & 0xFF) - 0x80;
+        q->velocityZOrBurstKind = ((r >> 6) & 0xFF) - 0x80;
         if (i & 1) {
-            q->f16 = 0x87;
-            q->f18 = 0x1804;
+            q->motionFlagsOrBurstSize = 0x87;
+            q->drawParams = 0x1804;
             q->baseSize = i * 32 + 0x244;
         } else {
-            q->f16 = 0x180;
-            q->f18 = 0;
+            q->motionFlagsOrBurstSize = 0x180;
+            q->drawParams = 0;
             q->baseSize = i + 0x1E;
         }
     }
@@ -5096,19 +5096,19 @@ void startGroundExplosionWithRowAtAge90(int a0, int a1, int a2)
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5BFFFF;
-        p->f4 = a0 + 0xC8000;
-        p->f8 = a1 + 0xB4000;
-        p->fC = a2 - 0x190000;
-        p->f10 = emitFinalFlashAndSparkRow;
+        p->x = a0 + 0xC8000;
+        p->y = a1 + 0xB4000;
+        p->z = a2 - 0x190000;
+        p->callback = emitFinalFlashAndSparkRow;
     }
     if (stageScene->flags & 2) {
         q = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (q != 0) {
             *(s32 *)q = 0x12C0001;
-            q->f4 = a0;
-            q->f8 = a1;
-            q->fC = a2;
-            q->f10 = emitPeriodicSmallSpark;
+            q->x = a0;
+            q->y = a1;
+            q->z = a2;
+            q->callback = emitPeriodicSmallSpark;
         }
     }
 }
@@ -5123,20 +5123,20 @@ void startGroundExplosionWithRowAtAge88(int a, int b, int c)
     r = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
     if (r != 0) {
         *(s32 *)r = 0x59FFFF;
-        r->f4 = a + 0xFA000;
-        r->f8 = b + 0x226000;
-        r->fC = c + (s32)0xFFE70000;
-        r->f10 = emitFinalFlashAndSparkRow;
+        r->x = a + 0xFA000;
+        r->y = b + 0x226000;
+        r->z = c + (s32)0xFFE70000;
+        r->callback = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->flags & 2) {
         r2 = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (r2 != 0) {
             *(s32 *)r2 = 0x3840001;
-            r2->f4 = a;
-            r2->f8 = b;
-            r2->fC = c;
-            r2->f10 = emitPeriodicSmallSpark;
+            r2->x = a;
+            r2->y = b;
+            r2->z = c;
+            r2->callback = emitPeriodicSmallSpark;
         }
     }
 }
@@ -5240,12 +5240,12 @@ void emitPeriodicSmallSpark(int a0, Unk800BCF90_36C4 *a1)
         return;
     x = (x >> 3) & 1;
     if (stageScene->flags & 2) {
-        p = &a1->f4;
+        p = &a1->x;
         if (worldDistance((void *)p, (u8 *)*sceneObjectSlots + 8) > 0x7FFF)
             return;
         emitPositionEffect((VECTOR *)p, x, 3);
     } else {
-        dispatchPositionEffect(&a1->f4, x, 3);
+        dispatchPositionEffect(&a1->x, x, 3);
     }
 }
 
@@ -5259,12 +5259,12 @@ void emitPeriodicSpark(int a0, Unk800BCF90_36C4 *a1)
         return;
     x = (x >> 3) & 1;
     if (stageScene->flags & 2) {
-        p = &a1->f4;
+        p = &a1->x;
         if (worldDistance((void *)p, (u8 *)*sceneObjectSlots + 8) > 0x7FFF)
             return;
         emitPositionEffect((VECTOR *)p, x, 2);
     } else {
-        dispatchPositionEffect(&a1->f4, x, 2);
+        dispatchPositionEffect(&a1->x, x, 2);
     }
 }
 
@@ -8658,7 +8658,7 @@ void stepGunEffect(GunEffect *p)
         return;
 
     x = (x - 1) << 6;
-    y = (stageScene->activeCamera->f50 == 1);
+    y = (stageScene->activeCamera->mode == 1);
 
     if ((gameDisplayState->input.held & 0x800) == 0) {
         x += 0x100;

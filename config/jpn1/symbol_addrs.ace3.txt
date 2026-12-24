@@ -2536,3 +2536,5 @@ hitSurface = 0x800BD0C4;
 overlayReadPending = 0x800BD0C8; // segment:ace3
 gameSampleDescriptors = 0x800C5A10;
 stageFade = 0x800C68A0;
+ulzStepContext = 0x800BCB44;
+currentVideoMode = 0x800B61B4;

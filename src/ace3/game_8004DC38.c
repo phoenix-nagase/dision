@@ -1701,7 +1701,7 @@ void updateNearestSecondaryVoice(void)
                 return;
             }
         }
-        updateSoundDirection(&sourceAudio, &stageScene->activeCamera->f4, &sceneObjectSlots[nearestSecondarySlot]->position);
+        updateSoundDirection(&sourceAudio, &stageScene->activeCamera->positionX, &sceneObjectSlots[nearestSecondarySlot]->position);
         restoreGameVoice(secondarySourceVoice);
         attenuateGameVoiceByDistance(secondarySourceVoice, &sourceAudio, 2);
         panGameVoiceByDirection(secondarySourceVoice, &sourceAudio);

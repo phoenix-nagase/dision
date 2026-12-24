@@ -2537,7 +2537,7 @@ void drawAvionicsHud(Unk80063E4C *arg0)
     s32 idx;
 
     beginAvionicsHudPackets();
-    if (arg0->f34->f50 & 0x401) {
+    if (arg0->f34->mode & 0x401) {
         drawOrientationMarkerForLookOffset(arg0, 0);
         drawHorizonLines(0);
         h = func_800A70E8();
@@ -2687,9 +2687,9 @@ void drawPlayerOrientationMarker(Unk80063E4C *ctx, s32 unused)
     MATRIX m2;
     SVECTOR r;
 
-    r.vx = stageScene->activeCamera->f14;
-    r.vy = stageScene->activeCamera->f16;
-    r.vz = stageScene->activeCamera->f18;
+    r.vx = stageScene->activeCamera->angleX;
+    r.vy = stageScene->activeCamera->angleY;
+    r.vz = stageScene->activeCamera->angleZ;
     buildTransposedYxzRotationQ12(&r, &m2);
     r.vx = sceneObjectSlots[0]->rotation.vx;
     r.vy = sceneObjectSlots[0]->rotation.vy;
@@ -3076,7 +3076,7 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
     DVECTOR *prev = (DVECTOR *)0x1F800024;
     LINE_F2 *line;
 
-    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->activeCamera->f14, &m);
+    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->activeCamera->angleX, &m);
     SetRotMatrix(&m);
     m.t[0] = m.t[1] = m.t[2] = 0;
     SetTransMatrix(&m);
@@ -3245,7 +3245,7 @@ s32 drawTargetDirectionPointer(Unk80063E4C *arg0, s32 arg1)
         if (SquareRoot0(dx * dx + dy * dy) < 64)
             return 0;
     }
-    getLocalPositionDelta(&stageScene->activeCamera->f4, &sceneObjectSlots[sharedHudState.targetSlot]->position, &scratch.view.local);
+    getLocalPositionDelta(&stageScene->activeCamera->positionX, &sceneObjectSlots[sharedHudState.targetSlot]->position, &scratch.view.local);
     angle = angleAtan2(scratch.view.local.vx, scratch.view.local.vy);
     elevation = angleAtan2(SquareRoot0(scratch.view.local.vx * scratch.view.local.vx +
                                         scratch.view.local.vy * scratch.view.local.vy),
@@ -3406,9 +3406,9 @@ int drawPredictedAimPoint(void)
     }
     m.t[0] = m.t[1] = m.t[2] = 0;
     shown = points + savedPointIndices[1];
-    sv.vx = (shown->vx - stageScene->activeCamera->f4) >> 12;
-    sv.vy = (shown->vy - stageScene->activeCamera->f8) >> 12;
-    sv.vz = (shown->vz - stageScene->activeCamera->fC) >> 12;
+    sv.vx = (shown->vx - stageScene->activeCamera->positionX) >> 12;
+    sv.vy = (shown->vy - stageScene->activeCamera->positionY) >> 12;
+    sv.vz = (shown->vz - stageScene->activeCamera->positionZ) >> 12;
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     RotTransPers(&sv, sxy, &p, &flag);
@@ -3460,11 +3460,11 @@ void drawBallisticImpactMarker(Unk80063E4C *ctx)
         offset.vx = (player->velocity.vx + (player->velocity.vx >> 1)) * frames;
         offset.vz = (player->velocity.vz + (player->velocity.vz >> 1)) * frames;
     }
-    camera = (VECTOR *)&stageScene->activeCamera->f4;
+    camera = (VECTOR *)&stageScene->activeCamera->positionX;
     point.vx = (player->position.vx + offset.vx - camera->vx) >> 12;
     point.vy = (height - camera->vy) >> 12;
     point.vz = (player->position.vz + offset.vz - camera->vz) >> 12;
-    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->activeCamera->f14, &matrix);
+    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->activeCamera->angleX, &matrix);
     matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
@@ -3830,7 +3830,7 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
         if ((p->flags & 0x14000) != 0x14000) continue;
         if (skip == i) continue;
         if (p->f5 & 1) {
-            if (selected == i && (stageScene->activeCamera->f50 & 6)) {
+            if (selected == i && (stageScene->activeCamera->mode & 6)) {
                 out->f4 = 2;
             } else {
                 out->f4 = 4;
@@ -3966,14 +3966,14 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
     int idx;
 
     cam = stageScene->activeCamera;
-    h = cam->f24;
+    h = cam->projectionScale;
     lim = h << 2;
     lim += h << 3;
-    eye = (VECTOR *)&cam->f4;
+    eye = (VECTOR *)&cam->positionX;
     rot = &stageScene->f4C;
     rot2 = (MATRIX *)((char *)stageScene + 0x6C);
-    halfw = (s16)*(u16 *)&cam->f20 >> 1;
-    halfh = (s16)*(u16 *)&cam->f22 >> 1;
+    halfw = (s16)*(u16 *)&cam->screenWidth >> 1;
+    halfh = (s16)*(u16 *)&cam->screenHeight >> 1;
     for (; arg1->f0 != 0xFF; arg1++) {
         VECTOR *pos = arg1->f8;
         int dx = pos->vx - eye->vx;

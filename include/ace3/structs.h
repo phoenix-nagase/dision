@@ -653,11 +653,11 @@ typedef struct {
     s32 x;
     s32 y;
     s32 z;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    s16 f18;
+    s16 velocityXOrBurstPitch;
+    s16 velocityYOrBurstYaw;
+    s16 velocityZOrBurstKind;
+    s16 motionFlagsOrBurstSize;
+    s16 drawParams;
     s16 baseSize;
 } Unk800BCF90_1098;
 
@@ -674,12 +674,12 @@ typedef struct {
 
 /* A slot of the pool at 0x36C4 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct EffectCallbackSlot {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    void (*f10)(int, struct EffectCallbackSlot *);
+    s16 age;
+    s16 lifetime;
+    s32 x;
+    s32 y;
+    s32 z;
+    void (*callback)(int, struct EffectCallbackSlot *);
 } Unk800BCF90_36C4;
 
 /* The cast uses packed XYZ triplets. The final triplet ends at the allocation boundary. */
