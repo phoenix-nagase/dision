@@ -1306,11 +1306,28 @@ The heading arrow rotates three points by the difference between object and view
 
 Overlay 2 uses a 16-byte gray tile in drawMenuTile. Its ordering-table slot is the signed layer plus nine words from the base. The final argument controls semitransparency.
 
-### Unresolved calibration line transparency
+### Axis calibration and line transparency
 
-In overlay 2, mode 1 of the calibration handler calls `800D91FC` at `800DA46C`. It emits twenty gray `LINE_F2` packets, four shaded quads and two triangular pointers, advancing the packet cursor by 520 bytes. Each call to `emitMenuLinePair` at 800F6E68 draws the same RGB (128, 128, 128) twice, adding one to both Y coordinates for the second line.
+Overlay 2 calls `updateAxisCalibration` (800D91FC) from 800DA46C in mode 1.
+The signed halfword at input +0x64 is the second axis. With input bit
+0x40 set, step 0 accepts a sample above 144 and step 1 accepts one below
+112. Step 2 accepts any sample. It saves the low endpoint, the low byte
+of the current sample and the high endpoint at +0x310 through +0x312.
+The display scales the distance from 128 by 70/128, truncating toward
+zero. It draws opposite deflections on the right.
 
-The caller writes RGB at frame offsets `0x18` through `0x1A` and leaves `0x1B` unwritten. For each line, `emitMenuLinePacket` reads that field at 800F6DC0 to select command `0x40` for zero or `0x42` otherwise. The zero at mode offset `0x11D` controls only the polygons. Check the line commands in a target capture before choosing a host transparency value.
+The handler emits twenty gray `LINE_F2` packets, four shaded quads and
+two triangular pointers. The packet cursor advances by 520 bytes.
+Each `emitMenuLinePair` (800F6E68) draws the same RGB (128, 128, 128)
+twice, adding one to both Y coordinates for the second line.
+
+In the original 80-byte frame, the caller writes RGB at +0x18 through
++0x1A and leaves +0x1B unwritten. `emitMenuLinePacket` reads this byte
+at 800F6DC0. Zero selects command 0x40 and any nonzero value selects
+0x42. The zero at menu +0x11D controls only the polygons. Controlled
+calls with both initial stack states confirm the change on all twenty
+lines. The byte has no guaranteed value in a normal menu session or
+in a host build of this source.
 
 ### Unresolved overlay renderer call
 
