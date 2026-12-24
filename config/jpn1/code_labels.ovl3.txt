@@ -8,3 +8,7 @@ ClearOTagR = 0x800A8680;
 DrawOTag = 0x800A8788;
 allocResidentBytes = 0x80027410;
 peekResidentArena = 0x80027478;
+releaseStreamChunk = 0x8002BBE0;
+requestStreamReset = 0x8002C6A8;
+enqueueStreamPlayback = 0x8002C928;
+acquireStreamChunk = 0x8002B9EC;

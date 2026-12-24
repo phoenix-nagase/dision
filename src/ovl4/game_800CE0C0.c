@@ -236,7 +236,7 @@ typedef struct {
 
 extern Track consoleTrack;
 extern void writeConsoleString(u8 *s);
-extern void func_8002C6A8(void *, void (*)(s32));
+extern void requestStreamReset(void *, void (*)(s32));
 
 int stepConsoleScript(ConsoleCommand *script, u8 **strings)
 {
@@ -263,8 +263,8 @@ int stepConsoleScript(ConsoleCommand *script, u8 **strings)
             }
             break;
         case 5:
-            func_8002C6A8(0, 0);
-            func_8002C8D8(&consoleTrack, 0, 0);
+            requestStreamReset(0, 0);
+            enqueueStreamTrackList(&consoleTrack, 0, 0);
             break;
         }
         if (script->opcode != 4) {
@@ -503,7 +503,7 @@ int updateConsoleScene(void)
         D_800D1544->f0 = 10;
         break;
     case 10:
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         fade = D_800BCE48;
         fade->f10 = 0;
         fade->f4 = 0;

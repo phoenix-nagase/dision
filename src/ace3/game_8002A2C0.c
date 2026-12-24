@@ -76,12 +76,12 @@ const char cdRingCursor[16] = "      %08x\n";
 #include "psyq/libcd.h"
 #include "psyq/stdio.h"
 
-extern void func_8002B428(void);
+extern void beginCdStop(void);
 extern s32 stepCdStop(void *);
-extern s32 func_8002B194(u_char *r);
-extern s32 func_8002AE0C(void);
+extern s32 stepCdRecovery(u_char *r);
+extern s32 loadCdArchiveIndices(void);
 
-void func_8002A2C0(void)
+void stepCdDrive(void)
 {
     s32 r, s, q;
 
@@ -89,7 +89,7 @@ void func_8002A2C0(void)
     case 0:
         if (*(u_char *)D_800BCBA8->result & 0x10) {
             D_800BCBA8->fC = 4;
-            func_8002B428();
+            beginCdStop();
         } else {
             r = 0;
             s = CdSync(1, (u_char *)D_800BCBA8->result);
@@ -116,7 +116,7 @@ void func_8002A2C0(void)
         }
         break;
     case 3:
-        q = func_8002B194((u_char *)D_800BCBA8->result);
+        q = stepCdRecovery((u_char *)D_800BCBA8->result);
         if (q < 0) {
             D_800BCBA8->f0 = 2;
             D_800BCBA8->f4 = 0;
@@ -127,9 +127,9 @@ void func_8002A2C0(void)
         break;
     case 4:
         if (*(u_char *)D_800BCBA8->result & 0x10) {
-            func_8002B428();
+            beginCdStop();
         } else {
-            q = func_8002AE0C();
+            q = loadCdArchiveIndices();
             if (q == 1) {
                 D_800BCBA8->f0 = 0;
                 D_800BCBA8->f4 = 0;
@@ -145,7 +145,7 @@ void func_8002A2C0(void)
 /* The stream request's poll routine: called with the drive status, it tracks
  * the read position against the tick counter, pauses the drive when the data
  * is in or the request was cancelled, and returns 1 once it has done so. */
-s32 func_8002A498(s32 status)
+s32 pollCdStream(s32 status)
 {
 #define REQ D_800BCBAC
 #define CDS D_800BCBA8
@@ -221,14 +221,14 @@ s32 func_8002A498(s32 status)
 #undef CDS
 }
 
-s32 func_8002A498(s32);
+s32 pollCdStream(s32);
 void initStreamRing(s32 *base, s32 size, s32 mode);
-void func_8002B6D0(void);
+void clearStreamRingStates(void);
 
 #define REQ D_800BCBAC
 #define CDS D_800BCBA8
 
-s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
+s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
 {
     s32 sync;
     s32 kind;
@@ -265,7 +265,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
         break;
     case 1:
         REQ->fC = advanceCdStream;
-        REQ->f4 = func_8002A498;
+        REQ->f4 = pollCdStream;
         REQ->f18 = arg1;
         REQ->f0 |= 0x2000;
         REQ->f1C = 1;
@@ -281,7 +281,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
             CDS->f24 = 1;
         }
         initStreamRing((s32 *)arg1, arg2, wait);
-        func_8002B6D0();
+        clearStreamRingStates();
         REQ->f3C = tick + 2;
         REQ->f3C += REQ->f14 * 6 / 15;
         break;
@@ -291,7 +291,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
             REQ->f0 |= 0x4000;
         }
         REQ->fC = advanceCdStream;
-        REQ->f4 = func_8002A498;
+        REQ->f4 = pollCdStream;
         REQ->f0 |= 0x400;
         REQ->f1C = 1;
         REQ->f1D = (entry[0] >> 19) & 0x1F;
@@ -311,7 +311,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
             CDS->f24 = 1;
         }
         REQ->fC = advanceCdStream;
-        REQ->f4 = func_8002A498;
+        REQ->f4 = pollCdStream;
         REQ->f0 |= 0x2000;
         REQ->f18 = arg1;
         REQ->f1C = 1;
@@ -324,7 +324,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
         }
         REQ->f2C = REQ->f10 + REQ->f14 - 1;
         initStreamRing((s32 *)arg1, arg2, wait);
-        func_8002B6D0();
+        clearStreamRingStates();
         REQ->f3C = tick + 2;
         REQ->f3C += REQ->f14 * 6 / 15;
         break;
@@ -337,7 +337,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
 #undef REQ
 #undef CDS
 
-int func_8002ABE0(int requested)
+int requestCdStreamPause(int requested)
 {
     Unk800BCBAC *p;
     int v;
@@ -384,7 +384,7 @@ int resetCdCommand(int mode)
     return CdControl(cmd, 0, (u_char *)D_800BCBA8->result) != 0;
 }
 
-s32 func_8002ACD4(const char **names, s32 count, CdlLOC *locations, u_long *sizes)
+s32 locateCdFiles(const char **names, s32 count, CdlLOC *locations, u_long *sizes)
 {
     CdlFILE file;
     s32 i;
@@ -401,7 +401,7 @@ s32 func_8002ACD4(const char **names, s32 count, CdlLOC *locations, u_long *size
     return 1;
 }
 
-s32 func_8002AD90(s32 sectors, CdlLOC *location, void *dest)
+s32 readCdSectorsBlocking(s32 sectors, CdlLOC *location, void *dest)
 {
     u_char result[8];
 
@@ -437,7 +437,7 @@ extern u_long cdArchiveSizes[4];
 
 /* Reads the game and stream indices, checks their signature and version
  * and turns the entries' sectors into absolute ones. Returns 1 when done. */
-s32 func_8002AE0C(void)
+s32 loadCdArchiveIndices(void)
 {
     /* The drive state fields this function fills. */
     typedef struct {
@@ -461,13 +461,13 @@ s32 func_8002AE0C(void)
     CdDataCallback(0);
     CdReadyCallback(0);
     loc = cdArchiveLocations;
-    base = func_8002ACD4(cdArchiveNames, 4, loc, cdArchiveSizes);
+    base = locateCdFiles(cdArchiveNames, 4, loc, cdArchiveSizes);
     if (base <= 0) {
         CDS->status = 5;
         return base;
     }
-    func_8002AD90(4, &loc[0], cdFirstRead);
-    func_8002AD90(4, &loc[1], cdSecondRead);
+    readCdSectorsBlocking(4, &loc[0], cdFirstRead);
+    readCdSectorsBlocking(4, &loc[1], cdSecondRead);
     if (cdFirstRead->magic != 0x45334341) {
         CDS->status = 5;
         printf(cdBadMagic, cdFirstRead->magic, 0x45334341);
@@ -512,7 +512,7 @@ s32 func_8002AE0C(void)
 #undef CDS
 }
 
-void func_8002B034(s32 *tick)
+void initCdDrive(s32 *tick)
 {
     Unk800BCBA8 *drive = D_800BCBA8;
 
@@ -523,7 +523,7 @@ void func_8002B034(s32 *tick)
     drive->retryStart = 0;
     drive->f24 = 0;
     func_800299D8(0xFF, 0);
-    while (!func_8002AE0C())
+    while (!loadCdArchiveIndices())
         VSync(0);
 }
 
@@ -551,7 +551,7 @@ s32 stepCdStop(void *result)
     return 0;
 }
 
-s32 func_8002B194(u_char *r)
+s32 stepCdRecovery(u_char *r)
 {
     if ((r[0] & 1) && (r[1] & 0x40)) {
         D_800BCBA8->fC = 5;
@@ -627,7 +627,7 @@ s32 func_8002B194(u_char *r)
     return 0;
 }
 
-void func_8002B428(void)
+void beginCdStop(void)
 {
     if (D_800BCBA8->f0 == 0) {
         resetCdCommand(1);
@@ -651,7 +651,7 @@ int tryCdStandby(void)
     return 0;
 }
 
-int func_8002B504(void)
+int getDiscStatus(void)
 {
     int v = D_800BCBA8->fC;
     if (v == 5)
@@ -659,7 +659,7 @@ int func_8002B504(void)
     return v;
 }
 
-int func_8002B528(void)
+int getCdRecoveryPhase(void)
 {
     Unk800BCBA8 *p = D_800BCBA8;
     int v = p->f0;
@@ -677,17 +677,17 @@ int func_8002B528(void)
     return v == 4;
 }
 
-int func_8002B588(void)
+int getCdRequestFlags(void)
 {
     return D_800BCBAC->f0;
 }
 
-int func_8002B59C(void)
+int getCdStreamTicks(void)
 {
     return D_800BCBAC->f40;
 }
 
-s32 *func_8002B5B0(void)
+s32 *getBusyStreamSlot(void)
 {
     unsigned int channel = D_800BCBAC->f1D;
 
@@ -696,7 +696,7 @@ s32 *func_8002B5B0(void)
     return D_800BCBB0->slots[channel];
 }
 
-u32 func_8002B5FC(void)
+u32 getCdReadCursor(void)
 {
     return D_800BCBAC->f18;
 }
@@ -733,7 +733,7 @@ void initStreamRing(s32 *base, s32 size, s32 mode)
     s->f40 = s->f30;
 }
 
-void func_8002B6D0(void)
+void clearStreamRingStates(void)
 {
     s32 *p = D_800BCBB4->headers;
     int stride = D_800BCBB4->headerWords;
@@ -744,7 +744,7 @@ void func_8002B6D0(void)
     }
 }
 
-int func_8002B718(unsigned char *p) {
+int clearReadyStreamStatesByByteStride(unsigned char *p) {
     int n;
     int stride;
     int i;
@@ -761,7 +761,7 @@ int func_8002B718(unsigned char *p) {
     return 0;
 }
 
-void func_8002B760(u8 *subheader)
+void readStreamChunkSector(u8 *subheader)
 {
     Unk8002B9EC *sector;
     s32 *slot;
@@ -845,7 +845,7 @@ void func_8002B760(u8 *subheader)
     }
 }
 
-s32 func_8002B9EC(u_int **data, Unk8002B9EC **header)
+s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
 {
     Unk8002B9EC *e;
     s32 state, channel, payloadWords, headerWords;
@@ -904,7 +904,7 @@ s32 func_8002B9EC(u_int **data, Unk8002B9EC **header)
     return 0;
 }
 
-int func_8002BBE0(Unk8002B9EC *arg)
+int releaseStreamChunk(Unk8002B9EC *arg)
 {
     u8 *p = (u8 *)arg;
     int i, n = p[2];
@@ -923,7 +923,7 @@ int func_8002BBE0(Unk8002B9EC *arg)
     return 0;
 }
 
-int func_8002BCA4(void)
+int getReadyStreamChunkCount(void)
 {
     if (D_800BCBAC->f20 != 0x40) {
         return 0;
@@ -931,9 +931,9 @@ int func_8002BCA4(void)
     return D_800BCBB4->f34;
 }
 
-void func_8002BCD8(void) {
+void initStreamQueue(void) {
     int *v;
-    func_8002B034(&D_800BCE60->f20);
+    initCdDrive(&D_800BCE60->f20);
     v = (int *)D_800BCBBC;
     v[0x59] = 0xFF;
     v[0] = 0;
@@ -945,12 +945,12 @@ void func_8002BCD8(void) {
     v[0x5E] = 0;
 }
 
-void func_8002BD28(s32 arg0)
+void setStreamMono(s32 arg0)
 {
     D_800BCBBC->f160 = arg0;
 }
 
-void func_8002BD34(int a0)
+void setStreamVolume(int a0)
 {
     if (a0 < 0) {
         a0 = 0;
@@ -961,16 +961,16 @@ void func_8002BD34(int a0)
     D_800BCBBC->f164 = a0;
 }
 
-void func_8002BD5C(void) {
+void applyStreamMix(void) {
     func_800299D8(D_800BCBBC->f164, D_800BCBBC->f160);
 }
 
-s32 func_8002BD88(void)
+s32 getStreamMono(void)
 {
     return D_800BCBBC->f160;
 }
 
-int func_8002BD9C(void) {
+int getStreamVolume(void) {
     return D_800BCBBC->f164;
 }
 
@@ -980,12 +980,12 @@ void recordStreamReadResult(int arg0)
     D_800BCBBC->readResult = arg0;
 }
 
-s32 func_8002BDC4(StreamCommand *cmd)
+s32 stepStreamNoOp(StreamCommand *cmd)
 {
     return 1;
 }
 
-int func_8002BDCC(StreamCommand *cmd)
+int stepStreamReset(StreamCommand *cmd)
 {
     int r;
     D_800BCBBC->activeId = -1;
@@ -1003,7 +1003,7 @@ s32 stepStreamRead(StreamCommand *cmd)
     case 0:
         D_800BCBBC->activeId = cmd->f2;
         D_800BCBBC->readDone = 0;
-        r = func_8002A79C((u32 *)func_8002995C(cmd->f2), (s32)cmd->data, 0, recordStreamReadResult, 0);
+        r = submitCdIndexEntry((u32 *)func_8002995C(cmd->f2), (s32)cmd->data, 0, recordStreamReadResult, 0);
         if (r == 1)
             cmd->stage = r;
         break;
@@ -1023,7 +1023,7 @@ s32 stepStreamRead(StreamCommand *cmd)
 /* Steps one background-music command: 0 starts the stream for the current
  * track entry, 1 fades it in, 2 waits for the end and moves to the next entry.
  * Returns 1 when the list is finished. */
-s32 func_8002BEE4(StreamCommand *cmd)
+s32 stepStreamTrackList(StreamCommand *cmd)
 {
     /* A stream table entry: packed size and flags, then the start sector. */
     typedef struct {
@@ -1072,7 +1072,7 @@ s32 func_8002BEE4(StreamCommand *cmd)
         } else {
             flags = 0;
         }
-        r = func_8002A79C((u32 *)&e, 0, 0, recordStreamReadResult, flags);
+        r = submitCdIndexEntry((u32 *)&e, 0, 0, recordStreamReadResult, flags);
         if (r != 1) {
             return 0;
         }
@@ -1084,7 +1084,7 @@ s32 func_8002BEE4(StreamCommand *cmd)
         }
         break;
     case 1:
-        if (func_8002B588() & 0x1000000) {
+        if (getCdRequestFlags() & 0x1000000) {
             d = D_800BCE60->f20 - D_800BCBBC->f170;
             if (t->time != 0) {
                 d = d * 255 / t->time;
@@ -1137,7 +1137,7 @@ s32 stepStreamPlayback(StreamCommand *cmd)
             flags &= ~0x1000;
         D_800BCBBC->readDone = 0;
         D_800BCBBC->activeId = cmd->f2;
-        r = func_8002A79C((u32 *)func_8002995C(cmd->f2), (s32)cmd->data, cmd->f8,
+        r = submitCdIndexEntry((u32 *)func_8002995C(cmd->f2), (s32)cmd->data, cmd->f8,
                            recordStreamReadResult, flags);
         if (r == 1)
             cmd->stage = r;
@@ -1155,7 +1155,7 @@ s32 stepStreamPlayback(StreamCommand *cmd)
     return 0;
 }
 
-s32 func_8002C2E4(StreamCommand *cmd)
+s32 stepStreamFadeOut(StreamCommand *cmd)
 {
     Unk800BCBBC *g = D_800BCBBC;
     s32 v, t, r;
@@ -1196,7 +1196,7 @@ s32 func_8002C2E4(StreamCommand *cmd)
 
 int stepStreamMode(StreamCommand *cmd)
 {
-    func_8002ABE0((int)cmd->data);
+    requestCdStreamPause((int)cmd->data);
     D_800BCBBC->f178 = (int)cmd->data;
     return 1;
 }
@@ -1218,7 +1218,7 @@ int dispatchStreamCommand(StreamCommand *cmd)
 
 void pumpStreamQueue(void)
 {
-    func_8002A2C0();
+    stepCdDrive();
     if (D_800BCBBC->priorityActive) {
         if (dispatchStreamCommand(&D_800BCBBC->priority)) {
             D_800BCBBC->priorityActive = 0;
@@ -1230,7 +1230,7 @@ void pumpStreamQueue(void)
     }
 }
 
-int func_8002C580(int arg)
+int syncStreamQueue(int arg)
 {
     if (arg != 0) {
         return D_800BCBBC->f4 - D_800BCBBC->f0;
@@ -1263,7 +1263,7 @@ int streamReadListSize(int *a0, int a1) {
     return sum;
 }
 
-void func_8002C6A8(void *arg, void (*complete)(s32))
+void requestStreamReset(void *arg, void (*complete)(s32))
 {
     Unk800BCBBC *p;
     int i;
@@ -1278,7 +1278,7 @@ void func_8002C6A8(void *arg, void (*complete)(s32))
     D_800BCBBC->priority.stage = 0;
 }
 
-void func_8002C6F4(s32 arg)
+void requestStreamMode(s32 arg)
 {
     Unk800BCBBC *p = D_800BCBBC;
     p->priority.opcode = 6;
@@ -1288,7 +1288,7 @@ void func_8002C6F4(s32 arg)
     D_800BCBBC->priority.stage = 0;
 }
 
-void func_8002C71C(int unused)
+void requestStreamFadeOut(int unused)
 {
     Unk800BCBBC *p = D_800BCBBC;
     StreamCommand *cmd;
@@ -1354,7 +1354,7 @@ void enqueueOverlayRead(int a0, int a1, void (*fn)(s32))
     enqueueStreamRead(a0, (void *)a1, fn);
 }
 
-void func_8002C8D8(void *data, int arg1, void (*done)(s32))
+void enqueueStreamTrackList(void *data, int arg1, void (*done)(s32))
 {
     Unk800BCBBC *p = D_800BCBBC;
     StreamCommand *cmd;
@@ -1371,7 +1371,7 @@ void func_8002C8D8(void *data, int arg1, void (*done)(s32))
     cmd->stage = 0;
 }
 
-void func_8002C928(int id, int data, int arg2, int flags, void (*callback)(s32))
+void enqueueStreamPlayback(int id, int data, int arg2, int flags, void (*callback)(s32))
 {
     Unk800BCBBC *p = D_800BCBBC;
     StreamCommand *cmd;
@@ -1394,7 +1394,7 @@ int peekStreamSlot(s32 *out, s32 *id)
 {
     StreamSlotHeader *p;
     if (D_800BCBBC->f0 < D_800BCBBC->f4 && !D_800BCBBC->priorityActive) {
-        p = (StreamSlotHeader *)func_8002B5B0();
+        p = (StreamSlotHeader *)getBusyStreamSlot();
         if (p && p->valid) {
             if (out)
                 *out = p->value;
@@ -1410,7 +1410,7 @@ s32 getStreamReadProgress(u32 *arg0)
 {
     u32 base = D_800BCBBC->f17C;
     u32 end = D_800BCBBC->f180;
-    u32 cur = func_8002B5FC();
+    u32 cur = getCdReadCursor();
     u32 pos;
     u32 len;
     s32 ret;
@@ -1441,22 +1441,22 @@ s32 getActiveStreamId(void)
     return D_800BCBBC->activeId;
 }
 
-s32 func_8002CAE4(s32 id)
+s32 getStreamPlaybackTicks(s32 id)
 {
     Unk800BCBBC *p = D_800BCBBC;
 
     if (p->activeId == id && p->f0 < p->f4 && !p->priorityActive &&
-        (func_8002B588() & 0x81000000) == 0x81000000) {
-        return func_8002B59C();
+        (getCdRequestFlags() & 0x81000000) == 0x81000000) {
+        return getCdStreamTicks();
     }
     return -1;
 }
 
-int func_8002CB58(int id)
+int isDiscResourceAvailable(int id)
 {
     int r;
 
-    if ((unsigned)(func_8002B504() - 1) < 3) {
+    if ((unsigned)(getDiscStatus() - 1) < 3) {
         s32 flags = *(int *)func_8002995C(id);
         r = (flags >> 31) != 0;
     } else {
@@ -3983,7 +3983,7 @@ void func_80031EDC(void)
 }
 
 void func_80031EFC(s32 unused) {
-    func_8002C71C(0);
+    requestStreamFadeOut(0);
 }
 
 void func_80031F1C(void) {
@@ -4101,7 +4101,7 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
     }
     if (state == 1) {
         ret = stateSceneResults[0];
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
     }
     if (state == 2) {
         ret = stateSceneResults[1];
@@ -4134,31 +4134,31 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
         ret = stateSceneResults[11];
         D_800BCE60->f3AC++;
         func_8003048C();
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x400000) {
         ret = stateSceneResults[9];
         func_8003048C();
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x800000) {
         ret = stateSceneResults[10];
         func_8003048C();
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x1000000) {
         ret = stateSceneResults[12];
         func_8003048C();
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x2000000) {
         ret = stateSceneResults[13];
         func_8003048C();
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     return ret;

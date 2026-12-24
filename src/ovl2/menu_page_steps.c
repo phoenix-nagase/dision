@@ -19,9 +19,9 @@ extern void func_800E8600(void);
 extern void func_800E868C(void);
 extern int func_800E8708(void);
 extern int func_800E8910(void);
-extern void func_800E94E0(void);
-extern int func_800E955C(void);
-extern void func_800E95DC(void);
+extern void createSaveFileBeforeAccountSelection(void);
+extern int writeSaveHeaderBeforeAccountSelection(void);
+extern void writeEmptyAccountIndex(void);
 extern int func_800E89F8(void);
 extern void func_800E8B2C(void);
 extern void func_800E8B98(void);
@@ -29,23 +29,23 @@ extern void func_800E8C50(void);
 extern void func_800E8D08(void);
 extern void func_800E8D78(void);
 extern void func_800E8E28(void);
-extern int func_800E8EF0(void);
-extern void func_800E8FC4(void);
-extern int func_800E9068(void);
-extern void func_800E927C(void);
-extern int func_800E9310(void);
-extern int func_800E93B8(void);
-extern int func_800E965C(void);
-extern void func_800E97A4(void);
-extern int func_800E9824(void);
-extern void func_800E9AB4(void);
-extern int func_800E9C40(void);
-extern void func_800E9E20(void);
-extern int func_800E9EC4(void);
-extern int func_800E9F64(void);
-extern void func_800EA004(void);
-extern int func_800EA0C8(void);
-extern int func_800EA1C4(void);
+extern int handleSaveReadErrorInput(void);
+extern void showNewAccountPrompt(void);
+extern int updateNewAccountPrompt(void);
+extern void checkSaveFileBeforeAccountSelection(void);
+extern int checkSaveFileSpace(void);
+extern int handleInsufficientSpaceInput(void);
+extern int handleSaveFileSetupErrorInput(void);
+extern void showAccountSlotMenu(void);
+extern int updateAccountSlotMenu(void);
+extern void checkAccountSlotForOverwrite(void);
+extern int handleAccountOverwriteInput(void);
+extern void checkSaveFileBeforeAccountWrite(void);
+extern int createSaveFileForAccountWrite(void);
+extern int writeSaveHeaderForAccountWrite(void);
+extern void writeSelectedAccountIndex(void);
+extern int writeMenuAccountRecord(void);
+extern int handleAccountWriteErrorInput(void);
 extern void func_800EA2E8(void);
 extern int func_800EA3F4(void);
 extern void func_800EA744(void);
@@ -91,7 +91,7 @@ struct {
     MenuResultStep step7;
 } menuPage7Steps = {
     func_800E8600, func_800E868C, func_800E8708, func_800E8910,
-    func_800E94E0, func_800E955C, func_800E95DC, func_800E89F8
+    createSaveFileBeforeAccountSelection, writeSaveHeaderBeforeAccountSelection, writeEmptyAccountIndex, func_800E89F8
 };
 
 struct {
@@ -104,10 +104,10 @@ struct {
     MenuResultStep step6;
 } menuPage8Steps = {
     func_800E8B2C, func_800E8B98, func_800E8C50, func_800E8D08,
-    func_800E8D78, func_800E8E28, func_800E8EF0
+    func_800E8D78, func_800E8E28, handleSaveReadErrorInput
 };
 
-MenuStepPair menuPage9Steps = {func_800E8FC4, func_800E9068};
+MenuStepPair menuPage9Steps = {showNewAccountPrompt, updateNewAccountPrompt};
 
 struct {
     MenuStep step0;
@@ -118,11 +118,11 @@ struct {
     MenuStep step5;
     MenuResultStep step6;
 } menuPage10Steps = {
-    func_800E927C, func_800E9310, func_800E93B8, func_800E94E0,
-    func_800E955C, func_800E95DC, func_800E965C
+    checkSaveFileBeforeAccountSelection, checkSaveFileSpace, handleInsufficientSpaceInput, createSaveFileBeforeAccountSelection,
+    writeSaveHeaderBeforeAccountSelection, writeEmptyAccountIndex, handleSaveFileSetupErrorInput
 };
 
-MenuStepPair menuPage11Steps = {func_800E97A4, func_800E9824};
+MenuStepPair menuPage11Steps = {showAccountSlotMenu, updateAccountSlotMenu};
 
 struct {
     MenuStep step0;
@@ -134,8 +134,8 @@ struct {
     MenuResultStep step6;
     MenuResultStep step7;
 } menuPage12Steps = {
-    func_800E9AB4, func_800E9C40, func_800E9E20, func_800E9EC4,
-    func_800E9F64, func_800EA004, func_800EA0C8, func_800EA1C4
+    checkAccountSlotForOverwrite, handleAccountOverwriteInput, checkSaveFileBeforeAccountWrite, createSaveFileForAccountWrite,
+    writeSaveHeaderForAccountWrite, writeSelectedAccountIndex, writeMenuAccountRecord, handleAccountWriteErrorInput
 };
 
 MenuStepPair menuPage13Steps = {func_800EA2E8, func_800EA3F4};

@@ -36,17 +36,17 @@ char *sampleLabels[34] = {
     "BGCN03", "BGTT01", "BGOK01", "BGOK02",
 };
 
-extern int func_8002B588(void);
-extern int func_8002B59C(void);
-extern s32 *func_8002B5B0(void);
-extern int func_8002BD9C(void);
-extern s32 func_8002BD88(void);
-extern void func_8002BD28(s32);
-extern void func_8002BD34(int);
-extern void func_8002BD5C(void);
-extern int func_8002C580(int);
-extern void func_8002C6F4(s32);
-extern void func_8002C71C(int);
+extern int getCdRequestFlags(void);
+extern int getCdStreamTicks(void);
+extern s32 *getBusyStreamSlot(void);
+extern int getStreamVolume(void);
+extern s32 getStreamMono(void);
+extern void setStreamMono(s32);
+extern void setStreamVolume(int);
+extern void applyStreamMix(void);
+extern int syncStreamQueue(int);
+extern void requestStreamMode(s32);
+extern void requestStreamFadeOut(int);
 extern void func_8002D844(int);
 extern int queueTextf(char *, ...);
 
@@ -71,17 +71,17 @@ void updateSamplePlayer(void)
     volume = PLAYER->volume;
     if (D_800BCE60->held & 1) volume += 128;
     if (D_800BCE60->held & 2) volume -= 128;
-    att = func_8002BD9C();
+    att = getStreamVolume();
     if (D_800BCE60->held & 0x100) att--;
     if (D_800BCE60->held & 0x200) att++;
-    mono = func_8002BD88();
+    mono = getStreamMono();
     if (D_800BCE60->pressed & 0x800) mono ^= 1;
     if (D_800BCE60->pressed & 0x10) {
         action = 1;
         if (PLAYER->flags & 1) action = 2;
     }
     if ((D_800BCE60->pressed & 0x80) && (PLAYER->flags & 1)) action = 3;
-    status = func_8002C580(1);
+    status = syncStreamQueue(1);
     if (!status && (PLAYER->flags & 1)) PLAYER->selected++;
     if (PLAYER->selected < 0) PLAYER->selected = 33;
     if (PLAYER->selected >= 34) PLAYER->selected = 0;
@@ -94,39 +94,39 @@ void updateSamplePlayer(void)
     if (PLAYER->attenuation != att) {
         if (att < 0) att = 0;
         if (att > 255) att = 255;
-        func_8002BD34(att);
-        func_8002BD5C();
+        setStreamVolume(att);
+        applyStreamMix();
         PLAYER->attenuation = att;
     }
     if (PLAYER->mono != mono) {
-        func_8002BD28(mono);
-        func_8002BD5C();
+        setStreamMono(mono);
+        applyStreamMix();
         PLAYER->mono = mono;
     }
-    if (func_8002B588() & 0x40000000) PLAYER->flags |= 2;
+    if (getCdRequestFlags() & 0x40000000) PLAYER->flags |= 2;
     else PLAYER->flags &= ~2;
     /* An explicit transport command takes priority over a selection change. */
     switch (action) {
     case 1:
         if (!status) {
-            func_8002C8D8(&sampleRequests[PLAYER->selected], 1, 0);
+            enqueueStreamTrackList(&sampleRequests[PLAYER->selected], 1, 0);
             PLAYER->playing = PLAYER->selected;
             PLAYER->flags |= 1;
         }
         break;
     case 2:
-        if (PLAYER->flags & 2) func_8002C6F4(0);
-        else func_8002C6F4(1);
+        if (PLAYER->flags & 2) requestStreamMode(0);
+        else requestStreamMode(1);
         break;
     case 3:
-        func_8002C71C(0);
+        requestStreamFadeOut(0);
         PLAYER->flags &= ~1;
         PLAYER->flags &= ~2;
         break;
     }
     if (PLAYER->playing != PLAYER->selected && status < 2 && !(D_800BCE60->held & 0xC) && !action) {
-        func_8002C71C(0);
-        func_8002C8D8(&sampleRequests[PLAYER->selected], 1, 0);
+        requestStreamFadeOut(0);
+        enqueueStreamTrackList(&sampleRequests[PLAYER->selected], 1, 0);
         PLAYER->playing = PLAYER->selected;
         PLAYER->flags |= 1;
         PLAYER->flags &= ~2;
@@ -139,7 +139,7 @@ void updateSamplePlayer(void)
         else queueTextf("       :");
     } else queueTextf("-------:");
     if ((~PLAYER->flags & 2) || (D_800BCE60->f20 & 0x10)) {
-        time = func_8002B59C();
+        time = getCdStreamTicks();
         queueTextf(" TRACK %02d %02d:%02d [%s]", PLAYER->selected, time / 3600,
                    time / 60 - (time / 3600) * 60, sampleLabels[PLAYER->playing]);
     }
@@ -147,7 +147,7 @@ void updateSamplePlayer(void)
     queueTextf("VOLUME : %3d%%[%04XH]\n", PLAYER->volume * 100 / 32767, PLAYER->volume);
     queueTextf("AT-VOL : %3d%%[%02XH] %s\n", PLAYER->attenuation * 100 / 255, PLAYER->attenuation,
                PLAYER->mono ? "MONO" : "STREO");
-    tr = (Transfer *)func_8002B5B0();
+    tr = (Transfer *)getBusyStreamSlot();
     if (tr) {
         queueTextf("TRF : %4d %4d %4d [%2d %2d %2d %2d %2d %2d %2d]\n",
                        tr->valid, tr->id, tr->value, tr->f8, tr->fA[0], tr->fA[1], tr->fA[2],

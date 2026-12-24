@@ -12,8 +12,8 @@ u32 setResidentArenaCursor(u32 address);
 s32 func_8002D6E0(int unused);
 void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 
-s32 func_8002B9EC(u_int **data, Unk8002B9EC **header);
-int func_8002BBE0(Unk8002B9EC *header);
+s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header);
+int releaseStreamChunk(Unk8002B9EC *header);
 
 void pumpStreamQueue(void);
 void clearAssetReadPending(s32 result);
@@ -31,6 +31,6 @@ void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1);
 void func_80066DCC(DrawPlain *arg0, Unk1F800000 *arg1);
 void func_80067088(DrawParts *arg0, Unk1F800000 *arg1);
 void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
-void func_8002C928(int, int, int, int, void (*)(s32));
+void enqueueStreamPlayback(int, int, int, int, void (*)(s32));
 void uploadTim(void *tim);
 #endif

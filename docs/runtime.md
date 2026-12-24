@@ -1134,7 +1134,10 @@ The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 1
 
 ## Overlay 1 memory-card setup
 
-The menu allocates three 0x480-byte account slots and a working copy, plus six 0x180-byte preview records and one scratch record. The 0x80-byte index carries 0x990426 at offset 4 and the occupied-account mask at offset 8. The two card ports have separate status bytes. Account selection wraps over three positions and checks the mask on confirmation.
+The menu allocates three 0x480-byte account slots and a working copy, plus six 0x180-byte preview records and one scratch record. The 0x80-byte index carries 0x990426 at offset 4 and the occupied-account mask at offset 8. Initialization leaves the checksum and bytes 10 and 11 untouched.
+The word at offset 12 counts write attempts, including retries. The
+write path updates it before opening the file, so a failed open can
+change memory without writing a card block. The two card ports have separate status bytes. Account selection wraps over three positions and checks the mask on confirmation.
 
 Each slot takes 20 halfwords starting at entry 11 from each of six pilot records, followed by a 24-byte field and a word. The initialization loop also clears 60 bytes at each of 0x202, 0x220, 0x23E and 0x25C. These ranges overlap and together clear through 0x297 inclusive. A host implementation that clears only four 30-byte arrays leaves 30 bytes untouched.
 
@@ -4829,3 +4832,63 @@ height and color, with fractional adjustments along the outer edges.
 The projected timer runs even when the grid is hidden. A negative value
 suppresses the text. Otherwise it prints minutes and seconds ten pixels
 left of the projected point and returns the packet cursor unchanged.
+
+## Overlay 2 save file and account selection
+
+Page 8 looks for an account matching both the player name and the save ID. If the file or the matching account is missing, page 9 offers to create an account. Accepting leads to page 10. An existing file goes straight to account selection. Creating a file requires two free card blocks. Pages 7 and 10 share the steps that create the file, write its header and write an empty account index.
+
+Page 11 wraps through three accounts. Page 12 asks for confirmation before replacing an occupied account. If the file is missing at this point, page 12 creates it and writes the header before updating the index. It then writes the account with `stepAccountWrite`. Modes 2 through 4 continue to page 16 on success. Other modes continue to the six game save slots on page 13.
+
+The error handlers differ. Cancel on a page 8 read error or page 10 setup error selects page 0 without clearing the step. On page 12, any new input after a nonzero card status returns to page 0 at step 0.
+
+## Map playback, menu fade and model preview
+
+The map screen skips stages without a track. Otherwise it runs the initial commands marked with frame −1 before starting the intro. The intro advances at frame 121 or earlier on an eligible skip. Playback prepares both draw buffers and runs timed commands even while the countdown delays the exit check. The exit steps keep drawing until the screen dispatcher rewinds the resident arena.
+
+The menu fade waits for the effect to stop. A red channel of at least 143 selects a 32-frame fade. Lower values select a single frame. Each step decrements the counter before scaling all three channels, so the last step writes black.
+
+The preview queues the selected file and waits for both read completion and an idle ramp before installing the model and resetting the view. Drawing excludes the current camera object, culls the remaining candidates and separates plain models from animated and static parts. Interactive mode adjusts depth and rotation from held input.
+
+## Resident stream commands and CD volume
+
+The stream queue has 16 ordinary slots and one priority slot. A nonzero
+argument to `syncStreamQueue` returns the ordinary backlog. With zero,
+it pumps the queue and waits one VSync per pass until that backlog is
+empty. A priority command alone does not keep the wait running.
+
+`requestStreamReset` clears all 16 ordinary opcodes. `requestStreamFadeOut`
+clears only track-list and playback opcodes, scanning through the next
+write slot inclusively. Both leave completion pointers in place. When
+the queue reaches a cleared slot, opcode zero returns success and the
+dispatcher can still call its completion function with the stored result.
+
+`setStreamVolume` stores a level from 0 to 255. Applying the mix caps it
+at 150 before calling `CdMix`. Stereo routes each input to its own output.
+Mono sends half the capped level to each of the four routes. Fade-out
+scales the stored level over 64 ticks. When the scaled level falls below
+five, the handler writes silence and starts trying to reset the CD command
+on the next pass.
+
+## Resident CD drive and stream ring
+
+The stream queue steps the drive before dispatching a command. Startup and disc recovery both load the game and stream indices, then add each archive’s starting sector to its entries. A missing file returns a lookup failure. A signature or version mismatch sets an error status even though the load step reports completion.
+
+An index entry selects a direct read or a stream. Direct reads advance a destination cursor. Stream polling estimates elapsed ticks from the sector position and the time since the last sector arrived. A pause or resume request sets a pending bit when the requested state differs from the current state.
+
+The ring stores headers and payloads separately. A chunk that would cross the end starts at the beginning, leaving a marker for the reader. The writer marks all sectors ready together when the final sector arrives. Acquiring a chunk returns both pointers and advances the reader. The caller releases the headers separately.
+
+## Overlay 1 card records and menu text
+
+Before creating a file, the account menu scans the directory for two free blocks. It starts with 15 blocks and rounds each file up separately to a multiple of 8192 bytes. The file starts with a 0x280-byte header and a 0x80-byte index. The index selects up to three accounts at 0x300 with a stride of 0x480. Each account selects up to six saves at 0x1080 plus 0x900 per account and 0x180 per save.
+
+The readers return 0 while waiting, retrying or advancing through slots, 1 on completion, 2 for invalid data and −1 on retry exhaustion. The index reader checks the record before handling a completed error event. The account and save readers handle the event first. After slot 5 the save reader checks mask bit 6 on a final pass, even though only six save slots are allocated.
+
+Menu text uses a separate quad buffer from the two-byte glyphs uploaded by `uploadMenuGlyphs`. With vertical reveal enabled, a glyph before the start tick consumes no packet and leaves the cursor in place. At the start of a nonempty interval it occupies a zero-height quad and advances the cursor. It reaches full height at the end tick. Fonts 3 and 4 use separate advance tables.
+
+## Overlay 2 picture menu and panel controls
+
+Bank 3 lists pictures with nonzero status in index order from 26 through 174. Each page holds four rows. Moving to the next page keeps the row when possible and clamps it to the last available picture on a short page.
+
+Confirm starts the picture resource disc check in phase 4. Once the disc matches, phase 2 starts the single-picture viewer at step 0. The viewer uses the selected index as a one-entry list and jumps to step 4. On exit, phase 3 reloads the menu resources and restores the same page and row. Cancel from the menu enters phase 5, which checks the stage disc mask.
+
+The control panel has four pages for five pad profiles. Resetting a page replaces its 15 button assignments and sets both shared profile switches. Pages 0, 1 and 3 also reset the axis assignments and reversal settings. Page 2 leaves those settings untouched.

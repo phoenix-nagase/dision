@@ -18,7 +18,7 @@ void dispatchMenuPage(void)
     int v;
     int k;
 
-    if (func_8002B504() == 0) {
+    if (getDiscStatus() == 0) {
         *(s32 *)((char *)D_800BCE60 + 0x12C) = 0;
         *(s32 *)((char *)D_800BCE60 + 0x128) = 0;
     }
@@ -60,8 +60,8 @@ void dispatchMenuPage(void)
     } else {
         setMenuScriptCondition(5, 0);
     }
-    if (func_8002C580(1) == 0) {
-        func_8002C8D8(&D_800DD9D0->f7C, 1, 0);
+    if (syncStreamQueue(1) == 0) {
+        enqueueStreamTrackList(&D_800DD9D0->f7C, 1, 0);
     }
 }
 
@@ -338,7 +338,7 @@ void func_800D23CC(void)
 {
     s32 r;
 
-    r = func_800D6604(D_800DD9D0->cardPort, 1);
+    r = stepCardIndexRead(D_800DD9D0->cardPort, 1);
     if (r == -1) {
         *(u16 *)&D_800DD9D0->pageStep += 2;
         setMenuScriptCondition(1, 14);
@@ -359,7 +359,7 @@ void func_800D248C(void)
 {
     s32 r;
 
-    r = func_800D6814(D_800DD9D0->cardPort, 1);
+    r = stepCardAccountReads(D_800DD9D0->cardPort, 1);
     if (r == -1) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
         setMenuScriptCondition(1, 14);
@@ -506,7 +506,7 @@ void func_800D29FC(void)
 {
     s32 r;
 
-    r = func_800D6AB4(D_800DD9D0->cardPort, D_800DD9D0->accountSlot, 1);
+    r = stepCardSaveReads(D_800DD9D0->cardPort, D_800DD9D0->accountSlot, 1);
     if (r == -1) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
         setMenuScriptCondition(1, 14);
@@ -561,41 +561,41 @@ int func_800D2BA0(void) {
 
 void func_800D2C84(u8 a0, u8 a1)
 {
-    func_800D7D08(4);
-    func_800D7C88(2);
-    func_800D7CE4(1, 10, 20);
-    func_800D7CD4(getMenuTransitionTick(15));
-    func_800D7C60(0x80, 0x80, 0x80);
-    func_800D7C40(0x40, 0x32);
+    selectMenuFont(4);
+    setMenuTextBlendMode(2);
+    setMenuTextReveal(1, 10, 20);
+    setMenuTextRevealTick(getMenuTransitionTick(15));
+    setMenuTextColor(0x80, 0x80, 0x80);
+    setMenuTextOrigin(0x40, 0x32);
     func_800D8AA0(func_800D5970(0));
-    func_800D7D08(3);
+    selectMenuFont(3);
     if (a1 == 6) {
-        func_800D7C40(0x8C, 0x147);
+        setMenuTextOrigin(0x8C, 0x147);
         func_800D8AA0("new file");
     } else if (a1 == 7) {
-        func_800D7C40(0x8C, 0x147);
+        setMenuTextOrigin(0x8C, 0x147);
         func_800D8AA0("simulation");
     } else if (func_800D59C0(a0, a1)) {
-        func_800D7C40(0x6A, 0x118);
+        setMenuTextOrigin(0x6A, 0x118);
         func_800D8AA0(saveMissionName(a1));
-        func_800D7C40(0x6A, 0x140);
+        setMenuTextOrigin(0x6A, 0x140);
         func_800D8AA0("level");
-        func_800D7C40(0x96, 0x140);
+        setMenuTextOrigin(0x96, 0x140);
         func_800D8AA0(saveDifficultyName(a1));
-        func_800D7C40(0x6A, 0x154);
+        setMenuTextOrigin(0x6A, 0x154);
         func_800D8AA0("time");
-        func_800D7C40(0x96, 0x154);
+        setMenuTextOrigin(0x96, 0x154);
         func_800D8AA0(formatSaveTime(a1));
-        func_800D7C40(0x6A, 0x168);
+        setMenuTextOrigin(0x6A, 0x168);
         func_800D8AA0("unit");
-        func_800D7C40(0x96, 0x168);
+        setMenuTextOrigin(0x96, 0x168);
         func_800D8AA0(saveUnitName(a1));
-        func_800D7C40(0x6A, 0x17C);
+        setMenuTextOrigin(0x6A, 0x17C);
         func_800D8AA0("control");
-        func_800D7C40(0x96, 0x17C);
+        setMenuTextOrigin(0x96, 0x17C);
         func_800D8AA0(saveControlName(a0));
     } else {
-        func_800D7C40(0x8C, 0x147);
+        setMenuTextOrigin(0x8C, 0x147);
         func_800D8AA0("no data");
     }
 }
@@ -804,14 +804,14 @@ void func_800D3584(void)
     s32 j;
 
     r = getCardPortStatus(D_800DD9D0->cardPort);
-    func_800D7D08(4);
-    func_800D7C60(0x80, 0x80, 0x80);
-    func_800D7C88(2);
-    func_800D7C40(0x6A, 0xA6);
+    selectMenuFont(4);
+    setMenuTextColor(0x80, 0x80, 0x80);
+    setMenuTextBlendMode(2);
+    setMenuTextOrigin(0x6A, 0xA6);
     func_800D8AA0("easy");
-    func_800D7C40(0x6A, 0xDA);
+    setMenuTextOrigin(0x6A, 0xDA);
     func_800D8AA0("normal");
-    func_800D7C40(0x6A, 0x10E);
+    setMenuTextOrigin(0x6A, 0x10E);
     func_800D8AA0(D_800CC088);
     if (D_800BCE60->input.f10 & 2) {
         if (newFileDifficulty < 2)
@@ -941,7 +941,7 @@ void func_800D37FC(void)
 
 void func_800D3840(void)
 {
-    s32 r = func_8002B504();
+    s32 r = getDiscStatus();
     s32 c;
 
     if (r == 0) {
@@ -961,7 +961,7 @@ void func_800D3840(void)
         if (menuStageDiscMask[D_800BCE60->f38C] == 2) {
             setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
         }
-        func_8002B428();
+        beginCdStop();
         pushMenuHistoryCode(0x25);
         D_800DD9D0->pageStep++;
         return;
@@ -973,7 +973,7 @@ void func_800D3840(void)
             return;
         }
         setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
-        func_8002B428();
+        beginCdStop();
         pushMenuHistoryCode(0x25);
         D_800DD9D0->pageStep++;
     }
@@ -984,7 +984,7 @@ void func_800D3840(void)
             return;
         }
         setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x46);
-        func_8002B428();
+        beginCdStop();
         pushMenuHistoryCode(0x25);
         D_800DD9D0->pageStep++;
     }
@@ -995,14 +995,14 @@ void func_800D3A24(void)
     setMenuPageMask(0x400036);
     setMenuScriptCondition(4, 4);
     D_800DD9D0->fD3 = 0;
-    if (func_8002B528() == 3) {
+    if (getCdRecoveryPhase() == 3) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
     }
 }
 
 
 void func_800D3A8C(void) {
-    if (func_8002B528() == 1) {
+    if (getCdRecoveryPhase() == 1) {
         setMenuScriptCondition(1, 0x49);
         pushMenuHistoryCode(0x26);
         {
@@ -1048,8 +1048,8 @@ void func_800D3B3C(void)
     } else {
         setMenuScriptCondition(5, 0);
     }
-    if (func_8002C580(1) == 0) {
-        func_8002C8D8(&D_800DD9D0->f7C, 1, 0);
+    if (syncStreamQueue(1) == 0) {
+        enqueueStreamTrackList(&D_800DD9D0->f7C, 1, 0);
     }
 }
 
@@ -1194,16 +1194,16 @@ s32 func_800D4140(void)
 
 void func_800D4158(void)
 {
-    strcpy(D_800BCE60->playerName, D_800DDA48->f2F8 + 8);
+    strcpy(D_800BCE60->playerName, D_800DDA48->workingAccount + 8);
 }
 
 void func_800D4190(void)
 {
-    strcpy(D_800DDA48->f2F8 + 8, D_800BCE60->playerName);
+    strcpy(D_800DDA48->workingAccount + 8, D_800BCE60->playerName);
 }
 
-extern void func_8002BD28(s32);
-extern void func_8002BD5C(void);
+extern void setStreamMono(s32);
+extern void applyStreamMix(void);
 extern Unk800BCE48 *D_800BCE48;
 
 /* The game context's fields this file reads that Unk800BCE60 leaves unnamed. */
@@ -1234,7 +1234,7 @@ typedef struct {
 /* Pack the game context into the working memory-card slot. */
 void packWorkingAccount(void)
 {
-    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->f2F8;
+    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->workingAccount;
     Unk800BCE60 *ctx = D_800BCE60;
     Unk800BCE60_95C *q = &ctx->f95C;
     s32 i;
@@ -1350,22 +1350,22 @@ void func_800D4658(void)
 
 void func_800D47B8(int arg0)
 {
-    *(Unk800DDA48_Slot *)D_800DDA48->f2F8 = *(Unk800DDA48_Slot *)D_800DDA48->f2EC[arg0];
+    *(Unk800DDA48_Slot *)D_800DDA48->workingAccount = *(Unk800DDA48_Slot *)D_800DDA48->accounts[arg0];
 }
 
 
 /* Unpack the loaded memory-card slot into the game context. */
 void func_800D4808(u8 *arg0)
 {
-    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->f2F8;
+    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->workingAccount;
     Unk800BCE60 *ctx = D_800BCE60;
     Unk800BCE60_95C *q = &ctx->f95C;
     s32 i;
     s32 j;
 
     *arg0 = slot->f14;
-    strcpy(D_800BCE60->playerName, D_800DDA48->f2F8 + 8);
-    D_800BCE60->f95C.saveId = *(s32 *)(D_800DDA48->f2F8 + 4);
+    strcpy(D_800BCE60->playerName, D_800DDA48->workingAccount + 8);
+    D_800BCE60->f95C.saveId = *(s32 *)(D_800DDA48->workingAccount + 4);
     for (i = 0; i < 0x3C; i++) {
         q->bestFrames[0][i] = slot->f22[i];
         q->bestFrames[1][i] = slot->f9A[i];
@@ -1397,17 +1397,17 @@ void func_800D4808(u8 *arg0)
     } else {
         D_800BCE60->input.flags &= ~4;
     }
-    ((s32 *)D_800BCE48)[2] = (s16)((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f460;
-    ((s32 *)D_800BCE48)[3] = (s16)((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f462;
+    ((s32 *)D_800BCE48)[2] = (s16)((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f460;
+    ((s32 *)D_800BCE48)[3] = (s16)((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f462;
     D_800BCE60->f398 = slot->f45D;
     D_800BCE60->f399 = slot->f45E;
     D_800BCE60->f39A = slot->f45C;
     if (D_800BCE60->f39A & 1) {
-        func_8002BD28(1);
+        setStreamMono(1);
     } else {
-        func_8002BD28(0);
+        setStreamMono(0);
     }
-    func_8002BD5C();
+    applyStreamMix();
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
             q->f18[i * 8 + j] = (BITS(slot)->f1A[i] >> j) & 1;
@@ -1455,7 +1455,7 @@ char *func_800D4D54(void)
 {
     char *p;
 
-    p = *(char **)((char *)D_800DDA48 + 0x2E8);
+    p = (char *)D_800DDA48->accountIndex;
     p[8] = 0;
     return p;
 }
@@ -1464,13 +1464,13 @@ void func_800D4D6C(int idx)
 {
     if (idx == -1)
     {
-        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 = 0;
-        strcpy(D_800DDA48->f2F8 + 8, D_800BCE60->playerName);
+        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 = 0;
+        strcpy(D_800DDA48->workingAccount + 8, D_800BCE60->playerName);
     }
     else if (idx < 3)
     {
-        ((Unk800DDA48_Slot *)D_800DDA48->f2EC[idx])->f16 = 0;
-        strcpy((char *)D_800DDA48->f2EC[idx] + 8, D_800BCE60->playerName);
+        ((Unk800DDA48_Slot *)D_800DDA48->accounts[idx])->f16 = 0;
+        strcpy((char *)D_800DDA48->accounts[idx] + 8, D_800BCE60->playerName);
     }
 }
 
@@ -1507,12 +1507,12 @@ void allocateCardBuffers(void)
     McSaveRecord *p;
 
     D_800DDA48 = allocResidentBytes(sizeof(Unk800DDA48));
-    D_800DDA48->f2E8 = allocResidentBytes(0x80);
+    D_800DDA48->accountIndex = allocResidentBytes(sizeof(McAccountIndex));
     for (i = 0; i < 4; i++) {
         if (i < 3) {
-            D_800DDA48->f2EC[i] = allocResidentBytes(sizeof(Unk800DDA48_Slot));
+            D_800DDA48->accounts[i] = allocResidentBytes(sizeof(Unk800DDA48_Slot));
         } else {
-            D_800DDA48->f2F8 = allocResidentBytes(sizeof(Unk800DDA48_Slot));
+            D_800DDA48->workingAccount = allocResidentBytes(sizeof(Unk800DDA48_Slot));
         }
     }
     for (i = 0; i < 7; i++) {
@@ -1578,13 +1578,13 @@ void initializeCardIndex(void)
 {
     s32 i;
 
-    D_800DDA48->f2E8[1] = 0x990426;
-    ((u8 *)D_800DDA48->f2E8)[8] = 0;
-    ((u8 *)D_800DDA48->f2E8)[9] = 0;
+    D_800DDA48->accountIndex->fields.tag = 0x990426;
+    D_800DDA48->accountIndex->fields.occupied = 0;
+    D_800DDA48->accountIndex->fields.unk09 = 0;
     for (i = 0; i < 0x70; i++) {
-        ((u8 *)D_800DDA48->f2E8 + i)[0x10] = 0;
+        D_800DDA48->accountIndex->fields.unk10[i] = 0;
     }
-    D_800DDA48->f2E8[3] = 0;
+    D_800DDA48->accountIndex->fields.writeCount = 0;
 }
 
 
@@ -1603,9 +1603,9 @@ void initializeCardSlots(void)
     /* Three accounts and the working copy. */
     for (k = 0; k < 4; k++) {
         if (k < 3) {
-            p = (Unk800DDA48_Slot *)D_800DDA48->f2EC[k];
+            p = (Unk800DDA48_Slot *)D_800DDA48->accounts[k];
         } else {
-            p = (Unk800DDA48_Slot *)D_800DDA48->f2F8;
+            p = (Unk800DDA48_Slot *)D_800DDA48->workingAccount;
         }
         strcpy(p->f8, "Nemo");
         p->f14 = 0;
@@ -1766,12 +1766,12 @@ void func_800D5968(void) {
 char *func_800D5970(s32 arg0)
 {
     if (arg0 == 0) {
-        return D_800DDA48->f2F8 + 8;
+        return D_800DDA48->workingAccount + 8;
     }
     if (arg0 >= 4) {
         return "";
     }
-    return D_800DDA48->f2EC[arg0 - 1] + 8;
+    return D_800DDA48->accounts[arg0 - 1] + 8;
 }
 
 static const char veryHardLabel[] = "very hard";
@@ -1802,7 +1802,7 @@ int getAccountSlotBit(int a0)
 
     if ((unsigned)a0 >= 3)
         return -1;
-    p = (u8 *)D_800DDA48->f2E8;
+    p = (u8 *)D_800DDA48->accountIndex;
     return (p[8] >> a0) & 1;
 }
 
@@ -1859,7 +1859,7 @@ char *func_800D5C74(void)
 
 int occupiedAccountMask(void)
 {
-    return ((u8 *)D_800DDA48->f2E8)[8];
+    return D_800DDA48->accountIndex->fields.occupied;
 }
 
 int func_800D5CA0(void) {
@@ -1871,13 +1871,13 @@ int func_800D5CA0(void) {
 
 char *saveControlName(int arg0)
 {
-    return (char *)saveControlNames[(u8)D_800DDA48->f2EC[arg0][0x464]];
+    return (char *)saveControlNames[(u8)D_800DDA48->accounts[arg0][0x464]];
 }
 
 
 int func_800D5CF4(void)
 {
-    return (int)D_800DDA48->f2F8 + 0x45C;
+    return (int)D_800DDA48->workingAccount + 0x45C;
 }
 
 int func_800D5D0C(void)
@@ -1887,13 +1887,13 @@ int func_800D5D0C(void)
 
 int func_800D5D24(void)
 {
-    return (int)D_800DDA48->f2F8 + 0x45E;
+    return (int)D_800DDA48->workingAccount + 0x45E;
 }
 
 
 char *func_800D5D3C(void)
 {
-    return D_800DDA48->f2F8 + 0x460;
+    return D_800DDA48->workingAccount + 0x460;
 }
 
 void func_800D5D54(char arg0)
@@ -1904,13 +1904,13 @@ void func_800D5D54(char arg0)
 
 void func_800D5D6C(char arg0)
 {
-    D_800DDA48->f2F8[0x45C] = arg0;
+    D_800DDA48->workingAccount[0x45C] = arg0;
 }
 
 
 void func_800D5D84(char value)
 {
-    D_800DDA48->f2F8[0x45D] = value;
+    D_800DDA48->workingAccount[0x45D] = value;
 }
 
 void func_800D5D9C(int arg)
@@ -1923,9 +1923,9 @@ s32 func_800D5DB4(void)
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (((((u8 *)D_800DDA48->f2E8)[8] >> i) & 1) != 0
-            && strcmp(D_800DDA48->f2EC[i] + 8, D_800BCE60->playerName) == 0
-            && *(s32 *)(D_800DDA48->f2EC[i] + 4) == D_800BCE60->f95C.saveId) {
+        if (((D_800DDA48->accountIndex->fields.occupied >> i) & 1) != 0
+            && strcmp(D_800DDA48->accounts[i] + 8, D_800BCE60->playerName) == 0
+            && *(s32 *)(D_800DDA48->accounts[i] + 4) == D_800BCE60->f95C.saveId) {
             return i;
         }
     }

@@ -201,7 +201,7 @@ int func_8005860C(int a0, int a1, int cursor, int size, int p5, int p6,
     setup.f10[6] = p11;
     setup.f10[7] = p12;
     func_800586AC(&setup);
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     return cursor;
 }
 
@@ -240,7 +240,7 @@ void func_800586AC(Unk800586AC *a)
 void queueStreamPlayback(void)
 {
     int flags = D_800BCDA0->showInput ? 0x3000 : 0x2000;
-    func_8002C928(D_800BD054->fCC, D_800BD054->fD4, D_800BD054->fD0, flags, markStreamComplete);
+    enqueueStreamPlayback(D_800BD054->fCC, D_800BD054->fD4, D_800BD054->fD0, flags, markStreamComplete);
 }
 
 void markStreamComplete(s32 status)
@@ -250,7 +250,7 @@ void markStreamComplete(s32 status)
 
 int func_80058864(void)
 {
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     return 1;
 }
 
@@ -297,7 +297,7 @@ s32 func_80058938(Unk800BD054 *p)
     s32 baseX, baseY, color, word;
     s16 *palette;
 
-    if (func_8002B9EC(&data, &h))
+    if (acquireStreamChunk(&data, &h))
         return 0;
     if (!h->f6)
         p->fA0 = 1;
@@ -434,7 +434,7 @@ s32 func_80058938(Unk800BD054 *p)
         else
             p->f0 = 2;
     }
-    func_8002BBE0(h);
+    releaseStreamChunk(h);
     return 1;
 }
 
@@ -1210,7 +1210,7 @@ void restoreStreamScreen(void)
 {
     RECT rect;
 
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     setResidentArenaCursor(D_800BCE54->f2B8);
     func_800323F8(D_800BCE54->f2B8);
     rect.x = 0;
@@ -1293,7 +1293,7 @@ int restoreMenuStreamStrip(void)
 {
     RECT rect;
 
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     rect.x = 0;
     rect.y = 0;
     rect.w = 0x140;

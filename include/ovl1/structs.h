@@ -141,9 +141,9 @@ typedef struct {
     s16 f58[2]; /* files found */
     char f5C[2][15][20]; /* their names */
     char f2B4[2][26]; /* file names */
-    s32 *f2E8; /* a 0x80-byte header buffer */
-    char *f2EC[3];
-    char *f2F8;
+    McAccountIndex *accountIndex;
+    char *accounts[3];
+    char *workingAccount;
     McSaveRecord *f2FC[6];
     McSaveRecord *f314;
     char pad318[8];
@@ -345,7 +345,7 @@ typedef struct {
     s32 f58;
 } Unk800BCE60_15C;
 
-/* One memory-card slot's record behind Unk800DDA48's f2EC and f2F8. */
+/* One memory-card slot's record behind Unk800DDA48's accounts and workingAccount. */
 typedef struct {
     u16 f0[20];
     Str24 f28;

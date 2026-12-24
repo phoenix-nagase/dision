@@ -2948,7 +2948,7 @@ u8 *runMissionScript(u8 *p)
                 requestSceneChange(8, D_800BCEB4->interludeArg);
                 D_800BCE60->f0 |= 0x10000000;
                 if (D_800BCEB4->route != 0) {
-                    func_8002C71C(0);
+                    requestStreamFadeOut(0);
                 }
             } else if (D_800BCE54->f4 == 0) {
                 dispatchNextMissionScene();
@@ -3599,7 +3599,7 @@ s32 cancelRadioCues(void)
 {
     s32 i;
     if (radioCueState == RADIO_STREAM) {
-        func_8002C71C(0);
+        requestStreamFadeOut(0);
     } else if (radioCueState == RADIO_SCRIPT) {
         if (D_800BD030->voiceSlot != 0xFF) {
             requestGameVoiceKeyOff(D_800BD030->voiceSlot);
@@ -3722,20 +3722,20 @@ int missionTrackIndex(int mission)
 s32 func_8005697C(s32 arg0)
 {
     if (arg0 == 0xFF) {
-        func_8002C71C(0);
+        requestStreamFadeOut(0);
         return 0xFF;
     }
     if ((missionTrackLists[arg0]->id & 0x7FF) != (getActiveStreamId() & 0x7FF)) {
-        func_8002C71C(0);
-        func_8002C8D8(missionTrackLists[arg0], 0, 0);
+        requestStreamFadeOut(0);
+        enqueueStreamTrackList(missionTrackLists[arg0], 0, 0);
     }
     return arg0;
 }
 
 void func_80056A10(void)
 {
-    func_8002C71C(0);
-    func_8002C8D8(&singlePlayTrack, 0, 0);
+    requestStreamFadeOut(0);
+    enqueueStreamTrackList(&singlePlayTrack, 0, 0);
 }
 
 void onRadioStreamComplete(s32 result)
@@ -3745,10 +3745,10 @@ void onRadioStreamComplete(s32 result)
 
 s32 queueMissionCueStream(s32 arg0, s32 arg1)
 {
-    func_8002C71C(0);
+    requestStreamFadeOut(0);
     if (arg1 != 0xFF) {
         Track *p = missionCueLists[arg0];
-        func_8002C8D8(&p[arg1], 1, onRadioStreamComplete);
+        enqueueStreamTrackList(&p[arg1], 1, onRadioStreamComplete);
         return arg1;
     }
 }
