@@ -230,7 +230,7 @@ int initStageScene(void)
     displayControl->f0 |= 5;
     displayControl->f4 = 0;
     displayControl->f14 = 2;
-    gameDisplayState->f0 |= 0x10000000;
+    gameDisplayState->flags |= 0x10000000;
     SYS->f70 = gameDisplayState->f3B0;
     SYS->f74 = gameDisplayState->f3B4;
     DrawSync(0);
@@ -355,7 +355,7 @@ int initStageScene(void)
     aircraftIds = playerAircraftIds;
     pl = sceneObjectSlots[0];
     pl->f4 = 0;
-    pl->f48 = aircraftIds.id[gameDisplayState->f38E];
+    pl->f48 = aircraftIds.id[gameDisplayState->stageEntryId];
     initMissionHud();
     initMessageChannels();
     initStageEffects();
@@ -404,7 +404,7 @@ int initStageScene(void)
         o->f4C = 0x36;
     }
     setStageHudVisible(1);
-    configureStageBounds(gameDisplayState->f38C);
+    configureStageBounds(gameDisplayState->missionSlot);
     CAM->f2B8 = peekResidentArena(0);
     if (gameDisplayState->f3A5 != 0) {
         func_800324AC(CAM->f2B8);
@@ -436,7 +436,7 @@ void updateMissionFlightFrame(void)
     Unk8003A23C buf;
     Unk800BCE54_28 *p;
 
-    if ((~gameDisplayState->f0 & 0x20000000) == 0)
+    if ((~gameDisplayState->flags & 0x20000000) == 0)
         return;
     p = stageScene->activeCamera;
     updatePlayerFlight();
@@ -515,7 +515,7 @@ void updateMissionRadioFrame(void)
     Unk800BCE54_28 *p;
     int buf[6];
 
-    if ((~gameDisplayState->f0 & 0x20000000) != 0) {
+    if ((~gameDisplayState->flags & 0x20000000) != 0) {
         p = stageScene->activeCamera;
         updatePlayerFlight();
         func_80045898();
@@ -640,7 +640,7 @@ void drawStageEnvironment(void)
         }
     }
     if (~stageScene->flags & 0x200) {
-        GameFrame *f = &gameFrames[gameDisplayState->f4];
+        GameFrame *f = &gameFrames[gameDisplayState->displayBufferIndex];
 
         stageScene->packetCursor = queueRangeCopies(stageScene->activeOrderingTable + 1, stageScene->packetCursor, f->draw, &stageScene->f298);
     }
@@ -761,7 +761,7 @@ void renderStageFrame(StageSetup setup)
     s32 w, h;
 
     {
-        s32 i = gameDisplayState->f4;
+        s32 i = gameDisplayState->displayBufferIndex;
 
         stageScene->activeOrderingTable = stageScene->orderingTables[i];
         stageScene->packetCursor = stageScene->packetBuffers[i];
@@ -776,7 +776,7 @@ void renderStageFrame(StageSetup setup)
     updateCameraPose(stageScene->activeCamera);
     buildStageCameraMatrices((SVECTOR *)stageScene->activeCamera, &stageScene->f2C, &stageScene->f4C);
     {
-        GameFrame *f = &gameFrames[gameDisplayState->f4]; /* FAKE(var): the frame pointer is its own value */
+        GameFrame *f = &gameFrames[gameDisplayState->displayBufferIndex]; /* FAKE(var): the frame pointer is its own value */
 
         env = f->draw;
     }
@@ -864,7 +864,7 @@ int updateSceneTransition(void)
     if (gameDisplayState->f3A5 == 0) {
         updateMissionScene();
     }
-    if ((~gameDisplayState->f0) & 0x20000000) {
+    if ((~gameDisplayState->flags) & 0x20000000) {
         stageScene->sceneTicks++;
     }
     if (stageScene->flags & 0x40000000) {
@@ -936,7 +936,7 @@ int stepMissionReplayScene(void)
     renderStageFrame(updateMissionReplayFrame);
 
     if (gameDisplayState->f3A5 != 0) {
-        stageScene->packetCursor = drawTitleRule(gameDisplayState->fC, stageScene->packetCursor, 0x1000);
+        stageScene->packetCursor = drawTitleRule(gameDisplayState->frameOrderingTable, stageScene->packetCursor, 0x1000);
         if (stageScene->flags & 0x10000000) {
             resetFlightSounds();
             requestStreamReset(0, 0);
@@ -949,7 +949,7 @@ int stepMissionReplayScene(void)
         }
     } else {
         if (gameDisplayState->f39E == 0) {
-            stageScene->packetCursor = drawExitPrompt(gameDisplayState->fC, stageScene->packetCursor);
+            stageScene->packetCursor = drawExitPrompt(gameDisplayState->frameOrderingTable, stageScene->packetCursor);
         }
     }
     return updateSceneTransition();
@@ -966,10 +966,10 @@ int stepMissionGuidanceScene(void)
     if (stageScene->sceneState & 0x1000)
     {
         updateRetryPromptInput();
-        tmp = drawRetryPrompt(gameDisplayState->fC, stageScene->packetCursor);
+        tmp = drawRetryPrompt(gameDisplayState->frameOrderingTable, stageScene->packetCursor);
         p = stageScene;
         p->packetCursor = tmp;
-        gameDisplayState->f0 |= 0x2000000;
+        gameDisplayState->flags |= 0x2000000;
 
         if (p->flags & 0x20)
         {
@@ -1488,10 +1488,10 @@ int stepStageLoading(void)
 
     r = getActiveStreamId();
     p = gameDisplayState;
-    if (r == firstStageFiles[p->f38C]) {
+    if (r == firstStageFiles[p->missionSlot]) {
         stageFadePtr->f6 = 1;
         stageFadePtr->f2 = getStreamReadProgress(0);
-    } else if (r == secondStageFiles[p->f38E]) {
+    } else if (r == secondStageFiles[p->stageEntryId]) {
         stageFadePtr->f6 = 2;
         stageFadePtr->f2 = getStreamReadProgress(0);
     }
@@ -1500,7 +1500,7 @@ int stepStageLoading(void)
     }
     if ((unsigned short)(stageFadePtr->f0 - 1) < 2) {
         gameDisplayState->f14 =
-            queueFadeTile(gameDisplayState->fC,
+            queueFadeTile(gameDisplayState->frameOrderingTable,
                           gameDisplayState->f14, 0);
     }
     if (stageFadePtr->f0 >= 3) {
@@ -1526,7 +1526,7 @@ int loadFirstStageFile(void)
     if (gameDisplayState->f3A5)
         advanceStageEntry();
     gameDisplayState->f957 = 0;
-    stage = gameDisplayState->f38C;
+    stage = gameDisplayState->missionSlot;
     gameDisplayState->f958 = 0;
     gameDisplayState->f3AC = 0;
     displayScene->f60 = firstStageFiles[stage];
@@ -1651,7 +1651,7 @@ int loadSecondStageFile(void)
 {
     void *t;
 
-    displayScene->f60 = secondStageFiles[gameDisplayState->f38E];
+    displayScene->f60 = secondStageFiles[gameDisplayState->stageEntryId];
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
     stageFadePtr->f8 = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
@@ -1713,8 +1713,8 @@ void advanceStageEntry(void)
     gameDisplayState->f3A6++;
     gameDisplayState->f3A6 %= 37U;
     i = gameDisplayState->f3A6;
-    gameDisplayState->f38C = stageEntries[i].first;
-    gameDisplayState->f38E = stageEntries[i].second;
+    gameDisplayState->missionSlot = stageEntries[i].first;
+    gameDisplayState->stageEntryId = stageEntries[i].second;
 }
 
 int loadStageEntry(void)
@@ -1790,7 +1790,7 @@ u_long *copyDisplayBuffer(u_long *ot, u_long *buf)
 {
     int height = 240;
     displayControl->f0 |= 4;
-    if (!gameDisplayState->f4)
+    if (!gameDisplayState->displayBufferIndex)
         return queueVramCopy(ot, buf, 0, 0, 0, 256, 320, height);
     return queueVramCopy(ot, buf, 0, 256, 0, 0, 320, height);
 }
@@ -1891,7 +1891,7 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
     }
     phase = stageFadePtr->f6;
     if ((phase == 1 && stageFadePtr->f2 > 0) || phase == 2) {
-        str = (char *)stageTitles[gameDisplayState->f38C];
+        str = (char *)stageTitles[gameDisplayState->missionSlot];
         len = 0;
         p = str + 1;
         if (*str) {
@@ -2153,7 +2153,7 @@ void initStageLoadDisplay(void)
         break;
     case 2:
         gameDisplayState->f14 =
-            copyDisplayBuffer(gameDisplayState->fC,
+            copyDisplayBuffer(gameDisplayState->frameOrderingTable,
                           gameDisplayState->f14);
         break;
     }
@@ -2200,14 +2200,14 @@ s32 updateMissionScene(void)
     updateMissionEvents();
     mode = stageScene->sceneState;
     if (mode & 2) {
-        gameDisplayState->f0 |= 0x10000000;
+        gameDisplayState->flags |= 0x10000000;
         if (missionPhaseState->dispatchCount == 1 && stageScene->sceneArgument == 0 && stageScene->sceneTicks < 0x10) {
             stageScene->packetCursor = drawScreenNoiseFade(stageScene->activeOrderingTable + 1, stageScene->packetCursor, 0x1000 - (stageScene->sceneTicks << 8));
         }
         if (stageScene->sceneTicks == 0) {
-            if (gameDisplayState->f38C == 0x2A) {
+            if (gameDisplayState->missionSlot == 0x2A) {
                 setZeroGravityTransitionControl();
-            } else if (stageScene->sceneArgument == 0 && (gameDisplayState->f38C == 6 || gameDisplayState->f38C == 0xE || gameDisplayState->f38C == 0x2C)) {
+            } else if (stageScene->sceneArgument == 0 && (gameDisplayState->missionSlot == 6 || gameDisplayState->missionSlot == 0xE || gameDisplayState->missionSlot == 0x2C)) {
                 setNeutralOrLevelFlightControl(0);
             } else {
                 enterWeaponInhibitedFlight();
@@ -2218,18 +2218,18 @@ s32 updateMissionScene(void)
             missionPhaseState->route = 9;
             missionPhaseState->pendingFlags = 5;
             requestSceneChange(8, 1);
-            gameDisplayState->f0 |= 0x10000000;
+            gameDisplayState->flags |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
         } else if (stageScene->sceneTicks > 0x3C && getRadioCueState() == 0) {
-            if (gameDisplayState->f38C == 0x2A) {
+            if (gameDisplayState->missionSlot == 0x2A) {
                 setZeroGravityFlightControl();
             } else {
                 enterArmedFlight();
             }
             setPlayerCameraMode(gameDisplayState->f39F);
             requestSceneChange(4, stageScene->sceneArgument);
-            gameDisplayState->f0 &= ~0x10000000;
+            gameDisplayState->flags &= ~0x10000000;
             selectDisplayMessage(missionParameters->f48[stageScene->sceneArgument]);
         }
     } else if (mode & 4) {
@@ -2237,31 +2237,31 @@ s32 updateMissionScene(void)
             missionPhaseState->pendingFlags = 5;
             missionPhaseState->route = 9;
             requestSceneChange(8, 1);
-            gameDisplayState->f0 |= 0x10000000;
+            gameDisplayState->flags |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
         } else if (missionPhaseState->phaseFrame == missionParameters->f24[stageScene->sceneArgument]) {
             missionPhaseState->pendingFlags = 5;
             missionPhaseState->route = 9;
             requestSceneChange(8, 4);
-            gameDisplayState->f0 |= 0x10000000;
+            gameDisplayState->flags |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
         } else if (o->position.vx < missionParameters->f10 || missionParameters->f14 < o->position.vx || o->position.vz < missionParameters->f18 || missionParameters->f1C < o->position.vz
-                   || (gameDisplayState->f38C == 0x3A && o->position.vy > -0x300000)
-                   || (gameDisplayState->f38C == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
-            if (gameDisplayState->f38C != 0x20 && gameDisplayState->f38C != 0x2F && gameDisplayState->f38C != 0x35) {
+                   || (gameDisplayState->missionSlot == 0x3A && o->position.vy > -0x300000)
+                   || (gameDisplayState->missionSlot == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
+            if (gameDisplayState->missionSlot != 0x20 && gameDisplayState->missionSlot != 0x2F && gameDisplayState->missionSlot != 0x35) {
                 missionPhaseState->pendingFlags = 5;
                 missionPhaseState->route = 9;
                 requestSceneChange(8, 8);
-                gameDisplayState->f0 |= 0x10000000;
+                gameDisplayState->flags |= 0x10000000;
                 cancelRadioCues();
                 requestStreamFadeOut(0);
             }
         } else if (missionPhaseState->route == 9) {
             requestSceneChange(8, missionPhaseState->interludeArg);
-            gameDisplayState->f0 |= 0x10000000;
-            if (gameDisplayState->f38C == 6) {
+            gameDisplayState->flags |= 0x10000000;
+            if (gameDisplayState->missionSlot == 6) {
                 cancelRadioCues();
             }
             requestStreamFadeOut(0);
@@ -2288,12 +2288,12 @@ s32 updateMissionScene(void)
             }
         }
     } else if (mode & 8) {
-        gameDisplayState->f0 |= 0x10000000;
+        gameDisplayState->flags |= 0x10000000;
         if ((stageScene->sceneArgument & 0x62) || stageScene->sceneArgument == 0) {
             if (getPlayerControlFlags() & 0x7000) {
                 missionPhaseState->route = 9;
                 requestSceneChange(8, 1);
-                gameDisplayState->f0 |= 0x10000000;
+                gameDisplayState->flags |= 0x10000000;
                 missionPhaseState->f30 = 0;
                 cancelRadioCues();
                 missionPhaseState->pendingFlags = 5;
@@ -2311,10 +2311,10 @@ s32 updateMissionScene(void)
                 n = 2;
             }
             if (stageScene->sceneTicks == 0) {
-                if (gameDisplayState->f38C == 0x3A && (stageScene->sceneArgument & 8)) {
+                if (gameDisplayState->missionSlot == 0x3A && (stageScene->sceneArgument & 8)) {
                     setNeutralOrLevelFlightControl(0);
                 } else if (~stageScene->sceneArgument & 1) {
-                    if (gameDisplayState->f38C == 0x2A) {
+                    if (gameDisplayState->missionSlot == 0x2A) {
                         setZeroGravityTransitionControl();
                     } else {
                         enterWeaponInhibitedFlight();
@@ -2322,7 +2322,7 @@ s32 updateMissionScene(void)
                 }
                 D_800BCEDC = 0;
             }
-            if (gameDisplayState->f38C == 6) {
+            if (gameDisplayState->missionSlot == 6) {
                 D_800BCED4 = 0x3C;
                 displayMessageFrame = 0;
                 D_800BCED0 = 0x5A;
@@ -2354,7 +2354,7 @@ s32 updateMissionScene(void)
         } else {
             if (stageScene->sceneTicks == 0) {
                 if (missionPhaseState->route != 0) {
-                    n = gameDisplayState->f38C;
+                    n = gameDisplayState->missionSlot;
                     enterWeaponInhibitedFlight();
                     if (n == 6 && (missionPhaseState->pendingFlags & 2)) {
                         D_800BCED4 = 0;
@@ -2391,7 +2391,7 @@ s32 updateMissionScene(void)
             }
         }
     } else if (mode & 0x10) {
-        if (stageScene->sceneTicks == 0 && gameDisplayState->f38C == 0x2E && stageScene->sceneArgument == 2) {
+        if (stageScene->sceneTicks == 0 && gameDisplayState->missionSlot == 0x2E && stageScene->sceneArgument == 2) {
             applyTerrainTileChanges(0);
         }
     } else if (mode & 0x20) {
@@ -2410,7 +2410,7 @@ s32 updateMissionScene(void)
     } else if (mode & 0x100000) {
         if (stageScene->sceneTicks == 0) {
             D_800BCEDD = 0;
-            if (gameDisplayState->f38C == 6) {
+            if (gameDisplayState->missionSlot == 6) {
                 pose.f0.vx = 0xC7C00000;
                 pose.f0.vy = 0xFF448000;
                 pose.f0.vz = 0xD7C00000;
@@ -2418,7 +2418,7 @@ s32 updateMissionScene(void)
                 pose.f10.vy = -0x2000;
                 pose.f10.vz = 0;
                 resetPlayerFlightAtPose(&pose);
-            } else if (gameDisplayState->f38C == 9) {
+            } else if (gameDisplayState->missionSlot == 9) {
                 pose.f0.vx = 0;
                 pose.f0.vy = 0xFE2B4000;
                 pose.f0.vz = 0;
@@ -2492,29 +2492,29 @@ void dispatchNextMissionScene(void)
         } else if (route == 1) {
             next = 0x10;
             argument = p->f24;
-            selectStageMovie(gameDisplayState->f38C, argument);
+            selectStageMovie(gameDisplayState->missionSlot, argument);
         } else if (route == 2) {
             next = 0x4000;
             argument = p->f26;
-            selectStageStream(gameDisplayState->f38C, argument);
+            selectStageStream(gameDisplayState->missionSlot, argument);
         } else if (route == 3) {
             argument = p->f25;
             next = 0x400;
         } else if (route == 4) {
             gameDisplayState->f3A0 = 3;
             next = 0x1000000;
-            selectStageStream(gameDisplayState->f38C, p->f26);
+            selectStageStream(gameDisplayState->missionSlot, p->f26);
             argument = 0;
             finishDebriefReplay();
             resetFlightSounds();
         } else if (route == 5) {
             next = 0x2000000;
             finishDebriefReplay();
-            gameDisplayState->f38C = gameDisplayState->replay.f5;
+            gameDisplayState->missionSlot = gameDisplayState->replay.f5;
             resetFlightSounds();
             argument = 0;
-            if (missionPhaseState->route == route && gameDisplayState->f38C == 0x36) {
-                gameDisplayState->f38E = 0x19;
+            if (missionPhaseState->route == route && gameDisplayState->missionSlot == 0x36) {
+                gameDisplayState->stageEntryId = 0x19;
                 gameDisplayState->f3A9 = route;
                 gameDisplayState->f3AA = 1;
                 gameDisplayState->f3AB = 1;
@@ -2538,7 +2538,7 @@ int selectStageStream(int a0, int a1)
 {
     GameDisplayState *ctx = gameDisplayState;
     int v = stageStreamIndices[a0][a1];
-    ctx->f3A8 = v;
+    ctx->menuStreamIndex = v;
     return v;
 }
 
@@ -2667,7 +2667,7 @@ void applyPrimaryObjectMotion(void)
     if (stageScene->sceneState == 4) {
         processPrimaryAttackRequests();
     }
-    m = gameDisplayState->f38C;
+    m = gameDisplayState->missionSlot;
     if (m == 0x20 || m == 0x2F || m == 0x35) {
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];

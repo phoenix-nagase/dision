@@ -84,15 +84,15 @@ PreviewEntry previewEntries[48] = {
     {0x1CF, 2, 0, 0},
 };
 
-extern void func_80108B7C(void);
-extern void func_80108D90(void);
-extern void func_80108E88(void);
-extern void func_801092BC(void);
-extern void func_801093E8(void);
-extern void func_80109588(void);
-extern void func_80109660(void);
+extern void initPreviewList(void);
+extern void waitForPreviewListModel(void);
+extern void updatePreviewList(void);
+extern void finishPreviewListExit(void);
+extern void installPreviewSelection(void);
+extern void updateInteractivePreview(void);
+extern void restorePreviewList(void);
 
 MapStep previewSteps[7] = {
-    func_80108B7C, func_80108D90, func_80108E88, func_801092BC,
-    func_801093E8, func_80109588, func_80109660
+    initPreviewList, waitForPreviewListModel, updatePreviewList, finishPreviewListExit,
+    installPreviewSelection, updateInteractivePreview, restorePreviewList
 };

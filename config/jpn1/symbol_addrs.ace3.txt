@@ -2426,3 +2426,4 @@ stageLabel47 = 0x800BCBEC;
 stageLabel29 = 0x800BCBF4;
 stageLabel17 = 0x800BCBFC;
 stageLabel2 = 0x800BCC04;
+terrainGridErrorFormat = 0x80024598; // force_not_migration:True

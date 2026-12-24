@@ -281,10 +281,10 @@ _Static_assert(__builtin_offsetof(MovieRequest, rgb24) == 0x38, "movie format");
 
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 flags;
+    s32 displayBufferIndex;
     u_long *f8;
-    u_long *fC;
+    u_long *frameOrderingTable;
     s32 f10;
     u_long *f14;
     s32 f18;
@@ -305,10 +305,10 @@ typedef struct {
     AxisInput input;
     PadProfile profiles[6];
     char pad384[8];
-    s16 f38C;
-    s16 f38E;
-    s16 f390;
-    s16 f392;
+    s16 missionSlot;
+    s16 stageEntryId;
+    s16 savedMissionSlot;
+    s16 savedStageEntryId;
     s32 difficulty;
     u8 f398;
     u8 f399;
@@ -323,7 +323,7 @@ typedef struct {
     u8 f3A5;
     u8 f3A6;
     u8 f3A7;
-    u8 f3A8;
+    u8 menuStreamIndex;
     u8 f3A9;
     u8 f3AA;
     u8 f3AB;

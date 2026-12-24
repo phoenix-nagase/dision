@@ -961,8 +961,8 @@ void initMenuText(void)
 
 void beginMenuText(u_long *ot)
 {
-    menuTextState->f8 = menuTextState->f0[gameDisplayState->f4];
-    menuTextState->f1C = menuTextState->f14[gameDisplayState->f4];
+    menuTextState->f8 = menuTextState->f0[gameDisplayState->displayBufferIndex];
+    menuTextState->f1C = menuTextState->f14[gameDisplayState->displayBufferIndex];
     ClearOTagR(menuTextState->f1C, 1);
     addPrim(ot, menuTextState->f1C);
 }
@@ -2445,8 +2445,8 @@ void initMenuDrawContext(void)
 
 void beginMenuOrderingTable(u_long *ot)
 {
-    menuDrawContext->f10 = menuDrawContext->f14[gameDisplayState->f4];
-    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->f4];
+    menuDrawContext->f10 = menuDrawContext->f14[gameDisplayState->displayBufferIndex];
+    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->displayBufferIndex];
     ClearOTagR(menuDrawContext->f10, 16);
     addPrims(ot, &menuDrawContext->f10[15], menuDrawContext->f10);
 }
@@ -2454,7 +2454,7 @@ void beginMenuOrderingTable(u_long *ot)
 void drawMenuPagesAndStepTransitions(void)
 {
     VSync((D_800DD9D8 = (RECT *)0x1F800000, 1));
-    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->f4];
+    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->displayBufferIndex];
     func_800DC7AC();
     stepMenuTransitions();
 }

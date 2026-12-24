@@ -332,8 +332,8 @@ void updateObjectSteering(void)
             if (primaryObjectBindings[i].f14->f0 == 1) {
                 stepBankedGoalTracking(i);
             } else if ((p->currentActionId != 3 && primaryObjectBindings[i].f18->f0 == 0) ||
-                       gameDisplayState->f38C == 32 || gameDisplayState->f38C == 47 ||
-                       gameDisplayState->f38C == 53) {
+                       gameDisplayState->missionSlot == 32 || gameDisplayState->missionSlot == 47 ||
+                       gameDisplayState->missionSlot == 53) {
                 stepAimThenAdjustHeight(i);
             } else {
                 steerToSampledGoal(i);
@@ -474,7 +474,7 @@ s32 checkMissionBoundary(s32 arg0)
         return 1;
     }
     y = e->position.vy + (e->velocity.vy << 8);
-    if (gameDisplayState->f38C == 0x2A) {
+    if (gameDisplayState->missionSlot == 0x2A) {
         if (y > 0x3A98000) {
             return 1;
         }
@@ -482,7 +482,7 @@ s32 checkMissionBoundary(s32 arg0)
             return 1;
         }
     }
-    if (gameDisplayState->f38C == 0x3A && y > (s32)0xFFD00000) {
+    if (gameDisplayState->missionSlot == 0x3A && y > (s32)0xFFD00000) {
         return 1;
     }
     return 0;
@@ -633,7 +633,7 @@ s32 updatePrimaryLauncher(s32 i)
 
     if (!cfg || !cfg->f0)
         return 0;
-    if (gameDisplayState->f38C == 0x17 && stageScene->sceneArgument == 0) {
+    if (gameDisplayState->missionSlot == 0x17 && stageScene->sceneArgument == 0) {
         if (obj->position.vy > -0x3C00000)
             return 0;
         if (abs(obj->position.vx) < 0x9470000)
@@ -790,8 +790,8 @@ void initDebriefReplay(void)
     p->f0 = 0;
     p->f1 = 0;
     p->frames.ticks = 0;
-    p->mission = gameDisplayState->f38C;
-    p->f5 = gameDisplayState->f38C;
+    p->mission = gameDisplayState->missionSlot;
+    p->f5 = gameDisplayState->missionSlot;
     p->rank = 4;
     p->count = 0;
     p->samples = 0;
@@ -855,7 +855,7 @@ void recordDebriefEvent(s32 arg0)
         return;
     }
     if (obj->f48 == 0x2D) {
-        s32 mission = gameDisplayState->f38C;
+        s32 mission = gameDisplayState->missionSlot;
 
         missionPhaseState->f3C++;
         if (missionPhaseState->f3C < 4) {
@@ -878,7 +878,7 @@ void recordDebriefEvent(s32 arg0)
             e->id = 0x71;
         }
     }
-    if (gameDisplayState->f38C == 0x21 && obj->f48 == 0x1B) {
+    if (gameDisplayState->missionSlot == 0x21 && obj->f48 == 0x1B) {
         e->color = 1;
         missionPhaseState->f2D++;
     } else if (objectSlotFlags[arg0] & 0x100) {
@@ -987,7 +987,7 @@ s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2);
 /* All callers supply events 0 through 9. */
 s32 requestPanelCue(s32 event, s32 delay, u8 selector)
 {
-    s32 mission = gameDisplayState->f38C;
+    s32 mission = gameDisplayState->missionSlot;
     u8 cue;
     s32 index;
     u32 mask;
@@ -1758,7 +1758,7 @@ s32 stepRollAndPitch(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
 
-    if (primaryObjectBindings[arg0].f18->f0 < 2 || gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
+    if (primaryObjectBindings[arg0].f18->f0 < 2 || gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
         switch (p->steeringPhase) {
         case 0:
             p->f80.vz = p->f68.f10.vz;
@@ -1878,7 +1878,7 @@ void stepSpiralDescent(s32 arg0)
     s32 step;
     s32 t; /* FAKE(var): one local holds the angle, then the frames left */
 
-    if (gameDisplayState->f38C == 0x1A) {
+    if (gameDisplayState->missionSlot == 0x1A) {
         duration = 0xA8C;
         step = 0x5000;
     } else {
@@ -2078,7 +2078,7 @@ void stepMissionBoundaryTurn(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        if (gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
+        if (gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
             v.vx = (e->position.vx >> 12) + 0xE000;
             v.vz = (e->position.vz >> 12) + 0x2000;
         } else {
@@ -2229,7 +2229,7 @@ void stepSpinningDestruction(s32 arg0)
         e->f54 |= 0x800000;
         e->velocity.vy += 0x400;
         emitTimedVelocityEffect(&e->position, &e->velocity, p->steeringTicks, 0);
-        if (gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
+        if (gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
             lim = 0;
         } else {
             lim = 0xFF800000;
@@ -2592,7 +2592,7 @@ void beginDisplayMessageFrame(void)
 {
     displayMessageState->f10C = 0;
     displayMessageState->f108 = 0;
-    messagePacketBuffer = displayMessageState->f0[gameDisplayState->f4];
+    messagePacketBuffer = displayMessageState->f0[gameDisplayState->displayBufferIndex];
 }
 
 s32 getDisplayMessageId(void)
@@ -2623,7 +2623,7 @@ void updateAndDrawDisplayMessage(void)
     } else {
         beginDisplayMessageFrame();
         buildAndStepMessageGlyphs();
-        if (~gameDisplayState->f0 & 0x20000000) {
+        if (~gameDisplayState->flags & 0x20000000) {
             submitDisplayMessagePrimitives();
         }
     }
@@ -2660,7 +2660,7 @@ void buildAndStepMessageGlyphs(void)
             sprt->w = g[2];
             sprt->h = g[3];
             displayMessageState->f10C++;
-            if (~gameDisplayState->f0 & 0x20000000) {
+            if (~gameDisplayState->flags & 0x20000000) {
                 e->f2++;
             }
             if (e->f2 >= displayMessageState->f114) {
@@ -2685,7 +2685,7 @@ void buildAndStepMessageGlyphs(void)
             poly->g0 = c;
             poly->b0 = c;
             displayMessageState->f108++;
-            if (~gameDisplayState->f0 & 0x20000000) {
+            if (~gameDisplayState->flags & 0x20000000) {
                 e->f2++;
             }
             if (e->f2 >= 8) {
@@ -2708,7 +2708,7 @@ void buildAndStepMessageGlyphs(void)
             poly->clut = clut;
             poly->tpage = 0x56;
             displayMessageState->f108++;
-            if (~gameDisplayState->f0 & 0x20000000) {
+            if (~gameDisplayState->flags & 0x20000000) {
                 e->f2++;
             }
             if (w == 0 && h == 0) {

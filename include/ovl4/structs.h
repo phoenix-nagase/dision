@@ -7,12 +7,12 @@
 #include "../structs.h"
 
 typedef struct {
-    int f0;
+    int phase;
     union {
         u8 cells[25 * 44];
         int words[25 * 11];
     } text;
-    u8 column, row, f452, f453;
+    u8 column, row, cursorMode, cursorFrame;
 } Ovl4Text;
 
 /* State of the sample music player. */
@@ -27,7 +27,7 @@ typedef struct {
 
 /* The game context as overlay 4 reads it; the player name is the bytes at 0x948. */
 typedef struct {
-    int f0;
+    int flags;
     int frame;
     u_long *f8;
     u_long *ot;

@@ -41,14 +41,14 @@ int tickRgb24Movie(void)
 {
     int frame;
 
-    frame = gameDisplayState->f4;
+    frame = gameDisplayState->displayBufferIndex;
     movieRequest->activeOt = movieRequest->ot[frame];
     movieRequest->cursor = movieRequest->packets[frame];
     ClearOTagR(movieRequest->activeOt, 2);
     if (stepMoviePlayback()) {
         restoreRgb24MovieVram();
         if (~gameDisplayState->f95C.f10 & 0x10) {
-            switch (gameDisplayState->f3A8) {
+            switch (gameDisplayState->menuStreamIndex) {
             case 9:
             case 21:
             case 23:
@@ -115,8 +115,8 @@ s32 stepPictureStream(void)
         streamDisplay->state = 1;
         break;
     case 1:
-        if (gameDisplayState->f4 == 0) {
-            gameDisplayState->f4 = 0;
+        if (gameDisplayState->displayBufferIndex == 0) {
+            gameDisplayState->displayBufferIndex = 0;
             if (primePictureStream(1)) {
                 streamDisplay->state = 2;
             } else {
@@ -145,7 +145,7 @@ s32 stepPictureStream(void)
         isStreamWriteBankZero();
         r.x = 0; r.y = 0; r.w = 0x140; r.h = 0x1E0;
         ClearImage(&r, 0, 0, 0);
-        if (gameDisplayState->f4 == 0) {
+        if (gameDisplayState->displayBufferIndex == 0) {
             streamDisplay->state = 4;
         }
         return 0;
@@ -158,9 +158,9 @@ s32 stepPictureStream(void)
         streamDisplay->state = 6;
         break;
     case 6:
-        t = gameDisplayState->f0;
+        t = gameDisplayState->flags;
         p = displayControl;
-        gameDisplayState->f0 = t & 0xEFFFFFFF;
+        gameDisplayState->flags = t & 0xEFFFFFFF;
         p->f4 = 0;
         p->f14 = 2;
         p->f0 |= 5;
@@ -1125,7 +1125,7 @@ void beginStageStream(void)
     RECT rect;
     RECT screen;
 
-    gameDisplayState->f0 |= 0x10000000;
+    gameDisplayState->flags |= 0x10000000;
     displayControl->f14 = 0;
     setResidentArenaCursor(stageScene->f2B8);
     displayControl->f4 = 1;
@@ -1140,7 +1140,7 @@ void beginStageStream(void)
     streamDisplay->state = 0;
     streamDisplay->width = 0x140;
     streamDisplay->countdown = 0x78;
-    streamDisplay->streamId = menuStreamTable[gameDisplayState->f3A8].streamId;
+    streamDisplay->streamId = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
     streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
     streamDisplay->strip = allocResidentBytes(0x2800);
@@ -1158,14 +1158,14 @@ void beginStageStream(void)
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
-        movieInputState->showInput = menuStreamTable[gameDisplayState->f3A8].f2 == 1;
+        movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
     } else {
         movieInputState->showInput = 0;
     }
     if (movieInputState->showInput != 0) {
         setInputSpriteLayout(10, 0, 0);
     }
-    if (gameDisplayState->f3AC != 0 && (gameDisplayState->f3A8 == 0xC || gameDisplayState->f3A8 == 0x1B)) {
+    if (gameDisplayState->f3AC != 0 && (gameDisplayState->menuStreamIndex == 0xC || gameDisplayState->menuStreamIndex == 0x1B)) {
         displayControl->f14 = 2;
         displayControl->f4 = 0;
         displayControl->f0 |= 5;
@@ -1182,7 +1182,7 @@ void tickStageStream(void)
     } else if (stageScene->sceneState == 0x80000) {
         restoreStreamScreen();
     } else {
-        s32 i = gameDisplayState->f4;
+        s32 i = gameDisplayState->displayBufferIndex;
         StreamDisplay *p = movieDisplayState;
 
         p->curOt = p->ot[i];
@@ -1231,10 +1231,10 @@ int beginMenuStream(void)
     RECT rect;
     RECT screen;
 
-    if (gameDisplayState->f4 == 0) {
+    if (gameDisplayState->displayBufferIndex == 0) {
         return 0;
     }
-    gameDisplayState->f0 |= 0x10000000;
+    gameDisplayState->flags |= 0x10000000;
     displayControl->f14 = 0;
     displayControl->f4 = 1;
     displayControl->f10 = 0;
@@ -1247,7 +1247,7 @@ int beginMenuStream(void)
     streamDisplay->state = 0;
     streamDisplay->width = 0x140;
     streamDisplay->height = 0x1E0;
-    streamDisplay->streamId = menuStreamTable[gameDisplayState->f3A8].streamId;
+    streamDisplay->streamId = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
     streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
     streamDisplay->strip = allocResidentBytes(0x2800);
@@ -1259,7 +1259,7 @@ int beginMenuStream(void)
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
-        movieInputState->showInput = menuStreamTable[gameDisplayState->f3A8].f2 == 1;
+        movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
     } else {
         movieInputState->showInput = 0;
     }
@@ -1273,7 +1273,7 @@ int restoreMenuStreamStrip(void);
 
 int tickMenuStream(void)
 {
-    s32 i = gameDisplayState->f4;
+    s32 i = gameDisplayState->displayBufferIndex;
     StreamDisplay *p = movieDisplayState;
 
     p->curOt = p->ot[i];
@@ -1327,7 +1327,7 @@ void resetHudWarningColors(void);
 void initMissionGuidance(void)
 {
     Unk80071770 pose;
-    s32 mission = gameDisplayState->f38C;
+    s32 mission = gameDisplayState->missionSlot;
     s32 variant = stageScene->sceneArgument;
     s32 flags = 0;
     s32 special = 0;
@@ -1442,7 +1442,7 @@ void initMissionGuidance(void)
     } else {
         enterWeaponInhibitedFlight();
     }
-    gameDisplayState->f0 |= 0x10000000;
+    gameDisplayState->flags |= 0x10000000;
     initFlightSounds();
     setInputSpriteLayout(0, 0, 0);
     if (flags & 0x300) {
@@ -1454,7 +1454,7 @@ void initMissionGuidance(void)
         pose.f10.vy = entry->f10.vy;
         pose.f10.vz = 0;
         radius = 0x6000;
-        if (gameDisplayState->f38C == 33)
+        if (gameDisplayState->missionSlot == 33)
             radius = 0x9000;
         if (gameDisplayState->difficulty == 0) {
             angle = entry->f10.vy + 0x2000;
@@ -1541,7 +1541,7 @@ void tickMissionGuidanceIntro(void)
         cancelRadioCues();
         missionPhaseState->f25 = missionPhaseState->f28;
         requestSceneChange(0x2000, 1);
-        gameDisplayState->f0 |= 0x10000000;
+        gameDisplayState->flags |= 0x10000000;
     }
 }
 
@@ -1564,7 +1564,7 @@ void tickMissionGuidanceExit(void)
             missionPhaseState->f25 = missionPhaseState->f28;
             stageScene->sceneArgument = missionPhaseState->f28;
             requestSceneChange(0x2000, 1);
-            gameDisplayState->f0 |= 0x10000000;
+            gameDisplayState->flags |= 0x10000000;
             return;
         }
         flags = missionGuidanceFlags;
@@ -1613,7 +1613,7 @@ void tickMissionGuidanceExit(void)
             missionPhaseState->f25 = missionPhaseState->f28;
             stageScene->sceneArgument = missionPhaseState->f28;
             requestSceneChange(0x2000, 1);
-            gameDisplayState->f0 |= 0x10000000;
+            gameDisplayState->flags |= 0x10000000;
         }
         if (stageScene->sceneTicks == 120) {
             missionPhaseState->f31 = 2;
@@ -1926,7 +1926,7 @@ void drawHudAltitude(HudState *h, u_long *ot, AltitudePackets *p)
     rect.y = 96;
     rect.w = 6;
     rect.h = 40;
-    if (gameDisplayState->f4 == 1)
+    if (gameDisplayState->displayBufferIndex == 1)
         rect.y += 256;
     clip = &p->area[0];
     SetDrawArea(clip, &rect);
@@ -1934,7 +1934,7 @@ void drawHudAltitude(HudState *h, u_long *ot, AltitudePackets *p)
     rect.y = 0;
     rect.w = 320;
     rect.h = 240;
-    if (gameDisplayState->f4 == 1)
+    if (gameDisplayState->displayBufferIndex == 1)
         rect.y += 256;
     restore = &p->area[1];
     SetDrawArea(restore, &rect);
@@ -2471,7 +2471,7 @@ void drawFlightHud(Unk80063E4C *p)
     h.g = sharedHudState.dimGreen;
     h.b = sharedHudState.dimBlue;
     slot = flightHudSlots;
-    slot += gameDisplayState->f4;
+    slot += gameDisplayState->displayBufferIndex;
     drawHudInstruments(&h, stageScene->activeOrderingTable, *slot);
 }
 

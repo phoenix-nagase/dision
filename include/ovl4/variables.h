@@ -10,6 +10,6 @@ extern Ovl4Player *samplePlayer;
 extern int purgeIndex;
 extern int consoleFade;
 extern int transitionStep;
-extern Ovl4Text *D_800D1544;
+extern Ovl4Text *consoleTextState;
 
 #endif /* OVL4_VARIABLES_H */

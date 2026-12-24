@@ -22,10 +22,10 @@ void handleConsoleControl(int arg)
         consoleBackspace();
         break;
     case 1:
-        D_800D1544->f452 = 1;
+        consoleTextState->cursorMode = 1;
         break;
     case 2:
-        D_800D1544->f452 = 2;
+        consoleTextState->cursorMode = 2;
         break;
     }
 }
@@ -43,14 +43,14 @@ void writeConsoleChar(int arg)
         if (arg != 0)
             func_8002DBE0(0x3F);
     } else {
-        p = D_800D1544;
+        p = consoleTextState;
         row = p->row;
         p->text.cells[row * 44 + p->column] = arg;
-        column = D_800D1544->column + 1;
-        D_800D1544->column = column;
+        column = consoleTextState->column + 1;
+        consoleTextState->column = column;
         if (column >= 44)
             advanceConsoleLine();
-        D_800D1544->f453 = 0;
+        consoleTextState->cursorFrame = 0;
         func_8002DBE0(0x3F);
     }
 }
@@ -66,9 +66,9 @@ void writeConsoleString(u8 *s)
             if (c < 0x20) {
                 handleConsoleControl(c);
             } else {
-                D_800D1544->text.cells[D_800D1544->row * 44 + D_800D1544->column] = c;
-                column = D_800D1544->column + 1;
-                D_800D1544->column = column;
+                consoleTextState->text.cells[consoleTextState->row * 44 + consoleTextState->column] = c;
+                column = consoleTextState->column + 1;
+                consoleTextState->column = column;
                 if (column >= 44)
                     advanceConsoleLine();
             }
@@ -105,9 +105,9 @@ int writeConsolePurgeLine(int arg)
             if (c < 0x20) {
                 handleConsoleControl(c);
             } else {
-                D_800D1544->text.cells[D_800D1544->row * 44 + D_800D1544->column] = c;
-                column = D_800D1544->column + 1;
-                D_800D1544->column = column;
+                consoleTextState->text.cells[consoleTextState->row * 44 + consoleTextState->column] = c;
+                column = consoleTextState->column + 1;
+                consoleTextState->column = column;
                 if (column >= 44)
                     advanceConsoleLine();
             }
@@ -145,14 +145,14 @@ void writeConsolePlayerNameChar(ConsoleCommand *script)
     if (c == 0)
         return;
     if (c >= 0x20) {
-        p = D_800D1544;
+        p = consoleTextState;
         row = p->row;
         p->text.cells[row * 44 + p->column] = c;
-        column = D_800D1544->column + 1;
-        D_800D1544->column = column;
+        column = consoleTextState->column + 1;
+        consoleTextState->column = column;
         if (column >= 44)
             advanceConsoleLine();
-        D_800D1544->f453 = 0;
+        consoleTextState->cursorFrame = 0;
         func_8002DBE0(0x3F);
     }
 }
@@ -167,7 +167,7 @@ u_long *drawConsoleText(u_long *ot, u_long *prim, int x, int y, int color)
     int px, py;
     DR_TPAGE *tp;
 
-    text = D_800D1544->text.cells;
+    text = consoleTextState->text.cells;
     for (py = y; py < y + 400; py += 16) {
         for (px = x; px < x + 264; px += 6) {
             int c = *text++;
@@ -185,30 +185,30 @@ u_long *drawConsoleText(u_long *ot, u_long *prim, int x, int y, int color)
             }
         }
     }
-    D_800D1544->f453++;
-    if (D_800D1544->f452 == 0) {
+    consoleTextState->cursorFrame++;
+    if (consoleTextState->cursorMode == 0) {
         ADD_TPAGE(ot, tp, prim);
     } else {
         int spinner[4] = { '|', '/', '-', '\\' };
-        Ovl4Text *state = D_800D1544;
+        Ovl4Text *state = consoleTextState;
         int c;
 
-        switch (state->f452) {
+        switch (state->cursorMode) {
         case 1:
             c = 0x7F;
-            if (state->f453 & 0x10)
+            if (state->cursorFrame & 0x10)
                 c = 0x20;
             break;
         case 2:
-            c = spinner[(state->f453 >> 3) & 3];
+            c = spinner[(state->cursorFrame >> 3) & 3];
             break;
         default:
             c = 0x20;
             break;
         }
         c -= 0x20;
-        py = y + D_800D1544->row * 16;
-        x += D_800D1544->column * 6;
+        py = y + consoleTextState->row * 16;
+        x += consoleTextState->column * 6;
         if (c != 0) {
             prim[1] = color | 0x66000000;
             prim[3] = ((c & 0xF) << 3) | ((c >> 4) << 12) | 0x18580000;
@@ -232,7 +232,7 @@ typedef struct {
     s16 wait;
     s16 pc;
 } Ovl4State;
-#define STATE ((Ovl4State *)D_800D1544)
+#define STATE ((Ovl4State *)consoleTextState)
 
 extern Track consoleTrack;
 extern void writeConsoleString(u8 *s);
@@ -308,7 +308,7 @@ u_long *drawConsoleTransition(u_long *ot, u_long *prim)
         w -= (x - 10) << h;
         if (w < 2) {
             w = 1;
-            D_800D1544->f0 = 2;
+            consoleTextState->phase = 2;
         }
         color = 0xD8D8D8;
     }
@@ -384,7 +384,7 @@ extern u_long *drawConsoleText(u_long *, u_long *, int, int, int);
 extern u_long *drawSignedFadeRect(u_long *ot, u_long *prim, u_long *a2, int a3);
 
 u32 transitionPages[5] = {0};
-Ovl4Text *D_800D1544 = 0;
+Ovl4Text *consoleTextState = 0;
 Ovl4Buffers *D_800D1548 = 0;
 extern u_long overlayTim[];
 extern void *allocResidentBytes(int);
@@ -398,17 +398,17 @@ int initConsoleScene(void)
     displayControl->f4 = 1;
     displayControl->f14 = 0;
     displayControl->f0 |= 1;
-    CONTEXT->f0 |= 0x10000000;
-    D_800D1544 = allocResidentBytes(0x464);
+    CONTEXT->flags |= 0x10000000;
+    consoleTextState = allocResidentBytes(0x464);
     D_800D1548 = allocResidentBytes(0xC);
     STATE->prims[0] = allocResidentBytes(0x65F0);
     STATE->prims[1] = allocResidentBytes(0x65F0);
     D_800D1548->bufs[0] = allocResidentBytes(0x11C);
     D_800D1548->bufs[1] = allocResidentBytes(0x11C);
     clearConsoleText();
-    D_800D1544->f0 = 0;
-    D_800D1544->f452 = 0;
-    D_800D1544->f453 = 0;
+    consoleTextState->phase = 0;
+    consoleTextState->cursorMode = 0;
+    consoleTextState->cursorFrame = 0;
     STATE->wait = 0;
     STATE->pc = 0;
     uploadTim(overlayTim);
@@ -443,11 +443,11 @@ int updateConsoleScene(void)
     st->prim = st->prims[frame];
     bufs->cur = bufs->bufs[frame];
     STATE->prim = drawConsoleText(ctx->f8, st->prim, 4, 0x28, 0x808080);
-    switch (D_800D1544->f0) {
+    switch (consoleTextState->phase) {
     case 0:
         consoleFade = 0;
         transitionStep = 0;
-        D_800D1544->f0 = 1;
+        consoleTextState->phase = 1;
         break;
     case 1:
         D_800D1548->cur = drawConsoleTransition(CONTEXT->f8, D_800D1548->cur);
@@ -457,7 +457,7 @@ int updateConsoleScene(void)
     case 2:
         consoleFade -= 0x88;
         if (consoleFade < -0x1000)
-            D_800D1544->f0 = 3;
+            consoleTextState->phase = 3;
         break;
     case 3:
         displayControl->f10 = 0;
@@ -465,42 +465,42 @@ int updateConsoleScene(void)
         displayControl->f12 = 0;
         displayControl->f0 |= 8;
         consoleFade = -0x1000;
-        D_800D1544->f0 = 4;
+        consoleTextState->phase = 4;
         break;
     case 4:
         consoleFade = -0x1000;
-        D_800D1544->f0 = 5;
+        consoleTextState->phase = 5;
         break;
     case 5:
         stepConsoleScript(consoleScript, consoleLines);
         consoleFade = -0x1000;
-        D_800D1544->f0 = 6;
-        D_800D1544->f452 = 1;
+        consoleTextState->phase = 6;
+        consoleTextState->cursorMode = 1;
         break;
     case 6:
-        D_800D1544->f452 = 1;
+        consoleTextState->cursorMode = 1;
         consoleFade += 0x2A;
         if (consoleFade >= 0) {
             consoleFade = 0;
-            D_800D1544->f0 = 7;
+            consoleTextState->phase = 7;
         }
         break;
     case 7:
         if (stepConsoleScript(consoleScript, consoleLines))
-            D_800D1544->f0 = 8;
+            consoleTextState->phase = 8;
         consoleFade = 0;
         break;
     case 8:
-        D_800D1544->f452 = 1;
+        consoleTextState->cursorMode = 1;
         consoleFade -= 0x2A;
         if (consoleFade < -0xFFF) {
             consoleFade = -0x1000;
-            D_800D1544->f0 = 9;
+            consoleTextState->phase = 9;
         }
         break;
     case 9:
         consoleFade = -0x1000;
-        D_800D1544->f0 = 10;
+        consoleTextState->phase = 10;
         break;
     case 10:
         requestStreamReset(0, 0);
@@ -512,7 +512,7 @@ int updateConsoleScene(void)
         displayControl->f12 = 0;
         displayControl->f0 |= 9;
         consoleFade = -0x1000;
-        D_800D1544->f0 = 11;
+        consoleTextState->phase = 11;
         break;
     case 11:
         return CONTEXT->f3A0 | 0x60000000;

@@ -365,7 +365,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
     if (cfg->options.flags & 0x10)
         st->axis[4] = -st->axis[4];
     mixPadEffects(st->motors);
-    if ((st->flags & 1) && (~gameDisplayState->f0 & 0x20000000)) {
+    if ((st->flags & 1) && (~gameDisplayState->flags & 0x20000000)) {
         small = st->motors[0];
         large = st->motors[1];
         motorBits = ~pad->motors;

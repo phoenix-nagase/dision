@@ -2190,7 +2190,7 @@ void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
     u16 t;
     s32 dx, dy, dz;
 
-    if (gameDisplayState->f0 & 0x20000000) {
+    if (gameDisplayState->flags & 0x20000000) {
         return;
     }
     a = p->fD0 << 7;
@@ -2258,7 +2258,7 @@ void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
     s32 a;
     s32 dx, dy, dz;
 
-    if (gameDisplayState->f0 & 0x20000000) {
+    if (gameDisplayState->flags & 0x20000000) {
         return;
     }
     a = p->fD0 << 7;
@@ -2329,7 +2329,7 @@ void stepCrashPullback(Unk800BCE54_28 *p)
     s32 a;
     s32 dx, dy, dz;
 
-    if (gameDisplayState->f0 & 0x20000000) {
+    if (gameDisplayState->flags & 0x20000000) {
         return;
     }
     a = p->fD0 << 7;
@@ -2396,7 +2396,7 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     s16 h;
     s32 dx, dy, dz;
 
-    if (gameDisplayState->f0 & 0x20000000) {
+    if (gameDisplayState->flags & 0x20000000) {
         return;
     }
     a = p->fD0 << 5;
@@ -3489,7 +3489,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     case 0x800:
         updateTargetTrackingCamera(arg0, arg0->fC0);
         pressed = gameDisplayState->input.pressed & 0x60F800;
-        if (~gameDisplayState->f0 & 0x20000000) {
+        if (~gameDisplayState->flags & 0x20000000) {
             arg0->fD0++;
             if (arg0->fD0 >= 0xB5 || pressed) {
                 n = 1;
@@ -3612,7 +3612,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         arg0->delta.rot.vy = 0;
         arg0->delta.rot.vz = 0;
     }
-    if (gameDisplayState->f0 & 1)
+    if (gameDisplayState->flags & 1)
         queueCameraDebugValues((char *)arg0);
 }
 
@@ -5478,12 +5478,12 @@ void beginReplayScene(void)
     s32 k;
 
     clearPadEffects();
-    gameDisplayState->f0 |= 0x10000000;
+    gameDisplayState->flags |= 0x10000000;
     if (gameDisplayState->f3A5 != 0) {
-        i = missionTrackIndex(gameDisplayState->f38C);
+        i = missionTrackIndex(gameDisplayState->missionSlot);
         p = missionTrackLists[i];
         if (isDiscResourceAvailable(p->id) == 0) {
-            k = (s16)gameDisplayState->f38C % 6;
+            k = (s16)gameDisplayState->missionSlot % 6;
             k += 1;
             p = &replayTracks[k];
         }
@@ -5591,7 +5591,7 @@ void restoreReplayObjects(void)
     scanReplayTerrainChanges(1);
     replayRing->f0 = 0;
     replayRing->playbackFrame = 0;
-    gameDisplayState->f0 &= ~0x10000000;
+    gameDisplayState->flags &= ~0x10000000;
     for (i = 0; i < 64; i++)
         copyWordsForward((int *)sceneObjectSlots[i], replayRing->saved[i], 8);
     resetParticlePools();

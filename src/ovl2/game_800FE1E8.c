@@ -30,7 +30,7 @@ extern PreviewEntry previewEntries[];
 
 short D_80112E2C = 0;
 short D_80112E2E = 0;
-char *D_80112E30 = 0;
+char *previewWorkBuffer = 0;
 
 void updateRecordDiscPrompt(void)
 {
@@ -141,7 +141,7 @@ void updateRecordViewer(void)
         q = (Ovl2Gs *)menuGraphics;
         q->f84 = 2;
         q->f86 = 0;
-        r->f38C = p->entries[p->row + (p->page << 2)];
+        r->missionSlot = p->entries[p->row + (p->page << 2)];
         setResidentArenaCursor(q->f28);
         break;
     case 2:
@@ -2804,7 +2804,7 @@ int stepMapPlayback(void)
         }
     }
     OVL2_GS->f274 = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
-    if (getStreamPlaybackTicks(func_800F787C()) == -1
+    if (getStreamPlaybackTicks(getQueuedMenuTrackId()) == -1
         || ((*(int *)(gameDisplayState + 0x12C) & 0x10) && (*(int *)(gameDisplayState + 0x128) & 0x2F) == 0)) {
         *(unsigned char *)(groundView + 0x9D4) = *(unsigned char *)(groundView + 0x9D4) + 1;
         *(unsigned char *)(groundView + 0x9D5) = 0;
@@ -3035,7 +3035,7 @@ void updateMapScreen(void)
     }
     if (OVL2_GS->records[0][5].fA == 3) {
         if (MAP_VIEW->hide == 1) {
-            updateMenuStream(3, MAP_CONTEXT->f38C);
+            updateMenuStream(3, MAP_CONTEXT->missionSlot);
             OVL2_GS->f84 = 2;
             OVL2_GS->f86 = 0;
         }
@@ -3044,7 +3044,7 @@ void updateMapScreen(void)
             OVL2_GS->f7D = 0;
             OVL2_GS->f7E = 0;
             initDrawSlotMotion(0, 1);
-            updateMenuStream(3, MAP_CONTEXT->f38C);
+            updateMenuStream(3, MAP_CONTEXT->missionSlot);
         }
         rewindMapArena();
     }
@@ -3514,12 +3514,12 @@ void queuePreviewFileRead(void)
 {
     int buffer;
 
-    displayScene->f60 = previewEntries[(u8)D_80112E30[0x4000]].previewFile;
+    displayScene->f60 = previewEntries[(u8)previewWorkBuffer[0x4000]].previewFile;
     buffer = streamReadListSize(&displayScene->f60, 1);
     buffer = (int)allocResidentBytes(buffer);
     /* FAKE(expr): setting the pending flag in the argument shares the constant with the loader. */
     enqueueStreamReadList(&displayScene->f60, OVL2_CX->assetReadPending = 1, buffer, clearAssetReadPending);
-    D_80112E30[0x4001] = 1;
+    previewWorkBuffer[0x4001] = 1;
 }
 
 extern void uploadMenuTimsAndPreparePaletteFade(int arg);
@@ -3530,19 +3530,19 @@ int tryInstallPreviewModel(void)
     int *t;
     char *p, *q, *r;
 
-    if (*(unsigned char *)(D_80112E30 + 0x4001) != 0) {
+    if (*(unsigned char *)(previewWorkBuffer + 0x4001) != 0) {
         if (OVL2_CX->assetReadPending == 1)
             return 0;
         if (getMenuRampState(2) == 0) {
             s1 = displayScene->f60;
             t = (int *)relocateOffsetList(*relocateOffsetList((void *)s1));
             uploadMenuTimsAndPreparePaletteFade(t[0]);
-            func_800AFD08(t[1], (int)D_80112E30);
-            *(char **)(*(char **)(stageScene + 0x250) + 0x20) = D_80112E30;
+            func_800AFD08(t[1], (int)previewWorkBuffer);
+            *(char **)(*(char **)(stageScene + 0x250) + 0x20) = previewWorkBuffer;
             p = *(char **)(*(char **)(stageScene + 0x250) + 0x20);
             relocateOffsets((int)p, (int *)(p + 4), 6);
             r = (char *)menuGraphics;
-            q = D_80112E30;
+            q = previewWorkBuffer;
             ((Ovl2Gs *)r)->fFC = -0x100000;
             ((Ovl2Gs *)r)->f100.vx = 0xC00;
             ((Ovl2Gs *)r)->f100.vy = 0x2800;
@@ -3603,19 +3603,19 @@ void updatePreviewZoomAndRotation(short a0, int a1)
     applyOrientationDelta(&OVL2_GS->f100, &v);
 }
 
-void func_801085F8(int mode)
+void setPreviewPoseAndProjectionOffset(int mode)
 {
     PreviewEntry *e;
     int a, s, r;
 
     a = getMenuRampValue(2);
-    e = &previewEntries[(unsigned char)D_80112E30[0x4000]];
+    e = &previewEntries[(unsigned char)previewWorkBuffer[0x4000]];
     s = (e->selectionFile == 0) * 2;
     if (mode == 0) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
-        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->rotation.vx = 0;
-        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->rotation.vy = 0x1000;
-        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->rotation.vz = 0;
+        sceneObjectSlots[previewEntries[(unsigned char)previewWorkBuffer[0x4000]].objectIndex]->rotation.vx = 0;
+        sceneObjectSlots[previewEntries[(unsigned char)previewWorkBuffer[0x4000]].objectIndex]->rotation.vy = 0x1000;
+        sceneObjectSlots[previewEntries[(unsigned char)previewWorkBuffer[0x4000]].objectIndex]->rotation.vz = 0;
         PREVIEW_CAM->activeCamera->f4 = 0;
         PREVIEW_CAM->activeCamera->f8 = 0xFFF00000;
         PREVIEW_CAM->activeCamera->fC = 0;
@@ -3641,7 +3641,7 @@ void func_801085F8(int mode)
 
 
 /* Mode 1 brackets the preview with clipping and full-screen draw areas. */
-void func_80108874(int mode)
+void drawPreviewScene(int mode)
 {
     typedef struct { unsigned tag; } PreviewOTEntry;
     int buf[0x82];
@@ -3707,13 +3707,13 @@ void func_80108874(int mode)
 
 #undef PREVIEW_CAM
 
-void func_80108B7C(void)
+void initPreviewList(void)
 {
-    D_80112E30 = (char *)allocResidentBytes(0x4008);
-    D_80112E30[0x4000] = 0;
-    D_80112E30[0x4001] = 1;
-    D_80112E30[0x4002] = 0;
-    D_80112E30[0x4003] = 0;
+    previewWorkBuffer = (char *)allocResidentBytes(0x4008);
+    previewWorkBuffer[0x4000] = 0;
+    previewWorkBuffer[0x4001] = 1;
+    previewWorkBuffer[0x4002] = 0;
+    previewWorkBuffer[0x4003] = 0;
     allocateOverlaySceneBuffers();
     initOverlaySceneCamera();
     queuePreviewFileRead();
@@ -3749,7 +3749,7 @@ void func_80108B7C(void)
     ((Ovl2Cam *)stageScene)->activeCamera->fC4 = 1;
 }
 
-void func_80108D90(void)
+void waitForPreviewListModel(void)
 {
     Ovl2Obj **objects;
 
@@ -3775,8 +3775,8 @@ void func_80108D90(void)
 #define PAD_HELD (*(int *)(gameDisplayState + 0x128))
 #define PAD_HIT (*(int *)(gameDisplayState + 0x12C))
 /* The index into previewEntries, and how the list was left (1 or 2). */
-#define LIST_SEL (*(u8 *)(D_80112E30 + 0x4000))
-#define LIST_LEFT (*(u8 *)(D_80112E30 + 0x4003))
+#define LIST_SEL (*(u8 *)(previewWorkBuffer + 0x4000))
+#define LIST_LEFT (*(u8 *)(previewWorkBuffer + 0x4003))
 /* The 0x40-entry ordering table at 0x10 of what stageScene points to. */
 #define VIEW_OT (*(u_long **)(stageScene + 0x10))
 #define MAIN_OT (*(u_long **)((char *)menuGraphics + 8))
@@ -3785,7 +3785,7 @@ void func_80108D90(void)
  * (the 0x30 limit is one past the table), 0x10 loads the entry's file if it has one and leaves with 1,
  * 0x20 leaves with 2; the view's ordering table is cleared and linked into
  * entry 3 of the main one each pass. */
-void func_80108E88(void)
+void updatePreviewList(void)
 {
     int r;
 
@@ -3842,8 +3842,8 @@ void func_80108E88(void)
     ClearOTagR(VIEW_OT, 0x40);
     setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
     setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
-    func_801085F8(0);
-    func_80108874(1);
+    setPreviewPoseAndProjectionOffset(0);
+    drawPreviewScene(1);
     if ((PAD_HIT & 0x20) && !(PAD_HELD & 0x5F)) {
         panelMenuState[1] = 3;
         setMenuRamp(8, 3, -1, -1);
@@ -3856,7 +3856,7 @@ void func_80108E88(void)
     }
 }
 
-void func_801092BC(void)
+void finishPreviewListExit(void)
 {
     unsigned char t;
 
@@ -3871,18 +3871,18 @@ void func_801092BC(void)
             initDrawSlotMotion(0, 1);
             panelMenuState[0] = 0;
             panelMenuState[1] = 0;
-            setResidentArenaCursor((int)D_80112E30);
+            setResidentArenaCursor((int)previewWorkBuffer);
         }
     } else {
         ClearOTagR(VIEW_OT, 0x40);
         setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
         setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
-        func_801085F8(0);
-        func_80108874(1);
+        setPreviewPoseAndProjectionOffset(0);
+        drawPreviewScene(1);
     }
 }
 
-void func_801093E8(void)
+void installPreviewSelection(void)
 {
     DisplayScene *state;
     int *rec;
@@ -3900,7 +3900,7 @@ void func_801093E8(void)
     }
     if (OVL2_CX->assetReadPending == 0) {
         a = displayScene->f60;
-        *(int *)(D_80112E30 + 0x4004) = a;
+        *(int *)(previewWorkBuffer + 0x4004) = a;
         rec = (int *)relocateOffsetList((void *)a);
         state = displayScene;
         i = 0;
@@ -3924,7 +3924,7 @@ void func_801093E8(void)
     }
 }
 
-void func_80109588(void)
+void updateInteractivePreview(void)
 {
     ClearOTagR(VIEW_OT, 0x40);
     setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
@@ -3932,18 +3932,18 @@ void func_80109588(void)
     if ((PAD_HIT & 0x20) && !(PAD_HELD & 0x5F)) {
         panelMenuState[1] = 6;
     } else {
-        func_801085F8(1);
-        func_80108874(0);
+        setPreviewPoseAndProjectionOffset(1);
+        drawPreviewScene(0);
     }
 }
 
-void func_80109660(void)
+void restorePreviewList(void)
 {
     char *q;
     Ovl2Obj **objects;
 
     setActiveDrawSlotMask(2, 0x100000);
-    q = D_80112E30;
+    q = previewWorkBuffer;
     if (previewEntries[*(unsigned char *)(q + 0x4000)].selectionFile != 0) {
         objects = sceneObjectSlots;
         objects[0]->flags = 0;

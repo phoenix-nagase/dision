@@ -2927,9 +2927,9 @@ void updateStageEffects(void)
         e = *sceneObjectSlots;
         emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -missionParameters->f4);
         if ((*sceneObjectSlots)->f4E > 0)
-            func_80084F6C(gameDisplayState->f38C, gameDisplayState->f38E);
+            func_80084F6C(gameDisplayState->missionSlot, gameDisplayState->stageEntryId);
     }
-    if (gameDisplayState->f38C == 0x2A) {
+    if (gameDisplayState->missionSlot == 0x2A) {
         e = *sceneObjectSlots;
         if (e->f4E > 0)
             trySpawnZeroGravityParticle(&e->position, (VECTOR *)&e->velocity);
@@ -2983,7 +2983,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     sp->f16 = g->activeCamera->f16;
     sp->f18 = g->activeCamera->f18;
     sp->f1A = g->activeCamera->f24;
-    if ((g->activeCamera->f50 & 0x870) || (gameDisplayState->f0 & 0x20000000)) {
+    if ((g->activeCamera->f50 & 0x870) || (gameDisplayState->flags & 0x20000000)) {
         stageEffects->effectFlags |= 1;
     }
     v = *(s16 *)((char *)stageScene->f244.f0 + 0x6C);
@@ -2993,7 +2993,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
         drawStageFlare((struct Unk8008BA8C_e *)e, v, -missionParameters->f4);
         v = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
         if (v != 0) {
-            if (gameDisplayState->f38E == 0x19 && stageScene->activeCamera->f50 == 2) {
+            if (gameDisplayState->stageEntryId == 0x19 && stageScene->activeCamera->f50 == 2) {
                 *e |= 4;
             } else {
                 drawMirroredFlareFan((struct Unk8008B310 *)e, v);
@@ -6420,7 +6420,7 @@ void drawThrottleTrails(void *work)
         gte_mfc2_n(col, 22);
         col = (u32)(col << 8) >> 8;
     }
-    t->f50 = gameDisplayState->f0 & 0x20000000;
+    t->f50 = gameDisplayState->flags & 0x20000000;
     v = ((Unk8008C0A0_ctx *)work)->f3FC->fC;
     t->fC = v;
     if (t->f50 == 0)
@@ -6561,7 +6561,7 @@ void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
     sz = a1->f4E;
     bits = a1->f10;
     d = a1->f4C - (tbl[k] & 0x7F);
-    t = (gameDisplayState->f4 != 0) << 8;
+    t = (gameDisplayState->displayBufferIndex != 0) << 8;
     for (; i < 16; i++, bits >>= 2) {
         if (bits == 0)
             break;
@@ -8376,7 +8376,7 @@ u_long *drawFrameStrips(u_long *ot, u_long *buf, u_long *a2)
     u_long *q;
     int x;
 
-    t = (gameDisplayState->f4 == 0) << 8;
+    t = (gameDisplayState->displayBufferIndex == 0) << 8;
     p = buf + 2;
     buf[0] = ((u_long)p << 8 >> 8) | 0x01000000;
     buf[1] = 0xE6000001;
@@ -8430,7 +8430,7 @@ u_long *drawWeightedFrameStrips(u_long *ot, u_long *buf, u_long *a2, int a3)
     gte_ldfc0();
     gte_ldrgbdir(0x7F7F7F);
     gte_lddp(d);
-    t = (gameDisplayState->f4 == 0) << 8;
+    t = (gameDisplayState->displayBufferIndex == 0) << 8;
     gte_dpcs_b();
     p = buf + 2;
     buf[0] = ((u_long)p << 8 >> 8) | 0x01000000;
@@ -8500,7 +8500,7 @@ u_long *drawFrameBlend(u_long *ot, u_long *buf, int a)
     else
         v = rsin(a >> 1) >> 1;
     gte_lddp(v);
-    t = (gameDisplayState->f4 == 0) << 8;
+    t = (gameDisplayState->displayBufferIndex == 0) << 8;
     gte_dpcs_b();
     q = buf + 3;
     buf[0] = ((u_long)q << 8 >> 8) | 0x02000000;

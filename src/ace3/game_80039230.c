@@ -156,7 +156,7 @@ void startMovieCommandPlayback(void) {
     movieSkipRequested = 0;
     setMovieCameraMode();
     stageScene->flags |= 1;
-    gameDisplayState->f0 |= 0x10000000;
+    gameDisplayState->flags |= 0x10000000;
     requestStreamReset(0, 0);
     p = allocResidentBytes(0x48C0);
     k = gameDisplayState->stageIndex;
@@ -206,7 +206,7 @@ void finishMovieCommandPlayback(void)
     setInputSpriteLayout(0xFF, 0, 0);
     stopMovieSounds();
     p = gameDisplayState;
-    p->f0 &= ~0x10000000;
+    p->flags &= ~0x10000000;
     switch (p->stageIndex) {
     case 2:
     case 4:

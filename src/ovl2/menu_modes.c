@@ -9,11 +9,11 @@ extern void stepThreeWayChoiceOpening(void);
 extern void stepThreeWayChoice(void);
 extern int finishThreeWayChoice(void);
 extern void initControlMenu(void);
-extern int func_800D8CA8(void);
+extern int stepControlMenu(void);
 
 MenuMode0Steps menuMode0Steps = {
     startPanelMenuOpening, stepPanelMenuOpening, handlePanelMenuInput, finishPanelMenuSelection,
     stepThreeWayChoiceOpening, stepThreeWayChoice, finishThreeWayChoice
 };
 
-MenuMode1Steps menuMode1Steps = {initControlMenu, func_800D8CA8};
+MenuMode1Steps menuMode1Steps = {initControlMenu, stepControlMenu};

@@ -20,11 +20,11 @@ void func_8003DE5C(void)
         if (!(~objectSlotFlags[i] & 0x2000) && D_800C6A60[i].color != 0)
             emitRadarBlip(&D_800C6A60[i]);
     }
-    if (sharedHudState.f1C <= 0x8000) {
+    if (sharedHudState.radarRange <= 0x8000) {
         for (i = 0; i < 0x20; i++)
             emitRadarBlip(&D_800C68E0[i]);
     }
-    if ((gameDisplayState->f38C == 0x12 || gameDisplayState->f38C == 0x25) && stageScene->sceneArgument == 1) {
+    if ((gameDisplayState->missionSlot == 0x12 || gameDisplayState->missionSlot == 0x25) && stageScene->sceneArgument == 1) {
         tbl = specialRadarPoint;
         func_8003E274(&tbl);
     }

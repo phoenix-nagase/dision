@@ -474,7 +474,7 @@ void applyObjectHits(void)
         src = o->f50 & 0x3F;
         flags = o->f54;
         if (flags & 0x3F) {
-            if ((stageScene->sceneState & 4) && gameDisplayState->f38C != 0xD && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46)) {
+            if ((stageScene->sceneState & 4) && gameDisplayState->missionSlot != 0xD && !(gameDisplayState->missionSlot == 0x16 && o->f48 == 0x46)) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -512,7 +512,7 @@ void applyObjectHits(void)
             }
         dead:
             if (o->f4E <= 0) {
-                if (gameDisplayState->f38C == 0x2A) {
+                if (gameDisplayState->missionSlot == 0x2A) {
                     playGameSampleAtPosition(0x58, &o->position, 0);
                 } else if (i < 0x20) {
                     playGameSampleAtPosition(0x1B, &o->position, 0);
@@ -522,7 +522,7 @@ void applyObjectHits(void)
             }
         }
         if (o->f54 & 0x7FC0) {
-            if ((stageScene->sceneState & 4) && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
+            if ((stageScene->sceneState & 4) && !(gameDisplayState->missionSlot == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -566,7 +566,7 @@ void applyObjectHits(void)
             }
         hit:
             if (!(o->f54 & 0x4000)) {
-                if (gameDisplayState->f38C == 0x2A) {
+                if (gameDisplayState->missionSlot == 0x2A) {
                     playGameSampleAtPosition(0x58, &o->position, 0);
                 } else if (i < 0x20) {
                     playGameSampleAtPosition(0x1B, &o->position, 0);
@@ -587,7 +587,7 @@ void applyObjectHits(void)
             if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->f4E <= 0) {
                 requestPanelCue(4, 0, primaryObjectBindings[src].f10->f3);
             }
-            if (gameDisplayState->f38C == 9 || gameDisplayState->f38C == 0x29 || gameDisplayState->f38C == 0x2B) {
+            if (gameDisplayState->missionSlot == 9 || gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
                 if (o->flags & 0x40) {
                     if (o->f4E <= 20) {
                         selectDisplayMessage(8);
@@ -686,7 +686,7 @@ int chooseObjectParent(s32 slot)
                 continue;
             if (objectLinks[slot].c == i || objectLinks[slot].d == i)
                 continue;
-            if (group == 0x40 && (flags & 0x100) && gameDisplayState->f38C != 0x1E)
+            if (group == 0x40 && (flags & 0x100) && gameDisplayState->missionSlot != 0x1E)
                 continue;
             if (abs((child->position.vx - candidate->position.vx) >> 12) > bestDistance)
                 continue;
@@ -784,7 +784,7 @@ void func_8004658C(void)
     func_80045240();
     scene = stageScene;
     if (scene->sceneState & 4) {
-        if (gameDisplayState->f38C != 9 || scene->sceneArgument <= 0) {
+        if (gameDisplayState->missionSlot != 9 || scene->sceneArgument <= 0) {
             sampleDebriefPath();
         }
     }
@@ -807,7 +807,7 @@ void handlePrimaryObjectHpDepletion(void)
             runMissionScript(missionScriptState->f148[3]);
             o->f4E = primaryObjectBindings[i].f10->f0;
             objectSlotFlags[i] &= ~0x80000;
-            if (o->f48 == 0x1B && (gameDisplayState->f38C == 0x21 || gameDisplayState->f38C == 0x3A)) {
+            if (o->f48 == 0x1B && (gameDisplayState->missionSlot == 0x21 || gameDisplayState->missionSlot == 0x3A)) {
                 objectSlotFlags[i] |= 0x800;
                 recordDebriefEvent(i);
             }

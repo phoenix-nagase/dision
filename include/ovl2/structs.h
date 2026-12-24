@@ -423,7 +423,7 @@ typedef struct {
 /* The block gameDisplayState points to (the game's context record); fields as far as typed. */
 typedef struct {
     char pad0[4];
-    int f4;
+    int displayBufferIndex;
     int f8;
     char pad0C[0x18 - 0xC];
     int f18;
@@ -441,12 +441,12 @@ typedef struct {
     int pressed;
     int pressedOrRepeat;
     char pad134[0x38C - 0x134];
-    short f38C;
-    short f38E;
+    short missionSlot;
+    short stageEntryId;
     char pad390[0x3A0 - 0x390];
     int f3A0;
     char pad3A4[4];
-    u8 f3A8;
+    u8 menuStreamIndex;
     char pad3A9[0x954 - 0x3A9];
     short f954;
     u8 f956;
@@ -680,7 +680,7 @@ typedef struct {
     u16 w, h;
 } Ovl2TexRect;
 /* The record panelMenuState points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
-/* Gated line lists drawn by func_800D7DB0: a gate index, then the points as words; the drawn copy adds the colour bytes. */
+/* Gated line lists drawn by stepControlBindingEditor: a gate index, then the points as words; the drawn copy adds the colour bytes. */
 typedef struct { int gate; int p0, p1, p2; } Ovl2GLine3;
 typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;
 

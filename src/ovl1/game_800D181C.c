@@ -839,7 +839,7 @@ void updateNewFileDifficulty(void)
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
         gameDisplayState->f954 = 2;
-        gameDisplayState->f38C = 1;
+        gameDisplayState->missionSlot = 1;
     } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
@@ -948,7 +948,7 @@ void checkFileStageDisc(void)
         setMenuScriptCondition(1, 0x49);
         return;
     }
-    c = menuStageDiscMask[gameDisplayState->f38C];
+    c = menuStageDiscMask[gameDisplayState->missionSlot];
     if (c == 3 || r == 3) {
         titleMenuState->group = 6;
         titleMenuState->groupStep = 0;
@@ -958,7 +958,7 @@ void checkFileStageDisc(void)
         if (c == 1) {
             setMenuScriptCondition(1, titleMenuState->fD4 + 0x46);
         }
-        if (menuStageDiscMask[gameDisplayState->f38C] == 2) {
+        if (menuStageDiscMask[gameDisplayState->missionSlot] == 2) {
             setMenuScriptCondition(1, titleMenuState->fD4 + 0x47);
         }
         beginCdStop();
@@ -978,7 +978,7 @@ void checkFileStageDisc(void)
         titleMenuState->pageStep++;
     }
     if (r == 2) {
-        if (menuStageDiscMask[gameDisplayState->f38C] == 2) {
+        if (menuStageDiscMask[gameDisplayState->missionSlot] == 2) {
             titleMenuState->group = 6;
             titleMenuState->groupStep = 0;
             return;
@@ -1329,13 +1329,13 @@ void packWorkingSaveRecord(void)
 
     printf("pMcrd->my_data : %8x\n", (u32)dst);
     dst->frames = q->f6D0;
-    dst->f113 = gameDisplayState->f38C;
+    dst->f113 = gameDisplayState->missionSlot;
     dst->difficulty = gameDisplayState->difficulty;
     for (i = 0; i < 0x3C; i++) {
         dst->f4[i] = q->lastFrames[i];
         dst->f9A[i] = q->f4F0[i];
         dst->fD6[i] = q->f5E0[i];
-        dst->f118 = gameDisplayState->f38E;
+        dst->f118 = gameDisplayState->stageEntryId;
         dst->f119 = gameDisplayState->f3A9;
         dst->f11A = gameDisplayState->f3AA;
         dst->f11B = gameDisplayState->f3AB;
@@ -1482,7 +1482,7 @@ void unpackTitleSaveRecord(u8 arg0)
 
     q->f1 = arg0;
     q->f6D0 = src->frames;
-    gameDisplayState->f38C = src->f113;
+    gameDisplayState->missionSlot = src->f113;
     gameDisplayState->difficulty = src->difficulty;
     for (i = 0; i < 0x3C; i++) {
         q->lastFrames[i] = src->f4[i];
@@ -1490,7 +1490,7 @@ void unpackTitleSaveRecord(u8 arg0)
         q->lastRank[i] = ((u8 *)src + i)[0x7C];
         q->f4F0[i] = src->f9A[i];
         q->f5E0[i] = src->fD6[i];
-        gameDisplayState->f38E = src->f118;
+        gameDisplayState->stageEntryId = src->f118;
         gameDisplayState->f3A9 = src->f119;
         gameDisplayState->f3AA = src->f11A;
         gameDisplayState->f3AB = src->f11B;

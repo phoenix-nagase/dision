@@ -131,9 +131,9 @@ static void check(int flags, int route, int replay) {
     mission.dispatchCount = flags;
     mission.route = route;
     mission.pendingFlags = flags;
-    context.f38C = 9;
+    context.missionSlot = 9;
     context.replay.f5 = replay;
-    context.f38E = context.f3A0 = 0;
+    context.stageEntryId = context.f3A0 = 0;
     context.f3A9 = context.f3AA = context.f3AB = 0;
     dispatchNextMissionScene();
 
@@ -144,8 +144,8 @@ static void check(int flags, int route, int replay) {
     assert(mission.route == (change_route ? 0 : route));
     assert(mission.currentPhase == (!bit && route == 0 ? 2 : 99));
     assert(context.f3A0 == (!bit && route == 4 ? 3 : 0));
-    assert(context.f38C == (restore ? replay : 9));
-    assert(context.f38E == (special ? 25 : 0));
+    assert(context.missionSlot == (restore ? replay : 9));
+    assert(context.stageEntryId == (special ? 25 : 0));
     assert(context.f3A9 == (special ? 5 : 0));
     assert(context.f3AA == special && context.f3AB == special);
 }

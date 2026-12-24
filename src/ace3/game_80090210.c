@@ -2184,7 +2184,7 @@ u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
     h1 = (amount << 5) >> 12;
     h2 = (amount * 48) >> 12;
     b = 0xF0 - h2;
-    pageY = (gameDisplayState->f4 != 0) << 8;
+    pageY = (gameDisplayState->displayBufferIndex != 0) << 8;
     prim[0] = 0x02000000;
     y = pageY + h1;
     prim[1] = ((y & 0x3FF) << 10) | 0xE3000000;
@@ -3210,7 +3210,7 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     sp->f0 = ot;
     sp->f4 = prim + 2;
     func_80094718((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
-    if (gameDisplayState->f38C == 6)
+    if (gameDisplayState->missionSlot == 6)
     {
         r->f170 = 1;
     }
@@ -6054,7 +6054,7 @@ int beginOverlayLoad(int a0, int a1)
     if (displayControl->f4 == 0)
     {
         h = 0xF0;
-        if (gameDisplayState->f4 != 0)
+        if (gameDisplayState->displayBufferIndex != 0)
         {
             gameDisplayState->f14 = queueVramCopy((u_long *)gameDisplayState->f10, gameDisplayState->f14, 0, 0x100, 0, 0, 0x140, h);
         }
@@ -6094,14 +6094,14 @@ int pollOverlayLoad(int overlay, int loadAddress)
             r->y = 0;
             r->w = 0x140;
             r->h = 0xF0;
-            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->frameOrderingTable, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         case 2:
             r->x = 0;
             r->y = 0;
             r->w = 0x140;
             r->h = 0x1E0;
-            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->frameOrderingTable, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         }
     }
