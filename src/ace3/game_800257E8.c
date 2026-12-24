@@ -104,7 +104,7 @@ void initResidentDisplayState(void)
     gameDisplayState->loadedOverlay = -1;
     gameDisplayState->loadAddress = (s32)&ace3_VRAM;
     gameDisplayState->heapStart = (s32)&padPatchRecordLink;
-    gameDisplayState->f24 = 0;
+    gameDisplayState->presentationCount = 0;
     gameDisplayState->frameCounter = 0;
     gameDisplayState->sceneIndex = 0;
     gameDisplayState->sceneStep = 0;
@@ -114,23 +114,23 @@ void initResidentDisplayState(void)
     gameDisplayState->savedStageEntryId = 1;
     gameDisplayState->difficulty = 1;
 
-    gameDisplayState->f398 = 0xD0;
-    gameDisplayState->f399 = 0xD0;
-    gameDisplayState->f39A = 0;
+    gameDisplayState->voiceVolume = 0xD0;
+    gameDisplayState->cdVolume = 0xD0;
+    gameDisplayState->audioFlags = 0;
     gameDisplayState->f39C = 1;
     gameDisplayState->f39D = 0;
     gameDisplayState->f39E = 0;
-    gameDisplayState->f39F = 0;
+    gameDisplayState->playerCameraChoice = 0;
     gameDisplayState->f3A0 = 0;
     gameDisplayState->f3A4 = 0;
     gameDisplayState->f3A5 = 0;
-    gameDisplayState->f3A6 = 0;
-    gameDisplayState->f3AE = 0;
+    gameDisplayState->stageCycleIndex = 0;
+    gameDisplayState->screenEffectFlags = 0;
     gameDisplayState->f3A7 = 1;
     gameDisplayState->menuStreamIndex = 0;
-    gameDisplayState->f3A9 = 1;
-    gameDisplayState->f3AA = 1;
-    gameDisplayState->f3AB = 1;
+    gameDisplayState->gunId = 1;
+    gameDisplayState->primaryWeaponId = 1;
+    gameDisplayState->alternateWeaponId = 1;
 
     gameDisplayState->f3AC = 0;
     gameDisplayState->f3B0 = 0;
@@ -394,7 +394,7 @@ void presentGameFrame(void)
         }
         p = gameDisplayState;
     }
-    p->f24 = p->f24 + 1;
+    p->presentationCount = p->presentationCount + 1;
 }
 
 void pollGamePads(void);

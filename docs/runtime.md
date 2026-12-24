@@ -7269,3 +7269,44 @@ objects. A value of −3 saves the chosen object's current hit points and
 the default from its binding. Slots below 32 take that value through
 the primary record and later slots use the secondary record. Other
 values write the supplied halfword directly.
+
+## Overlay 2 ground camera and markers
+
+`GroundView` stores the target as three consecutive words at +0x20.
+The camera rotates a Z offset by `orbitAngles` and adds the target to
+get the eye position. It derives `viewAngles` from the target minus the
+eye. The matrix at +0x30 holds that rotation and the negated eye.
+To build `viewMatrix` at +0x50, the camera transposes the rotation,
+halves the X and Z rows, then applies the resulting matrix to the
+negated eye to obtain the translation.
+
+Playback builds the matrix before it advances the target and markers.
+The marker pass then checks `markerMask` and compares each enabled
+marker with the updated target on X and Z. A marker can cross the
+drawing boundary on that frame while projection still uses the
+earlier camera position.
+
+## Resident display state
+
+In `GameDisplayState`, startup and scene resets copy `heapStart` to
+`residentArenaBase` at +0x18 and `residentArenaCursor` at +0x1C. A failed
+allocation or cursor set leaves the new cursor in place.
+
+Each call to `presentGameFrame` increments `presentationCount` at +0x24,
+even when drawing is skipped or `frameCounter` stays fixed. The credits
+subtract a saved count to measure elapsed frames.
+
+`voiceVolume`, `cdVolume` and `audioFlags` occupy +0x398 through +0x39A.
+Bit 0 of the flags mixes voices to mono. The per-frame CD level uses
+`cdVolume` when the low 11 bits of the stream ID are 0x23 through 0x46
+or 0x1E6, and `voiceVolume` otherwise.
+
+The normal camera selects mode 1 for a zero `playerCameraChoice` at
++0x39F and mode 2 for a nonzero choice. The stage cycle advances
+`stageCycleIndex` at +0x3A6 before looking up the mission, entry and
+replay file. The three bytes starting at +0x3A9 hold `gunId`,
+`primaryWeaponId` and `alternateWeaponId` before firing overrides.
+
+In `screenEffectFlags` at +0x3AE, masks 1 and 2 enable frame strips and
+green noise. Switching noise off sets mask 4. The next call clears it
+and sets bit 0 in `StageEffects.effectFlags`.

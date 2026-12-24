@@ -1710,9 +1710,9 @@ void advanceStageEntry(void)
 {
     int i;
 
-    gameDisplayState->f3A6++;
-    gameDisplayState->f3A6 %= 37U;
-    i = gameDisplayState->f3A6;
+    gameDisplayState->stageCycleIndex++;
+    gameDisplayState->stageCycleIndex %= 37U;
+    i = gameDisplayState->stageCycleIndex;
     gameDisplayState->missionSlot = stageEntries[i].first;
     gameDisplayState->stageEntryId = stageEntries[i].second;
 }
@@ -1721,7 +1721,7 @@ int loadStageEntry(void)
 {
     void *t;
 
-    displayScene->f60 = stageEntries[gameDisplayState->f3A6].file;
+    displayScene->f60 = stageEntries[gameDisplayState->stageCycleIndex].file;
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
     stageFadePtr->readPending = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
@@ -2227,7 +2227,7 @@ s32 updateMissionScene(void)
             } else {
                 enterArmedFlight();
             }
-            setPlayerCameraMode(gameDisplayState->f39F);
+            setPlayerCameraMode(gameDisplayState->playerCameraChoice);
             requestSceneChange(4, stageScene->sceneArgument);
             gameDisplayState->flags &= ~0x10000000;
             selectDisplayMessage(missionParameters->f48[stageScene->sceneArgument]);
@@ -2428,7 +2428,7 @@ s32 updateMissionScene(void)
                 resetPlayerFlightAtPose(&pose);
             }
             setNeutralOrLevelFlightControl(0);
-            setPlayerCameraMode(gameDisplayState->f39F);
+            setPlayerCameraMode(gameDisplayState->playerCameraChoice);
             initFlightSounds();
         }
         if (stageScene->sceneTicks == 0x1E) {
@@ -2515,9 +2515,9 @@ void dispatchNextMissionScene(void)
             argument = 0;
             if (missionPhaseState->route == route && gameDisplayState->missionSlot == 0x36) {
                 gameDisplayState->stageEntryId = 0x19;
-                gameDisplayState->f3A9 = route;
-                gameDisplayState->f3AA = 1;
-                gameDisplayState->f3AB = 1;
+                gameDisplayState->gunId = route;
+                gameDisplayState->primaryWeaponId = 1;
+                gameDisplayState->alternateWeaponId = 1;
             }
         } else if (route == 9) {
             next = 0x800000;

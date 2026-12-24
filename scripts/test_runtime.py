@@ -134,7 +134,7 @@ static void check(int flags, int route, int replay) {
     context.missionSlot = 9;
     context.replay.f5 = replay;
     context.stageEntryId = context.f3A0 = 0;
-    context.f3A9 = context.f3AA = context.f3AB = 0;
+    context.gunId = context.primaryWeaponId = context.alternateWeaponId = 0;
     dispatchNextMissionScene();
 
     int restore = !bit && route == 5;
@@ -146,8 +146,8 @@ static void check(int flags, int route, int replay) {
     assert(context.f3A0 == (!bit && route == 4 ? 3 : 0));
     assert(context.missionSlot == (restore ? replay : 9));
     assert(context.stageEntryId == (special ? 25 : 0));
-    assert(context.f3A9 == (special ? 5 : 0));
-    assert(context.f3AA == special && context.f3AB == special);
+    assert(context.gunId == (special ? 5 : 0));
+    assert(context.primaryWeaponId == special && context.alternateWeaponId == special);
 }
 
 int main(void) {

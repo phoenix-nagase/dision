@@ -50,17 +50,17 @@ u8 objectLinkCount;
 u8 secondaryObjectCount;
 u8 primaryObjectCount;
 PrimaryObjectDef *primaryObjectDefs;
-Unk800BCF24 *D_800BCF24;
-Unk800BCF44 *D_800BCF44;
-Unk800BCF38 *D_800BCF38;
-Unk800BCF40 *D_800BCF40;
+PrimaryFlightProfile *primaryFlightProfiles;
+PrimaryBehaviorProfile *primaryBehaviorProfiles;
+PrimaryLauncherProfile *primaryLauncherProfiles;
+PrimaryGunProfile *primaryGunProfiles;
 MissionObjectStep *missionObjectSteps;
 SecondaryObjectDef *secondaryObjectDefs;
 Unk800BCE4C **extendedSceneObjects;
-Unk800BCF2C *D_800BCF2C;
-Unk800BCF28 *D_800BCF28;
-Unk800BCF30 *D_800BCF30;
-Unk800BCF20 *D_800BCF20;
+ObjectKindProfile *objectKindProfiles;
+SecondaryAttackProfile *secondaryAttackProfiles;
+SecondaryMotionProfile *secondaryMotionProfiles;
+SecondaryFrameSequence *secondaryFrameSequences;
 
 
 s32 updateObjectGroup(s32 arg0);
@@ -395,7 +395,7 @@ void updateObjectSteering(void)
 s32 checkObjectFloorApproach(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
+    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
     s32 lim = primaryObjectBindings[arg0].behaviorParams->f8;
     s32 y = e->position.vy;
     s32 t;
@@ -427,7 +427,7 @@ s32 checkObjectFloorApproach(s32 arg0)
 s32 checkObjectCeilingApproach(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
+    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
     s32 lim = primaryObjectBindings[arg0].behaviorParams->f4;
     s32 y = e->position.vy;
     s32 t;
@@ -542,7 +542,7 @@ s32 updatePrimaryGun(s32 i)
     s32 score = 0;
     ObjectController *p = &objectControllers[i];
     Unk800BCE4C *obj = sceneObjectSlots[i];
-    Unk800BCF40 *rule = primaryObjectBindings[i].gunParams;
+    PrimaryGunProfile *rule = primaryObjectBindings[i].gunParams;
     VECTOR *pos;
 
     if (!rule)
@@ -624,8 +624,8 @@ s32 updatePrimaryLauncher(s32 i)
     ObjectController *p = &objectControllers[i];
     Unk800BCE4C *obj = sceneObjectSlots[i];
     Unk800BCE4C *target = sceneObjectSlots[p->pursuitTargetSlot];
-    Unk800BCF38 *cfg = primaryObjectBindings[i].launcherParams;
-    Unk800BCF44 *params = primaryObjectBindings[i].behaviorParams;
+    PrimaryLauncherProfile *cfg = primaryObjectBindings[i].launcherParams;
+    PrimaryBehaviorProfile *params = primaryObjectBindings[i].behaviorParams;
     s32 delay;
     s32 kind;
     s32 mode;
@@ -1425,7 +1425,7 @@ s32 stepBankedGoalTracking(s32 i)
 void stepGoalYawAndHeight(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
+    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
     ObjectController *p;
     s32 dy;
     s16 d;
@@ -1808,7 +1808,7 @@ s32 stepPitchAndSpeedRecovery(s32 a)
 {
     Unk800BCE4C *obj = sceneObjectSlots[a];
     ObjectController *p = &objectControllers[a];
-    Unk800BCF24 *q = primaryObjectBindings[a].flightParams;
+    PrimaryFlightProfile *q = primaryObjectBindings[a].flightParams;
     s32 t;
     s32 v;
     s32 c;
@@ -1943,7 +1943,7 @@ s32 stepVerticalClimb(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
+    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
 
     p->speedMode = 9;
     switch (p->steeringPhase) {
@@ -2000,7 +2000,7 @@ void updateDelayedPose(s32 arg0)
         break;
     case 1:
         tbl = leadPoseHistory;
-        i = gameDisplayState->f24 & 0x3F;
+        i = gameDisplayState->presentationCount & 0x3F;
         h = &tbl[i];
         fl = &leadPoseFlags[i];
         *(Unk80071770 *)&e->position = *h;
@@ -2028,7 +2028,7 @@ void stepVerticalLimitRecovery(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF44 *h = primaryObjectBindings[arg0].behaviorParams;
+    PrimaryBehaviorProfile *h = primaryObjectBindings[arg0].behaviorParams;
     s32 hi = h->f8;
     s32 lo = h->f4;
     VECTOR v;
@@ -2303,7 +2303,7 @@ void stepAccelerationAndPitchUp(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF24 *q = primaryObjectBindings[arg0].flightParams;
+    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
 
     switch (p->steeringPhase) {
     case 0:
@@ -2847,15 +2847,15 @@ void initMissionObjects(void)
     objectGroupDefs = (ObjectGroupDef *)(p + hdr->groups);
     objectLinkDefs = (ObjectLinkDef *)(p + hdr->links);
     primaryObjectDefs = (PrimaryObjectDef *)(p + hdr->f18);
-    D_800BCF2C = (Unk800BCF2C *)(p + hdr->f1C);
+    objectKindProfiles = (ObjectKindProfile *)(p + hdr->f1C);
     missionObjectSteps = (MissionObjectStep *)(p + hdr->f20);
-    D_800BCF44 = (Unk800BCF44 *)(p + hdr->f24);
-    D_800BCF38 = (Unk800BCF38 *)(p + hdr->f28);
-    D_800BCF40 = (Unk800BCF40 *)(p + hdr->f2C);
+    primaryBehaviorProfiles = (PrimaryBehaviorProfile *)(p + hdr->f24);
+    primaryLauncherProfiles = (PrimaryLauncherProfile *)(p + hdr->f28);
+    primaryGunProfiles = (PrimaryGunProfile *)(p + hdr->f2C);
     secondaryObjectDefs = (SecondaryObjectDef *)(p + hdr->f30);
-    D_800BCF28 = (Unk800BCF28 *)(p + hdr->f34);
-    D_800BCF30 = (Unk800BCF30 *)(p + hdr->f38);
-    D_800BCF20 = (Unk800BCF20 *)(p + hdr->f3C);
+    secondaryAttackProfiles = (SecondaryAttackProfile *)(p + hdr->f34);
+    secondaryMotionProfiles = (SecondaryMotionProfile *)(p + hdr->f38);
+    secondaryFrameSequences = (SecondaryFrameSequence *)(p + hdr->f3C);
 
     q = p + hdr->stepTable;
     steps = (Unk80050FA8 *)(q + 0x10);
@@ -2894,7 +2894,7 @@ void initMissionObjects(void)
         }
     }
 
-    D_800BCF24 = (Unk800BCF24 *)((u8 *)base + base->f8);
+    primaryFlightProfiles = (PrimaryFlightProfile *)((u8 *)base + base->f8);
     initPrimaryObjectBindings();
     initSecondaryObjectBindings();
     for (i = 0; i < 0x40; i++) {
@@ -2917,18 +2917,18 @@ void initPrimaryObjectBindings(void)
         primaryObjectBindings[i].sceneObject = sceneObjectSlots[i];
         primaryObjectBindings[i].controller = &objectControllers[i];
         primaryObjectBindings[i].definition = &primaryObjectDefs[i];
-        primaryObjectBindings[i].kindParams = &D_800BCF2C[primaryObjectDefs[i].f20];
-        primaryObjectBindings[i].flightParams = &D_800BCF24[primaryObjectDefs[i].f3];
-        primaryObjectBindings[i].behaviorParams = &D_800BCF44[primaryObjectDefs[i].f21];
+        primaryObjectBindings[i].kindParams = &objectKindProfiles[primaryObjectDefs[i].f20];
+        primaryObjectBindings[i].flightParams = &primaryFlightProfiles[primaryObjectDefs[i].f3];
+        primaryObjectBindings[i].behaviorParams = &primaryBehaviorProfiles[primaryObjectDefs[i].f21];
         if (primaryObjectDefs[i].f22 == 0xFF) {
             primaryObjectBindings[i].launcherParams = 0;
         } else {
-            primaryObjectBindings[i].launcherParams = &D_800BCF38[primaryObjectDefs[i].f22];
+            primaryObjectBindings[i].launcherParams = &primaryLauncherProfiles[primaryObjectDefs[i].f22];
         }
         if (primaryObjectDefs[i].f23 == 0xFF) {
             primaryObjectBindings[i].gunParams = 0;
         } else {
-            primaryObjectBindings[i].gunParams = &D_800BCF40[primaryObjectDefs[i].f23];
+            primaryObjectBindings[i].gunParams = &primaryGunProfiles[primaryObjectDefs[i].f23];
         }
         primaryObjectBindings[i].stepIndex = 0;
         /* Two words copied into bytes: the stores are through a cast, which
@@ -2950,17 +2950,17 @@ void initSecondaryObjectBindings(void)
     for (i = 0; i < secondaryObjectCount; i++) {
         secondaryObjectBindings[i].sceneObject = extendedSceneObjects[i];
         secondaryObjectBindings[i].definition = &secondaryObjectDefs[i];
-        secondaryObjectBindings[i].kindParams = &D_800BCF2C[secondaryObjectDefs[i].f20];
+        secondaryObjectBindings[i].kindParams = &objectKindProfiles[secondaryObjectDefs[i].f20];
         if (secondaryObjectDefs[i].f21 == 0xFF) {
             secondaryObjectBindings[i].attackParams = 0;
         } else {
-            secondaryObjectBindings[i].attackParams = &D_800BCF28[secondaryObjectDefs[i].f21];
+            secondaryObjectBindings[i].attackParams = &secondaryAttackProfiles[secondaryObjectDefs[i].f21];
         }
-        secondaryObjectBindings[i].movementParams = &D_800BCF30[secondaryObjectDefs[i].f22];
+        secondaryObjectBindings[i].movementParams = &secondaryMotionProfiles[secondaryObjectDefs[i].f22];
         if (secondaryObjectDefs[i].f23 == 0xFF) {
             secondaryObjectBindings[i].sequenceParams = 0;
         } else {
-            secondaryObjectBindings[i].sequenceParams = &D_800BCF20[secondaryObjectDefs[i].f23];
+            secondaryObjectBindings[i].sequenceParams = &secondaryFrameSequences[secondaryObjectDefs[i].f23];
         }
         secondaryObjectBindings[i].positiveArgOnScreenScript = 0;
         secondaryObjectBindings[i].onScreenScript = 0;
@@ -3004,7 +3004,7 @@ void initPrimaryObjectSlots(void)
     typedef struct { s32 f0; s16 f4; s16 f6; s16 f8; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_x;
     Unk800BCE4C *obj;
     Unk800BCF00_x *rec;
-    Unk800BCF2C *kind;
+    ObjectKindProfile *kind;
     MissionObjectStep *init;
     ObjectController *c;
     s32 i;

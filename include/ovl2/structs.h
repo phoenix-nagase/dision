@@ -67,16 +67,16 @@ typedef struct {
 } GroundMarker;
 
 typedef struct {
-    SVECTOR v0;  /* view angles */
-    VECTOR v8;   /* eye */
-    SVECTOR v18; /* orbit angles */
-    int f20;     /* target, as a VECTOR with f24 and f28 */
-    int f24;
-    int f28;
+    SVECTOR viewAngles;  /* view angles */
+    VECTOR eye;   /* eye */
+    SVECTOR orbitAngles; /* orbit angles */
+    int targetX;     /* target, as a VECTOR with targetY and targetZ */
+    int targetY;
+    int targetZ;
     int pad2C;
-    MATRIX m30;
-    MATRIX m50;
-    int f70;     /* orbit distance */
+    MATRIX cameraMatrix;
+    MATRIX viewMatrix;
+    int orbitDistance;     /* orbit distance */
     int targetSpeed, targetTicks;
     u8 pad7C[2];
     s16 targetHeading;
@@ -90,14 +90,14 @@ typedef struct {
     u16 selectionMask;
     u8 selectionCount;
     u8 pad9CF;
-    int f9D0;
-    u8 f9D4;
-    u8 f9D5;
+    int markerMask;
+    u8 phase;
+    u8 phaseStep;
     u8 hide;
     char pad9D7;
-    u8 f9D8;
+    u8 introDrawSelection;
     char pad9D9[3];
-    GroundMarker *f9DC[32];
+    GroundMarker *markers[32];
     u8 *sel[8];
 } GroundView;
 

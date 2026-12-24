@@ -376,7 +376,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
         output = pad->output;
         small = padMotorPatterns[(small >> 4) & 0xF];
         /* PERFRAME(every): select one of 32 small motor pattern bits by frame. */
-        motorBits = small >> (gameDisplayState->f24 & 0x1F);
+        motorBits = small >> (gameDisplayState->presentationCount & 0x1F);
         small = motorBits & 1;
         if (pad->mode == 0 && pad->device != 0) {
             pad->output[0] = 0x40;

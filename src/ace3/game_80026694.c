@@ -497,8 +497,8 @@ int computeStridedByteSum(unsigned char *p, int n, int a2) {
 
 void resetResidentArena(s32 arg0)
 {
-    gameDisplayState->f1C = arg0;
-    gameDisplayState->f18 = arg0;
+    gameDisplayState->residentArenaCursor = arg0;
+    gameDisplayState->residentArenaBase = arg0;
 }
 
 void *allocResidentBytes(s32 arg0)
@@ -509,9 +509,9 @@ void *allocResidentBytes(s32 arg0)
 
     size += 3;
     size >>= 2;
-    old = gameDisplayState->f1C;
+    old = gameDisplayState->residentArenaCursor;
     new = old + size * 4;
-    gameDisplayState->f1C = new;
+    gameDisplayState->residentArenaCursor = new;
     if (new > 0x801FB700) {
         printf("Error: MemAlloc: Overflow %d bytes (REQ: %d bytes)\n", new - 0x801FB700, size * 4);
         return 0;
@@ -526,13 +526,13 @@ int peekResidentArena(int arg0)
 
     size += 3;
     size >>= 2;
-    new = gameDisplayState->f1C;
+    new = gameDisplayState->residentArenaCursor;
     new += size * 4;
     if (new > 0x801FB700) {
         printf("Error: MemNoAlloc: Overflow %d bytes (REQ: %d bytes)\n", new - 0x801FB700, size * 4);
         return 0;
     }
-    return gameDisplayState->f1C;
+    return gameDisplayState->residentArenaCursor;
 }
 
 u32 probeResidentArenaLowerBound(u32 size)
@@ -541,22 +541,22 @@ u32 probeResidentArenaLowerBound(u32 size)
     u32 lo;
 
     size >>= 2;
-    new = gameDisplayState->f1C;
-    lo = gameDisplayState->f18;
+    new = gameDisplayState->residentArenaCursor;
+    lo = gameDisplayState->residentArenaBase;
     new += size * 4;
     if (new < lo) {
         printf("Error: MemFree: Underflow %d bytes (REQ: %d bytes)\n", lo - new, size * 4);
         return 0;
     }
-    return gameDisplayState->f1C;
+    return gameDisplayState->residentArenaCursor;
 }
 
 u32 setResidentArenaCursor(u32 arg0)
 {
     u32 p = arg0; /* FAKE(var): set again below; arg0 then stays in $a0 up to the branch */
-    u32 t = gameDisplayState->f18;
+    u32 t = gameDisplayState->residentArenaBase;
 
-    gameDisplayState->f1C = p;
+    gameDisplayState->residentArenaCursor = p;
     p = arg0;
     if (p < t) {
         printf("Error: MemSet: Underflow %d bytes\n", t - p);

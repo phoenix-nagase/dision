@@ -980,7 +980,7 @@ u32 *drawStreamBorder(u32 *prim, u32 *ot) {
 
     /* The profile draw is repeated for every sample. Only the last draw
      * survives, but the intermediate draws advance the random sequence. */
-    if ((s32)gameDisplayState->f24 % (period * amplitude) == period * amplitude - 1) {
+    if ((s32)gameDisplayState->presentationCount % (period * amplitude) == period * amplitude - 1) {
         range = amplitude;
         for (side = 0; side < 4; side++) {
             for (i = 0; i < 38; i++) {
@@ -994,7 +994,7 @@ u32 *drawStreamBorder(u32 *prim, u32 *ot) {
      * In jpn1 that aliases widths[0], still unwritten on the first side. */
     framesPerPhase = amplitude;
     phases = period;
-    phase = (s32)gameDisplayState->f24 % (phases * framesPerPhase) / framesPerPhase;
+    phase = (s32)gameDisplayState->presentationCount % (phases * framesPerPhase) / framesPerPhase;
     midpoint = (u16)phases >> 1;
     for (side = 0; side < 4; side++) {
         for (i = 0; i < 38; i++) {

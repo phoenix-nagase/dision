@@ -56,7 +56,7 @@ int initCreditsScene(void)
     }
     DrawSync(0);
     ovl3UploadImages();
-    ovl3Display->start = gameDisplayState->f24;
+    ovl3Display->start = gameDisplayState->presentationCount;
     ovl3Display->f68 = 1;
     initCreditsMarker(&ovl3Display->marker);
     initCreditsPictures(&ovl3Display->records);

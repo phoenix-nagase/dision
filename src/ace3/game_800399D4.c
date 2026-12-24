@@ -1925,8 +1925,8 @@ void initTargetHudPackets(void)
 
 void updateTargetHud(void)
 {
-    if (gameDisplayState->f3AA == 5 || gameDisplayState->f3AA == 6 || gameDisplayState->f3AA == 9
-        || (shouldUseAlternateWeapon() == 1 && (gameDisplayState->f3AB == 5 || gameDisplayState->f3AB == 6 || gameDisplayState->f3AB == 9))) {
+    if (gameDisplayState->primaryWeaponId == 5 || gameDisplayState->primaryWeaponId == 6 || gameDisplayState->primaryWeaponId == 9
+        || (shouldUseAlternateWeapon() == 1 && (gameDisplayState->alternateWeaponId == 5 || gameDisplayState->alternateWeaponId == 6 || gameDisplayState->alternateWeaponId == 9))) {
         sharedHudState.f10 = 1;
     } else {
         sharedHudState.f10 = 0;
@@ -4071,7 +4071,7 @@ s32 requestObjectLeveling(s32 arg0)
 s32 stepDirectLeveling(s32 idx)
 {
     Unk800BCE4C *p;
-    Unk800BCF24 *params;
+    PrimaryFlightProfile *params;
     ObjectController *q;
     s32 step, angle;
     s32 high, low;
@@ -4182,7 +4182,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
 
 s32 stepBankedHeading(s32 index, VECTOR *target)
 {
-    Unk800BCF24 *params = primaryObjectBindings[index].flightParams;
+    PrimaryFlightProfile *params = primaryObjectBindings[index].flightParams;
     Unk800BCE4C *entity = sceneObjectSlots[index];
     ObjectController *state = &objectControllers[index];
     s16 limit = params->f14;
@@ -4252,7 +4252,7 @@ s32 updateObjectRollRate(s32 index, s32 distance)
 {
     PrimaryObjectBinding *h = primaryObjectBindings;
     ObjectController *p = &objectControllers[index];
-    Unk800BCF24 *q = h[index].flightParams;
+    PrimaryFlightProfile *q = h[index].flightParams;
     s32 scale = h[index].behaviorParams->f1 + 1;
     s32 speed = (s16)q->f18;
     s16 limit = (speed * 3 + ((speed * scale) >> 3)) >> 2;
@@ -4293,7 +4293,7 @@ s32 updateObjectRollRate(s32 index, s32 distance)
 s32 updateObjectPitchRate(s32 index, s32 distance)
 {
     ObjectController *p = &objectControllers[index];
-    Unk800BCF24 *q = primaryObjectBindings[index].flightParams;
+    PrimaryFlightProfile *q = primaryObjectBindings[index].flightParams;
 
     if (distance >= 0) {
         u16 s = p->pitchRate;
@@ -4331,7 +4331,7 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
 s32 updateObjectYawRate(s32 arg0, s32 arg1)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCF24 *e = primaryObjectBindings[arg0].flightParams;
+    PrimaryFlightProfile *e = primaryObjectBindings[arg0].flightParams;
 
     if (arg1 == 0) {
         p->yawRate = 0;

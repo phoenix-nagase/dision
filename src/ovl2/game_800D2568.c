@@ -5901,9 +5901,9 @@ void unpackSaveRecord(unsigned char a0)
         q->f4F0[i] = src->lastDebriefEventCount[i];
         q->f5E0[i] = src->fD6[i];
         ((GameDisplayState *)gameDisplayState)->stageEntryId = src->stageEntryId;
-        ((GameDisplayState *)gameDisplayState)->f3A9 = src->gunId;
-        ((GameDisplayState *)gameDisplayState)->f3AA = src->primaryWeaponId;
-        ((GameDisplayState *)gameDisplayState)->f3AB = src->alternateWeaponId;
+        ((GameDisplayState *)gameDisplayState)->gunId = src->gunId;
+        ((GameDisplayState *)gameDisplayState)->primaryWeaponId = src->primaryWeaponId;
+        ((GameDisplayState *)gameDisplayState)->alternateWeaponId = src->alternateWeaponId;
     }
     for (i = 0, j = 1; i < 0x1E; i++) {
         q->lastRank[i * 2] = src->packedLastRank[i] & 0xF;

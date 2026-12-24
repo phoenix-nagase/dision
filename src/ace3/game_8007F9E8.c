@@ -6004,7 +6004,7 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
     i = 0;
     sn = anglePairCos;
     tbl2 = (u16 *)(sn - 1);
-    d = ((s32)gameDisplayState->f24 << 6) & 0xFFF;
+    d = ((s32)gameDisplayState->presentationCount << 6) & 0xFFF;
     x = d << 1;
     work->f8.v.vx += (s16)sn[d * 2] >> 9;
     d = x & 0xFFF;
@@ -8587,14 +8587,14 @@ void drawToggledScreenEffects(int *arg)
     unsigned short m;
     int t;
 
-    f = gameDisplayState->f3AE;
+    f = gameDisplayState->screenEffectFlags;
     m = *(unsigned short *)((char *)gameDisplayState + 0x60);
     if (f & 4) {
         int *q = (int *)stageEffects;
         t = q[0x172];
         f &= -5;
         q[0x172] = t | 1;
-        gameDisplayState->f3AE = f;
+        gameDisplayState->screenEffectFlags = f;
     }
     if (m & 0x300) {
         if (m & 0x200)
@@ -8604,7 +8604,7 @@ void drawToggledScreenEffects(int *arg)
                 f |= 4;
             f ^= 2;
         }
-        gameDisplayState->f3AE = f;
+        gameDisplayState->screenEffectFlags = f;
     }
     if (f & 1) {
         p[1] = (int)drawFrameStrips((u_long *)p[0] - 1, (u_long *)p[1], 0);

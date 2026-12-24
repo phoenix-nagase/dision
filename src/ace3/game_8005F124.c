@@ -3453,7 +3453,7 @@ void drawBallisticImpactMarker(Unk80063E4C *ctx)
     if (player->position.vy < height)
         delta = height - player->position.vy;
     frames = countBallisticFallFrames(delta, player->velocity.vy + (player->velocity.vy >> 1));
-    if (gameDisplayState->f3AA == 9 || (shouldUseAlternateWeapon() == 1 && gameDisplayState->f3AB == 9)) {
+    if (gameDisplayState->primaryWeaponId == 9 || (shouldUseAlternateWeapon() == 1 && gameDisplayState->alternateWeaponId == 9)) {
         offset.vx = player->velocity.vx * frames;
         offset.vz = player->velocity.vz * frames;
     } else {

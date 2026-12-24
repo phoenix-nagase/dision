@@ -413,7 +413,7 @@ int drawMovieFrame(int unused)
             movieStreamState->displayBank = 0;
             movieStreamState->pictureIndex = 0;
             movieStreamState->entriesActive = 1;
-            ovl3Display->start = gameDisplayState->f24;
+            ovl3Display->start = gameDisplayState->presentationCount;
         }
         stream = movieStreamState;
         stream->pendingTransition = 0;
@@ -424,8 +424,8 @@ int drawMovieFrame(int unused)
     if (movieStreamState->entriesActive == 1) {
         int start, now;
 
-        ovl3Display->marker.elapsed = gameDisplayState->f24 - ovl3Display->start;
-        now = gameDisplayState->f24;
+        ovl3Display->marker.elapsed = gameDisplayState->presentationCount - ovl3Display->start;
+        now = gameDisplayState->presentationCount;
         start = ovl3Display->start;
         ovl3Display->records.elapsed = now - start;
         ovl3Display->cursor = drawCreditsStreamEntry(movieStreamState, ovl3Display->cursor, ovl3Display->curOt, start);
