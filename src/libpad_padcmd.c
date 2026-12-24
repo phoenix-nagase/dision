@@ -2,12 +2,12 @@
 #include "sdk_internal.h"
 
 extern u8 *padCombinationCursor;
-extern int (*D_80194EC4)(PadPort *);
+extern int (*padBusyHook)(PadPort *);
 void sendPadActAlignCommand(PadPort *);
 int applyPadActAlignment(PadPort *);
 void sendPadModeCommand(PadPort *);
 int advancePadModeSequence(PadPort *);
-extern void (*D_80194EAC)(void *);
+extern void (*padPortResetHook)(void *);
 
 void preparePadCapabilityQuery(PadPort *);
 void preparePadModeQuery(PadPort *, u8);
@@ -185,7 +185,7 @@ int receivePadActInfo(PadPort *arg)
 
 int _padSetActAlign(PadPort *p, u8 *align)
 {
-    if (D_80194EC4(p))
+    if (padBusyHook(p))
         return 0;
     p->phase = 1;
     p->send = sendPadActAlignCommand;
@@ -239,7 +239,7 @@ int _padSetMainMode(PadPort *p, int mode, int lock)
 {
     u16 saved = mode; /* FAKE(var): retain the comparison copy across the busy check */
 
-    if (D_80194EC4(p))
+    if (padBusyHook(p))
         return 0;
     p->phase = 1;
     p->send = sendPadModeCommand;
@@ -274,7 +274,7 @@ int advancePadModeSequence(PadPort *p)
             return 1;
         p->phase = 0xFE;
     } else {
-        D_80194EAC(p);
+        padPortResetHook(p);
     }
     return 0;
 }

@@ -665,7 +665,7 @@ void setWorkingAccountName(char *arg) {
 void beginMenuExit(void)
 {
     TitleMenuState *p = titleMenuState;
-    p->f48 = 0;
+    p->stepTimer = 0;
     p->f10 = 0;
     p->groupStep = 1;
 }
@@ -2080,28 +2080,28 @@ void drawScreenPositionGradients(void)
     gradient.quad.r1 = 0; gradient.quad.g1 = 0; gradient.quad.b1 = 0;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0; gradient.quad.b3 = 0;
-    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
     gradient.quad.x0 = 0x66; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x6B; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x66; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x6B; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0;
-    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
     gradient.quad.x0 = 0x71; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x76; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x71; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x76; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0; gradient.quad.b3 = 0xFF;
-    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
     gradient.quad.x0 = 0x81; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x86; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x81; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x86; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0xFF;
-    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
 }
 
 void drawAccountName(s16 x, s16 y, s32 arg2)
@@ -2127,32 +2127,32 @@ void drawAccountName(s16 x, s16 y, s32 arg2)
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy;
-        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
         q.x0 = sx;
         q.y0 = sy + 9;
         q.x1 = sx + 8;
         q.y1 = sy + 9;
-        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
         q.x0 = sx;
         q.y0 = sy + 0x12;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
         q.x0 = sx;
         q.y0 = sy;
         q.x1 = sx;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
         q.x0 = sx + 4;
         q.y0 = sy;
         q.x1 = sx + 4;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
         q.x0 = sx + 8;
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
     }
 }
 
@@ -2351,7 +2351,7 @@ void menuPage10NoOp(void) {
 
 void drawKeyboardPage(void)
 {
-    MenuKey *key = titleMenuState->pages[titleMenuState->f5C];
+    MenuKey *key = titleMenuState->pages[titleMenuState->keyboardPage];
     int i;
 
     selectMenuFont(3);

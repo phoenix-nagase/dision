@@ -2,12 +2,12 @@
 #include "sdk_internal.h"
 
 extern u8 *padCombinationCursor;
-extern int (*D_800B46A0)(PadPort *);
+extern int (*padBusyHook)(PadPort *);
 void sendPadActAlignCommand(PadPort *);
 int applyPadActAlignment(PadPort *);
 void sendPadModeCommand(PadPort *);
 int advancePadModeSequence(PadPort *);
-extern void (*D_800B4688)(void *);
+extern void (*padPortResetHook)(void *);
 
 void preparePadCapabilityQuery(PadPort *);
 void preparePadModeQuery(PadPort *, u8);
@@ -97,7 +97,7 @@ int _padRecvAtLoadInfo(PadPort *p)
         if (p->index < p->combinationCount)
             return 0;
         if (_padGetActSize(p) > 0x80) {
-            D_800B4688(p);
+            padPortResetHook(p);
             p->phase = 0xFE;
             p->field49 = 2;
         } else if (p->combinationBytes.game.previous != p->combinationBytes.game.bytes) {
@@ -258,7 +258,7 @@ int receivePadActInfo(PadPort *arg)
 
 int _padSetActAlign(PadPort *p, u8 *align)
 {
-    if (D_800B46A0(p))
+    if (padBusyHook(p))
         return 0;
     p->phase = 1;
     p->send = sendPadActAlignCommand;
@@ -312,7 +312,7 @@ int _padSetMainMode(PadPort *p, int mode, int lock)
 {
     u16 saved = mode; /* FAKE(var): retain the comparison copy across the busy check */
 
-    if (D_800B46A0(p))
+    if (padBusyHook(p))
         return 0;
     p->phase = 1;
     p->send = sendPadModeCommand;
@@ -347,7 +347,7 @@ int advancePadModeSequence(PadPort *p)
             return 1;
         p->phase = 0xFE;
     } else {
-        D_800B4688(p);
+        padPortResetHook(p);
     }
     return 0;
 }

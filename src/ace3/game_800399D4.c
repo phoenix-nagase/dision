@@ -321,20 +321,20 @@ void updateFrameBlend(void)
     updatePanelPortrait();
     if (stageScene->flags & 1)
         resetPanelSelection();
-    k = missionPhaseState->f30;
+    k = missionPhaseState->blendActive;
     if (k == 1 && getRadioCueState() == 0) {
         b = missionPhaseState;
-        if (b->f31 == k) {
+        if (b->blendMode == k) {
             stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor,
-                                            (b->f32 - b->f1A) * 1365 / b->f32);
-        } else if (b->f31 == 2) {
+                                            (b->blendDuration - b->blendFrame) * 1365 / b->blendDuration);
+        } else if (b->blendMode == 2) {
             stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor,
-                                            (b->f1A << 12) / b->f32);
+                                            (b->blendFrame << 12) / b->blendDuration);
         }
         b = missionPhaseState;
-        b->f1A++;
-        if (b->f1A >= b->f32)
-            b->f30 = 0;
+        b->blendFrame++;
+        if (b->blendFrame >= b->blendDuration)
+            b->blendActive = 0;
     }
 }
 
@@ -365,8 +365,8 @@ s32 findNearestCameraTarget(void)
     s32 i;
 
     for (i = 2; i < 0x20; i++) {
-        if (!(~sceneObjectSlots[i]->flags & 0xC000) && (objectSlotFlags[i] & 0x800000) && objectSlotState[i] != 0 && objectSlotState[i]->f4 < best) {
-            best = objectSlotState[i]->f4;
+        if (!(~sceneObjectSlots[i]->flags & 0xC000) && (objectSlotFlags[i] & 0x800000) && objectSlotState[i] != 0 && objectSlotState[i]->playerDistance < best) {
+            best = objectSlotState[i]->playerDistance;
             ret = i;
         }
     }
@@ -437,21 +437,21 @@ void drawMissionScore(Unk80063E4C *arg0)
     }
     if (gameDisplayState->missionSlot == 30 && (!missionPhaseState->currentPhase || (stageScene->sceneState & 2))) {
         DRAW_SCORE(222, 80, (char *)displayNameUpper);
-        digit[0] = '0' + missionPhaseState->f2E / 10U;
+        digit[0] = '0' + missionPhaseState->playerScore / 10U;
         digit[1] = 0;
         DRAW_SCORE(296, 80, digit);
-        digit[0] = '0' + missionPhaseState->f2E % 10U;
+        digit[0] = '0' + missionPhaseState->playerScore % 10U;
         DRAW_SCORE(304, 80, digit);
         DRAW_SCORE(222, 88, scoreOpponent);
-        digit[0] = '0' + missionPhaseState->f2D / 10U;
+        digit[0] = '0' + missionPhaseState->opponentScore / 10U;
         DRAW_SCORE(296, 88, digit);
-        digit[0] = '0' + missionPhaseState->f2D % 10U;
+        digit[0] = '0' + missionPhaseState->opponentScore % 10U;
         DRAW_SCORE(304, 88, digit);
     }
     if (gameDisplayState->missionSlot == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
         digit[1] = 0;
         DRAW_SCORE(272, 80, scorePoint);
-        value = missionPhaseState->f4;
+        value = missionPhaseState->points;
         x = 304;
         while (value) {
             digit[0] = '0' + value % 10;
@@ -472,7 +472,7 @@ void updatePlayerTargetSelection(void)
     v = sharedHudState.targetSlot;
     if (v != 0xFF) {
         fl = objectSlotFlags[v];
-        if ((~fl & 1) || (~objectSlotState[v]->f0 & 1) || (fl & 0x40000))
+        if ((~fl & 1) || (~objectSlotState[v]->trackingFlags & 1) || (fl & 0x40000))
             sharedHudState.targetSlot = detachObjectLink(0);
     }
     if (stageScene->sceneState & 4) {
@@ -536,7 +536,7 @@ s32 autoSelectPlayerTarget(void)
 
     if (p->targetSlot != 0xFF) {
         e = objectSlotState[p->targetSlot];
-        if ((e->f0 & 2) || (e->f20 & 0x20000)) {
+        if ((e->trackingFlags & 2) || (e->projectionFlags & 0x20000)) {
             D_800BCF98 = 0;
             return 0;
         }
@@ -547,7 +547,7 @@ s32 autoSelectPlayerTarget(void)
         return 0;
     q = &sharedHudState;
     if (v != q->targetSlot) {
-        if (q->targetSlot == 0xFF || (D_800BCF98 >= 0x1F && objectSlotState[v]->f1E >= 0x1F)) {
+        if (q->targetSlot == 0xFF || (D_800BCF98 >= 0x1F && objectSlotState[v]->tracking40Ticks >= 0x1F)) {
             q->targetSlot = v;
             detachObjectLink(0);
             attachObjectLink(0, v);
@@ -568,10 +568,10 @@ void updateApproachWarning(void)
     s32 d;
     s32 m;
 
-    sharedHudState.timerFrames = b->f14;
+    sharedHudState.timerFrames = b->timerFrames;
     q = &objectViewState;
     c = &sharedHudState;
-    c->timerMode = b->f1C;
+    c->timerMode = b->timerMode;
     q->f2C &= ~2;
     if (!(~stageScene->sceneState & 4)) {
         if (*(s32 *)&stageScene->sceneTicks == 0)
@@ -644,7 +644,7 @@ s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
             continue;
         if (filter == 1 && (sceneObjectSlots[i]->flags & 0x100))
             continue;
-        if (~objectSlotState[i]->f0 & 1)
+        if (~objectSlotState[i]->trackingFlags & 1)
             continue;
         scores[i] = targetCycleScore(i);
         if (!priority && scores[i] >= 0x400000) {
@@ -694,10 +694,10 @@ s32 targetCycleScore(s32 index)
 
     if (!p)
         return index;
-    if (p->f0 & 1) {
-        if (p->f0 & 2)
+    if (p->trackingFlags & 1) {
+        if (p->trackingFlags & 2)
             index += 0x400000;
-        index += (0x8000u - p->f4) << 6;
+        index += (0x8000u - p->playerDistance) << 6;
     } else {
         return index;
     }
@@ -734,7 +734,7 @@ s32 projectTargetMarkers(void)
             continue;
         if (w == 0)
             continue;
-        q->f20 = 0;
+        q->projectionFlags = 0;
         d = (e->position.vx - stageScene->activeCamera->positionX) >> 12;
         if (d < -0x8000 || d > 0x7FFF)
             continue;
@@ -747,30 +747,30 @@ s32 projectTargetMarkers(void)
         if (d < -0x8000 || d > 0x7FFF)
             continue;
         v.vz = d;
-        q->f20 |= 0x10000;
+        q->projectionFlags |= 0x10000;
         w->markerSize = targetMarkerSizeFromDepth(RotTransPers(&v, (int *)&w->projectedX, &p, &flag));
         if (flag < 0)
             continue;
-        q->f20 |= 0x40000;
+        q->projectionFlags |= 0x40000;
         if ((u16)w->projectedX > 0x140)
             continue;
         if (w->projectedY > 0xF0)
             continue;
         if (w->projectedY < 0)
             continue;
-        q->f20 |= 0x20000;
+        q->projectionFlags |= 0x20000;
     }
     for (i = 2; i < 0x40; i++) {
         q2 = objectSlotState[i];
         if (~sceneObjectSlots[i]->flags & 0x4000)
             continue;
-        if ((q2->f20 & 0x20000) && (stageScene->sceneState & 4)) {
+        if ((q2->projectionFlags & 0x20000) && (stageScene->sceneState & 4)) {
             if (~gameDisplayState->flags & 0x20000000)
-                q2->f24++;
+                q2->onScreenTicks++;
             lim = 0x5A;
             if (gameDisplayState->missionSlot == 6)
                 lim = 0;
-            if ((~objectSlotFlags[i] & 0x1000000) && q2->f24 >= lim) {
+            if ((~objectSlotFlags[i] & 0x1000000) && q2->onScreenTicks >= lim) {
                 objectSlotFlags[i] |= 0x1000000;
                 if (i < 0x20) {
                     script = (u8 *)primaryObjectBindings[i].f38;
@@ -783,7 +783,7 @@ s32 projectTargetMarkers(void)
                     runMissionScript(script);
             }
             if (stageScene->sceneArgument > 0) {
-                if ((~objectSlotFlags[i] & 0x2000000) && q2->f24 >= lim) {
+                if ((~objectSlotFlags[i] & 0x2000000) && q2->onScreenTicks >= lim) {
                     objectSlotFlags[i] |= 0x2000000;
                     if (i < 0x20) {
                         script = (u8 *)primaryObjectBindings[i].f3C;
@@ -797,7 +797,7 @@ s32 projectTargetMarkers(void)
                 }
             }
         } else {
-            q2->f24 = 0;
+            q2->onScreenTicks = 0;
         }
     }
     return 0;
@@ -1555,8 +1555,8 @@ void projectObjectRadarBlips(void)
                     if (o != 0) {
                         s32 v;
 
-                        if (!(o->f0 & 2) && !(o->f20 & 0x20000)) {
-                            v = 0x83 - ((o->f4 - 0x8000) >> 6);
+                        if (!(o->trackingFlags & 2) && !(o->projectionFlags & 0x20000)) {
+                            v = 0x83 - ((o->playerDistance - 0x8000) >> 6);
                             if (v > 0x83) {
                                 v = 0x83;
                             }
@@ -2019,7 +2019,7 @@ void updateTargetMarkerStates(void)
             continue;
         if (o->f2 == 0)
             continue;
-        if (~e->f20 & 0x20000)
+        if (~e->projectionFlags & 0x20000)
             continue;
         if (~*(s32 *)e & 1)
             continue;
@@ -2111,7 +2111,7 @@ void drawTargetMarkers(void)
             if (objectSlotFlags[i] & 0x400) {
                 drawHeadingArrow(i);
             }
-            dist = d->f4 >> 2;
+            dist = d->playerDistance >> 2;
             spr = &((Unk800BCFBC *)targetPacketBase)->f1508[targetPacketLists[5]];
             setHudDigitSprite(dist / 1000, x1 + 2, y1, 2, spr, 0);
             targetPacketLists[5]++;
@@ -2144,7 +2144,7 @@ void drawTargetMarkers(void)
             drawTargetLabel(m->f3, x0, y0);
             continue;
         }
-        if (missionPhaseState->f0 & 4) {
+        if (missionPhaseState->eventFlags & 4) {
             drawDiagonalMarker(i, colour);
         } else {
             switch (m->f2 & 0xF) {
@@ -2183,7 +2183,7 @@ s32 drawBoxMarker(s32 idx, u32 colour)
     v[1] = box->projectedX + box->markerSize;
     v[2] = box->projectedY - box->markerSize;
     v[3] = box->projectedY + box->markerSize;
-    if (o->f0 & 0x100) {
+    if (o->trackingFlags & 0x100) {
         int *counts = targetPacketLists;
 
         p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[counts[3]];
@@ -2255,7 +2255,7 @@ s32 drawHexMarker(s32 idx, u32 colour)
     v[5] = box->projectedY - (box->markerSize >> 1);
     v[6] = box->projectedY + (box->markerSize >> 1);
     v[7] = box->projectedY + box->markerSize;
-    if (o->f0 & 0x100) {
+    if (o->trackingFlags & 0x100) {
         int *counts = targetPacketLists;
 
         p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[counts[3]];
@@ -2381,7 +2381,7 @@ s32 drawDiagonalMarker(s32 idx, u32 colour)
     p->y1 = v[3] - d;
     counts[2]++;
     p++;
-    if (o->f0 & 0x20) {
+    if (o->trackingFlags & 0x20) {
         int crossSize = box->markerSize >> 3;
 
         *(u_long *)&p->r0 = colour;
@@ -2604,7 +2604,7 @@ s32 updateLockReticle(void)
     if (objectSlotFlags[r->slot] & 1) {
         if (!objectSlotState[r->slot])
             return 0;
-        if (!(objectSlotState[r->slot]->f0 & 8)) {
+        if (!(objectSlotState[r->slot]->trackingFlags & 8)) {
             reticle.state = 0;
             return 0;
         }
@@ -3366,21 +3366,21 @@ void updatePanelSelection(Unk80063E4C *state)
             selectPanelMessagePair(6);
     } else if (!state->count && (gameDisplayState->input.pressed & 0x1000)) {
         selectPanelMessagePair(7);
-    } else if (missionPhaseState->f0 & 8) {
+    } else if (missionPhaseState->eventFlags & 8) {
         selectPanelMessagePair(8);
     } else if (gameDisplayState->input.held & 0x80000000) {
         if (gameDisplayState->input.pressed & 0x80000000)
             playGameSample(0x37);
         selectPanelMessagePair(9);
-    } else if ((missionPhaseState->f0 & 0x10) && gameDisplayState->missionSlot == 3 && !stageScene->sceneArgument) {
+    } else if ((missionPhaseState->eventFlags & 0x10) && gameDisplayState->missionSlot == 3 && !stageScene->sceneArgument) {
         selectPanelMessagePair(10);
     }
     if (!active)
         panelSelectionTicks = 0;
     if (!state->count)
-        missionPhaseState->f0 |= 0x20;
+        missionPhaseState->eventFlags |= 0x20;
     else
-        missionPhaseState->f0 &= ~0x20;
+        missionPhaseState->eventFlags &= ~0x20;
     if (panelSelection.f0 != -1) {
         a = stepAndDrawHudMessage(&panelSelection.f8);
         b = stepAndDrawHudMessage(&panelSelection.fC);
@@ -4356,7 +4356,7 @@ void applyPendingObjectTurn(s32 arg0)
     ObjectSlotState *q = objectSlotState[arg0];
     s32 v;
 
-    if (q != 0 && q->f4 < 0x4000) {
+    if (q != 0 && q->playerDistance < 0x4000) {
         if (p->pendingTurn.vx >= 0x800)
             e->f5 |= 8;
         {
@@ -4373,8 +4373,8 @@ void applyPendingObjectTurn(s32 arg0)
     }
     v = updateObjectPitchRate(arg0, p->pendingTurn.vx);
     if (v != 0) {
-        e->f30.vx = v;
-        e->f54 |= 0x800000;
+        e->orientationDelta.vx = v;
+        e->motionAndHitFlags |= 0x800000;
         p->pendingTurn.vx -= v;
     }
     v = updateObjectRollRate(arg0, p->pendingTurn.vz);
@@ -4384,8 +4384,8 @@ void applyPendingObjectTurn(s32 arg0)
     }
     v = updateObjectYawRate(arg0, p->pendingTurn.vy);
     if (v != 0) {
-        e->f30.vy = v;
-        e->f54 |= 0x800000;
+        e->orientationDelta.vy = v;
+        e->motionAndHitFlags |= 0x800000;
         p->pendingTurn.vy -= v;
     }
     foldObjectAngles((unsigned short *)&e->rotation);

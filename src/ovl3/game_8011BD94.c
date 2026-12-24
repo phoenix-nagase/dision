@@ -74,9 +74,9 @@ int stepCreditsPlayback(void)
         break;
     case 5:
         gameDisplayState->flags &= 0xEFFFFFFF;
-        displayControl->f4 = 0;
-        displayControl->f14 = 2;
-        displayControl->f0 |= 5;
+        displayControl->displayMode = 0;
+        displayControl->vsyncMode = 2;
+        displayControl->requestFlags |= 5;
         return 1;
     }
     return 0;

@@ -6049,9 +6049,9 @@ int beginOverlayLoad(int a0, int a1)
 {
     int h;
 
-    displayControl->f14 = 0;
-    displayControl->f0 |= 5;
-    if (displayControl->f4 == 0)
+    displayControl->vsyncMode = 0;
+    displayControl->requestFlags |= 5;
+    if (displayControl->displayMode == 0)
     {
         h = 0xF0;
         if (gameDisplayState->displayBufferIndex != 0)
@@ -6064,7 +6064,7 @@ int beginOverlayLoad(int a0, int a1)
         }
         overlayCopyMode = 1;
     }
-    else if (displayControl->f4 == 1)
+    else if (displayControl->displayMode == 1)
     {
         overlayCopyMode = 2;
     }
@@ -6109,16 +6109,16 @@ int pollOverlayLoad(int overlay, int loadAddress)
     {
         return 0;
     }
-    if (displayControl->f4 == 0)
+    if (displayControl->displayMode == 0)
     {
         VSync(0);
         ClearImage(&overlayClearRect, 0, 0, 0);
         DrawSync(0);
     }
-    displayControl->f10 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
-    displayControl->f0 |= 8;
+    displayControl->clearR = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
+    displayControl->requestFlags |= 8;
     return 0x2000000;
 }
 

@@ -70,46 +70,46 @@ typedef struct {
 
 /* 0xE4 bytes. */
 typedef struct {
-    void *f0[2]; /* 0x2000 bytes each */
-    void *f8;
+    void *packetBuffers[2]; /* 0x2000 bytes each */
+    void *packetCursor;
     s16 group; /* first index into menuGroups */
     s16 groupStep; /* handler within the group */
     s16 f10;
     s16 f12;
     char pad14[4];
-    s32 f18;
+    s32 cardEventsActive;
     char pad1C[0x24];
     s32 f40;
-    s32 f44;
-    s32 f48;
+    s32 menuTicks;
+    s32 stepTimer;
     s16 page; /* page in group 3 or 4 */
     s16 pageStep; /* handler within the page */
     char pad50[8];
-    u8 f58;
-    u8 f59;
+    u8 exitRequest;
+    u8 introChoice;
     u8 cardPort; /* 0 or 1 */
-    u8 f5B;
-    u8 f5C;
+    u8 keyIndex;
+    u8 keyboardPage;
     u8 accountSlot; /* 0 to 2 on the selected card */
-    u8 f5E;
-    u8 f5F;
-    u8 f60;
+    u8 introTriangleTick;
+    u8 fileCursor;
+    u8 pendingFileChoice;
     char pad61[3];
     MenuKey *pages[2];
     char pad6C[0xC];
-    s32 f78;
-    Unk800DD9D0_7C f7C;
-    s32 f88;
+    s32 rankIdleTicks;
+    Unk800DD9D0_7C streamTrack;
+    s32 accountWriteDelay;
     char pad8C[8];
     u8 ranks[52];
     char padC8[8];
-    u8 fD0;
-    u8 fD1;
-    char padD2[1];
-    u8 fD3;
-    s32 fD4;
+    u8 cardNoticeActive;
+    u8 overridePortCondition;
+    char maskSelectedAccount[1];
+    u8 useFileQuadPosition;
+    s32 discPromptOffset;
     char padD8[8];
-    s32 fE0; /* index into menuDiscCheckSteps */
+    s32 introDiscStep; /* index into menuDiscCheckSteps */
 } TitleMenuState;
 
 #if defined(__clang__) && defined(__mips__)

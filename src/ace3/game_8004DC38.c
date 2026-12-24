@@ -182,7 +182,7 @@ void prepareMissionGuidanceActors(void)
             }
             a->rotation = pl->rotation;
             a->velocity = pl->velocity;
-            a->f20.vz = pl->velocity.vz;
+            a->localVelocity.vz = pl->velocity.vz;
             q->requestedActionId = 0x13;
             break;
         }
@@ -324,7 +324,7 @@ void initSecondaryObjectSlots(void)
         } else if (q->f0 == 2) {
             o->flags |= 0x100;
         }
-        o->f54 = 0;
+        o->motionAndHitFlags = 0;
         o->f5 = 0;
         *(Unk80071770 *)&o->position = *(Unk80071770 *)&q->f4; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
         if (q->f2 == 0xFF) {
@@ -337,18 +337,18 @@ void initSecondaryObjectSlots(void)
         }
         o->f6 = 0;
         o->f48 = q->f1;
-        o->f4E = c->f0;
-        o->f20.vx = 0;
-        o->f20.vy = 0;
-        o->f20.vz = 0;
-        o->f30.vx = 0;
-        o->f30.vy = 0;
-        o->f30.vz = 0;
+        o->hitPoints = c->f0;
+        o->localVelocity.vx = 0;
+        o->localVelocity.vy = 0;
+        o->localVelocity.vz = 0;
+        o->orientationDelta.vx = 0;
+        o->orientationDelta.vy = 0;
+        o->orientationDelta.vz = 0;
         o->velocity.vx = 0;
         o->velocity.vy = 0;
         o->velocity.vz = 0;
-        o->f54 = 0x80000000;
-        objectSlotState[i + 0x20]->f4 = worldDistance(&o->position, &sceneObjectSlots[0]->position);
+        o->motionAndHitFlags = 0x80000000;
+        objectSlotState[i + 0x20]->playerDistance = worldDistance(&o->position, &sceneObjectSlots[0]->position);
         o->f58 = 0;
         o->f59 = 0;
         o->f5A = 0;
@@ -368,7 +368,7 @@ void applySecondaryObjectEvents(void)
     s32 h = v & 0xF0;
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
-        if ((~o->flags & 0x4000) == 0 && o->f4E > 0) {
+        if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
             SecondaryObjectDef *q = secondaryObjectBindings[i].f8;
             if (q->f1D == m || q->f1D == h) {
                 enableSecondaryObjectModel(i);
@@ -403,7 +403,7 @@ s32 enableGuidanceSecondaryModels(void)
     }
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
-        if ((~o->flags & 0x4000) == 0 && o->f4E > 0) {
+        if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
             s32 c = secondaryObjectBindings[i].f8->f1D;
             if (c != 0x11) {
                 if (c != t) {
@@ -1136,7 +1136,7 @@ void stepHudCueRollAndPitchAction(s32 arg0)
     if (stageScene->sceneState & 0x800) {
         Unk800BCF24 *e = (Unk800BCF24 *)objectSlotState[arg0];
         if (e->f4 <= 0x1000 || (e->f0 & 2)) {
-            if (!(missionPhaseState->f8 & 0xF)) {
+            if (!(missionPhaseState->guidanceCounter & 0xF)) {
                 if (gameDisplayState->missionSlot == 7) {
                     startHudCueMessage(7);
                 } else if (gameDisplayState->missionSlot == 0x2C) {
@@ -1145,14 +1145,14 @@ void stepHudCueRollAndPitchAction(s32 arg0)
                     startHudCueMessage(6);
                 }
             }
-            missionPhaseState->fA = 1;
-            missionPhaseState->f8++;
+            missionPhaseState->guidanceCounterUp = 1;
+            missionPhaseState->guidanceCounter++;
         } else {
-            missionPhaseState->fA = 0;
-            missionPhaseState->f8--;
+            missionPhaseState->guidanceCounterUp = 0;
+            missionPhaseState->guidanceCounter--;
         }
     }
-    if ((stageScene->sceneState & 0x2000) && missionPhaseState->f2F == 1 && !(*(s32 *)&stageScene->sceneTicks & 0xF)) {
+    if ((stageScene->sceneState & 0x2000) && missionPhaseState->mode7Result == 1 && !(*(s32 *)&stageScene->sceneTicks & 0xF)) {
         if (gameDisplayState->missionSlot == 7) {
             startHudCueMessage(0xF);
         } else if (gameDisplayState->missionSlot == 0x2C) {
@@ -1282,7 +1282,7 @@ s32 updateSlotPursuitTask(s32 arg0)
     s32 t = p->stepTargetSlot;
     s32 k;
     s32 j;
-    if (sceneObjectSlots[t]->f4E <= 0) {
+    if (sceneObjectSlots[t]->hitPoints <= 0) {
         p->taskId = 0xFF;
         return 0;
     }
@@ -1358,7 +1358,7 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
     ObjectController *p = &objectControllers[arg0];
     s32 t = p->stepTargetSlot;
     s32 n;
-    if (sceneObjectSlots[t]->f4E <= 0) {
+    if (sceneObjectSlots[t]->hitPoints <= 0) {
         p->taskId = 0xFF;
         return 0;
     }
@@ -1434,7 +1434,7 @@ s32 updateScriptedSteeringTask(s32 arg0)
     }
     o = sceneObjectSlots[arg0];
     pl = sceneObjectSlots[0];
-    if (o->f48 == 0x2C && pl->f4E < 0) {
+    if (o->f48 == 0x2C && pl->hitPoints < 0) {
         p->requestedSteeringId = 0x32;
         p->speedMode = 9;
         return 0;
@@ -1607,9 +1607,9 @@ void refreshSecondaryUpdateFlags(void)
             if (f & 1) {
                 if (f & 0x10) {
                     o->flags |= 0x8000;
-                } else if (objectSlotState[j]->f0 & 0x80) {
+                } else if (objectSlotState[j]->trackingFlags & 0x80) {
                     o->flags |= 0x8000;
-                } else if (sceneObjectSlots[j]->f4E <= 0) {
+                } else if (sceneObjectSlots[j]->hitPoints <= 0) {
                     o->flags |= 0x8000;
                 }
             } else if (f & 2) {
@@ -1626,19 +1626,19 @@ void applySecondaryObjectMotion(void)
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = extendedSceneObjects[i];
         if ((~o->flags & 0xC000) == 0 && !(objectSlotFlags[i + 0x20] & 0x400000)) {
-            if (o->f54 & 0x80000000) {
+            if (o->motionAndHitFlags & 0x80000000) {
                 o->position.vx += o->velocity.vx;
                 o->position.vy += o->velocity.vy;
                 o->position.vz += o->velocity.vz;
             }
-            o->f54 &= 0xFF000000;
+            o->motionAndHitFlags &= 0xFF000000;
         }
     }
     m = gameDisplayState->missionSlot;
     if (m == 8) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x41) {
+            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->f48 == 0x41) {
                 emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 0);
             }
         }
@@ -1646,7 +1646,7 @@ void applySecondaryObjectMotion(void)
     if (m == 0x30) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x3E) {
+            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->f48 == 0x3E) {
                 emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 1);
             }
         }
@@ -1794,7 +1794,7 @@ s32 applySecondaryDestruction(s32 arg0)
     objectSlotFlags[i] &= ~0x20000;
     o->f6 = 0;
     o->f5 &= ~4;
-    o->f54 &= ~0x80000000;
+    o->motionAndHitFlags &= ~0x80000000;
     q = secondaryObjectBindings[arg0].f18;
     if (q == 0) {
         return 0;
@@ -1856,15 +1856,15 @@ s32 handleSecondaryObjectHpDepletion(s32 arg0)
     if (~objectSlotFlags[i] & 1) {
         return 0;
     }
-    if (o->f4E <= 0) {
+    if (o->hitPoints <= 0) {
         o->flags &= ~0x200;
         if (objectSlotFlags[i] & 0x100) {
-            missionPhaseState->f20++;
+            missionPhaseState->firstGoalCount++;
         }
         if (objectSlotFlags[i] & 0x200) {
-            missionPhaseState->f21++;
+            missionPhaseState->secondGoalCount++;
         }
-        if ((objectSlotFlags[i] & 0x800) && !(o->f50 & 0x3F) && (~o->flags & 0x40)) {
+        if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40)) {
             if (gameDisplayState->f39D & 1) {
                 tryStartTargetTrackingCamera(o->flags);
             }
@@ -2052,9 +2052,9 @@ s32 updateSecondaryMovement(s32 arg0)
             b6.vy = q->fC[1];
             b6.vz = q->fC[2];
             r = computeWaypointDirectionAndDistance(&o->position, &b6, &out6);
-            if ((~missionPhaseState->f0 & 0x40) && r == 0) {
+            if ((~missionPhaseState->eventFlags & 0x40) && r == 0) {
                 runMissionScript(missionScriptState->f148[0]);
-                missionPhaseState->f0 |= 0x40;
+                missionPhaseState->eventFlags |= 0x40;
             }
             o->velocity.vx = (q->f8 * out6.vx) >> 14;
             o->velocity.vy = (q->f8 * out6.vy) >> 14;
@@ -2106,7 +2106,7 @@ s32 updateSecondaryMovement(s32 arg0)
             }
             if (stageScene->sceneState == 4) {
                 if (best < 0x3000) {
-                    missionPhaseState->f0 |= 8;
+                    missionPhaseState->eventFlags |= 8;
                     stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor, formationBlendStrength);
                     if (formationBlendStrength < 0x400) {
                         formationBlendStrength += 0x10;
@@ -2115,7 +2115,7 @@ s32 updateSecondaryMovement(s32 arg0)
                         applyPlayerHazardDamage();
                     }
                 } else {
-                    missionPhaseState->f0 &= ~8;
+                    missionPhaseState->eventFlags &= ~8;
                     formationBlendStrength -= 0x40;
                     if (formationBlendStrength < 0) {
                         formationBlendStrength = 0;
@@ -2213,7 +2213,7 @@ s32 updateSecondaryAttack(s32 arg0)
         }
     }
     if (o->f5B == 0) {
-        d = objectSlotState[i]->f4;
+        d = objectSlotState[i]->playerDistance;
     } else {
         Unk800BCE4C *t = sceneObjectSlots[o->f5B];
         if (~objectSlotFlags[o->f5B] & 1) {
@@ -2484,40 +2484,40 @@ void initMissionScriptState(void)
 {
     missionParameters = (MissionParameters *)((char *)missionBlock + missionBlock->f10);
     missionPhaseState = allocResidentBytes(0x40);
-    missionPhaseState->f0 = 0;
-    missionPhaseState->f4 = 0;
-    missionPhaseState->f8 = 0;
-    missionPhaseState->fA = 0;
+    missionPhaseState->eventFlags = 0;
+    missionPhaseState->points = 0;
+    missionPhaseState->guidanceCounter = 0;
+    missionPhaseState->guidanceCounterUp = 0;
     missionPhaseState->fB = 0;
     missionPhaseState->frames.word = 0;
     missionPhaseState->phaseFrame = 0;
-    missionPhaseState->f14 = 0;
-    missionPhaseState->f1C = 0;
-    missionPhaseState->f18 = 0;
-    missionPhaseState->f1A = 0;
+    missionPhaseState->timerFrames = 0;
+    missionPhaseState->timerMode = 0;
+    missionPhaseState->eventIntervalFrame = 0;
+    missionPhaseState->blendFrame = 0;
     missionPhaseState->f1D = 0;
-    missionPhaseState->f1E = 0;
-    missionPhaseState->f1F = 0;
-    missionPhaseState->f20 = 0;
-    missionPhaseState->f21 = 0;
-    missionPhaseState->f22 = 0;
+    missionPhaseState->firstGoalTarget = 0;
+    missionPhaseState->secondGoalTarget = 0;
+    missionPhaseState->firstGoalCount = 0;
+    missionPhaseState->secondGoalCount = 0;
+    missionPhaseState->scriptCounter = 0;
     missionPhaseState->nextPhase = 0;
     missionPhaseState->currentPhase = 0;
-    missionPhaseState->f24 = 0;
-    missionPhaseState->f25 = 0;
-    missionPhaseState->f26 = 0;
+    missionPhaseState->movieSlot = 0;
+    missionPhaseState->guidanceVariant = 0;
+    missionPhaseState->streamSlot = 0;
     missionPhaseState->interludeArg = 0;
-    missionPhaseState->f28 = 0;
+    missionPhaseState->savedGuidanceVariant = 0;
     missionPhaseState->route = 0;
     missionPhaseState->pendingFlags = 0;
-    missionPhaseState->f2B = 0xFF;
-    missionPhaseState->f2C = missionTrackIndex(gameDisplayState->missionSlot);
-    missionPhaseState->f2D = 0;
-    missionPhaseState->f2E = 0;
-    missionPhaseState->f2F = 0;
-    missionPhaseState->f30 = 0;
-    missionPhaseState->f31 = 0;
-    missionPhaseState->f32 = 0;
+    missionPhaseState->messageId = 0xFF;
+    missionPhaseState->trackListIndex = missionTrackIndex(gameDisplayState->missionSlot);
+    missionPhaseState->opponentScore = 0;
+    missionPhaseState->playerScore = 0;
+    missionPhaseState->mode7Result = 0;
+    missionPhaseState->blendActive = 0;
+    missionPhaseState->blendMode = 0;
+    missionPhaseState->blendDuration = 0;
     missionPhaseState->f34 = 0;
     missionPhaseState->f35 = 0;
     missionPhaseState->f36 = 0;
@@ -2525,7 +2525,7 @@ void initMissionScriptState(void)
     missionPhaseState->f38 = 0;
     missionPhaseState->f3A = 0;
     missionPhaseState->f3C = 0;
-    missionPhaseState->f3E = 0;
+    missionPhaseState->transitionCue = 0;
     missionPhaseState->dispatchCount = 0;
     runMissionScript(missionScriptState->f0);
 }
@@ -2533,9 +2533,9 @@ void initMissionScriptState(void)
 void resetMissionPhaseClock(void)
 {
     missionPhaseState->phaseFrame = 0;
-    missionPhaseState->f1C = missionParameters->f34[stageScene->sceneArgument];
+    missionPhaseState->timerMode = missionParameters->f34[stageScene->sceneArgument];
     if (missionParameters->f34[stageScene->sceneArgument] == 1) {
-        missionPhaseState->f14 = missionParameters->f38[stageScene->sceneArgument];
+        missionPhaseState->timerFrames = missionParameters->f38[stageScene->sceneArgument];
     }
 }
 
@@ -2643,81 +2643,81 @@ void updateMissionEvents(void)
                     runMissionScript(missionScriptState->timedScripts[k][i]);
                 }
             }
-            if (missionPhaseState->f1E != 0 && missionPhaseState->f1E == missionPhaseState->f20) {
+            if (missionPhaseState->firstGoalTarget != 0 && missionPhaseState->firstGoalTarget == missionPhaseState->firstGoalCount) {
                 runMissionScript(missionScriptState->f28[k]);
             }
-            if (missionPhaseState->f1F != 0 && missionPhaseState->f1F == missionPhaseState->f21) {
+            if (missionPhaseState->secondGoalTarget != 0 && missionPhaseState->secondGoalTarget == missionPhaseState->secondGoalCount) {
                 runMissionScript(missionScriptState->f38[k]);
             }
             if (gameDisplayState->missionSlot != 9 || stageScene->sceneArgument == 0) {
                 missionPhaseState->frames.word++;
             }
             missionPhaseState->phaseFrame++;
-            if (missionPhaseState->f1C == 0) {
-                missionPhaseState->f14 = missionPhaseState->frames.word;
-            } else if (missionPhaseState->f1C == 1) {
-                if (missionPhaseState->f14 > 0) {
-                    missionPhaseState->f14--;
+            if (missionPhaseState->timerMode == 0) {
+                missionPhaseState->timerFrames = missionPhaseState->frames.word;
+            } else if (missionPhaseState->timerMode == 1) {
+                if (missionPhaseState->timerFrames > 0) {
+                    missionPhaseState->timerFrames--;
                 } else {
-                    missionPhaseState->f14 = 0;
+                    missionPhaseState->timerFrames = 0;
                 }
             }
         }
-        missionPhaseState->f0 &= ~0x10;
+        missionPhaseState->eventFlags &= ~0x10;
         if (gameDisplayState->missionSlot == 3 && stageScene->sceneArgument == 0) {
             ObjectSlotState *e = objectSlotState[2];
-            if ((~gameDisplayState->flags & 0x20000000) && e->f4 < 0x1000) {
-                s32 d = e->f4;
+            if ((~gameDisplayState->flags & 0x20000000) && e->playerDistance < 0x1000) {
+                s32 d = e->playerDistance;
                 if (d < 0x100) {
-                    missionPhaseState->f4 += 3;
+                    missionPhaseState->points += 3;
                 } else if (d < 0x400) {
-                    missionPhaseState->f4 += 2;
+                    missionPhaseState->points += 2;
                 } else {
-                    missionPhaseState->f4 += 1;
+                    missionPhaseState->points += 1;
                 }
-                missionPhaseState->f0 |= 0x10;
+                missionPhaseState->eventFlags |= 0x10;
             }
         }
         if (~gameDisplayState->flags & 0x20000000) {
             if ((gameDisplayState->missionSlot == 0xE || gameDisplayState->missionSlot == 0x35) && stageScene->sceneArgument == 0) {
                 if (stageScene->sceneTicks == 0x3C) {
                     if (gameDisplayState->missionSlot == 0xE) {
-                        missionPhaseState->f18 = ((Unk800540E0 *)missionParameters)->f20 - 0x97;
+                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->f20 - 0x97;
                     }
                     if (gameDisplayState->missionSlot == 0x35) {
-                        missionPhaseState->f18 = ((Unk800540E0 *)missionParameters)->f20 - 0x79;
+                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->f20 - 0x79;
                     }
-                    missionPhaseState->f0 &= ~2;
+                    missionPhaseState->eventFlags &= ~2;
                 }
-                missionPhaseState->f18++;
-                if (missionPhaseState->f0 & 2) {
-                    missionPhaseState->f1C = 1;
-                    missionPhaseState->f14 = ((Unk800540E0 *)missionParameters)->f22 - missionPhaseState->f18;
+                missionPhaseState->eventIntervalFrame++;
+                if (missionPhaseState->eventFlags & 2) {
+                    missionPhaseState->timerMode = 1;
+                    missionPhaseState->timerFrames = ((Unk800540E0 *)missionParameters)->f22 - missionPhaseState->eventIntervalFrame;
                     if (gameDisplayState->missionSlot == 0xE) {
-                        if (missionPhaseState->f18 == ((Unk800540E0 *)missionParameters)->f22 - 0x258) {
+                        if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f22 - 0x258) {
                             runMissionScript(missionScriptState->f148[2]);
                         }
-                        if (missionPhaseState->f18 >= ((Unk800540E0 *)missionParameters)->f22 - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
+                        if (missionPhaseState->eventIntervalFrame >= ((Unk800540E0 *)missionParameters)->f22 - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                             selectPanelMessagePair(6);
                         }
                     }
-                    if (missionPhaseState->f18 == ((Unk800540E0 *)missionParameters)->f22) {
+                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f22) {
                         if (gameDisplayState->missionSlot == 0x35) {
                             runMissionScript(missionScriptState->f148[2]);
                         }
-                        missionPhaseState->f18 = 0;
-                        missionPhaseState->f0 &= ~2;
+                        missionPhaseState->eventIntervalFrame = 0;
+                        missionPhaseState->eventFlags &= ~2;
                     }
                 } else {
-                    missionPhaseState->f1C = 0;
-                    if (missionPhaseState->f18 == ((Unk800540E0 *)missionParameters)->f20 - 0x96) {
+                    missionPhaseState->timerMode = 0;
+                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f20 - 0x96) {
                         runMissionScript(missionScriptState->f148[0]);
                     }
-                    if (missionPhaseState->f18 == ((Unk800540E0 *)missionParameters)->f20) {
+                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f20) {
                         s32 n;
                         runMissionScript(missionScriptState->f148[1]);
-                        missionPhaseState->f18 = 0;
-                        missionPhaseState->f0 |= 2;
+                        missionPhaseState->eventIntervalFrame = 0;
+                        missionPhaseState->eventFlags |= 2;
                         n = 0x11;
                         if (gameDisplayState->missionSlot == 0x35) {
                             n = 0x20;
@@ -2726,12 +2726,12 @@ void updateMissionEvents(void)
                     }
                 }
             }
-            if (gameDisplayState->missionSlot == 0xE && stageScene->sceneArgument == 0 && (~missionPhaseState->f0 & 1)) {
-                if (!(missionPhaseState->f0 & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
-                    missionPhaseState->f0 |= 1;
+            if (gameDisplayState->missionSlot == 0xE && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
+                if (!(missionPhaseState->eventFlags & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
+                    missionPhaseState->eventFlags |= 1;
                     runMissionScript(missionScriptState->f148[3]);
                 }
-                if ((missionPhaseState->f0 & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
+                if ((missionPhaseState->eventFlags & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                     stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 1, stageScene->packetCursor, 0x2FD);
                 }
             }
@@ -2740,7 +2740,7 @@ void updateMissionEvents(void)
                 runMissionScript(missionScriptState->f148[0]);
             }
             if (gameDisplayState->missionSlot == 0xD) {
-                if (missionPhaseState->f0 & 0x20) {
+                if (missionPhaseState->eventFlags & 0x20) {
                     D_800BD010++;
                 } else {
                     D_800BD010 = 0;
@@ -2749,18 +2749,18 @@ void updateMissionEvents(void)
                     runMissionScript(missionScriptState->f148[0]);
                 }
             }
-            if (gameDisplayState->missionSlot == 0x2C && stageScene->sceneArgument == 0 && (~missionPhaseState->f0 & 1)) {
+            if (gameDisplayState->missionSlot == 0x2C && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
                 Unk800BCE4C *o = sceneObjectSlots[0];
                 VECTOR *pos = &o->position;
                 if (pos->vy < -0x600000) {
                     selectPanelMessagePair(4);
                 }
                 if (pos->vy < -0x800000) {
-                    missionPhaseState->f0 |= 1;
+                    missionPhaseState->eventFlags |= 1;
                     runMissionScript(missionScriptState->f148[0]);
                 }
                 if (o->position.vx > -0x1F40000 && o->position.vx < 0x5208000 && pos->vz > -0x4650000 && pos->vz < 0x1388000) {
-                    missionPhaseState->f0 |= 1;
+                    missionPhaseState->eventFlags |= 1;
                     runMissionScript(missionScriptState->f148[1]);
                 }
             }
@@ -2810,12 +2810,12 @@ void updateMissionEvents(void)
                     applyPlayerHazardDamage();
                 }
             }
-            missionPhaseState->f0 &= ~4;
+            missionPhaseState->eventFlags &= ~4;
             if (gameDisplayState->missionSlot == 0x17 && stageScene->sceneArgument == 0) {
                 Unk800BCE4C *o = sceneObjectSlots[0];
                 VECTOR *pos = &o->position;
                 if (abs(o->position.vx) <= 0x946FFFF && abs(pos->vz) <= 0x946FFFF && pos->vy > -0x3C00000) {
-                    missionPhaseState->f0 |= 4;
+                    missionPhaseState->eventFlags |= 4;
                 }
             }
             if (gameDisplayState->missionSlot == 0x37) {
@@ -2833,16 +2833,16 @@ void updateMissionEvents(void)
     }
     if (mode == 0x800) {
         if (~gameDisplayState->flags & 0x20000000) {
-            if (missionPhaseState->f1C == 0) {
-                missionPhaseState->f14 = missionPhaseState->frames.word;
-            } else if (missionPhaseState->f1C == 1) {
-                if (missionPhaseState->f14 > 0) {
-                    missionPhaseState->f14--;
+            if (missionPhaseState->timerMode == 0) {
+                missionPhaseState->timerFrames = missionPhaseState->frames.word;
+            } else if (missionPhaseState->timerMode == 1) {
+                if (missionPhaseState->timerFrames > 0) {
+                    missionPhaseState->timerFrames--;
                 } else {
-                    missionPhaseState->f14 = 0;
+                    missionPhaseState->timerFrames = 0;
                 }
             } else {
-                missionPhaseState->f14 = 0;
+                missionPhaseState->timerFrames = 0;
             }
         }
     }
@@ -2863,10 +2863,10 @@ s32 calculateMissionRank(void)
         return 4;
     }
     if (k == 1) {
-        if (p->f37 < p->fB + p->f21) {
+        if (p->f37 < p->fB + p->secondGoalCount) {
             return 3;
         }
-        a = p->f2E + p->f2D;
+        a = p->playerScore + p->opponentScore;
         if (a < p->f36) {
             return 3;
         }
@@ -2886,7 +2886,7 @@ s32 calculateMissionRank(void)
         return 3;
     }
     if (k == 4) {
-        a = p->f4;
+        a = p->points;
         if (a >= p->f38) {
             return 1;
         }
@@ -2956,16 +2956,16 @@ u8 *runMissionScript(u8 *p)
             }
             break;
         case 0x02:
-            missionPhaseState->f24 = *p++;
+            missionPhaseState->movieSlot = *p++;
             break;
         case 0x03:
             missionPhaseState->nextPhase = *p++;
             break;
         case 0x04:
-            missionPhaseState->f25 = *p++;
+            missionPhaseState->guidanceVariant = *p++;
             break;
         case 0x05:
-            missionPhaseState->f26 = *p++;
+            missionPhaseState->streamSlot = *p++;
             break;
         case 0x06:
             if (*p == 0) {
@@ -3059,18 +3059,18 @@ u8 *runMissionScript(u8 *p)
             s16 w = readMissionScriptS16((char *)p);
             if (w == -1) {
                 if ((u8)a < 0x20) {
-                    o->f4E = primaryObjectBindings[(u8)a].f10->f0;
+                    o->hitPoints = primaryObjectBindings[(u8)a].f10->f0;
                 } else {
-                    o->f4E = secondaryObjectBindings[(u8)a - 0x20].fC->f0;
+                    o->hitPoints = secondaryObjectBindings[(u8)a - 0x20].fC->f0;
                 }
             } else if (w == -2) {
-                o->f4E = D_800BD018;
+                o->hitPoints = D_800BD018;
             } else if (w == -3) {
-                D_800BD018 = o->f4E;
+                D_800BD018 = o->hitPoints;
                 p += 2;
                 break;
             } else {
-                o->f4E = w;
+                o->hitPoints = w;
             }
             }
             p += 2;
@@ -3233,47 +3233,47 @@ u8 *runMissionScript(u8 *p)
             }
             break;
         case 0x2D:
-            missionPhaseState->f1E = *p++;
+            missionPhaseState->firstGoalTarget = *p++;
             break;
         case 0x2E:
-            missionPhaseState->f20 = 0;
+            missionPhaseState->firstGoalCount = 0;
             break;
         case 0x2F:
-            missionPhaseState->f1F = *p++;
+            missionPhaseState->secondGoalTarget = *p++;
             break;
         case 0x30:
-            missionPhaseState->f21 = 0;
+            missionPhaseState->secondGoalCount = 0;
             break;
         case 0x31:
-            missionPhaseState->f22++;
+            missionPhaseState->scriptCounter++;
             break;
         case 0x32:
-            missionPhaseState->f22 = 0;
+            missionPhaseState->scriptCounter = 0;
             break;
         case 0x33:
-            selectDisplayMessage(missionPhaseState->f2B);
+            selectDisplayMessage(missionPhaseState->messageId);
             break;
         case 0x34:
-            missionPhaseState->f2B = *p++;
+            missionPhaseState->messageId = *p++;
             break;
         case 0x35:
-            missionPhaseState->f20 <<= 1;
+            missionPhaseState->firstGoalCount <<= 1;
             break;
         case 0x36:
-            missionPhaseState->f2C = *p++;
+            missionPhaseState->trackListIndex = *p++;
             break;
         case 0x37:
-            selectMissionTrackList(missionPhaseState->f2C);
+            selectMissionTrackList(missionPhaseState->trackListIndex);
             break;
         case 0x38:
             selectMissionTrackList(*p);
             p++;
             break;
         case 0x39:
-            missionPhaseState->f1C = *p++;
+            missionPhaseState->timerMode = *p++;
             break;
         case 0x3A:
-            missionPhaseState->f14 = readMissionScriptS16((char *)p);
+            missionPhaseState->timerFrames = readMissionScriptS16((char *)p);
             p += 2;
             break;
         case 0x3B:
@@ -3290,20 +3290,20 @@ u8 *runMissionScript(u8 *p)
             break;
         case 0x46:
             missionPhaseState->pendingFlags |= 2;
-            missionPhaseState->f3E = *p++;
+            missionPhaseState->transitionCue = *p++;
             break;
         case 0x47:
             p++;
             missionPhaseState->pendingFlags |= 4;
             break;
         case 0x48:
-            missionPhaseState->f31 = *p++;
-            missionPhaseState->f32 = readMissionScriptS16((char *)p);
+            missionPhaseState->blendMode = *p++;
+            missionPhaseState->blendDuration = readMissionScriptS16((char *)p);
             p += 2;
             break;
         case 0x49:
-            missionPhaseState->f30 = 1;
-            missionPhaseState->f1A = 0;
+            missionPhaseState->blendActive = 1;
+            missionPhaseState->blendFrame = 0;
             break;
         case 0x4A:
             missionPhaseState->f34 = *p++;
@@ -3314,7 +3314,7 @@ u8 *runMissionScript(u8 *p)
         case 0x4B:
             v = readMissionScriptS16((char *)p);
             p += 2;
-            missionPhaseState->f4 += v;
+            missionPhaseState->points += v;
             break;
         case 0x4C:
             missionPhaseState->f34 = *p++;
@@ -3350,7 +3350,7 @@ u8 *runMissionPointsBranch(u8 *arg0)
     arg0 += 4;
     end = arg0 + *arg0;
     arg0++;
-    if (missionPhaseState->f4 >= v) {
+    if (missionPhaseState->points >= v) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3363,7 +3363,7 @@ u8 *runMissionCounterBranch(u8 *arg0)
     s32 a = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (missionPhaseState->f22 >= a) {
+    if (missionPhaseState->scriptCounter >= a) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3376,7 +3376,7 @@ u8 *runMissionSecondGoalAtMostBranch(u8 *arg0)
     s32 a = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (a >= missionPhaseState->f21) {
+    if (a >= missionPhaseState->secondGoalCount) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3389,7 +3389,7 @@ u8 *runMissionFirstGoalAtLeastBranch(u8 *arg0)
     s32 a = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (missionPhaseState->f20 >= a) {
+    if (missionPhaseState->firstGoalCount >= a) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3404,7 +3404,7 @@ u8 *runMissionMode7ResultBranch(u8 *arg0)
     arg0 += 4;
     end = arg0 + *arg0;
     arg0++;
-    if (missionPhaseState->f2F == 1) {
+    if (missionPhaseState->mode7Result == 1) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3416,7 +3416,7 @@ u8 *runMissionPlayerLeadBranch(u8 *arg0)
 {
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (missionPhaseState->f2E > missionPhaseState->f2D) {
+    if (missionPhaseState->playerScore > missionPhaseState->opponentScore) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3454,7 +3454,7 @@ u8 *runMissionObjectHpBranch(u8 *arg0)
     s32 a = *arg0++; s32 b = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (sceneObjectSlots[a]->f4E >= b) {
+    if (sceneObjectSlots[a]->hitPoints >= b) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3641,7 +3641,7 @@ s32 updateRadioStream(void)
         radioStreamPhase = 0;
         setInputSpriteLayout(0xFF, 0, 0);
         if (stageScene->sceneState == 4) {
-            selectMissionTrackList(missionPhaseState->f2C);
+            selectMissionTrackList(missionPhaseState->trackListIndex);
         }
         hidePanelPortrait(1);
     }

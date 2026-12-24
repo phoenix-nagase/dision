@@ -1024,7 +1024,7 @@ void stepZeroGravityDescent(Unk800BCE4C *player, PlayerFlightState *st)
         if (player->position.vy > 0) {
             st->modeCounter++;
             if (st->modeCounter > 300 && st->flightMode == 0x4000000)
-                player->f4E = -1;
+                player->hitPoints = -1;
             else if (st->modeCounter > 30 && st->flightMode == 0x8000000)
                 st->controlFlags |= 0x200;
         }
@@ -1421,7 +1421,7 @@ void startSelectedFlightControl(void)
 void applyPlayerHazardDamage(void) {
     if ((playerFlightState->controlFlags & 0x7000) == 0) {
         Unk800BCE4C *q = *sceneObjectSlots;
-        q->f4E = q->f4E - 1;
+        q->hitPoints = q->hitPoints - 1;
         playEnvironmentalDamagePadEffect();
         addCameraShake(2);
     }

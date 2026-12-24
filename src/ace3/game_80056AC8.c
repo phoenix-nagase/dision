@@ -283,7 +283,7 @@ void beginStageMovie(void)
         streamRequestPtr->f4 = 0;
     }
     gameDisplayState->flags |= 0x10000000;
-    displayControl->f14 = 0;
+    displayControl->vsyncMode = 0;
     setResidentArenaCursor(stageScene->f2B8);
     movieRequest = allocResidentBytes(sizeof(MovieRequest));
     movieRequest->packets[0] = allocResidentBytes(0x400);
@@ -328,7 +328,7 @@ void beginStageMovie(void)
 void finishStageMovie(void)
 {
     gameDisplayState->flags &= ~0x10000000;
-    displayControl->f14 = 2;
+    displayControl->vsyncMode = 2;
     if (streamRequestPtr->f4 != 0) {
         setInputSpriteLayout(0xFF, 0, 0);
     }
@@ -348,7 +348,7 @@ void finishStageMovie(void)
 /* Show the frame buffer just decoded and aim the drawing at the other one. */
 #define MOVIE_FLIP() \
     n = getMovieDisplayPage(); \
-    displayControl->f0 |= 0x30; \
+    displayControl->requestFlags |= 0x30; \
     movieUploadPage = n; \
     SetDefDispEnv(&displayControl->movieDisplay, movieRequest->pos[n].x, movieRequest->pos[n].y, movieRequest->width, movieRequest->height); \
     displayControl->movieDisplay.isinter = 0; \
@@ -474,10 +474,10 @@ s32 beginMovieInputRead(void)
     s32 n;
     D_800BD040 = 0;
     requestStreamReset(0, 0);
-    displayControl->f10 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
-    displayControl->f0 |= 8;
+    displayControl->clearR = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
+    displayControl->requestFlags |= 8;
     if (gameDisplayState->menuStreamIndex == 0) {
         gameDisplayState->f3A4++;
         if ((gameDisplayState->f3A4 & 3) != 1) {
@@ -531,12 +531,12 @@ s32 prepareRgb24Movie(void)
         return 0x60000007;
     }
     if (D_800BD040 == 0) {
-        displayControl->f4 = 0;
-        displayControl->f14 = 0;
-        displayControl->f10 = 0;
-        displayControl->f11 = 0;
-        displayControl->f12 = 0;
-        displayControl->f0 |= 9;
+        displayControl->displayMode = 0;
+        displayControl->vsyncMode = 0;
+        displayControl->clearR = 0;
+        displayControl->clearG = 0;
+        displayControl->clearB = 0;
+        displayControl->requestFlags |= 9;
         gameDisplayState->flags |= 0x10000004;
     }
     D_800BD040++;

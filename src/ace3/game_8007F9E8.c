@@ -2926,12 +2926,12 @@ void updateStageEffects(void)
     if (stageScene->flags & 2) {
         e = *sceneObjectSlots;
         emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -missionParameters->f4);
-        if ((*sceneObjectSlots)->f4E > 0)
+        if ((*sceneObjectSlots)->hitPoints > 0)
             func_80084F6C(gameDisplayState->missionSlot, gameDisplayState->stageEntryId);
     }
     if (gameDisplayState->missionSlot == 0x2A) {
         e = *sceneObjectSlots;
-        if (e->f4E > 0)
+        if (e->hitPoints > 0)
             trySpawnZeroGravityParticle(&e->position, (VECTOR *)&e->velocity);
     }
     updateEffectCallbacks(&stageEffects->f36C4);

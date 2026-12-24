@@ -395,9 +395,9 @@ int initConsoleScene(void)
 {
     int i;
 
-    displayControl->f4 = 1;
-    displayControl->f14 = 0;
-    displayControl->f0 |= 1;
+    displayControl->displayMode = 1;
+    displayControl->vsyncMode = 0;
+    displayControl->requestFlags |= 1;
     CONTEXT->flags |= 0x10000000;
     consoleTextState = allocResidentBytes(0x464);
     consoleDrawBuffers = allocResidentBytes(0xC);
@@ -460,10 +460,10 @@ int updateConsoleScene(void)
             consoleTextState->phase = 3;
         break;
     case 3:
-        displayControl->f10 = 0;
-        displayControl->f11 = 0;
-        displayControl->f12 = 0;
-        displayControl->f0 |= 8;
+        displayControl->clearR = 0;
+        displayControl->clearG = 0;
+        displayControl->clearB = 0;
+        displayControl->requestFlags |= 8;
         consoleFade = -0x1000;
         consoleTextState->phase = 4;
         break;
@@ -505,12 +505,12 @@ int updateConsoleScene(void)
     case 10:
         requestStreamReset(0, 0);
         fade = displayControl;
-        fade->f10 = 0;
-        fade->f4 = 0;
-        fade->f14 = 0;
-        displayControl->f11 = 0;
-        displayControl->f12 = 0;
-        displayControl->f0 |= 9;
+        fade->clearR = 0;
+        fade->displayMode = 0;
+        fade->vsyncMode = 0;
+        displayControl->clearG = 0;
+        displayControl->clearB = 0;
+        displayControl->requestFlags |= 9;
         consoleFade = -0x1000;
         consoleTextState->phase = 11;
         break;

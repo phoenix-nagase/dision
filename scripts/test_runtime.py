@@ -124,9 +124,9 @@ static void check(int flags, int route, int replay) {
 
     events = want.events;
     mission.nextPhase = 2;
-    mission.f24 = 3;
-    mission.f25 = 4;
-    mission.f26 = 1;
+    mission.movieSlot = 3;
+    mission.guidanceVariant = 4;
+    mission.streamSlot = 1;
     mission.currentPhase = 99;
     mission.dispatchCount = flags;
     mission.route = route;

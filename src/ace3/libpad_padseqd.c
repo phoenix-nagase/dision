@@ -1,21 +1,21 @@
 #include "common.h"
 #include "sdk_internal.h"
 
-extern int (*D_800B469C)(PadPort *);
-extern int (*D_800B46A0)(PadPort *);
-extern void (*D_800B46A4)(PadPort *);
+extern int (*padPrepareCommandHook)(PadPort *);
+extern int (*padBusyHook)(PadPort *);
+extern void (*padProcessReplyHook)(PadPort *);
 int prepareDirectPadCommand(PadPort *);
 int directPadBusy(PadPort *);
 void processDirectPadReply(PadPort *);
 
 void _padInitDirSeq(void)
 {
-    D_800B469C = prepareDirectPadCommand;
-    D_800B46A0 = directPadBusy;
-    D_800B46A4 = processDirectPadReply;
+    padPrepareCommandHook = prepareDirectPadCommand;
+    padBusyHook = directPadBusy;
+    padProcessReplyHook = processDirectPadReply;
 }
 
-extern void (*D_800B4688)(void *);
+extern void (*padPortResetHook)(void *);
 void _padCmdParaMode(PadPort *, u8);
 void _padSendAtLoadInfo(PadPort *);
 int _padRecvAtLoadInfo(PadPort *);
@@ -32,7 +32,7 @@ int prepareDirectPadCommand(PadPort *p)
             return 0;
         }
         if (p->field49 == 2)
-            D_800B4688(p);
+            padPortResetHook(p);
     }
     switch (p->phase) {
     case 0:
@@ -66,7 +66,7 @@ void processDirectPadReply(PadPort *p)
         p->field30[1] = 0;
         p->id = 0;
         p->field34.game.field35 = 0;
-        D_800B4688(p);
+        padPortResetHook(p);
         return;
     }
     c >>= 4;
@@ -82,14 +82,14 @@ void processDirectPadReply(PadPort *p)
             p->field30[i] = p->status[i];
     }
     if ((!p->status[1] && (p->phase != 1 || p->send) && !p->field50) || p->id != prev)
-        D_800B4688(p);
+        padPortResetHook(p);
     p->field4A = 0;
     if (p->phase == 0xFF)
         return;
     if (p->phase != 0 && p->field34.game.command == 0)
         return;
     if ((unsigned char)(p->phase - 2) < 0xFC && *p->status != 0xF3) {
-        D_800B4688(p);
+        padPortResetHook(p);
         return;
     }
     switch (p->phase) {
@@ -130,7 +130,7 @@ void _dirFailAuto(PadPort *p)
         return;
     }
     if (p->field49 != 0) {
-        D_800B4688(p);
+        padPortResetHook(p);
     }
 L870:
     if (*p->status != 0xF3) {

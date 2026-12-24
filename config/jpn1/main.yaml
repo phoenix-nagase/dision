@@ -231,7 +231,6 @@ segments:
       - [0x74638, .data, intr_counter]
       - [0x7463C, data]
       - [0x74648, .data, intr_vblank]
-      - [0x74668, data]
       - [0x7466C, .data, intr_vblank_mode]
       - [0x74670, data]
       - [0x74678, .data, intr_dicr]

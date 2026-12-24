@@ -6981,3 +6981,70 @@ a range and a bank of slot timers. The HUD dims busy slots and displays
 remaining ammunition separately. `groundClearance` is ground Y minus player Y
 in signed Q12 units. The ground probe supplies its own normal and
 surface, independently of the contact recorded in `PlayerFlightState`.
+
+## Mission phase counters and transitions
+
+Scene 2 runs the entry script before resetting `phaseFrame` and copying `timerMode`. Only timer mode 1 reloads `timerFrames` at reset. Both goal counts survive. Scene 4 checks each nonzero goal target for exact equality with its count. The first goal script can change the second check on the same tick.
+
+Route 1 selects a movie by `movieSlot`. Routes 2 and 4 select a stream by `streamSlot`. Route 3 passes `guidanceVariant` to scene 0x400. Guidance saves the variant after the entry script and can restore it on retry.
+
+Opcode 0x48 sets `blendMode` and `blendDuration`. Opcode 0x49 sets `blendActive` and clears `blendFrame`. A busy radio holds the frame. With the radio idle, modes 1 and 2 draw before advancing the frame. Other modes advance without drawing. The active byte clears when the incremented frame reaches or exceeds the duration. Interlude dispatch can therefore wait beyond its minimum scene tick.
+
+## Resident display updates and movie startup
+
+Before scene dispatch, the frame loop processes `DisplayControl.requestFlags` (+0x00). For resident drawing and display, `displayMode` (+0x04) selects two alternating 320 × 240 buffers (0) or one shared 320 × 480 interlaced buffer (1). Request 0x08 enables clearing and copies `clearR`, `clearG` and `clearB` (+0x10 through +0x12) to all three resident draw environments.
+
+RGB24 movie setup selects mode 0 and requests a black clear with 0x09. Each movie flip requests both movie environments with 0x30 and sets the movie draw color separately. The override queues resident drawing (0x01), which queues display selection (0x40). If both are pending on entry, display selection runs first.
+
+After scene dispatch, the loop passes `vsyncMode` (+0x14) to `VSync` before presentation. A scene can change the wait for the current frame.
+
+## Scene object slots and tracking
+
+For initialized mission objects, the low six bits of the flags identify the slot. The 64 pointers in `sceneObjectSlots` address records of three sizes. Slots 0–1 have 0x58 bytes, 2–31 have 0x5C and 32–63 have 0x94. `extendedSceneObjects` starts at pointer 32.
+
+Movie and replay snapshots copy the first eight words of each object. They include the position at +0x08 and rotation at +0x18. The alternate movie restore copies only the flags back and resets player flight from the current pose. The snapshot ends just before `localVelocity` at +0x20. Primary motion can rotate this vector by `orientationDelta` or the object's rotation to produce world velocity. The sign bit of `motionAndHitFlags` enables position updates. Hit handling reads the source slot from `hitSourceFlags & 0x3F` and updates signed `hitPoints`.
+
+Each allocated `ObjectSlotState` occupies 0x28 bytes. It caches distance, local coordinates and angle relative to the player. The three counters at +0x1A through +0x1E follow masks 0x04, 0x08 and 0x40 in `trackingFlags`. Camera projection uses a separate word, `projectionFlags`, at +0x20. Its 0x20000 bit gates `onScreenTicks` during active play.
+
+## Overlay 1 title menu state
+
+Each title update increments `menuTicks` and resets `packetCursor` to the
+buffer selected by the display index. After group dispatch, a rank screen
+timeout takes priority over `exitRequest`. The timeout fires when
+`rankIdleTicks` exceeds 600. Group 6 waits for card polling to stop, closes
+the events and clears `cardEventsActive` before requesting exit.
+
+The intro routes choices 0 and 1 to groups 3 and 4. Choice 2 stays in
+group 2 and uses `introDiscStep` to dispatch the disc check. Account
+and file disc checks use their own page steps. A retry adds 0x1F to the
+next disc mismatch prompt code.
+
+Loading an account copies the low byte at account offset 0x14 into both
+`fileCursor` and the progress byte at display offset 0x95D. The cursor can
+select six saves, new file (6) or simulation (7). During the closing
+transition, `pendingFileChoice` records confirm (1) or cancel (2). A
+successful account write starts a separate delay at 120. The delay ends
+when either input bit in 0x30 is pressed or the counter is negative.
+With no input, zero decrements to −1 before the next update moves on.
+
+## Controller driver polling
+
+The first and last enabled ports form an inclusive range. Turning off
+both ports leaves the first greater than the last. A vertical blank
+starts the serial state machine at the first enabled port when
+communication is active. A disabled port can still accumulate wait
+frames. Reading the pending vertical blank flag clears it.
+
+The reply identifier gives twice its low nibble in bytes, with zero
+standing for 32. The initial command callback result controls whether
+the driver also prepares four multitap slots. In the resident driver
+the acknowledgement step saves the multitap reply choice for the
+finish step. The boot driver evaluates the choice again.
+
+## Vertical blank tick
+
+The interrupt handler reads the shared count once, writes the incremented
+value, then dispatches the eight callback slots. A callback sees the new
+count. Initialization clears the count and all slots. The polling loop in
+the separate synchronization unit reads the same volatile word. It follows
+the slot array at 80194668 in the boot program and 800B6174 in the game.

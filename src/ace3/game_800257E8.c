@@ -86,15 +86,15 @@ void initResidentDisplayState(void)
     d->display[0].screen.y = 0;
 
     control = displayControl;
-    control->f0 = 0;
-    control->f4 = 0;
+    control->requestFlags = 0;
+    control->displayMode = 0;
     control->screenX = d->display[0].screen.x;
     control->screenY = d->display[0].screen.y;
     gameFrames = d->frames;
-    control->f10 = 0;
-    control->f14 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
+    control->clearR = 0;
+    control->vsyncMode = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
 
     gameDisplayState->flags = 0;
     gameDisplayState->assetReadPending = 0;
@@ -206,13 +206,13 @@ void applyDisplayRequests(void)
     GameFrame *q;
     u8 r, g, b;
 
-    if (!p->f0)
+    if (!p->requestFlags)
         return;
     d = &gameDisplay;
     q = gameFrames;
-    if (p->f0 & 0x40) {
-        p->f0 &= ~0x40;
-        switch (p->f4) {
+    if (p->requestFlags & 0x40) {
+        p->requestFlags &= ~0x40;
+        switch (p->displayMode) {
         case 0:
             q[0].display = &d->display[0];
             q[1].display = &d->display[1];
@@ -222,9 +222,9 @@ void applyDisplayRequests(void)
             break;
         }
     }
-    if (p->f0 & 1) {
-        p->f0 = (p->f0 & ~1) | 0x40;
-        switch (p->f4) {
+    if (p->requestFlags & 1) {
+        p->requestFlags = (p->requestFlags & ~1) | 0x40;
+        switch (p->displayMode) {
         case 0:
             q[0].draw = &d->draw[0];
             q[1].draw = &d->draw[1];
@@ -234,18 +234,18 @@ void applyDisplayRequests(void)
             break;
         }
     }
-    if (p->f0 & 0x10) {
-        p->f0 &= ~0x10;
+    if (p->requestFlags & 0x10) {
+        p->requestFlags &= ~0x10;
         q[1].display = q[0].display = &p->movieDisplay;
-        p->f0 |= 1;
+        p->requestFlags |= 1;
     }
-    if (p->f0 & 0x20) {
-        p->f0 &= ~0x20;
+    if (p->requestFlags & 0x20) {
+        p->requestFlags &= ~0x20;
         q[1].draw = q[0].draw = &p->movieDraw;
-        p->f0 |= 1;
+        p->requestFlags |= 1;
     }
-    if (p->f0 & 2) {
-        p->f0 &= ~2;
+    if (p->requestFlags & 2) {
+        p->requestFlags &= ~2;
         d->display[0].screen.x = p->screenX;
         d->display[0].screen.y = p->screenY;
         d->display[1].screen.x = p->screenX;
@@ -253,15 +253,15 @@ void applyDisplayRequests(void)
         d->display[2].screen.x = p->screenX;
         d->display[2].screen.y = p->screenY;
     }
-    if (p->f0 & 4) {
-        p->f0 &= ~4;
+    if (p->requestFlags & 4) {
+        p->requestFlags &= ~4;
         d->draw[0].isbg = d->draw[1].isbg = d->draw[2].isbg = 0;
     }
-    if (p->f0 & 8) {
-        p->f0 &= ~8;
-        r = p->f10;
-        g = p->f11;
-        b = p->f12;
+    if (p->requestFlags & 8) {
+        p->requestFlags &= ~8;
+        r = p->clearR;
+        g = p->clearG;
+        b = p->clearB;
         d->draw[0].isbg = d->draw[1].isbg = d->draw[2].isbg = 1;
         d->draw[0].r0 = r;
         d->draw[0].g0 = g;
@@ -279,7 +279,7 @@ void initDisplayAndRootCounter(void)
 {
     SetGeomOffset(0, 0);
     func_800A7138(0x115);
-    displayControl->f0 = 11;
+    displayControl->requestFlags = 11;
     applyDisplayRequests();
     SetRCnt(0xF2000001, 0x1E00, 0x2000);
     StartRCnt(0xF2000001);
@@ -422,7 +422,7 @@ int main(void)
         gameDisplayState->beforeDrawSync = GetRCnt(0xF2000001);
         DrawSync(0);
         gameDisplayState->afterDrawSync = GetRCnt(0xF2000001);
-        VSync(displayControl->f14);
+        VSync(displayControl->vsyncMode);
         gameDisplayState->vsyncTick = VSync(-1);
         ResetRCnt(0xF2000001);
         presentGameFrame();

@@ -1,26 +1,26 @@
 #include "common.h"
 #include "sdk_internal.h"
 
-extern int D_80194F28;
-extern int (*D_80194EC0)(struct PadStateInternal *);
-extern int D_80194EE8, D_80194EF8, D_80194EE4;
+extern int padPrepareResult;
+extern int (*padPrepareCommandHook)(struct PadStateInternal *);
+extern int padCurrentPort, padFirstPort, D_80194EE4;
 extern void (*D_80194ED8)(void);
 extern void (*D_80194ED4)(void);
-extern int (*D_80194EB0)(PadPort *, int);
-extern int D_80194F00[2];
-extern PadPort *D_80194EDC;
-extern void (*D_80194EC8)(PadPort *);
-extern void (*D_80194ECC)(PadPort *);
-extern void (*D_80194EB4)(PadPort *);
-extern void (*D_80194EA8)(int);
-extern volatile PadSerial *D_80194F24;
+extern int (*padTransmitByteHook)(PadPort *, int);
+extern int padPendingSlots[2];
+extern PadPort *padPorts;
+extern void (*padProcessReplyHook)(PadPort *);
+extern void (*padFinishReplyHook)(PadPort *);
+extern void (*padPrepareDataHook)(PadPort *);
+extern void (*padSerialResultHook)(int);
+extern volatile PadSerial *padReplySerialRegs;
 
 int beginPadTransfer(struct PadStateInternal *p)
 {
-    int result = D_80194EC0(p);
+    int result = padPrepareCommandHook(p);
     u8 *status = p->status;
 
-    D_80194F28 = result;
+    padPrepareResult = result;
     *status = 0;
     return _padSioRW(p, -2);
 }
@@ -29,13 +29,13 @@ int sendPadSerialCommand(struct PadStateInternal *p)
 {
     int result;
 
-    if (D_80194EE8 == D_80194EF8 && D_80194EE4 != 0) {
+    if (padCurrentPort == padFirstPort && D_80194EE4 != 0) {
         D_80194ED8();
         D_80194ED4();
     }
-    if (D_80194F28 != 0) {
-        D_80194EC0(&p->slots[0]);
-        D_80194EC0(&p->slots[1]);
+    if (padPrepareResult != 0) {
+        padPrepareCommandHook(&p->slots[0]);
+        padPrepareCommandHook(&p->slots[1]);
     }
     if (p->field34.boot.command == 0)
         result = _padSioRW2(p, 0x42);
@@ -44,8 +44,8 @@ int sendPadSerialCommand(struct PadStateInternal *p)
     return result;
 }
 
-extern int D_80194EF4;
-extern int D_80194F20;
+extern int padMultitapEnabled;
+extern int padReplyBytesLeft;
 
 int readPadReplyId(struct PadStateInternal *p)
 {
@@ -53,14 +53,14 @@ int readPadReplyId(struct PadStateInternal *p)
     int t;
     int a1;
 
-    if (D_80194F28 != 0) {
-        D_80194EC0(&p->slots[2]);
-        D_80194EC0(&p->slots[3]);
+    if (padPrepareResult != 0) {
+        padPrepareCommandHook(&p->slots[2]);
+        padPrepareCommandHook(&p->slots[3]);
     }
 
     a1 = 0;
     if (p->field34.boot.command == 0)
-        a1 = D_80194EF4;
+        a1 = padMultitapEnabled;
 
     r = _padSioRW2(p, a1);
     if (r < 0)
@@ -70,9 +70,9 @@ int readPadReplyId(struct PadStateInternal *p)
         return -9;
 
     t = (r & 0xF) << 1;
-    D_80194F20 = t;
+    padReplyBytesLeft = t;
     if (t == 0)
-        D_80194F20 = 0x20;
+        padReplyBytesLeft = 0x20;
 
     return 0;
 }
@@ -86,7 +86,7 @@ int checkPadReplyAck(PadPort *p)
     if ((p->status[0] >> 4) == 8)
         multi = p->field34.boot.command == 0;
 
-    r = D_80194EB0(p, multi);
+    r = padTransmitByteHook(p, multi);
     r = _padSioRW2(p, r & 0xFF);
 
     if (r == 0x5A || r == 0 || r < 0)
@@ -102,20 +102,20 @@ int finishPadTransfer(PadPort *arg)
     PadPort *slot;
     int first;
 
-    D_80194EB4(p);
+    padPrepareDataHook(p);
     multi = 0;
-    if (D_80194EF4) {
+    if (padMultitapEnabled) {
         first = p->status[0];
         if ((first >> 4) == 8)
             multi = p->field34.boot.command == 0;
     }
     if (multi) {
         for (i = -1; i < 4; i++) {
-            if (--D_80194F20 <= 0)
+            if (--padReplyBytesLeft <= 0)
                 break;
             if (i >= 0)
-                D_80194EB4(&p->slots[i]);
-            r = _padSioRW2(p, D_80194EB0(p, 1) & 0xFF);
+                padPrepareDataHook(&p->slots[i]);
+            r = _padSioRW2(p, padTransmitByteHook(p, 1) & 0xFF);
             if (r < 0)
                 return r;
             setRC2wait(60);
@@ -123,39 +123,39 @@ int finishPadTransfer(PadPort *arg)
                 return -3;
         }
     }
-    other = !D_80194EE8;
-    while (D_80194F20 > 1 && D_80194F00[other] >= 0) {
-        if (D_80194F00[other] > 0) {
-            slot = D_80194EDC[other].slots + D_80194F00[other] - 1;
-            D_80194EC8(slot);
+    other = !padCurrentPort;
+    while (padReplyBytesLeft > 1 && padPendingSlots[other] >= 0) {
+        if (padPendingSlots[other] > 0) {
+            slot = padPorts[other].slots + padPendingSlots[other] - 1;
+            padProcessReplyHook(slot);
         }
-        switch (D_80194F00[other]) {
+        switch (padPendingSlots[other]) {
         case 4:
-            D_80194F00[other] = 3;
+            padPendingSlots[other] = 3;
             break;
         case 3:
             /* Process the adjacent slot in the same transfer interval. */
-            D_80194EC8(slot - 1);
-            D_80194F00[other] = 1;
+            padProcessReplyHook(slot - 1);
+            padPendingSlots[other] = 1;
             break;
         case 1:
         case 0:
-            slot = &D_80194EDC[other];
-            D_80194EC8(slot);
-            D_80194ECC(slot);
-            D_80194F00[other] = -1;
+            slot = &padPorts[other];
+            padProcessReplyHook(slot);
+            padFinishReplyHook(slot);
+            padPendingSlots[other] = -1;
             break;
         }
-        r = _padSioRW(p, D_80194EB0(p, multi) & 0xFF);
+        r = _padSioRW(p, padTransmitByteHook(p, multi) & 0xFF);
         if (r < 0)
             return r;
         setRC2wait(60);
         if (!_padClrIntSio0())
             return -3;
-        D_80194F20--;
+        padReplyBytesLeft--;
     }
-    while (--D_80194F20 > 0) {
-        r = _padSioRW(p, D_80194EB0(p, multi) & 0xFF);
+    while (--padReplyBytesLeft > 0) {
+        r = _padSioRW(p, padTransmitByteHook(p, multi) & 0xFF);
         if (r < 0)
             return r;
         setRC2wait(60);
@@ -163,7 +163,7 @@ int finishPadTransfer(PadPort *arg)
             return -3;
     }
     _padWaitRXready();
-    p->status[p->rxIndex++] = D_80194F24->data;
-    D_80194EA8(0);
+    p->status[p->rxIndex++] = padReplySerialRegs->data;
+    padSerialResultHook(0);
     return 0;
 }

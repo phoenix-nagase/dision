@@ -161,9 +161,9 @@ s32 stepPictureStream(void)
         t = gameDisplayState->flags;
         p = displayControl;
         gameDisplayState->flags = t & 0xEFFFFFFF;
-        p->f4 = 0;
-        p->f14 = 2;
-        p->f0 |= 5;
+        p->displayMode = 0;
+        p->vsyncMode = 2;
+        p->requestFlags |= 5;
         streamDisplay->state = 7;
         break;
     case 7:
@@ -1126,13 +1126,13 @@ void beginStageStream(void)
     RECT screen;
 
     gameDisplayState->flags |= 0x10000000;
-    displayControl->f14 = 0;
+    displayControl->vsyncMode = 0;
     setResidentArenaCursor(stageScene->f2B8);
-    displayControl->f4 = 1;
-    displayControl->f10 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
-    displayControl->f0 |= 9;
+    displayControl->displayMode = 1;
+    displayControl->clearR = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
+    displayControl->requestFlags |= 9;
     movieDisplayState = allocResidentBytes(sizeof(StreamDisplay));
     streamDisplay->packets[0] = allocResidentBytes(0x2000);
     streamDisplay->packets[1] = allocResidentBytes(0x2000);
@@ -1166,9 +1166,9 @@ void beginStageStream(void)
         setInputSpriteLayout(10, 0, 0);
     }
     if (gameDisplayState->f3AC != 0 && (gameDisplayState->menuStreamIndex == 0xC || gameDisplayState->menuStreamIndex == 0x1B)) {
-        displayControl->f14 = 2;
-        displayControl->f4 = 0;
-        displayControl->f0 |= 5;
+        displayControl->vsyncMode = 2;
+        displayControl->displayMode = 0;
+        displayControl->requestFlags |= 5;
         requestSceneChange(0x80000, stageScene->sceneArgument);
     } else {
         requestSceneChange(0x40000, stageScene->sceneArgument);
@@ -1235,12 +1235,12 @@ int beginMenuStream(void)
         return 0;
     }
     gameDisplayState->flags |= 0x10000000;
-    displayControl->f14 = 0;
-    displayControl->f4 = 1;
-    displayControl->f10 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
-    displayControl->f0 |= 9;
+    displayControl->vsyncMode = 0;
+    displayControl->displayMode = 1;
+    displayControl->clearR = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
+    displayControl->requestFlags |= 9;
     movieDisplayState = allocResidentBytes(sizeof(StreamDisplay));
     streamDisplay->packets[0] = allocResidentBytes(0x2000);
     streamDisplay->packets[1] = allocResidentBytes(0x2000);
@@ -1337,7 +1337,7 @@ void initMissionGuidance(void)
     s32 x, z;
     s32 offset;
 
-    missionPhaseState->f28 = missionPhaseState->f25;
+    missionPhaseState->savedGuidanceVariant = missionPhaseState->guidanceVariant;
     if (mission == 4 && variant == 0) {
         flags = 0x207;
         missionActorGroupIndex = 0;
@@ -1419,13 +1419,13 @@ void initMissionGuidance(void)
     missionGuidanceFlags = flags;
     clearHudCueMessage();
     if (flags & 0x6000) {
-        missionPhaseState->f1C = 0xFF;
-        missionPhaseState->f14 = 0;
+        missionPhaseState->timerMode = 0xFF;
+        missionPhaseState->timerFrames = 0;
     } else if (flags & 0x8000) {
-        missionPhaseState->f1C = 0;
+        missionPhaseState->timerMode = 0;
     } else {
-        missionPhaseState->f1C = 1;
-        missionPhaseState->f14 = 5400;
+        missionPhaseState->timerMode = 1;
+        missionPhaseState->timerFrames = 5400;
     }
     resetEffectPools();
     clearDisplayMessage();
@@ -1436,7 +1436,7 @@ void initMissionGuidance(void)
         setTakeoffHoldControl();
     } else if (flags & 0x8000) {
         enterWeaponInhibitedFlight();
-        missionPhaseState->f8 = 0;
+        missionPhaseState->guidanceCounter = 0;
     } else if (flags & 0x1000) {
         setZeroGravityTransitionControl();
     } else {
@@ -1539,7 +1539,7 @@ void tickMissionGuidanceIntro(void)
     }
     if (getPlayerControlFlags() & 0x7000) {
         cancelRadioCues();
-        missionPhaseState->f25 = missionPhaseState->f28;
+        missionPhaseState->guidanceVariant = missionPhaseState->savedGuidanceVariant;
         requestSceneChange(0x2000, 1);
         gameDisplayState->flags |= 0x10000000;
     }
@@ -1561,8 +1561,8 @@ void tickMissionGuidanceExit(void)
     if (stageScene->sceneArgument & 2) {
         if (state & 0x7000) {
             cancelRadioCues();
-            missionPhaseState->f25 = missionPhaseState->f28;
-            stageScene->sceneArgument = missionPhaseState->f28;
+            missionPhaseState->guidanceVariant = missionPhaseState->savedGuidanceVariant;
+            stageScene->sceneArgument = missionPhaseState->savedGuidanceVariant;
             requestSceneChange(0x2000, 1);
             gameDisplayState->flags |= 0x10000000;
             return;
@@ -1594,12 +1594,12 @@ void tickMissionGuidanceExit(void)
             state = 0x200;
         }
         if (stageScene->sceneTicks == trigger) {
-            missionPhaseState->f31 = 2;
-            missionPhaseState->f30 = 1;
-            missionPhaseState->f32 = 30;
-            missionPhaseState->f1A = 0;
+            missionPhaseState->blendMode = 2;
+            missionPhaseState->blendActive = 1;
+            missionPhaseState->blendDuration = 30;
+            missionPhaseState->blendFrame = 0;
         }
-        if ((state & 0x200) && stageScene->sceneTicks > end && !getRadioCueState() && !missionPhaseState->f30) {
+        if ((state & 0x200) && stageScene->sceneTicks > end && !getRadioCueState() && !missionPhaseState->blendActive) {
             restoreMissionActorTasks();
             if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
@@ -1610,18 +1610,18 @@ void tickMissionGuidanceExit(void)
     } else if (stageScene->sceneArgument & 0x20) {
         if (state & 0x7000) {
             cancelRadioCues();
-            missionPhaseState->f25 = missionPhaseState->f28;
-            stageScene->sceneArgument = missionPhaseState->f28;
+            missionPhaseState->guidanceVariant = missionPhaseState->savedGuidanceVariant;
+            stageScene->sceneArgument = missionPhaseState->savedGuidanceVariant;
             requestSceneChange(0x2000, 1);
             gameDisplayState->flags |= 0x10000000;
         }
         if (stageScene->sceneTicks == 120) {
-            missionPhaseState->f31 = 2;
-            missionPhaseState->f30 = 1;
-            missionPhaseState->f32 = 30;
-            missionPhaseState->f1A = 0;
+            missionPhaseState->blendMode = 2;
+            missionPhaseState->blendActive = 1;
+            missionPhaseState->blendDuration = 30;
+            missionPhaseState->blendFrame = 0;
         }
-        if (stageScene->sceneTicks >= 120 && !getRadioCueState() && !missionPhaseState->f30) {
+        if (stageScene->sceneTicks >= 120 && !getRadioCueState() && !missionPhaseState->blendActive) {
             restoreMissionActorTasks();
             if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
@@ -1645,8 +1645,8 @@ void tickMissionGuidanceExit(void)
             restoreMissionActorTasks();
             resetFlightSounds();
             cancelRadioCues();
-            missionPhaseState->f25 = missionPhaseState->f28;
-            requestSceneChange(0x1000, missionPhaseState->f28);
+            missionPhaseState->guidanceVariant = missionPhaseState->savedGuidanceVariant;
+            requestSceneChange(0x1000, missionPhaseState->savedGuidanceVariant);
             setMissionTransitionCameraMode();
         }
     } else if (stageScene->sceneTicks >= 150 && !getRadioCueState()) {
@@ -1689,8 +1689,8 @@ void tickMissionGuidance(void)
                     engageFlightAutopilot();
                     startHudCueMessage(9);
                     clearPadEffects();
-                    missionPhaseState->f14 = 0;
-                    missionPhaseState->f1C = 0xFF;
+                    missionPhaseState->timerFrames = 0;
+                    missionPhaseState->timerMode = 0xFF;
                 }
                 if (stageScene->sceneTicks & 0x10) {
                     stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor,
@@ -1714,21 +1714,21 @@ void tickMissionGuidance(void)
     else if (state & 0x200)
         requestSceneChange(0x2000, 0);
     else if (entry->mode == 7) {
-        if (missionPhaseState->f8 >= 390) {
+        if (missionPhaseState->guidanceCounter >= 390) {
             requestSceneChange(0x2000, 2);
-            missionPhaseState->f2F = 1;
+            missionPhaseState->mode7Result = 1;
         }
-        if (missionPhaseState->f8 < 0) {
+        if (missionPhaseState->guidanceCounter < 0) {
             requestSceneChange(0x2000, 0x20);
-            missionPhaseState->f2F = 0;
+            missionPhaseState->mode7Result = 0;
         }
         if (stageScene->sceneTicks == 900) {
-            if (missionPhaseState->fA == 1) {
+            if (missionPhaseState->guidanceCounterUp == 1) {
                 requestSceneChange(0x2000, 2);
-                missionPhaseState->f2F = 1;
+                missionPhaseState->mode7Result = 1;
             } else {
                 requestSceneChange(0x2000, 0x20);
-                missionPhaseState->f2F = 0;
+                missionPhaseState->mode7Result = 0;
             }
         }
     }

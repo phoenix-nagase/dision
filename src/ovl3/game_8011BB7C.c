@@ -18,12 +18,12 @@ int initCreditsScene(void)
     if (gameDisplayState->displayBufferIndex == 0)
         return 0;
     flags = displayControl;
-    flags->f10 = 0;
-    flags->f4 = 1;
-    flags->f14 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
-    displayControl->f0 |= 9;
+    flags->clearR = 0;
+    flags->displayMode = 1;
+    flags->vsyncMode = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
+    displayControl->requestFlags |= 9;
     gameDisplayState->flags |= 0x10000000;
     movieDisplayState = allocResidentBytes(sizeof(Ovl3State));
     ovl3Display->packets[0] = allocResidentBytes(0x2000);

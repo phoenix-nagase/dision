@@ -384,14 +384,14 @@ _Static_assert(__builtin_offsetof(Unk800BCE60_95C, f43C) == 0x43C, "save bytes")
 
 /* What the game program's 0x800BCE48 and 0x800BCE50 point to. */
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 requestFlags;
+    s32 displayMode;
     s32 screenX;
     s32 screenY;
-    u8 f10;
-    u8 f11;
-    u8 f12;
-    s32 f14;
+    u8 clearR;
+    u8 clearG;
+    u8 clearB;
+    s32 vsyncMode;
     DISPENV movieDisplay;
     DRAWENV movieDraw;
 } DisplayControl;
@@ -399,7 +399,7 @@ typedef struct {
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(DisplayControl, screenX) == 8, "screen X offset");
 _Static_assert(__builtin_offsetof(DisplayControl, screenY) == 12, "screen Y offset");
-_Static_assert(__builtin_offsetof(DisplayControl, f10) == 0x10, "fade color");
+_Static_assert(__builtin_offsetof(DisplayControl, clearR) == 0x10, "fade color");
 _Static_assert(__builtin_offsetof(DisplayControl, movieDisplay) == 0x18, "movie display");
 _Static_assert(__builtin_offsetof(DisplayControl, movieDraw) == 0x2C, "movie draw");
 _Static_assert(__builtin_offsetof(DisplayControl, movieDraw.isbg) == 0x44, "movie clear enable");

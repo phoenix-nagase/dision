@@ -52,8 +52,8 @@ void tickDelayedEffects(void)
                     u32 filter = r->f8 & 0x1C0;
                     if (p->flags & filter)
                         continue;
-                    p->f54 |= (u16)r->f2;
-                    p->f50 = r->f8;
+                    p->motionAndHitFlags |= (u16)r->f2;
+                    p->hitSourceFlags = r->f8;
                 }
             }
         }
@@ -954,8 +954,8 @@ void resolveWeaponProjectileCollisions(void)
                 continue;
             obj = sceneObjectSlots[flags & 0x3F];
             if (!(flags & 0x1800)) {
-                obj->f54 |= (u16)slot->effectMask;
-                obj->f50 = slot->sourceFlags;
+                obj->motionAndHitFlags |= (u16)slot->effectMask;
+                obj->hitSourceFlags = slot->sourceFlags;
                 slot->positionX = x << 12;
                 slot->positionY = y << 12;
                 slot->positionZ = z << 12;
@@ -993,8 +993,8 @@ void resolveWeaponProjectileCollisions(void)
             result = 0;
         }
         if (result <= 0x7FFFFFFE) {
-            obj->f54 |= (u16)slot->effectMask;
-            obj->f50 = slot->sourceFlags;
+            obj->motionAndHitFlags |= (u16)slot->effectMask;
+            obj->hitSourceFlags = slot->sourceFlags;
             slot->positionX = work.result.point.vx;
             slot->positionY = work.result.point.vy;
             slot->positionZ = work.result.point.vz;
@@ -1280,9 +1280,9 @@ void finishWeaponProjectileFrame(void)
                 if (~e->flags & 2) {
                     Unk800BCE4C *obj = sceneObjectSlots[owner & 0x3F];
 
-                    if ((obj->f54 & 0x7FC0) == 0) {
-                        obj->f54 |= 0x8000;
-                        obj->f50 = e->sourceFlags;
+                    if ((obj->motionAndHitFlags & 0x7FC0) == 0) {
+                        obj->motionAndHitFlags |= 0x8000;
+                        obj->hitSourceFlags = e->sourceFlags;
                     }
                 }
             }
@@ -1651,20 +1651,20 @@ void updateGunShots(void)
                     int kind;
 
                     if (sf & 0x400) {
-                        t->f54 |= 1;
+                        t->motionAndHitFlags |= 1;
                     } else if (sf & 0x800) {
-                        t->f54 |= 2;
+                        t->motionAndHitFlags |= 2;
                     } else if (sf & 0x1000) {
-                        t->f54 |= 4;
+                        t->motionAndHitFlags |= 4;
                     } else if (sf & 0x2000) {
-                        t->f54 |= 8;
+                        t->motionAndHitFlags |= 8;
                     } else if (sf & 0x4000) {
-                        t->f54 |= 0x10;
+                        t->motionAndHitFlags |= 0x10;
                     } else if (sf & 0x8000) {
-                        t->f54 |= 0x20;
+                        t->motionAndHitFlags |= 0x20;
                     }
                     id = 0x1E;
-                    t->f50 = s->ownerFlags;
+                    t->hitSourceFlags = s->ownerFlags;
                     loud = 2;
                     s->start.vx = px << 12;
                     s->start.vy = py << 12;
@@ -1729,14 +1729,14 @@ void updateGunShots(void)
         }
         f = s->flags;
         if (f & 0x400) {
-            t->f54 |= 1;
+            t->motionAndHitFlags |= 1;
         } else if (f & 0x800) {
-            t->f54 |= 2;
+            t->motionAndHitFlags |= 2;
         } else if (f & 0x1000) {
-            t->f54 |= 4;
+            t->motionAndHitFlags |= 4;
         }
         id = 0x1E;
-        t->f50 = s->ownerFlags;
+        t->hitSourceFlags = s->ownerFlags;
         loud = 2;
         s->life = 0;
         f = s->flags;
