@@ -45,24 +45,24 @@ extern int D_800B46C4, D_800B46C8, D_800B46CC;
 extern volatile PadSerial *D_800B46E8;
 extern void (*D_800B4684)(int);
 int _padInitSioMode(PadPort *);
-void func_8009C0A4(PadPort *);
+void dispatchPadSerialStep(PadPort *);
 extern int chkRC2wait(void);
 extern int D_800B46DC[2];
 extern void (*D_800B46A4)(PadPort *);
 extern void (*D_800B46A8)(PadPort *);
 
-int func_8009BABC(void);
-int func_8009BA54(void);
+int handlePadVsync(void);
+int pollPadVsync(void);
 
 void _padSetVsyncParam(void)
 {
-    padVsync.handler = func_8009BABC;
-    padVsync.poll = func_8009BA54;
+    padVsync.handler = handlePadVsync;
+    padVsync.poll = pollPadVsync;
     padVsync.link = 0;
     padVsync.reserved = 0;
 }
 
-int func_8009BA54(void)
+int pollPadVsync(void)
 {
     volatile int *irq = D_800B46E4;
 
@@ -75,7 +75,7 @@ int func_8009BA54(void)
     return 1;
 }
 
-int func_8009BABC(void)
+int handlePadVsync(void)
 {
     if (D_800B46E8->control & 2) {
         D_800B46E8->control = 0;
@@ -93,7 +93,7 @@ int func_8009BABC(void)
             D_800B4684(0xFFFF);
         D_800B46CC = 0;
         while (D_800B46C4 <= D_800B46D8)
-            func_8009C0A4(&D_800B46B8[D_800B46C4]);
+            dispatchPadSerialStep(&D_800B46B8[D_800B46C4]);
         D_800B46E8->baud = 0x88;
     }
     return 0;
@@ -195,7 +195,7 @@ int _padInitSioMode(PadPort *port)
     return 1;
 }
 
-void func_8009C0A4(PadPort *p)
+void dispatchPadSerialStep(PadPort *p)
 {
     int r;
 

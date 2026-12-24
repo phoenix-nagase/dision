@@ -21,7 +21,7 @@ extern char D_800CA458[];
 extern char D_800CA45C[];
 extern char D_800CA460[];
 extern char D_800CA464[];
-extern int func_800AA6C8();
+extern int gpuArmTimeout();
 extern int func_800AA6FC();
 extern int func_800AA1DC();
 
@@ -29,7 +29,7 @@ int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata)
 {
     int i;
     unsigned long *src;
-    func_800AA6C8();
+    gpuArmTimeout();
     while (((D_800BBA8C + 1) & 0x3F) == D_800BBA90) {
         if (func_800AA6FC())
             return -1;

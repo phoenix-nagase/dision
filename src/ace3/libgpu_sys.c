@@ -13,25 +13,25 @@
 #include "gpu_environment.h"
 
 /* Used by this file alone; defined in another. */
-extern int (*D_800BB960)(const char *, ...);
+extern int (*gpuDebugPrint)(const char *, ...);
 
 extern int func_800A9B98(RECT *rect, u_long *pixels);   /* _drs */
 extern int func_800AA43C(int mode);   /* _reset */
 extern int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
-void func_800A9E18(unsigned int);   /* _ctl */
-void func_800A9E90(void *p);   /* _cwc */
-int func_800A964C(unsigned int *, int);   /* _otc */
-int func_800A9ED8(int value);   /* _param */
-int func_800A9634(void);   /* _status */
+void gpuWriteControl(unsigned int);   /* _ctl */
+void gpuStartLinkedListDma(void *p);   /* _cwc */
+int gpuClearReverseOrderingTable(unsigned int *, int);   /* _otc */
+int gpuQueryParameter(int value);   /* _param */
+int gpuReadStatus(void);   /* _status */
 int func_800AA6FC(void);   /* get_alarm */
-unsigned int func_800A9500(int x, int y);   /* get_ce */
-unsigned int func_800A9468(int x, int y);   /* get_cs */
+unsigned int gpuDrawAreaEndWord(int x, int y);   /* get_ce */
+unsigned int gpuDrawAreaStartWord(int x, int y);   /* get_cs */
 unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
-unsigned int func_800A9598(short x, short y);   /* get_ofs */
-unsigned int func_800A95B4(RECT *tw);   /* get_tw */
+unsigned int gpuDrawOffsetWord(short x, short y);   /* get_ofs */
+unsigned int gpuTextureWindowWord(RECT *tw);   /* get_tw */
 /* ALIAS: Unsigned reads of the GPU width and height at offsets 4 and 6. */
-extern unsigned short D_800BB968, D_800BB96A;
-void func_800AA6C8(void);   /* set_alarm */
+extern unsigned short gpuFrameWidth, gpuFrameHeight;
+void gpuArmTimeout(void);   /* set_alarm */
 
 /* FAKE(section): SYS needs word alignment in .rodata. The assembler
  * pads .rdata to 16 bytes. Keep the pool before the assembly includes
@@ -74,7 +74,7 @@ int SetGraphDebug(int level)
     /* FAKE(expr): The volatile store keeps the debug byte reload for logging. */
     *(volatile unsigned char *)debug = level;
     if ((unsigned char)level)
-        D_800BB960(D_800250D0, *debug, gpuEnv.type, gpuEnv.reverse);
+        gpuDebugPrint(D_800250D0, *debug, gpuEnv.type, gpuEnv.reverse);
     return old;
 }
 
@@ -83,7 +83,7 @@ int SetGraphQueue(int enable)
     int old = gpuEnv.que;
 
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_800250FC, enable);
+        gpuDebugPrint(D_800250FC, enable);
     if (enable != gpuEnv.que) {
         gpuActiveDriver->reset(1);
         gpuEnv.que = enable;
@@ -101,27 +101,27 @@ u_int DrawSyncCallback(void (*func)(void))
     u_int old;
 
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_80025110, func);
+        gpuDebugPrint(D_80025110, func);
     old = (u_int)gpuEnv.drawsync_cb;
     gpuEnv.drawsync_cb = func;
     return old;
 }
 
-void func_800AAD20(unsigned char *p, int c, unsigned int n);
+void gpuFillBytes(unsigned char *p, int c, unsigned int n);
 
 void SetDispMask(int mask)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_8002512C, mask);
+        gpuDebugPrint(D_8002512C, mask);
     if (!mask)
-        func_800AAD20((unsigned char *)&gpuEnv.dispenv, -1, sizeof(DISPENV));
+        gpuFillBytes((unsigned char *)&gpuEnv.dispenv, -1, sizeof(DISPENV));
     gpuActiveDriver->ctl(mask ? 0x03000000 : 0x03000001);
 }
 
 int DrawSync(int mode)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_80025140, mode);
+        gpuDebugPrint(D_80025140, mode);
     return gpuActiveDriver->sync(mode);
 }
 
@@ -177,7 +177,7 @@ extern u_long gpuOrderLink[5];
 u_long *ClearOTag(u_long *ot, int n)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_800251B4, ot, n);
+        gpuDebugPrint(D_800251B4, ot, n);
     while (--n) {
         setlen(ot, 0);
         setaddr(ot, ot + 1);
@@ -191,7 +191,7 @@ u_long *ClearOTag(u_long *ot, int n)
 u_long *ClearOTagR(u_long *ot, int n)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_800251CC, ot, n);
+        gpuDebugPrint(D_800251CC, ot, n);
     gpuActiveDriver->otc(ot, n);
     gpuOrderLink[0] = ((u_long)gpuOrderEnd & 0xFFFFFF) | 0x04000000;
     *ot = (u_long)gpuOrderLink & 0xFFFFFF;
@@ -207,18 +207,18 @@ void DrawPrim(void *p) {
 void DrawOTag(u_long *p)
 {
     if (gpuEnv.debug >= 2) {
-        D_800BB960(D_800251E4, p);
+        gpuDebugPrint(D_800251E4, p);
     }
     gpuActiveDriver->addque2(gpuActiveDriver->cwc, p, 0, 0);
 }
 
-extern void func_800A91D8(DR_ENV *, DRAWENV *);
+extern void gpuBuildQueuedDrawEnv(DR_ENV *, DRAWENV *);
 
 DRAWENV *PutDrawEnv(DRAWENV *env)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_800251F8, (u_long *)env);
-    func_800A91D8(&env->dr_env, env);
+        gpuDebugPrint(D_800251F8, (u_long *)env);
+    gpuBuildQueuedDrawEnv(&env->dr_env, env);
     env->dr_env.tag |= 0xFFFFFF;
     gpuActiveDriver->addque2(gpuActiveDriver->cwc, &env->dr_env, 0x40, 0);
     memcpy(&gpuEnv.drawenv, env, sizeof(DRAWENV));
@@ -228,8 +228,8 @@ DRAWENV *PutDrawEnv(DRAWENV *env)
 void DrawOTagEnv(u_long *p, DRAWENV *env)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_80025210, p, env);
-    func_800A91D8(&env->dr_env, env);
+        gpuDebugPrint(D_80025210, p, env);
+    gpuBuildQueuedDrawEnv(&env->dr_env, env);
     env->dr_env.tag = (env->dr_env.tag & 0xFF000000) | ((u_long)p & 0xFFFFFF);
     gpuActiveDriver->addque2(gpuActiveDriver->cwc, &env->dr_env, 0x40, 0);
     memcpy(&gpuEnv.drawenv, env, sizeof(DRAWENV));
@@ -255,14 +255,14 @@ int GetODE(void) {
 /* SetDrawArea: packet that sets the drawing area to rect. */
 void SetDrawArea(DR_AREA *p, RECT *r) {
     setlen(p, 2);
-    p->code[0] = func_800A9468(r->x, r->y);
-    p->code[1] = func_800A9500((short)(r->x + r->w - 1), (short)(r->y + r->h - 1));
+    p->code[0] = gpuDrawAreaStartWord(r->x, r->y);
+    p->code[1] = gpuDrawAreaEndWord((short)(r->x + r->w - 1), (short)(r->y + r->h - 1));
 }
 
 /* SetDrawOffset: packet that sets the drawing offset to at. */
 void SetDrawOffset(DR_OFFSET *p, u_short *at) {
     setlen(p, 2);
-    p->code[0] = func_800A9598(at[0], at[1]);
+    p->code[0] = gpuDrawOffsetWord(at[0], at[1]);
     p->code[1] = 0;
 }
 
@@ -274,12 +274,12 @@ void SetDrawEnv(DR_ENV *out, DRAWENV *src)
     int n, height;
     unsigned short clipped, rawHeight;
 
-    packet->code[0] = func_800A9468(env->clip.x, env->clip.y);
-    packet->code[1] = func_800A9500((short)(env->clip.w + env->clip.x - 1),
+    packet->code[0] = gpuDrawAreaStartWord(env->clip.x, env->clip.y);
+    packet->code[1] = gpuDrawAreaEndWord((short)(env->clip.w + env->clip.x - 1),
                                     (short)(env->clip.y + env->clip.h - 1));
-    packet->code[2] = func_800A9598(env->ofs[0], env->ofs[1]);
+    packet->code[2] = gpuDrawOffsetWord(env->ofs[0], env->ofs[1]);
     packet->code[3] = gpuDrawModeWord(env->dfe, env->dtd, env->tpage);
-    packet->code[4] = func_800A95B4(&env->tw);
+    packet->code[4] = gpuTextureWindowWord(&env->tw);
     packet->code[5] = 0xE6000000;
     n = 7;   /* Packet word zero is the link and length. */
     if (env->isbg) {
@@ -289,7 +289,7 @@ void SetDrawEnv(DR_ENV *out, DRAWENV *src)
         bg.rect.h = env->clip.h;
         if (bg.rect.w >= 0) {
             int over = bg.rect.w > gpuEnv.w - 1;
-            unsigned short limit = D_800BB968;
+            unsigned short limit = gpuFrameWidth;
             clipped = over ? limit - 1 : bg.rect.w;
         } else {
             clipped = 0;
@@ -301,7 +301,7 @@ void SetDrawEnv(DR_ENV *out, DRAWENV *src)
         rawHeight = bg.rect.h;
         if (height >= 0) {
             int over = height > gpuEnv.h - 1;
-            unsigned short limit = D_800BB96A;
+            unsigned short limit = gpuFrameHeight;
             clipped = over ? limit - 1 : rawHeight;
         } else {
             clipped = 0;
@@ -316,7 +316,7 @@ void SetDrawEnv(DR_ENV *out, DRAWENV *src)
     setlen(packet, n - 1);
 }
 
-void func_800A91D8(DR_ENV *out, DRAWENV *src)
+void gpuBuildQueuedDrawEnv(DR_ENV *out, DRAWENV *src)
 {
     DRAWENV *env = src;
     DR_ENV *packet = out;
@@ -324,12 +324,12 @@ void func_800A91D8(DR_ENV *out, DRAWENV *src)
     int n, height;
     unsigned short clipped, rawHeight;
 
-    packet->code[0] = func_800A9468(env->clip.x, env->clip.y);
-    packet->code[1] = func_800A9500((short)(env->clip.w + env->clip.x - 1),
+    packet->code[0] = gpuDrawAreaStartWord(env->clip.x, env->clip.y);
+    packet->code[1] = gpuDrawAreaEndWord((short)(env->clip.w + env->clip.x - 1),
                                     (short)(env->clip.y + env->clip.h - 1));
-    packet->code[2] = func_800A9598(env->ofs[0], env->ofs[1]);
+    packet->code[2] = gpuDrawOffsetWord(env->ofs[0], env->ofs[1]);
     packet->code[3] = gpuDrawModeWord(env->dfe, env->dtd, env->tpage);
-    packet->code[4] = func_800A95B4(&env->tw);
+    packet->code[4] = gpuTextureWindowWord(&env->tw);
     packet->code[5] = 0xE6000000;
     n = 7;   /* Packet word zero is the link and length. */
     if (env->isbg) {
@@ -339,7 +339,7 @@ void func_800A91D8(DR_ENV *out, DRAWENV *src)
         bg.rect.h = env->clip.h;
         if (bg.rect.w >= 0) {
             int over = bg.rect.w > gpuEnv.w - 1;
-            unsigned short limit = D_800BB968;
+            unsigned short limit = gpuFrameWidth;
             clipped = over ? limit - 1 : bg.rect.w;
         } else {
             clipped = 0;
@@ -351,7 +351,7 @@ void func_800A91D8(DR_ENV *out, DRAWENV *src)
         rawHeight = bg.rect.h;
         if (height >= 0) {
             int over = height > gpuEnv.h - 1;
-            unsigned short limit = D_800BB96A;
+            unsigned short limit = gpuFrameHeight;
             clipped = over ? limit - 1 : rawHeight;
         } else {
             clipped = 0;
@@ -381,7 +381,7 @@ unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage)
     return (mode | (dfe ? 0x400 : 0)) | page;
 }
 
-unsigned int func_800A9468(int x, int y)
+unsigned int gpuDrawAreaStartWord(int x, int y)
 {
     /* FAKE(var): Keep the unsigned clamp result separate for the signed copy before packing. */
     unsigned short clipped;
@@ -389,7 +389,7 @@ unsigned int func_800A9468(int x, int y)
 
     if ((short)x >= 0) {
         int over = (short)x > gpuEnv.w - 1;
-        unsigned short width = D_800BB968;
+        unsigned short width = gpuFrameWidth;
         clipped = over ? width - 1 : x;
     } else {
         clipped = 0;
@@ -398,7 +398,7 @@ unsigned int func_800A9468(int x, int y)
 
     if ((short)y >= 0) {
         int over = (short)y > gpuEnv.h - 1;
-        unsigned short height = D_800BB96A;
+        unsigned short height = gpuFrameHeight;
         y = over ? height - 1 : y;
     } else {
         y = 0;
@@ -407,7 +407,7 @@ unsigned int func_800A9468(int x, int y)
     return 0xE3000000 | ((y & 1023) << 10) | (left & 1023);
 }
 
-unsigned int func_800A9500(int x, int y)
+unsigned int gpuDrawAreaEndWord(int x, int y)
 {
     /* FAKE(var): Keep the unsigned clamp result separate for the signed copy before packing. */
     unsigned short clipped;
@@ -415,7 +415,7 @@ unsigned int func_800A9500(int x, int y)
 
     if ((short)x >= 0) {
         int over = (short)x > gpuEnv.w - 1;
-        unsigned short width = D_800BB968;
+        unsigned short width = gpuFrameWidth;
         clipped = over ? width - 1 : x;
     } else {
         clipped = 0;
@@ -424,7 +424,7 @@ unsigned int func_800A9500(int x, int y)
 
     if ((short)y >= 0) {
         int over = (short)y > gpuEnv.h - 1;
-        unsigned short height = D_800BB96A;
+        unsigned short height = gpuFrameHeight;
         y = over ? height - 1 : y;
     } else {
         y = 0;
@@ -433,13 +433,13 @@ unsigned int func_800A9500(int x, int y)
     return 0xE4000000 | ((y & 1023) << 10) | (right & 1023);
 }
 
-unsigned int func_800A9598(short x, short y)
+unsigned int gpuDrawOffsetWord(short x, short y)
 {
     return 0xE5000000 | ((y & 0x7FF) << 11) | (x & 0x7FF);
 }
 
 /* get_tw */
-unsigned int func_800A95B4(RECT *tw)
+unsigned int gpuTextureWindowWord(RECT *tw)
 {
     int t[4];
 
@@ -456,13 +456,13 @@ unsigned int func_800A95B4(RECT *tw)
 }
 
 /* _status */
-int func_800A9634(void) {
+int gpuReadStatus(void) {
     return *gpuGp1;
 }
 
 /* _otc */
 /* Clears an ordering table of n entries by DMA channel 6, linking each entry to the one below it; returns n, or -1 on timeout. */
-int func_800A964C(unsigned int *ot, int n) {
+int gpuClearReverseOrderingTable(unsigned int *ot, int n) {
     unsigned int off;
     *gpuDmaPriority |= 0x08000000;
     *gpuOtcControl = 0;
@@ -470,7 +470,7 @@ int func_800A964C(unsigned int *ot, int n) {
     *gpuOtcAddress = (unsigned int)ot + off;
     *gpuOtcBlock = n;
     *gpuOtcControl = 0x11000002;
-    func_800AA6C8();
+    gpuArmTimeout();
     while (*gpuOtcControl & 0x01000000) {
         if (func_800AA6FC()) return -1;
     }
@@ -480,7 +480,7 @@ int func_800A964C(unsigned int *ot, int n) {
 extern u32 gpuClearPacket[9];
 extern u32 gpuRestorePacket[4];
 
-int func_800A972C(RECT *r, u_long color)
+int gpuClearVramRect(RECT *r, u_long color)
 {
     u_short width, height, rawWidth, rawHeight;
     int w, h;
@@ -491,7 +491,7 @@ int func_800A972C(RECT *r, u_long color)
     rawWidth = r->w;
     if (w >= 0) {
         int over = w > gpuEnv.w - 1;
-        unsigned short limit = D_800BB968;
+        unsigned short limit = gpuFrameWidth;
         width = over ? limit - 1 : rawWidth;
     } else {
         width = 0;
@@ -501,7 +501,7 @@ int func_800A972C(RECT *r, u_long color)
     rawHeight = r->h;
     if (h >= 0) {
         int over = h > gpuEnv.h - 1;
-        unsigned short limit = D_800BB96A;
+        unsigned short limit = gpuFrameHeight;
         height = over ? limit - 1 : rawHeight;
     } else {
         height = 0;
@@ -519,9 +519,9 @@ int func_800A972C(RECT *r, u_long color)
         gpuClearPacket[7] = ((u32 *)r)[0];
         gpuClearPacket[8] = ((u32 *)r)[1];
         gpuRestorePacket[0] = 0x3FFFFFF;
-        gpuRestorePacket[1] = func_800A9ED8(3) | 0xE3000000;
-        gpuRestorePacket[2] = func_800A9ED8(4) | 0xE4000000;
-        gpuRestorePacket[3] = func_800A9ED8(5) | 0xE5000000;
+        gpuRestorePacket[1] = gpuQueryParameter(3) | 0xE3000000;
+        gpuRestorePacket[2] = gpuQueryParameter(4) | 0xE4000000;
+        gpuRestorePacket[3] = gpuQueryParameter(5) | 0xE5000000;
     } else {
         gpuClearPacket[0] = 0x5FFFFFF;
         gpuClearPacket[1] = 0xE6000000;
@@ -530,11 +530,11 @@ int func_800A972C(RECT *r, u_long color)
         gpuClearPacket[4] = ((u32 *)r)[0];
         gpuClearPacket[5] = ((u32 *)r)[1];
     }
-    func_800A9E90(gpuClearPacket);
+    gpuStartLinkedListDma(gpuClearPacket);
     return 0;
 }
 
-int func_800A995C(RECT *rect, u_long *pixels)
+int gpuUploadVramRect(RECT *rect, u_long *pixels)
 {
     /* This path selects the A0 upload command. The B0 case remains in SYS. */
     int mode = 0;
@@ -543,13 +543,13 @@ int func_800A995C(RECT *rect, u_long *pixels)
     u_short clipped, rawWidth, rawHeight;
     int w, h;
 
-    func_800AA6C8();
+    gpuArmTimeout();
 
     /* Compare signed dimensions and retain the original packet halfwords. */
     w = (short)((u32 *)rect)[1];
     rawWidth = rect->w;
     if (w >= 0) {
-        u_short limit = D_800BB968;
+        u_short limit = gpuFrameWidth;
         clipped = rawWidth;
         if (w > gpuEnv.w)
             clipped = limit;
@@ -560,7 +560,7 @@ int func_800A995C(RECT *rect, u_long *pixels)
     h = (int)((u32 *)rect)[1] >> 16;
     rawHeight = rect->h;
     if (h >= 0) {
-        u_short limit = D_800BB96A;
+        u_short limit = gpuFrameHeight;
         clipped = rawHeight;
         if (h > gpuEnv.h)
             clipped = limit;
@@ -608,17 +608,17 @@ int func_800A995C(RECT *rect, u_long *pixels)
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9B98);
 
 /* _ctl */
-void func_800A9E18(unsigned int value) {
+void gpuWriteControl(unsigned int value) {
     *gpuGp1 = value;
     gpuControlBytes[value >> 24] = (signed char) value;
 }
 
-int func_800A9E3C(int index)
+int gpuReadCachedControlByte(int index)
 {
     return gpuControlBytes[index];
 }
 
-int func_800A9E50(unsigned int *p, int n)
+int gpuWriteCommandWords(unsigned int *p, int n)
 {
     int c;
 
@@ -638,7 +638,7 @@ int func_800A9E50(unsigned int *p, int n)
 
 /* _cwc */
 /* Writes a transfer request to the hardware registers. */
-void func_800A9E90(void *p) {
+void gpuStartLinkedListDma(void *p) {
     *gpuGp1 = 0x04000002;
     *gpuDmaAddress = (unsigned int)p;
     *gpuDmaBlock = 0;
@@ -646,7 +646,7 @@ void func_800A9E90(void *p) {
 }
 
 /* _param */
-int func_800A9ED8(int value) {
+int gpuQueryParameter(int value) {
     *gpuGp1 = value | 0x10000000;
     return *gpuGp0 & 0xFFFFFF;
 }
@@ -665,12 +665,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA43C);
 extern void func_800AA1DC(void);
 
 /* _sync: wait for the queue and GPU, or report the outstanding work. */
-int func_800AA58C(int mode)
+int gpuSyncQueue(int mode)
 {
     int n;
 
     if (mode == 0) {
-        func_800AA6C8();
+        gpuArmTimeout();
         while (gpuQueueIn != gpuQueueOut) {
             func_800AA1DC();
             if (func_800AA6FC()) {
@@ -694,14 +694,14 @@ int func_800AA58C(int mode)
 }
 
 /* set_alarm */
-void func_800AA6C8(void) {
+void gpuArmTimeout(void) {
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA6FC);
 
-int func_800AA840(int a0)
+int gpuProbeType(int a0)
 {
     *gpuGp1 = 0x10000007;
 
@@ -770,7 +770,7 @@ int MoveImage2(RECT *rect, int x, int y)
 int DrawOTag2(u_long *ot)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960(D_800251E4, ot);
+        gpuDebugPrint(D_800251E4, ot);
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
@@ -787,7 +787,7 @@ void _GPU_ResetCallback(void)
     DMACallback(2, func_800AA1DC);
 }
 
-void func_800AAD20(unsigned char *p, int c, unsigned int n)
+void gpuFillBytes(unsigned char *p, int c, unsigned int n)
 {
     unsigned int remaining = n - 1;
 
@@ -802,17 +802,17 @@ GpuDriver gpuDriverTable = {
     gpuSysRevision,
     gpuSubmitNoCopy,   /* addque */
     func_800A9F2C,   /* addque2 */
-    func_800A972C,   /* clr */
-    func_800A9E18,   /* ctl */
-    func_800A9E50,   /* cwb */
-    func_800A9E90,   /* cwc */
+    gpuClearVramRect,   /* clr */
+    gpuWriteControl,   /* ctl */
+    gpuWriteCommandWords,   /* cwb */
+    gpuStartLinkedListDma,   /* cwc */
     func_800A9B98,   /* drs */
-    func_800A995C,   /* dws */
+    gpuUploadVramRect,   /* dws */
     func_800AA1DC,   /* exeque */
-    func_800A9E3C,   /* getctl */
-    func_800A964C,   /* otc */
-    func_800A9ED8,   /* param */
+    gpuReadCachedControlByte,   /* getctl */
+    gpuClearReverseOrderingTable,   /* otc */
+    gpuQueryParameter,   /* param */
     func_800AA43C,   /* reset */
-    func_800A9634,   /* status */
-    func_800AA58C    /* sync */
+    gpuReadStatus,   /* status */
+    gpuSyncQueue    /* sync */
 };

@@ -3,7 +3,7 @@
 
 extern int (*D_80194EC4)();
 extern void func_80135900();
-extern void func_801359A8();
+extern void receivePadActInfo();
 
 typedef struct {
     int f0;
@@ -38,7 +38,7 @@ int _padLoadActInfo(PadActInfo *info, int size)
         info->f46 = 1;
         info->f14 = func_80135900;
         x = info->fE3;
-        info->f18 = func_801359A8;
+        info->f18 = receivePadActInfo;
         y = info->fE9;
         info->f0 = n * 4;
         n *= 4;

@@ -1,14 +1,14 @@
 /* Halfword register indices 0xC4 through 0xCD address the request buffer. */
 spuBufferedRegisterBase = spuRequests - 0x188;
 /* Field addresses used by the remaining SDK assembly. */
-D_800BB966 = gpuEnv + 0x2;
-D_800BB967 = gpuEnv + 0x3;
-D_800BB968 = gpuEnv + 0x4;
-D_800BB96A = gpuEnv + 0x6;
-D_800BB96C = gpuEnv + 0x8;
-D_800BB970 = gpuEnv + 0xC;
-D_800BB9D0 = gpuEnv + 0x6C;
-D_800BB9D8 = gpuEnv + 0x74;
+gpuDebugLevel = gpuEnv + 0x2;
+gpuReverseFlag = gpuEnv + 0x3;
+gpuFrameWidth = gpuEnv + 0x4;
+gpuFrameHeight = gpuEnv + 0x6;
+gpuDrawSyncPending = gpuEnv + 0x8;
+gpuDrawSyncCallback = gpuEnv + 0xC;
+gpuDisplayEnv = gpuEnv + 0x6C;
+gpuScreenRect = gpuEnv + 0x74;
 gpuQueueParam = gpuDrawQueue + 0x4;
 gpuQueueData = gpuDrawQueue + 0x8;
 gpuQueuePacket = gpuDrawQueue + 0xC;

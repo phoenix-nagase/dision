@@ -16,32 +16,32 @@ struct GpuSysState {
     s16 h;
 };
 
-extern struct GpuSysState D_80192F2A;
-extern void (*D_80192F24)();
+extern struct GpuSysState gpuDebugLevel;
+extern void (*gpuDebugPrint)();
 extern char D_801229F8[];
 extern char D_80122A04[];
 extern char D_80122A18[];
 
 void func_80125D2C(char *name, RECT *rect)
 {
-    if (D_80192F2A.flag == 1) {
-        if (rect->w > D_80192F2A.w ||
-            rect->w + rect->x > D_80192F2A.w ||
-            rect->y > D_80192F2A.h ||
-            rect->y + rect->h > D_80192F2A.h ||
+    if (gpuDebugLevel.flag == 1) {
+        if (rect->w > gpuDebugLevel.w ||
+            rect->w + rect->x > gpuDebugLevel.w ||
+            rect->y > gpuDebugLevel.h ||
+            rect->y + rect->h > gpuDebugLevel.h ||
             rect->w <= 0 ||
             rect->x < 0 ||
             rect->y < 0 ||
             rect->h <= 0) {
-            D_80192F24(D_801229F8, name);
+            gpuDebugPrint(D_801229F8, name);
         } else {
             return;
         }
-    } else if (D_80192F2A.flag == 2) {
-        D_80192F24(D_80122A18, name);
+    } else if (gpuDebugLevel.flag == 2) {
+        gpuDebugPrint(D_80122A18, name);
     } else {
         return;
     }
 
-    D_80192F24(D_80122A04, rect->x, rect->y, rect->w, rect->h);
+    gpuDebugPrint(D_80122A04, rect->x, rect->y, rect->w, rect->h);
 }

@@ -11,11 +11,11 @@
 #include "ace3/functions.h"
 
 int ReadInitPadFlag(void);
-int func_800AFAC4(void);   /* RemovePatchPad */
+int dequeuePadPatchInterrupt(void);   /* RemovePatchPad */
 void SetInitPadFlag(int value);
 void SysDeqIntRP(int arg, void *p);
 int isPadVBlankPending(void);   /* _IsVSync */
-int func_800AFAFC(void);   /* _Pad1 */
+int handlePadPatchVBlank(void);   /* _Pad1 */
 extern volatile unsigned int *padPatchIrqRegs;   /* isvsync_intr_regs */
 extern volatile unsigned short *padPatchSerialRegs;   /* pad1_port_regs */
 extern int padInitFlag;   /* pad_init_flag */
@@ -69,14 +69,14 @@ void StopPAD(void)
 {
     DisablePAD();
     StopPAD2();
-    func_800AFAC4();
+    dequeuePadPatchInterrupt();
     padInitFlag = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", func_800AFA4C);
 
 /* RemovePatchPad */
-int func_800AFAC4(void) {
+int dequeuePadPatchInterrupt(void) {
     EnterCriticalSection();
     SysDeqIntRP(1, &D_800CBFB8);
     ExitCriticalSection();
@@ -85,7 +85,7 @@ int func_800AFAC4(void) {
 
 /* _Pad1 */
 /* Clears a halfword of the port block, then spins ten iterations. */
-int func_800AFAFC(void) {
+int handlePadPatchVBlank(void) {
     volatile int i;
     int pad[2];     padPatchSerialRegs[5] = 0;
     i = 10;

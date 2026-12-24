@@ -15,8 +15,8 @@ extern volatile unsigned int *D_800BBA6C;
 extern volatile int D_800BBA8C;
 extern volatile int D_800BBA90;
 extern int D_800BBA98;
-extern volatile int D_800BB970;
-extern int D_800BB96C[];
+extern volatile int gpuDrawSyncCallback;
+extern int gpuDrawSyncPending[];
 struct GpuQ {
     void (*fn)(int, int);
     int a0;
@@ -36,7 +36,7 @@ int func_800AA1DC(void)
     if (D_800BBA8C != D_800BBA90 && !(*D_800BBA78 & m1)) {
         do {
             volatile unsigned int *g;
-            if (((D_800BBA90 + 1) & 0x3F) == D_800BBA8C && D_800BB970 == 0) {
+            if (((D_800BBA90 + 1) & 0x3F) == D_800BBA8C && gpuDrawSyncCallback == 0) {
                 DMACallback(2, 0);
             }
             g = D_800BBA6C;
@@ -50,9 +50,9 @@ int func_800AA1DC(void)
     }
     SetIntrMask(D_800BBA98);
     if (D_800BBA8C == D_800BBA90 && !(*D_800BBA78 & 0x1000000)) {
-        if (D_800BB96C[0] != 0 && D_800BB96C[1] != 0) {
-            void (*cb)(void) = (void (*)(void))D_800BB96C[1];
-            D_800BB96C[0] = 0;
+        if (gpuDrawSyncPending[0] != 0 && gpuDrawSyncPending[1] != 0) {
+            void (*cb)(void) = (void (*)(void))gpuDrawSyncPending[1];
+            gpuDrawSyncPending[0] = 0;
             cb();
         }
     }
