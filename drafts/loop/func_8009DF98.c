@@ -6,7 +6,7 @@ extern int padSerialStep;
 extern int padLastPort;
 extern int padPendingSlots[];
 extern char D_800C7CB8[];
-extern char *D_800B472C;
+extern char *padDirectSerialRegs;
 
 extern void _dirFailAuto();
 extern void latchDirectPadCommand();
@@ -30,7 +30,7 @@ void func_8009DF98(int mode)
         }
 
         padSerialStep = 0;
-        *(short *)(D_800B472C + 0xA) = 0;
+        *(short *)(padDirectSerialRegs + 0xA) = 0;
 
         i = padCurrentPort + 1;
         padCurrentPort = i;

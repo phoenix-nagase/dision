@@ -184,7 +184,7 @@ typedef struct {
 void drawGunFlash(GunEffect *arg0)
 {
     Unk8009044C_r *r;
-    Unk1F800000_962B8 *sp;
+    SkyEffectDrawHeader *sp;
     u_long *prim;
     u_long *p;
     s32 a; /* FAKE(var): retail keeps s1 for the kind, the counter, the fade, a corner and the loop index in turn */
@@ -198,7 +198,7 @@ void drawGunFlash(GunEffect *arg0)
     b = arg0->tick - 2;
     r->f0 = a;
     r->f4 = b;
-    sp = (Unk1F800000_962B8 *)0x1F800000;
+    sp = (SkyEffectDrawHeader *)0x1F800000;
     if (stageScene->activeCamera->mode != 1)
     {
         applyGunFlashLighting(b, a, (char *)0x1F80001C);
@@ -215,7 +215,7 @@ void drawGunFlash(GunEffect *arg0)
     {
         return;
     }
-    prim = sp->f4;
+    prim = sp->packetCursor;
     a = gameDisplayState->frameCounter;
     r->fC = ((s32 *)stageEffects)[a & 0xFF];
     r->f8 = a;
@@ -227,8 +227,8 @@ void drawGunFlash(GunEffect *arg0)
         {
             goto end; /* FAKE(goto): an early leave that still stores the packet pointer; the kind is tested again below */
         }
-        prim[0] = sp->f0[2] | 0x09000000;
-        sp->f0[2] = (u_long)prim << 8 >> 8;
+        prim[0] = sp->orderingTable[2] | 0x09000000;
+        sp->orderingTable[2] = (u_long)prim << 8 >> 8;
         PKT_UH(r, 12) = arg0->params.draw.streakX0;
         PKT_UH(r, 13) = arg0->params.draw.streakY0;
         PKT_UH(r, 14) = arg0->params.draw.streakX1;
@@ -311,8 +311,8 @@ void drawGunFlash(GunEffect *arg0)
             p = prim;
             prim += 10;
             gte_dpcs_b();
-            p[0] = sp->f0[2] | 0x09000000;
-            sp->f0[2] = (u_long)p << 8 >> 8;
+            p[0] = sp->orderingTable[2] | 0x09000000;
+            sp->orderingTable[2] = (u_long)p << 8 >> 8;
             b = (r->f8 % 5) << 5;
             p[3] = b | 0x40566000;
             p[5] = (b + 0x1F) | 0x00386000;
@@ -400,7 +400,7 @@ void drawGunFlash(GunEffect *arg0)
                 u_long *last;
                 u_long t;
 
-                ot = sp->f0;
+                ot = sp->orderingTable;
                 first = p - 40;
                 last = p - 10;
                 ot += 2; /* FAKE(expr): the offset added after the two packet addresses gives retail's registers */
@@ -410,7 +410,7 @@ void drawGunFlash(GunEffect *arg0)
         }
     }
 end:
-    sp->f4 = prim;
+    sp->packetCursor = prim;
 }
 
 u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
@@ -1173,17 +1173,17 @@ void drawRoundedLineEffect(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk8009
     int len;
     u_long *prim;
     u_long *p;
-    Unk1F800000_962B8 *sp;
+    SkyEffectDrawHeader *sp;
 
     x = *(s16 *)&a1->f8[0].f4 - *(s16 *)&a2->f8[0].f4;
     y = ((s16 *)&a1->f8[0].f4)[1] - ((s16 *)&a2->f8[0].f4)[1];
     a3->f20 = ratan2(-x, y);
     len = gteVectorLength(x, y, 0);
-    sp = (Unk1F800000_962B8 *)0x1F800000;
+    sp = (SkyEffectDrawHeader *)0x1F800000;
     gte_ReadRotMatrix(a3);
     gte_ReadRotMatrix_tr(a3);
-    gte_ldvz3(sp->f1A);
-    prim = sp->f4;
+    gte_ldvz3(sp->projectionScale);
+    prim = sp->packetCursor;
     x = a1->f0 - a2->f0;
     if (abs(x) >= len)
     {
@@ -1241,10 +1241,10 @@ void drawRoundedLineEffect(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk8009
         }
     }
     p = prim - 9;
-    if (sp->f4 != prim)
+    if (sp->packetCursor != prim)
     {
-        addPrims_lu(ot, sp->f4, p);
-        sp->f4 = prim;
+        addPrims_lu(ot, sp->packetCursor, p);
+        sp->packetCursor = prim;
     }
     gte_SetRotMatrix(a3);
     gte_ctc2z(5);
@@ -1392,7 +1392,7 @@ typedef struct {
     s32 f11C[5];
 } Unk8009236C_w;
 
-#define EFFECT_VIEW ((Unk1F800000_962B8 *)view)
+#define EFFECT_VIEW ((SkyEffectDrawHeader *)view)
 #define EFFECT_WORK ((Unk8009236C_w *)work)
 #define EFFECT_SLOT ((LineEffect *)slot)
 
@@ -1414,17 +1414,17 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
     {
         sh = 0xF;
     }
-    x = (EFFECT_SLOT->f4 - EFFECT_VIEW->f8) >> sh;
+    x = (EFFECT_SLOT->f4 - EFFECT_VIEW->cameraX) >> sh;
     if ((u32)(x + 0x8000) > 0xFFFF)
     {
         return;
     }
-    y = (EFFECT_SLOT->f8 - EFFECT_VIEW->fC) >> sh;
+    y = (EFFECT_SLOT->f8 - EFFECT_VIEW->cameraY) >> sh;
     if ((u32)(y + 0x8000) > 0xFFFF)
     {
         return;
     }
-    z = (EFFECT_SLOT->fC - EFFECT_VIEW->f10) >> sh;
+    z = (EFFECT_SLOT->fC - EFFECT_VIEW->cameraZ) >> sh;
     if ((u32)(z + 0x8000) > 0xFFFF)
     {
         return;
@@ -1432,18 +1432,18 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
     gte_mtc2(x, 9);
     gte_mtc2(y, 10);
     gte_mtc2(z, 11);
-    x = (EFFECT_SLOT->f10 - EFFECT_VIEW->f8) >> sh;
+    x = (EFFECT_SLOT->f10 - EFFECT_VIEW->cameraX) >> sh;
     gte_rtir_b();
     if ((u32)(x + 0x8000) > 0xFFFF)
     {
         return;
     }
-    y = (EFFECT_SLOT->f14 - EFFECT_VIEW->fC) >> sh;
+    y = (EFFECT_SLOT->f14 - EFFECT_VIEW->cameraY) >> sh;
     if ((u32)(y + 0x8000) > 0xFFFF)
     {
         return;
     }
-    z = (EFFECT_SLOT->f18 - EFFECT_VIEW->f10) >> sh;
+    z = (EFFECT_SLOT->f18 - EFFECT_VIEW->cameraZ) >> sh;
     if ((u32)(z + 0x8000) > 0xFFFF)
     {
         return;
@@ -1454,7 +1454,7 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
     gte_mtc2(x, 9);
     gte_mtc2(y, 10);
     gte_mtc2(z, 11);
-    n = EFFECT_VIEW->f1A >> 2;
+    n = EFFECT_VIEW->projectionScale >> 2;
     gte_rtir_b();
     if (n <= 0)
     {
@@ -1498,7 +1498,7 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
     {
         m = 0;
     }
-    EFFECT_WORK->f0 = EFFECT_VIEW->f0 + m;
+    EFFECT_WORK->f0 = EFFECT_VIEW->orderingTable + m;
     if (kind == 3)
     {
         m = ang;
@@ -1534,8 +1534,8 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
     if (kind == 3)
     {
         /* Kind 3 also uses the low bytes of the first point as widths. */
-        z = (((u8 *)slot)[4] * EFFECT_VIEW->f1A) / z;
-        n = (((u8 *)slot)[8] * EFFECT_VIEW->f1A) / n;
+        z = (((u8 *)slot)[4] * EFFECT_VIEW->projectionScale) / z;
+        n = (((u8 *)slot)[8] * EFFECT_VIEW->projectionScale) / n;
     }
     else
     {
@@ -1544,7 +1544,7 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
         {
             sh = 0xC;
         }
-        sh *= EFFECT_VIEW->f1A;
+        sh *= EFFECT_VIEW->projectionScale;
         z = sh / z;
         n = sh / n;
     }
@@ -2593,17 +2593,17 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     return p;
 }
 
-void initSkyBandView(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void initSkyBandView(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
 {
-    a0->f8 = stageScene->activeCamera->positionX >> 12;
-    a0->fC = stageScene->activeCamera->positionY >> 12;
-    a0->f10 = stageScene->activeCamera->positionZ >> 12;
-    a0->f14 = stageScene->activeCamera->angleX;
-    a0->f16 = stageScene->activeCamera->angleY;
-    a0->f18 = stageScene->activeCamera->angleZ;
-    a0->f1A = stageScene->activeCamera->projectionScale;
-    *(s32 *)&a1->f0.vx = (u16)a0->f14;
-    a1->f0.vz = a0->f18;
+    a0->cameraX = stageScene->activeCamera->positionX >> 12;
+    a0->cameraY = stageScene->activeCamera->positionY >> 12;
+    a0->cameraZ = stageScene->activeCamera->positionZ >> 12;
+    a0->cameraAngleX = stageScene->activeCamera->angleX;
+    a0->cameraAngleY = stageScene->activeCamera->angleY;
+    a0->cameraAngleZ = stageScene->activeCamera->angleZ;
+    a0->projectionScale = stageScene->activeCamera->projectionScale;
+    *(s32 *)&a1->f0.vx = (u16)a0->cameraAngleX;
+    a1->f0.vz = a0->cameraAngleZ;
     buildTransposedYxzRotationQ12(&a1->f0, &a1->f8);
     gte_SetRotMatrix(&a1->f8);
     gte_ctc2z(5);
@@ -2728,7 +2728,7 @@ void classifySkyBandCorners(Unk1F80001C *a0)
 
 #define PT(i, k) ((s16 *)a1->f2C[i])[k]
 
-int buildGradientSkyEdges(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+int buildGradientSkyEdges(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
 {
     int h;
     int sh;
@@ -2737,7 +2737,7 @@ int buildGradientSkyEdges(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     int x;
     int y;
 
-    h = -a0->fC;
+    h = -a0->cameraY;
     sh = 2;
     if (h > 0x8FFE)
     {
@@ -2748,7 +2748,7 @@ int buildGradientSkyEdges(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     PT(2, 1) = (h + stageScene->f244.f0->f10 * 2) >> sh;
     PT(3, 1) = (h + (stageScene->f244.f0->f10 >> 1)) >> sh;
     PT(4, 1) = h >> sh;
-    w = 0x3BFF88 / a0->f1A;
+    w = 0x3BFF88 / a0->projectionScale;
     for (i = 0; i < 5; i++)
     {
         PT(i, 0) = -w;
@@ -2794,18 +2794,18 @@ int buildGradientSkyEdges(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     return w;
 }
 
-void buildSkyGradientColors(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void buildSkyGradientColors(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
 {
     int k;
     int i;
     int c;
 
     a1->gradient[0] = stageScene->f244.f0->f1C | 0x30303;
-    if (a0->fC < -33000)
+    if (a0->cameraY < -33000)
     {
-        fadeSkyColorByAltitude((u8 *)&a1->gradient[0], a0->fC);
+        fadeSkyColorByAltitude((u8 *)&a1->gradient[0], a0->cameraY);
     }
-    k = (stageScene->f244.f0->f3E * 2 - ((s16)a0->f16 >> 1)) & 0x1FFF;
+    k = (stageScene->f244.f0->f3E * 2 - ((s16)a0->cameraAngleY >> 1)) & 0x1FFF;
     if (k > 0x1000)
     {
         k = 0x2000 - k;
@@ -2914,7 +2914,7 @@ void blendSkyColor(s32 *a0, int a1, int a2)
     }
 }
 
-void emitGradientSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void emitGradientSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
 {
     int k;
     int m;
@@ -2972,15 +2972,15 @@ void emitGradientSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
     else
     {
-        col = ratan2(a0->fC, 0x7FFF) << 2;
-        if (col < a0->f14)
+        col = ratan2(a0->cameraY, 0x7FFF) << 2;
+        if (col < a0->cameraAngleX)
         {
             col = a1->gradient[0];
         }
         else
         {
             k = 0;
-            if (-a0->fC >= a1->f110)
+            if (-a0->cameraY >= a1->f110)
             {
                 col = a1->gradient[4];
             }
@@ -2995,12 +2995,12 @@ void emitGradientSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         }
         if (col >= 0)
         {
-            p = a0->f4;
+            p = a0->packetCursor;
             p[0] = ((u_long)(p + 4) << 8 >> 8) | 0x03000000;
             p[1] = col | 0x60000000;
             p[2] = a1->fE8[0].w;
             p[3] = 0x00F00140;
-            a0->f4 = p + 4;
+            a0->packetCursor = p + 4;
         }
         if (k != 0)
         {
@@ -3009,7 +3009,7 @@ void emitGradientSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
 }
 
-void drawFlatBand(Unk1F800000_962B8 *draw, Unk1F80001C *view, int band)
+void drawFlatBand(SkyEffectDrawHeader *draw, Unk1F80001C *view, int band)
 {
     int n;
     int i;
@@ -3061,8 +3061,8 @@ void drawFlatBand(Unk1F800000_962B8 *draw, Unk1F80001C *view, int band)
         {
             if (n >= 4)
             {
-                p = draw->f4;
-                draw->f4 = p + 6;
+                p = draw->packetCursor;
+                draw->packetCursor = p + 6;
                 p[0] = ((u32)(u_long)(p + 6) << 8 >> 8) | 0x05000000;
                 p[1] = quad;
                 p[2] = view->f114[0];
@@ -3075,8 +3075,8 @@ void drawFlatBand(Unk1F800000_962B8 *draw, Unk1F80001C *view, int band)
             }
             if (n == 3)
             {
-                p = draw->f4;
-                draw->f4 = p + 5;
+                p = draw->packetCursor;
+                draw->packetCursor = p + 5;
                 p[0] = ((u32)(u_long)(p + 5) << 8 >> 8) | 0x04000000;
                 p[1] = triangle;
                 p[2] = view->f114[0];
@@ -3088,7 +3088,7 @@ void drawFlatBand(Unk1F800000_962B8 *draw, Unk1F80001C *view, int band)
     }
 }
 
-void drawGouraudBand(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
+void drawGouraudBand(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int n)
 {
     s32 c1;
     s32 c0;
@@ -3165,8 +3165,8 @@ void drawGouraudBand(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
         {
             u_long *p;
 
-            p = a0->f4;
-            a0->f4 = p + 9;
+            p = a0->packetCursor;
+            a0->packetCursor = p + 9;
             p[0] = ((u_long)(p + 9) << 8 >> 8) | 0x08000000;
             p[1] = a1->f134[0] | 0x38000000;
             p[2] = a1->f114[0];
@@ -3182,8 +3182,8 @@ void drawGouraudBand(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
         {
             u_long *p;
 
-            p = a0->f4;
-            a0->f4 = p + 7;
+            p = a0->packetCursor;
+            a0->packetCursor = p + 7;
             p[0] = ((u_long)(p + 7) << 8 >> 8) | 0x06000000;
             p[1] = a1->f134[0] | 0x30000000;
             p[2] = a1->f114[0];
@@ -3198,7 +3198,7 @@ void drawGouraudBand(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
 
 u_long *drawGradientSky(u_long *ot, u_long *prim)
 {
-    Unk1F800000_962B8 *sp;
+    SkyEffectDrawHeader *sp;
     Unk1F80001C *r;
     u_long *p;
     int f;
@@ -3206,10 +3206,10 @@ u_long *drawGradientSky(u_long *ot, u_long *prim)
     u_long tag;
 
     r = (Unk1F80001C *)0x1F80001C;
-    sp = (Unk1F800000_962B8 *)0x1F800000;
-    sp->f0 = ot;
-    sp->f4 = prim + 2;
-    initSkyBandView((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    sp = (SkyEffectDrawHeader *)0x1F800000;
+    sp->orderingTable = ot;
+    sp->packetCursor = prim + 2;
+    initSkyBandView((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
     if (gameDisplayState->missionSlot == 6)
     {
         r->f170 = 1;
@@ -3233,7 +3233,7 @@ u_long *drawGradientSky(u_long *ot, u_long *prim)
         f = 1;
     }
     p = prim;
-    if (sp->f4 == prim + 2)
+    if (sp->packetCursor == prim + 2)
     {
         p[0] = 0x01000000;
         p[1] = f | 0xE6000000;
@@ -3243,14 +3243,14 @@ u_long *drawGradientSky(u_long *ot, u_long *prim)
     {
         p[0] = ((u_long)(prim + 2) << 8 >> 8) | 0x01000000;
         p[1] = 0xE6000001;
-        p = sp->f4;
+        p = sp->packetCursor;
         p[0] = 0x01000000;
         p[1] = f | 0xE6000000;
         addPrims_l(ot, prim, p, tag);
     }
-    sp->f4 = p + 2;
+    sp->packetCursor = p + 2;
     stageEffects->effectFlags = 0;
-    return sp->f4;
+    return sp->packetCursor;
 }
 
 /* The words of stageScene->f268 that emitTexturedSkyArc reads. */
@@ -3264,7 +3264,7 @@ typedef struct {
 /* A halfword of the work words. */
 #define R_H(r, n) (((s16 *)(r)->f114)[n])
 
-void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
+void emitTexturedSkyArc(SkyEffectDrawHeader *sp, Unk1F80001C *r)
 {
     StageScene *ctx;
     Unk80095930_268 *src;
@@ -3289,7 +3289,7 @@ void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
     col = src->f18;
     wide = h & 1;
     h >>= 16;
-    h -= sp->fC;
+    h -= sp->cameraY;
     v1 = (h - 0xFA0) >> 3;
     if (v1 >= 0x1000)
         return;
@@ -3307,8 +3307,8 @@ void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
     col = ((u32)(col << 8) >> 8) | 0x2E000000;
     gte_mtc2(col, 6);
     gte_dpcs();
-    ang = ratan2(0xC8, sp->f1A);
-    a = ((((u16)sp->f16 << 16) >> 18) - ang) & 0xF80;
+    ang = ratan2(0xC8, sp->projectionScale);
+    a = ((((u16)sp->cameraAngleY << 16) >> 18) - ang) & 0xF80;
     gte_mfc2(col, 22);
     v1 = -0xC00;
     if (wide)
@@ -3327,7 +3327,7 @@ void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
     gte_mtc2z(4);
     gte_mtc2z(5);
     flag = 0;
-    p = sp->f4;
+    p = sp->packetCursor;
     gte_rtpt_b();
     cnt = (ang >> 6) + 2;
     ang = (a >> 7) - 1;
@@ -3374,7 +3374,7 @@ void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
         gte_swc2o(r, 13, 0x120);
         if (abs(R_H(r, 4)) + abs(R_H(r, 6)) > 0x168 || abs(R_H(r, 5)) + abs(R_H(r, 7)) > 0x118) {
             if (flag == 0) {
-                if (p != sp->f4)
+                if (p != sp->packetCursor)
                     break;
                 continue;
             }
@@ -3391,7 +3391,7 @@ void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
         p[8] = r->f114[3];
         p = next;
     }
-    v0 = (s32)sp->f4;
+    v0 = (s32)sp->packetCursor;
     if ((s32)p == v0)
         return;
     if (tp == 0x59) {
@@ -3400,10 +3400,10 @@ void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
         head[0] = ((u_long)p << 8 >> 8) | 0x01000000;
         head[1] = 0xE1000220;
     }
-    sp->f4 = p;
+    sp->packetCursor = p;
 }
 
-void emitSkyPoints(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
+void emitSkyPoints(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int a2)
 {
     u_long *first;
     u_long *cur;
@@ -3430,7 +3430,7 @@ void emitSkyPoints(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
     gte_SetRotMatrix(&ctx->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
-    first = a0->f4;
+    first = a0->packetCursor;
     cur = first + 2;
     gte_rtv0_b();
     *first = (((u32)cur << 8) >> 8) | 0x01000000;
@@ -3505,14 +3505,14 @@ void emitSkyPoints(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
     }
     if (n != 0) {
         u_long *out = (u_long *)((char *)cur + (n * 8 + 4));
-        a0->f4 = out;
+        a0->packetCursor = out;
         *cur = (n << 25) | (((u32)out << 8) >> 8);
     } else if (first + 2 != cur) {
-        a0->f4 = cur;
+        a0->packetCursor = cur;
     }
 }
 
-void prepareCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void prepareCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
 {
     int h;
     int w;
@@ -3539,10 +3539,10 @@ void prepareCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         w = 0x3E8;
     }
     h >>= 1;
-    x1 = h * 200 / a0->f1A;
+    x1 = h * 200 / a0->projectionScale;
     w >>= 1;
-    x2 = w * 200 / a0->f1A;
-    y = (-a0->fC - 0xE00) >> 1;
+    x2 = w * 200 / a0->projectionScale;
+    y = (-a0->cameraY - 0xE00) >> 1;
     for (i = 0; i < 4; i++)
     {
         if (i == 1 || i == 2)
@@ -3561,12 +3561,12 @@ void prepareCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         ((s16 *)a1->f2C[i])[1] = y;
         if (i == 1)
         {
-            y = (-a0->fC + 0x200) >> 1;
+            y = (-a0->cameraY + 0x200) >> 1;
         }
     }
 }
 
-void emitCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void emitCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
 {
     int m;
     u_long *p;
@@ -3601,40 +3601,40 @@ void emitCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
     else if (((s8 *)&a1->gradient[4])[3] != 0)
     {
-        p = a0->f4;
+        p = a0->packetCursor;
         next = p + 4;
         p[0] = ((u_long)next << 8 >> 8) | 0x03000000;
         p[1] = a1->gradient[1] | 0x60000000;
         p[2] = a1->fE8[0].w;
         p[3] = 0x00F00140;
-        a0->f4 = next;
+        a0->packetCursor = next;
     }
 }
 
 u_long *drawCellSkyBands(u_long *ot, u_long *prim)
 {
-    Unk1F800000_962B8 *sp;
+    SkyEffectDrawHeader *sp;
     u_long *q;
     u_long *p;
     int f;
     u_long tag;
 
-    sp = (Unk1F800000_962B8 *)0x1F800000;
+    sp = (SkyEffectDrawHeader *)0x1F800000;
     q = prim + 2;
-    sp->f0 = ot;
-    sp->f4 = q;
-    initSkyBandView((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
-    prepareCellSkyBands((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    sp->orderingTable = ot;
+    sp->packetCursor = q;
+    initSkyBandView((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    prepareCellSkyBands((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
     projectAndClipSkyEdges((Unk1F80001C *)0x1F80001C, 4);
     classifySkyBandCorners((Unk1F80001C *)0x1F80001C);
-    emitCellSkyBands((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    emitCellSkyBands((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
     f = 0;
     if (((Unk1F80001C *)0x1F80001C)->f168 & 4)
     {
         f = 1;
     }
     p = prim;
-    if (sp->f4 == q)
+    if (sp->packetCursor == q)
     {
         p[0] = 0x01000000;
         p[1] = f | 0xE6000000;
@@ -3644,14 +3644,14 @@ u_long *drawCellSkyBands(u_long *ot, u_long *prim)
     {
         p[0] = ((u_long)q << 8 >> 8) | 0x01000000;
         p[1] = 0xE6000001;
-        p = sp->f4;
+        p = sp->packetCursor;
         p[0] = 0x01000000;
         p[1] = f | 0xE6000000;
         addPrims_l(ot, prim, p, tag);
     }
-    sp->f4 = p + 2;
+    sp->packetCursor = p + 2;
     stageEffects->effectFlags = 0;
-    return sp->f4;
+    return sp->packetCursor;
 }
 
 #define MAX2(a, b) ((a) > (b) ? (a) : (b))
@@ -4505,7 +4505,7 @@ typedef struct {
 void emitSkyRingPackets(void)
 {
     Unk800976F8_1C *base;
-    Unk1F800000_962B8 *sp;
+    SkyEffectDrawHeader *sp;
     Unk8009757C *p0;
     Unk8009757C *p1; /* FAKE(var): the fan's row pointer and the strips' far row share one variable (s3) */
     u_long *prim;
@@ -4524,7 +4524,7 @@ void emitSkyRingPackets(void)
     s32 d; /* FAKE(var): the line loop keeps its far row code apart from c (t1, not t4) */
 
     base = (Unk800976F8_1C *)0x1F80001C;
-    sp = (Unk1F800000_962B8 *)0x1F800000;
+    sp = (SkyEffectDrawHeader *)0x1F800000;
     ((SVECTOR *)base)->vx = 0x3000;
     ((SVECTOR *)base)->vy = 0;
     ((SVECTOR *)base)->vz = 0;
@@ -4568,7 +4568,7 @@ void emitSkyRingPackets(void)
     v = base->f0;
     if (v != -1) {
         code = v;
-        q = sp->f4;
+        q = sp->packetCursor;
         a = p1[0].f0;
         for (i = 0; i < 24; i++, p1++) {
             x0 = a;
@@ -4602,9 +4602,9 @@ void emitSkyRingPackets(void)
                 q += 10;
             }
         }
-        sp->f4 = q;
+        sp->packetCursor = q;
     }
-    prim = sp->f4;
+    prim = sp->packetCursor;
     for (j = 1; j < 8; j++) {
         w = j + 1;
         p1 = base->f6C[w & 1];
@@ -4664,7 +4664,7 @@ void emitSkyRingPackets(void)
             }
         }
     }
-    sp->f4 = prim;
+    sp->packetCursor = prim;
     x0 = 0xE1000220;
     prim[0] = ((u_long)(prim + 2) << 8 >> 8) | 0x01000000;
     prim[1] = x0;
@@ -4673,7 +4673,7 @@ void emitSkyRingPackets(void)
     a = p0[0].f0;
     d = p1[0].f0;
     n = prim + 2;
-    sp->f4 = n;
+    sp->packetCursor = n;
     for (i = 0; i < 24; i++, p0++, p1++) {
         x0 = a;
         w = d;
@@ -4700,13 +4700,13 @@ void emitSkyRingPackets(void)
             n = e;
         }
     }
-    sp->f4 = n;
+    sp->packetCursor = n;
     projectSkyRing(base->f6C[0], (s16 *)base->fC, 9);
     p0 = base->f6C[0];
     p1 = base->f6C[1];
     c = p1[0].f0;
     a = p0[0].f0;
-    n = sp->f4;
+    n = sp->packetCursor;
     for (i = 0; i < 24; i++, p1++, p0++) {
         x0 = c;
         w = a;
@@ -4744,31 +4744,31 @@ void emitSkyRingPackets(void)
             n = e;
         }
     }
-    sp->f4 = n;
+    sp->packetCursor = n;
 }
 
 u_long *drawRingSky(u_long *ot, u_long *prim)
 {
-    Unk1F800000_962B8 *sp;
+    SkyEffectDrawHeader *sp;
     u_long *q;
     u_long *p;
     int f;
     u_long tag;
 
-    sp = (Unk1F800000_962B8 *)0x1F800000;
+    sp = (SkyEffectDrawHeader *)0x1F800000;
     q = prim + 2;
-    sp->f0 = ot;
-    sp->f4 = q;
+    sp->orderingTable = ot;
+    sp->packetCursor = q;
     q[0] = ((u_long)(prim + 6) << 8 >> 8) | 0x03000000;
     *(s32 *)(q + 2) = 0xFF88FF60; /* FAKE(expr): stores through a cast, which keep the load of stageScene below them */
     *(s32 *)(q + 3) = 0x00F00140;
     q[1] = 0x60000000;
-    sp->f4 = prim + 6;
-    sp->f14 = stageScene->activeCamera->angleX;
-    sp->f16 = stageScene->activeCamera->angleY;
-    sp->f18 = stageScene->activeCamera->angleZ;
-    sp->f1A = stageScene->activeCamera->projectionScale;
-    emitSkyPoints((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
+    sp->packetCursor = prim + 6;
+    sp->cameraAngleX = stageScene->activeCamera->angleX;
+    sp->cameraAngleY = stageScene->activeCamera->angleY;
+    sp->cameraAngleZ = stageScene->activeCamera->angleZ;
+    sp->projectionScale = stageScene->activeCamera->projectionScale;
+    emitSkyPoints((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
     emitSkyRingPackets();
     f = 0;
     if (stageEffects->effectFlags & 4)
@@ -4776,7 +4776,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
         f = 1;
     }
     p = prim;
-    if (sp->f4 == q)
+    if (sp->packetCursor == q)
     {
         prim[0] = 0x01000000;
         prim[1] = f | 0xE6000000;
@@ -4786,7 +4786,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     {
         prim[0] = ((u_long)q << 8 >> 8) | 0x01000000;
         prim[1] = 0xE6000001;
-        p = sp->f4;
+        p = sp->packetCursor;
         p[0] = 0x01000000;
         p[1] = f | 0xE6000000;
         addPrims_l(ot, prim, p, tag);
@@ -4798,12 +4798,12 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
 
 void compressOrderingTableLinks(int *base, int n);
 u_long *drawWeightedFrameStrips(u_long *ot, u_long *buf, u_long *a2, int a3);
-void emitTunnelQuads(Unk1F800000_962B8 *sp, s32 t);
-void emitWireGridLayers(Unk1F800000_962B8 *sp);
+void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t);
+void emitWireGridLayers(SkyEffectDrawHeader *sp);
 
 u_long *drawTunnelSky(u_long *ot, u_long *prim)
 {
-    Unk1F800000_962B8 *sp;
+    SkyEffectDrawHeader *sp;
     u_long *q;
     u_long *p;
     u_long *r;
@@ -4815,7 +4815,7 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     int f;
     u_long tag;
 
-    sp = (Unk1F800000_962B8 *)0x1F800000;
+    sp = (SkyEffectDrawHeader *)0x1F800000;
     t = gameDisplayState->frameCounter;
     a = t * 0x1E00 / 450 % 0x1E00;
     if (a > 0x800)
@@ -4834,12 +4834,12 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     }
     prim = drawWeightedFrameStrips(ot - 0xFFF, prim, 0, w);
     q = prim + 2;
-    sp->f0 = ot;
-    sp->f4 = q;
-    sp->f8 = stageScene->activeCamera->positionX;
-    sp->fC = stageScene->activeCamera->positionY;
-    sp->f10 = stageScene->activeCamera->positionZ;
-    sp->f1A = stageScene->activeCamera->projectionScale;
+    sp->orderingTable = ot;
+    sp->packetCursor = q;
+    sp->cameraX = stageScene->activeCamera->positionX;
+    sp->cameraY = stageScene->activeCamera->positionY;
+    sp->cameraZ = stageScene->activeCamera->positionZ;
+    sp->projectionScale = stageScene->activeCamera->projectionScale;
     r = prim + 4;
     s = prim + 8;
     q[0] = ((u_long)r << 8 >> 8) | 0x01000000;
@@ -4848,18 +4848,18 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     r[1] = 0x60000000;
     r[2] = 0xFF88FF60;
     r[3] = 0x00F00140;
-    sp->f4 = s;
+    sp->packetCursor = s;
     gte_SetRotMatrix(&stageScene->f4C);
     gte_SetTransMatrix(&stageScene->f4C);
-    emitTunnelQuads((Unk1F800000_962B8 *)0x1F800000, t);
-    emitWireGridLayers((Unk1F800000_962B8 *)0x1F800000);
+    emitTunnelQuads((SkyEffectDrawHeader *)0x1F800000, t);
+    emitWireGridLayers((SkyEffectDrawHeader *)0x1F800000);
     f = 0;
     if (stageEffects->effectFlags & 4)
     {
         f = 1;
     }
     p = prim;
-    if (sp->f4 == q)
+    if (sp->packetCursor == q)
     {
         prim[0] = 0x01000000;
         prim[1] = f | 0xE6000000;
@@ -4869,7 +4869,7 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     {
         prim[0] = ((u_long)q << 8 >> 8) | 0x01000000;
         prim[1] = 0xE6000001;
-        n = sp->f4;
+        n = sp->packetCursor;
         p = n + 2;
         n[0] = ((u_long)p << 8 >> 8) | 0x01000000;
         n[1] = 0xE1000220;
@@ -4933,7 +4933,7 @@ void projectTunnelRing(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
     *out = out[-20];
 }
 
-void emitTunnelQuads(Unk1F800000_962B8 *sp, s32 t)
+void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t)
 {
     Unk8009830C *buf;
     u_long *prim;
@@ -4952,7 +4952,7 @@ void emitTunnelQuads(Unk1F800000_962B8 *sp, s32 t)
     buf = (Unk8009830C *)((char *)sp + 0x1C);
     gte_ReadRotMatrix(buf);
     v = ((s16 *)anglePairs)[((t << 6) & 0x1FC0) + 1];
-    w = sp->f1A;
+    w = sp->projectionScale;
     x0 = (v + 0x1000) / 64 + 0x80;
     gte_ctc2(x0, 26);
     *(s32 *)((char *)buf + 0x48) = x0 << 11;
@@ -4967,7 +4967,7 @@ void emitTunnelQuads(Unk1F800000_962B8 *sp, s32 t)
     gte_ldrgbdir(0x3C878787);
     gte_ldfc0();
     base = 0x3000 - ((t << 7) & 0x3FF);
-    prim = sp->f4;
+    prim = sp->packetCursor;
     projectTunnelRing(buf, (Unk8009830C_Out *)((char *)buf + 0xA0), base);
     for (i = 0; i < 24; i++)
     {
@@ -5011,12 +5011,12 @@ void emitTunnelQuads(Unk1F800000_962B8 *sp, s32 t)
             }
         }
     }
-    sp->f4 = prim;
+    sp->packetCursor = prim;
     gte_SetRotMatrix(buf);
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2z(7);
-    gte_ctc2((u16)sp->f1A, 26);
+    gte_ctc2((u16)sp->projectionScale, 26);
 }
 
 void projectWireGridRow(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
@@ -5098,7 +5098,7 @@ typedef struct {
 /* One of the two rows, by the parity of its index. */
 #define ROW_98850(buf, n) ((Unk8009830C_Out *)((char *)(buf) + (((n) & 1) * 0xCC + 0x34)))
 
-void emitWireGridLayers(Unk1F800000_962B8 *sp)
+void emitWireGridLayers(SkyEffectDrawHeader *sp)
 {
     Unk80098850 *buf;
     u_long *prim;
@@ -5116,7 +5116,7 @@ void emitWireGridLayers(Unk1F800000_962B8 *sp)
     s32 k;
 
     buf = (Unk80098850 *)((char *)sp + 0x1C);
-    x = sp->f1A;
+    x = sp->projectionScale;
     gte_ctc2(0, 21);
     gte_ctc2(0, 22);
     gte_ctc2(0, 23);
@@ -5126,19 +5126,19 @@ void emitWireGridLayers(Unk1F800000_962B8 *sp)
     gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x1000, 1);
-    x = sp->f8;
-    y = sp->f10;
+    x = sp->cameraX;
+    y = sp->cameraZ;
     gte_rtv0_b();
     buf->f20 = (-x >> 11) & 0x3FF;
     buf->f28 = (-y >> 11) & 0x3FF;
-    buf->f24 = ((-sp->fC >> 11) & 0x7FF) - 0x14CC;
+    buf->f24 = ((-sp->cameraY >> 11) & 0x7FF) - 0x14CC;
     gte_swc2o(buf, 11, 0x30);
     gte_SetRotMatrix(buf);
     gte_ldrgbdir(0xC05020);
     {
         u_long *q;
 
-        q = sp->f4;
+        q = sp->packetCursor;
         prim = q + 2;
         q[0] = ((u_long)prim << 8 >> 8) | 0x01000000;
         q[1] = 0xE1000220;
@@ -5240,7 +5240,7 @@ void emitWireGridLayers(Unk1F800000_962B8 *sp)
         }
         buf->f24 += 0x800;
     }
-    sp->f4 = prim;
+    sp->packetCursor = prim;
 }
 
 #undef ROW_98850

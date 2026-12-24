@@ -7354,3 +7354,47 @@ Program selection starts at +1 and pitch selection at +7. The sequence
 number at +0x14 is a signed halfword. The voice index at +0x18 selects
 a channel for immediate key off. A separate flag skips the silent voice
 cleanup pass that intersects 15 masks of zero envelope readings.
+
+## Wide trail samples
+
+Each 0x40-byte `WideTrailSample` holds four world-space points. The
+centre starts at +0x00 and edges 1, 2 and 3 start at +0x10, +0x20 and
++0x30. Each point has three signed words in X, Y, Z order. Both queue
+writers leave the fourth word of each group untouched.
+
+Appending a sample sets its age to 0 and countdown to 90. Replacing the
+newest sample changes only its coordinates. The same update then ages
+all active samples and removes at most one per channel, once the oldest
+countdown drops below zero. The renderer subtracts the camera position
+before projection. For a visible pair that passes the depth check,
+the renderer draws a line between centres if either row is distant.
+Two near rows form three quads, each spanning the same two centres
+and one corresponding pair of edge points.
+
+## Sky and effect draw header
+
+The 0x1C-byte draw header at 0x1F800000 holds an ordering table pointer
+at +0x00 and a packet cursor at +0x04. The effects pass receives table
+entry 1 and the sky passes receive entry 0xFFF. Emitters advance the
+cursor as they append packets.
+
+The three camera coordinates at +0x08 through +0x10 depend on the pass.
+Gradient and cell bands shift each coordinate right by 12. Tunnel and
+line effects use the unshifted values. The halfwords at +0x14, +0x16
+and +0x18 hold the X, Y and Z camera angles when supplied. The projection
+scale at +0x1A restores GTE register H after the tunnel draw. Each pass
+can reuse the space starting at 0x1F80001C for its own work area.
+
+## Title page dispatch
+
+The account menu indexes 20 page tables. Loading uses a separate set of
+12 tables. Each page supplies its own steps. The account file setup page
+has seven steps, including space checks and separate file, header and
+index writes. The load flow reads the account list before the player
+selects an account and then a file.
+
+## Particle radar markers
+
+The radar writer tests one bit per particle slot and projects positions
+into a bank of 32 blips. The renderer walks those records in 12-byte
+steps. The separate bank of 64 blips begins immediately after them.

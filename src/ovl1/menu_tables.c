@@ -22,7 +22,7 @@ u8 menuGlyphWidths3[96] = {
 };
 
 void titleMenuCallbackNoOp(void);
-Ovl1Handler D_800DD8D0 = titleMenuCallbackNoOp;
+Ovl1Handler titleNoOpCallback = titleMenuCallbackNoOp;
 
 u8 menuStageDiscMask[60] = {
     3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2,

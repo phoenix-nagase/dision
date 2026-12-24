@@ -4,7 +4,7 @@
 
 extern StreamRequest streamRequest;
 extern MenuStreamRecord menuStreamRecords[31];
-extern MovieInputState D_800C79A0;
+extern MovieInputState movieInputStorage;
 
 StreamRequest *streamRequestPtr = &streamRequest;
 s32 movieUploadPage = 0;
@@ -12,4 +12,4 @@ MenuStreamRecord *menuStreamTable = menuStreamRecords;
 
 /* RGB24 extends each 320-pixel page by 160 VRAM words. Save both pages. */
 RECT movieBackupRect[1] = {{320, 0, 160, 256 + 240}};
-MovieInputState *movieInputState = &D_800C79A0;
+MovieInputState *movieInputState = &movieInputStorage;

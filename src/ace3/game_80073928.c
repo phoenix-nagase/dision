@@ -3616,11 +3616,11 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         queueCameraDebugValues((char *)arg0);
 }
 
-int appendWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
+int appendWideChannelMessage(int ch, WideTrailSample *m)
 {
     u32 mask = messageChannels->f0;
     Unk800BD0B0_Chan2 *c;
-    Unk800BD0B0_Msg2 *e;
+    WideTrailSample *e;
     s32 h;
     if (ch == -1) {
         if (mask == -1) return -1;
@@ -3641,42 +3641,42 @@ int appendWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
     h = c->f0;
     c->f0 = h + 1;
     e = &c->f108[h & 0x1F];
-    e->f0 = m->f0;
-    e->f4 = m->f4;
-    e->f8 = m->f8;
-    e->f10 = m->f10;
-    e->f14 = m->f14;
-    e->f18 = m->f18;
-    e->f20 = m->f20;
-    e->f24 = m->f24;
-    e->f28 = m->f28;
-    e->f30 = m->f30;
-    e->f34 = m->f34;
-    e->f38 = m->f38;
+    e->centerX = m->centerX;
+    e->centerY = m->centerY;
+    e->centerZ = m->centerZ;
+    e->edge1X = m->edge1X;
+    e->edge1Y = m->edge1Y;
+    e->edge1Z = m->edge1Z;
+    e->edge2X = m->edge2X;
+    e->edge2Y = m->edge2Y;
+    e->edge2Z = m->edge2Z;
+    e->edge3X = m->edge3X;
+    e->edge3Y = m->edge3Y;
+    e->edge3Z = m->edge3Z;
     return ch;
 }
 
-int updateLastWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
+int updateLastWideChannelMessage(int ch, WideTrailSample *m)
 {
     u32 mask = messageChannels->f0;
     Unk800BD0B0_Chan2 *c;
-    Unk800BD0B0_Msg2 *p;
+    WideTrailSample *p;
     if (ch < 0 || (~mask & (1U << ch)))
         return -1;
     c = &messageChannels->f4[ch];
     p = &c->f108[(c->f0 - 1) & 31];
-    p->f0 = m->f0;
-    p->f4 = m->f4;
-    p->f8 = m->f8;
-    p->f10 = m->f10;
-    p->f14 = m->f14;
-    p->f18 = m->f18;
-    p->f20 = m->f20;
-    p->f24 = m->f24;
-    p->f28 = m->f28;
-    p->f30 = m->f30;
-    p->f34 = m->f34;
-    p->f38 = m->f38;
+    p->centerX = m->centerX;
+    p->centerY = m->centerY;
+    p->centerZ = m->centerZ;
+    p->edge1X = m->edge1X;
+    p->edge1Y = m->edge1Y;
+    p->edge1Z = m->edge1Z;
+    p->edge2X = m->edge2X;
+    p->edge2Y = m->edge2Y;
+    p->edge2Z = m->edge2Z;
+    p->edge3X = m->edge3X;
+    p->edge3Y = m->edge3Y;
+    p->edge3Z = m->edge3Z;
     return ch;
 }
 
@@ -3705,7 +3705,7 @@ void tickWideChannels(void)
 /* One kept point of a ribbon on the scratchpad: its message, colour, four
    screen points, depth and the shift its coordinates took. */
 typedef struct {
-    Unk800BD0B0_Msg2 *message;
+    WideTrailSample *message;
     s32 color;
     s32 center;
     s32 edge1;
@@ -3760,8 +3760,8 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
     s32 visible;
     s32 k;
     WideTrailRow *row, *base;
-    Unk800BD0B0_Msg2 *e;
-    Unk800BD0B0_Msg2 *ne;
+    WideTrailSample *e;
+    WideTrailSample *ne;
     WideTrailRow *nb;
     u8 *col;
     s32 dx;
@@ -3826,9 +3826,9 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
         for (k = c->f4; k < c->f0; k++) {
             fz = k & 31;
             e = &c->f108[fz];
-            dx = (e->f0 - cx) >> 10;
-            dy = (e->f4 - cy) >> 10;
-            dz = (e->f8 - cz) >> 10;
+            dx = (e->centerX - cx) >> 10;
+            dy = (e->centerY - cy) >> 10;
+            dz = (e->centerZ - cz) >> 10;
             d = (abs(dx) + abs(dy) + abs(dz)) >> 2;
             if (d > 0xB000) {
                 continue;
@@ -3907,7 +3907,7 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
         /* Project the three edges, clipping against the neighbouring row. */
         for (k = 0, row = base; k < n; k++, row++) {
             int dx, dy, dz, sh, t;
-            Unk800BD0B0_Msg2 *e;
+            WideTrailSample *e;
             int off = ~visible;
             int sel = 1U << k;
             int end;
@@ -3940,12 +3940,12 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
                 t /= dz - fz;
                 gte_lddp(t);
                 ne = nb->message;
-                dx = (e->f0 - cx) >> sh;
-                dy = (e->f4 - cy) >> sh;
-                dz = (e->f8 - cz) >> sh;
-                fx = (ne->f0 - cx) >> sh;
-                fy = (ne->f4 - cy) >> sh;
-                fz = (ne->f8 - cz) >> sh;
+                dx = (e->centerX - cx) >> sh;
+                dy = (e->centerY - cy) >> sh;
+                dz = (e->centerZ - cz) >> sh;
+                fx = (ne->centerX - cx) >> sh;
+                fy = (ne->centerY - cy) >> sh;
+                fz = (ne->centerZ - cz) >> sh;
                 gte_mtc2(dx, 9);
                 gte_mtc2(dy, 10);
                 gte_mtc2(dz, 11);
@@ -3958,12 +3958,12 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
                 gte_mtc2(dz, 1);
                 gte_rtps();
                 gte_stsxy(&row->center);
-                fx = (ne->f10 - cx) >> sh;
-                fy = (ne->f14 - cy) >> sh;
-                fz = (ne->f18 - cz) >> sh;
-                dx = (e->f10 - cx) >> sh;
-                dy = (e->f14 - cy) >> sh;
-                dz = (e->f18 - cz) >> sh;
+                fx = (ne->edge1X - cx) >> sh;
+                fy = (ne->edge1Y - cy) >> sh;
+                fz = (ne->edge1Z - cz) >> sh;
+                dx = (e->edge1X - cx) >> sh;
+                dy = (e->edge1Y - cy) >> sh;
+                dz = (e->edge1Z - cz) >> sh;
                 gte_lddp(t);
                 gte_mtc2(dx, 9);
                 gte_mtc2(dy, 10);
@@ -3975,12 +3975,12 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
                 gte_mfc2(dz, 11);
                 gte_mtc2(WIDE_XY(dx, dy), 0);
                 gte_mtc2(dz, 1);
-                fx = (ne->f20 - cx) >> sh;
-                fy = (ne->f24 - cy) >> sh;
-                fz = (ne->f28 - cz) >> sh;
-                dx = (e->f20 - cx) >> sh;
-                dy = (e->f24 - cy) >> sh;
-                dz = (e->f28 - cz) >> sh;
+                fx = (ne->edge2X - cx) >> sh;
+                fy = (ne->edge2Y - cy) >> sh;
+                fz = (ne->edge2Z - cz) >> sh;
+                dx = (e->edge2X - cx) >> sh;
+                dy = (e->edge2Y - cy) >> sh;
+                dz = (e->edge2Z - cz) >> sh;
                 gte_mtc2(dx, 9);
                 gte_mtc2(dy, 10);
                 gte_mtc2(dz, 11);
@@ -3991,12 +3991,12 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
                 gte_mfc2(dz, 11);
                 gte_mtc2(WIDE_XY(dx, dy), 2);
                 gte_mtc2(dz, 3);
-                fx = (ne->f30 - cx) >> sh;
-                fy = (ne->f34 - cy) >> sh;
-                fz = (ne->f38 - cz) >> sh;
-                dx = (e->f30 - cx) >> sh;
-                dy = (e->f34 - cy) >> sh;
-                dz = (e->f38 - cz) >> sh;
+                fx = (ne->edge3X - cx) >> sh;
+                fy = (ne->edge3Y - cy) >> sh;
+                fz = (ne->edge3Z - cz) >> sh;
+                dx = (e->edge3X - cx) >> sh;
+                dy = (e->edge3Y - cy) >> sh;
+                dz = (e->edge3Z - cz) >> sh;
                 gte_mtc2(dx, 9);
                 gte_mtc2(dy, 10);
                 gte_mtc2(dz, 11);
@@ -4007,19 +4007,19 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
                 gte_mfc2(dz, 11);
                 row->color = 0;
             } else {
-                dx = (e->f10 - cx) >> sh;
-                dy = (e->f14 - cy) >> sh;
-                dz = (e->f18 - cz) >> sh;
+                dx = (e->edge1X - cx) >> sh;
+                dy = (e->edge1Y - cy) >> sh;
+                dz = (e->edge1Z - cz) >> sh;
                 gte_mtc2(WIDE_XY(dx, dy), 0);
                 gte_mtc2(dz, 1);
-                dx = (e->f20 - cx) >> sh;
-                dy = (e->f24 - cy) >> sh;
-                dz = (e->f28 - cz) >> sh;
+                dx = (e->edge2X - cx) >> sh;
+                dy = (e->edge2Y - cy) >> sh;
+                dz = (e->edge2Z - cz) >> sh;
                 gte_mtc2(WIDE_XY(dx, dy), 2);
                 gte_mtc2(dz, 3);
-                dx = (e->f30 - cx) >> sh;
-                dy = (e->f34 - cy) >> sh;
-                dz = (e->f38 - cz) >> sh;
+                dx = (e->edge3X - cx) >> sh;
+                dy = (e->edge3Y - cy) >> sh;
+                dz = (e->edge3Z - cz) >> sh;
             }
             gte_mtc2(WIDE_XY(dx, dy), 4);
             gte_mtc2(dz, 5);
@@ -4162,9 +4162,9 @@ void updateWideEffectTrails(void)
                 ((s32 *)m)[22] = tz;
             }
             if ((stageScene->sceneTicks & 3) != (i & 3) && messageChannels->wideSlots[i] >= 0) {
-                updateLastWideChannelMessage(messageChannels->wideSlots[i], (Unk800BD0B0_Msg2 *)0x1F800020);
+                updateLastWideChannelMessage(messageChannels->wideSlots[i], (WideTrailSample *)0x1F800020);
             } else {
-                messageChannels->wideSlots[i] = appendWideChannelMessage(messageChannels->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
+                messageChannels->wideSlots[i] = appendWideChannelMessage(messageChannels->wideSlots[i], (WideTrailSample *)(m + 1));
             }
         } else {
             messageChannels->wideSlots[i] = -1;

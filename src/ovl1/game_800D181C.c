@@ -1963,22 +1963,22 @@ s32 stepTitleSaveFileCreation(s32 arg0)
 
 /* Group 4 uses the same page and step fields as group 3. */
 short newFileDifficulty = 0;
-Ovl1Handler D_800DD5F4[] = {beginLoadCardScanWait, waitForLoadCardStatuses};
-Ovl1Handler D_800DD5FC[] = {checkForLoadCards, updateNoLoadCardPrompt};
-Ovl1Handler D_800DD604[] = {beginLoadPortSelection, selectLoadCardPort};
-Ovl1Handler D_800DD60C[] = {checkLoadCardError, updateLoadCardErrorPrompt};
-Ovl1Handler D_800DD614[] = {checkLoadCardFormat, updateUnformattedCardPrompt};
-Ovl1Handler D_800DD61C[] = {checkForMissingSaveFile, updateMissingSaveFilePrompt};
-Ovl1Handler D_800DD624[] = {beginAccountListRead, updateAccountListIndexRead, updateAccountListRead, updateAccountListReadError};
-Ovl1Handler D_800DD634[] = {beginAccountSelection, updateAccountSelection};
-Ovl1Handler D_800DD63C[] = {beginSelectedAccountLoad, applySelectedAccount, updateSelectedAccountSaveReads, waitForSaveReadErrorExit};
-Ovl1Handler D_800DD64C[] = {initFileSelection, updateFileSelection};
+Ovl1Handler loadCardScanSteps[] = {beginLoadCardScanWait, waitForLoadCardStatuses};
+Ovl1Handler loadCardPresenceSteps[] = {checkForLoadCards, updateNoLoadCardPrompt};
+Ovl1Handler loadPortSelectionSteps[] = {beginLoadPortSelection, selectLoadCardPort};
+Ovl1Handler loadCardErrorSteps[] = {checkLoadCardError, updateLoadCardErrorPrompt};
+Ovl1Handler loadCardFormatSteps[] = {checkLoadCardFormat, updateUnformattedCardPrompt};
+Ovl1Handler missingSaveFileSteps[] = {checkForMissingSaveFile, updateMissingSaveFilePrompt};
+Ovl1Handler accountListReadSteps[] = {beginAccountListRead, updateAccountListIndexRead, updateAccountListRead, updateAccountListReadError};
+Ovl1Handler accountSelectionSteps[] = {beginAccountSelection, updateAccountSelection};
+Ovl1Handler selectedAccountLoadSteps[] = {beginSelectedAccountLoad, applySelectedAccount, updateSelectedAccountSaveReads, waitForSaveReadErrorExit};
+Ovl1Handler fileSelectionSteps[] = {initFileSelection, updateFileSelection};
 Ovl1Handler newFileDifficultySteps[] = {initNewFileDifficulty, updateNewFileDifficulty};
-Ovl1Handler D_800DD65C[] = {initFileDiscCheck, checkFileStageDisc, waitForFileDiscLidOpen, retryFileDiscCheck};
+Ovl1Handler fileDiscCheckSteps[] = {initFileDiscCheck, checkFileStageDisc, waitForFileDiscLidOpen, retryFileDiscCheck};
 Ovl1Handler *secondaryMenuPages[12] = {
-    D_800DD5F4, D_800DD5FC, D_800DD604, D_800DD60C,
-    D_800DD614, D_800DD61C, D_800DD624, D_800DD634,
-    D_800DD63C, D_800DD64C, newFileDifficultySteps, D_800DD65C,
+    loadCardScanSteps, loadCardPresenceSteps, loadPortSelectionSteps, loadCardErrorSteps,
+    loadCardFormatSteps, missingSaveFileSteps, accountListReadSteps, accountSelectionSteps,
+    selectedAccountLoadSteps, fileSelectionSteps, newFileDifficultySteps, fileDiscCheckSteps,
 };
 Ovl1Handler secondaryMenuSteps[] = {initSecondaryMenu, dispatchSecondaryMenuPage};
 

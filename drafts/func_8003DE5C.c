@@ -22,7 +22,7 @@ void func_8003DE5C(void)
     }
     if (sharedHudState.radarRange <= 0x8000) {
         for (i = 0; i < 0x20; i++)
-            emitRadarBlip(&D_800C68E0[i]);
+            emitRadarBlip(&particleRadarBlips[i]);
     }
     if ((gameDisplayState->missionSlot == 0x12 || gameDisplayState->missionSlot == 0x25) && stageScene->sceneArgument == 1) {
         tbl = specialRadarPoint;
