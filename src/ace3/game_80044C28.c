@@ -280,10 +280,10 @@ int updateTargetRanges(void)
         target->f0 = 0;
         /* Stagger full distance checks for sentinel and far targets. */
         if (target->f4 == 0x100000) {
-            if (i != (stageScene->fC & 63))
+            if (i != (stageScene->sceneTicks & 63))
                 continue;
         } else if (target->f4 > 0x84D0) {
-            if ((i & 15) != (stageScene->fC & 15))
+            if ((i & 15) != (stageScene->sceneTicks & 15))
                 continue;
         }
         target->f4 = worldDistance(&obj->position, &self->position);
@@ -474,7 +474,7 @@ void applyObjectHits(void)
         src = o->f50 & 0x3F;
         flags = o->f54;
         if (flags & 0x3F) {
-            if ((stageScene->f4 & 4) && gameDisplayState->f38C != 0xD && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46)) {
+            if ((stageScene->sceneState & 4) && gameDisplayState->f38C != 0xD && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46)) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -522,7 +522,7 @@ void applyObjectHits(void)
             }
         }
         if (o->f54 & 0x7FC0) {
-            if ((stageScene->f4 & 4) && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
+            if ((stageScene->sceneState & 4) && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -652,7 +652,7 @@ int chooseObjectParent(s32 slot)
     int i, distance, flags;
 
     child = sceneObjectSlots[slot];
-    if (slot != (stageScene->fC & 0x3F)) {
+    if (slot != (stageScene->sceneTicks & 0x3F)) {
         return 0xFF;
     }
     bestDistance = 0x100000;
@@ -783,8 +783,8 @@ void func_8004658C(void)
     func_8004BED4();
     func_80045240();
     scene = stageScene;
-    if (scene->f4 & 4) {
-        if (gameDisplayState->f38C != 9 || scene->f8 <= 0) {
+    if (scene->sceneState & 4) {
+        if (gameDisplayState->f38C != 9 || scene->sceneArgument <= 0) {
             sampleDebriefPath();
         }
     }
@@ -817,7 +817,7 @@ void handlePrimaryObjectHpDepletion(void)
             if (gameDisplayState->f39D & 1)
                 tryStartTargetTrackingCamera(o->flags);
             if (o->flags & 0x80) {
-                if (!(stageScene->fC & 7))
+                if (!(stageScene->sceneTicks & 7))
                     selectDisplayMessage(6);
                 else
                     selectDisplayMessage(7);
@@ -851,7 +851,7 @@ void updateObjectSteps(void)
             }
         }
     }
-    if (stageScene->f4 & 0xE)
+    if (stageScene->sceneState & 0xE)
         updateActiveObjectGroups();
     markActiveMissionLinks();
 }

@@ -8,5 +8,5 @@ extern StreamQueue streamQueue;
 static u_long cdReadBuffers[2][4 * 2048 / sizeof(u_long)];
 
 StreamCursor *streamCursorPtr = &streamCursor;
-char *D_800BCBB8 = (char *)cdReadBuffers;
+char *cdReadBufferBase = (char *)cdReadBuffers;
 StreamQueue *streamQueuePtr = &streamQueue;

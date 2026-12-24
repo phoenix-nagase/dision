@@ -633,7 +633,7 @@ s32 updatePrimaryLauncher(s32 i)
 
     if (!cfg || !cfg->f0)
         return 0;
-    if (gameDisplayState->f38C == 0x17 && stageScene->f8 == 0) {
+    if (gameDisplayState->f38C == 0x17 && stageScene->sceneArgument == 0) {
         if (obj->position.vy > -0x3C00000)
             return 0;
         if (abs(obj->position.vx) < 0x9470000)
@@ -821,7 +821,7 @@ void sampleDebriefPath(void)
     VECTOR *pos = &sceneObjectSlots[0]->position;
     s32 v;
 
-    if (*(s32 *)&stageScene->fC % 120 == 0 && p->samples < 450) {
+    if (*(s32 *)&stageScene->sceneTicks % 120 == 0 && p->samples < 450) {
         v = ((pos->vx >> 12) + 0x40000) >> 11;
         if (v < 0) {
             v = 0;
@@ -992,13 +992,13 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
     s32 index;
     u32 mask;
 
-    if (~stageScene->f4 & 4)
+    if (~stageScene->sceneState & 4)
         return 0;
     if (panelCue.f4 != 1)
         return 0;
     switch (event) {
     case 0:
-        if (stageScene->fC & 7)
+        if (stageScene->sceneTicks & 7)
             return 0;
         if (~panelCue.flags & 0x10) {
             selector = missionCueSelectors[mission * 11 + 0];
@@ -1017,7 +1017,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 1:
-        if (stageScene->fC & 3)
+        if (stageScene->sceneTicks & 3)
             return 0;
         if (~panelCue.flags & 0x40) {
             selector = missionCueSelectors[mission * 11 + 2];
@@ -1036,7 +1036,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 2:
-        if (stageScene->fC & 3)
+        if (stageScene->sceneTicks & 3)
             return 0;
         if (panelCue.flags & 0x100)
             return 0;
@@ -1047,7 +1047,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         panelCue.flags |= 0x100;
         break;
     case 3:
-        if (stageScene->fC & 3)
+        if (stageScene->sceneTicks & 3)
             return 0;
         if (selector >= 7)
             return 0;
@@ -1063,7 +1063,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         panelCue.flags |= mask;
         break;
     case 4:
-        if (stageScene->fC & 7)
+        if (stageScene->sceneTicks & 7)
             return 0;
         if (panelCue.flags & 0x200)
             return 0;
@@ -1073,7 +1073,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         cue = 0x75;
         break;
     case 5:
-        if (stageScene->fC & 7)
+        if (stageScene->sceneTicks & 7)
             return 0;
         if (panelCue.flags & 0x400)
             return 0;
@@ -1083,7 +1083,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         cue = 0x76;
         break;
     case 6:
-        if (stageScene->fC & 7)
+        if (stageScene->sceneTicks & 7)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 6))
             return 0;
@@ -1098,7 +1098,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 7:
-        if (stageScene->fC & 3)
+        if (stageScene->sceneTicks & 3)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 7))
             return 0;
@@ -1113,7 +1113,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 8:
-        if (stageScene->fC & 15)
+        if (stageScene->sceneTicks & 15)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 8))
             return 0;
@@ -1128,7 +1128,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 9:
-        if (stageScene->fC & 7)
+        if (stageScene->sceneTicks & 7)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 9))
             return 0;
@@ -1226,7 +1226,7 @@ s32 updatePanelCue(void)
             panelCue.f8 = 0xFF;
         }
     }
-    if (panelCue.f6 == 0 && (stageScene->f4 & 4) && panelCue.f4 == 1) {
+    if (panelCue.f6 == 0 && (stageScene->sceneState & 4) && panelCue.f4 == 1) {
         panelCue.f8 = playGameSample(panelCue.f9);
         setPanelPortrait(panelCueLabels[panelCue.fA], 0x10C, 0x1E);
         panelCue.f4 = 2;
@@ -2209,7 +2209,7 @@ void stepSpinningDestruction(s32 arg0)
         e->f30.vz = 0;
         e->f54 |= 0x800000;
         r = rand();
-        switch (*(s32 *)&stageScene->fC & 3) {
+        switch (*(s32 *)&stageScene->sceneTicks & 3) {
         case 0:
             e->f30.vz = (r & 0x3FF) - 0x200;
             break;
@@ -2517,7 +2517,7 @@ void propagateLinkedObjectDestruction(void)
                     disableMissionObjectLink(i);
                 }
             }
-            if ((stageScene->f4 & 0xE) && b < 0x20) {
+            if ((stageScene->sceneState & 0xE) && b < 0x20) {
                 if ((objectSlotFlags[a] & 4) && (~objectSlotFlags[b] & 4)) {
                     startObjectRemovalCountdown(b);
                 }
@@ -2602,7 +2602,7 @@ s32 func_8004C858(void)
 
 void func_8004C86C(void)
 {
-    u_long *ot = stageScene->f10;
+    u_long *ot = stageScene->activeOrderingTable;
     s32 i;
 
     for (i = 0; i < D_800BCFEC->f108; i++) {
@@ -2616,7 +2616,7 @@ void func_8004C86C(void)
 
 void func_8004C998(void)
 {
-    if (!(stageScene->f4 & 0x2C0E)) {
+    if (!(stageScene->sceneState & 0x2C0E)) {
         if (D_800BCFEC->f11C != 0xFF) {
             func_8004CE9C();
         }
@@ -3085,7 +3085,7 @@ void func_8004DB40(void)
     PrimaryObjectDef *q;
     Unk800BCE4C *e;
     s32 i;
-    u8 b = objectEventMasks[stageScene->f8];
+    u8 b = objectEventMasks[stageScene->sceneArgument];
 
     for (i = 2; i < 0x20; i++) {
         e = sceneObjectSlots[i];

@@ -2527,7 +2527,7 @@ void func_80063E4C(Unk80063E4C *arg0)
         func_800A7138(h);
         drawSightCorners(arg0, 0);
     }
-    if (stageScene->f4 & 4) {
+    if (stageScene->sceneState & 4) {
         idx = sharedHudState.fE;
         func_80065D8C(arg0, 0);
         if (idx != 0xFF) {
@@ -2561,7 +2561,7 @@ int printf(const char *fmt, ...);
 
 void func_80063FCC(void)
 {
-    u_long *ot = stageScene->f10;
+    u_long *ot = stageScene->activeOrderingTable;
     s32 i;
 
     if ((u32)aviDisplay->quads >= 16) {
@@ -3323,7 +3323,7 @@ void drawSightCorners(Unk80063E4C *ctx, s32 unused)
         q->x1 = x;
         q->x2 = x;
         q->y2 = y - 0x14;
-        addPrims(stageScene->f10, &base->arrows[0], &base->arrows[3]);
+        addPrims(stageScene->activeOrderingTable, &base->arrows[0], &base->arrows[3]);
     }
 }
 
@@ -4295,7 +4295,7 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     SetRotMatrix(&stageScene->f4C);
     func_800626E0(buf4, sp);
     func_80062BD4(buf1, sp);
-    sp->f3F4 = stageScene->fC;
+    sp->f3F4 = stageScene->sceneTicks;
     drawModelParts(buf2, sp);
     drawModelParts(buf3, sp);
     return sp->f4;

@@ -320,8 +320,8 @@ typedef struct {
     char pad0[4];
     int f4;
     char pad8[8];
-    int f10;
-    int f14;
+    int activeOrderingTable;
+    int packetCursor;
     int f18[2];
     int f20[2];
     Unk800BCE54_28 *activeCamera;

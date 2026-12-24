@@ -92,7 +92,7 @@ void updateMovieTransition(void)
         if (D_800BCC10 <= 0) {
             D_800BCC10 = 0;
             D_800BCF64 = 5;
-            requestSceneChange(0x40, stageScene->f8);
+            requestSceneChange(0x40, stageScene->sceneArgument);
         }
         if (movieSkipRequested == 0 && D_800BCF74 < 0x19)
             D_800BCC14 -= 0x100;
@@ -126,8 +126,8 @@ void updateMovieTransition(void)
     } else if (D_800BCF64 == 1 || D_800BCF64 == 3 || D_800BCF64 == 0) {
         flags = gameDisplayState->stageIndex == 42;
     }
-    stageScene->f14 = drawMovieFade(gameDisplayState->fC, stageScene->f14, flags, D_800BCC10);
-    stageScene->f14 = drawLetterbox(stageScene->f10, stageScene->f14, D_800BCC14 - 0x800);
+    stageScene->packetCursor = drawMovieFade(gameDisplayState->fC, stageScene->packetCursor, flags, D_800BCC10);
+    stageScene->packetCursor = drawLetterbox(stageScene->activeOrderingTable, stageScene->packetCursor, D_800BCC14 - 0x800);
     flags = 0;
     switch (gameDisplayState->stageIndex) {
     case 39:
@@ -176,23 +176,23 @@ void updateMovieTransition(void)
     case 42:
         if (t >= 1 && t <= 0x70) {
             flags |= 2;
-            stageEffects->f5C8 |= 1;
+            stageEffects->effectFlags |= 1;
             val = 0xA00 - (D_800BCC18 * 0xA00) / 114;
         }
         if (t >= 0x71 && t <= 0x80) {
             flags |= 1;
             val = 0x400;
-            stageEffects->f5C8 |= 1;
+            stageEffects->effectFlags |= 1;
         }
         break;
     }
     if (flags & 1) {
-        stageScene->f14 = drawScreenNoise(stageScene->f10 + 2, stageScene->f14, val);
+        stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 2, stageScene->packetCursor, val);
         D_800BCC18++;
-        stageEffects->f5C8 |= 1;
+        stageEffects->effectFlags |= 1;
     }
     if (flags & 2) {
-        stageScene->f14 = drawFrameBlend(stageScene->f10, stageScene->f14, val);
+        stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor, val);
         D_800BCC18++;
     }
 }
@@ -240,7 +240,7 @@ void drawMissionHud(Unk80063E4C *arg0)
     drawTargetHud(arg0);
     func_80063E4C(arg0);
     drawFlightHud(arg0);
-    if (stageScene->f4 & 0x800)
+    if (stageScene->sceneState & 0x800)
         drawGuidanceHud(arg0);
 }
 
@@ -319,16 +319,16 @@ void updateFrameBlend(void)
     updateTargetHud();
     updatePanelTransition();
     updatePanelPortrait();
-    if (stageScene->f0 & 1)
+    if (stageScene->flags & 1)
         resetPanelSelection();
     k = missionPhaseState->f30;
     if (k == 1 && getRadioCueState() == 0) {
         b = missionPhaseState;
         if (b->f31 == k) {
-            stageScene->f14 = drawFrameBlend(stageScene->f10, stageScene->f14,
+            stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor,
                                             (b->f32 - b->f1A) * 1365 / b->f32);
         } else if (b->f31 == 2) {
-            stageScene->f14 = drawFrameBlend(stageScene->f10, stageScene->f14,
+            stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor,
                                             (b->f1A << 12) / b->f32);
         }
         b = missionPhaseState;
@@ -424,10 +424,10 @@ void drawMissionScore(Unk80063E4C *arg0)
     char digit[2];
 
 #define DRAW_SCORE(x, y, text) \
-    stageScene->f14 = drawPromptText(stageScene->f10, stageScene->f14, x, y, color, text)
+    stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor, x, y, color, text)
     color = ((sharedHudState.fD >> 1) << 16) | ((sharedHudState.fC >> 1) << 8) | (sharedHudState.fB >> 1);
     /* The original copies four bytes beyond the twelve-byte name. */
-    if (gameDisplayState->f38C == 30 && !stageScene->f8 && !stageScene->fC) {
+    if (gameDisplayState->f38C == 30 && !stageScene->sceneArgument && !stageScene->sceneTicks) {
         for (i = 0; i < 16; i++) {
             c = ((u8 *)gameDisplayState + i)[0x948];
             if (c >= 'a' && c <= 'z')
@@ -435,7 +435,7 @@ void drawMissionScore(Unk80063E4C *arg0)
             displayNameUpper[i] = c;
         }
     }
-    if (gameDisplayState->f38C == 30 && (!missionPhaseState->currentPhase || (stageScene->f4 & 2))) {
+    if (gameDisplayState->f38C == 30 && (!missionPhaseState->currentPhase || (stageScene->sceneState & 2))) {
         DRAW_SCORE(222, 80, (char *)displayNameUpper);
         digit[0] = '0' + missionPhaseState->f2E / 10U;
         digit[1] = 0;
@@ -448,7 +448,7 @@ void drawMissionScore(Unk80063E4C *arg0)
         digit[0] = '0' + missionPhaseState->f2D % 10U;
         DRAW_SCORE(304, 88, digit);
     }
-    if (gameDisplayState->f38C == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->f4 & 2))) {
+    if (gameDisplayState->f38C == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
         digit[1] = 0;
         DRAW_SCORE(272, 80, scorePoint);
         value = missionPhaseState->f4;
@@ -475,8 +475,8 @@ void updatePlayerTargetSelection(void)
         if ((~fl & 1) || (~objectSlotState[v]->f0 & 1) || (fl & 0x40000))
             sharedHudState.fE = detachObjectLink(0);
     }
-    if (stageScene->f4 & 4) {
-        if (gameDisplayState->f38C == 3 && stageScene->f8 == 0) {
+    if (stageScene->sceneState & 4) {
+        if (gameDisplayState->f38C == 3 && stageScene->sceneArgument == 0) {
             k = 2;
             if (sharedHudState.fE != k) {
                 sharedHudState.fE = k;
@@ -487,7 +487,7 @@ void updatePlayerTargetSelection(void)
             cyclePlayerTargetOnInput();
             autoSelectPlayerTarget();
         }
-    } else if (stageScene->f4 & 0x800) {
+    } else if (stageScene->sceneState & 0x800) {
         k = targetSlotByIndex[missionActorGroupIndex];
         if (k != sharedHudState.fE) {
             sharedHudState.fE = k;
@@ -573,8 +573,8 @@ void updateApproachWarning(void)
     c = &sharedHudState;
     c->f4 = b->f1C;
     q->f2C &= ~2;
-    if (!(~stageScene->f4 & 4)) {
-        if (*(s32 *)&stageScene->fC == 0)
+    if (!(~stageScene->sceneState & 4)) {
+        if (*(s32 *)&stageScene->sceneTicks == 0)
             initApproachSound((u8 *)&D_800BCFA0, 3, 3, 0x400, 0x10);
         r = particlePools;
         if (r->f0 & 1) {
@@ -764,7 +764,7 @@ s32 projectTargetMarkers(void)
         q2 = objectSlotState[i];
         if (~sceneObjectSlots[i]->flags & 0x4000)
             continue;
-        if ((q2->f20 & 0x20000) && (stageScene->f4 & 4)) {
+        if ((q2->f20 & 0x20000) && (stageScene->sceneState & 4)) {
             if (~gameDisplayState->f0 & 0x20000000)
                 q2->f24++;
             lim = 0x5A;
@@ -782,7 +782,7 @@ s32 projectTargetMarkers(void)
                 if (script != 0)
                     runMissionScript(script);
             }
-            if (stageScene->f8 > 0) {
+            if (stageScene->sceneArgument > 0) {
                 if ((~objectSlotFlags[i] & 0x2000000) && q2->f24 >= lim) {
                     objectSlotFlags[i] |= 0x2000000;
                     if (i < 0x20) {
@@ -1248,7 +1248,7 @@ void beginRadarPackets(void)
 
 void linkRadarPackets(void)
 {
-    u_long *ot = (u_long *)stageScene->f10;
+    u_long *ot = (u_long *)stageScene->activeOrderingTable;
     LINE_F3 *l;
     s32 i;
 
@@ -1291,10 +1291,10 @@ void linkRadarPackets(void)
 
 void linkRadarMapPackets(void)
 {
-    u_long *ot = (u_long *)stageScene->f10;
+    u_long *ot = (u_long *)stageScene->activeOrderingTable;
     s32 i;
 
-    if (stageScene->fC & 8) {
+    if (stageScene->sceneTicks & 8) {
         addPrim(ot, &PKT->fFFC);
     }
     addPrim(ot, &PKT->f1060[3]);
@@ -1634,7 +1634,7 @@ s32 emitRadarBlip(RadarBlip *blip)
     if (blip->flags & 0x10)
         brightness = blip->lock;
     if (blip->flags & 4) {
-        if (stageScene->fC & 2)
+        if (stageScene->sceneTicks & 2)
             brightness >>= 3;
     }
     switch (blip->color) {
@@ -1961,7 +1961,7 @@ void beginTargetHudPackets(void)
 
 void linkTargetHudPackets(void)
 {
-    u_long *ot = stageScene->f10;
+    u_long *ot = stageScene->activeOrderingTable;
     s32 i;
 
     for (i = 0; i < D_800BCFB8[2]; i++)
@@ -2612,9 +2612,9 @@ s32 updateLockReticle(void)
         reticle.state = 0;
         return 0;
     }
-    if (reticle.state == 1 && !(stageScene->fC & 7))
+    if (reticle.state == 1 && !(stageScene->sceneTicks & 7))
         func_8002DBE0(0x2D);
-    if (r->state == 2 && !(stageScene->fC & 7))
+    if (r->state == 2 && !(stageScene->sceneTicks & 7))
         func_8002DBE0(0x32);
     if (r->state == 2) {
         r->x = target->f8;
@@ -2903,9 +2903,9 @@ void initPanelPackets(void)
 void drawHudPanel(Unk80063E4C *arg0)
 {
     beginPanelPackets();
-    if ((stageScene->f4 & 4) && (~gameDisplayState->f0 & 0x20000000))
+    if ((stageScene->sceneState & 4) && (~gameDisplayState->f0 & 0x20000000))
         updatePanelSelection(arg0);
-    if (stageScene->f4 & 0x2C00)
+    if (stageScene->sceneState & 0x2C00)
         drawHudCueMessage();
     layoutPanelFrame(D_800BCFD0.timer);
     drawPanelPortrait();
@@ -2928,7 +2928,7 @@ void beginPanelPackets(void)
 
 void linkPanelFrame(void)
 {
-    u_long *ot = stageScene->f10;
+    u_long *ot = stageScene->activeOrderingTable;
     char *p = (char *)D_800BCFC8;
 
     addPrim(ot, p);
@@ -3193,21 +3193,21 @@ s32 drawPanelPortrait(void)
     t->h = h;
     t = &b->f248;
     t->x0 = x + 7;
-    t->y0 = y3 + stageScene->fC * 4 % h;
+    t->y0 = y3 + stageScene->sceneTicks * 4 % h;
     t->w = w;
     t->h = 1;
     t = &b->f258;
     t->x0 = x + 7;
-    t->y0 = y3 + stageScene->fC * 5 % h;
+    t->y0 = y3 + stageScene->sceneTicks * 5 % h;
     t->w = w;
     t->h = 1;
-    addPrim(stageScene->f10, &b->f210);
-    addPrim(stageScene->f10, &b->f1E8);
-    addPrim(stageScene->f10, &b->f248);
-    addPrim(stageScene->f10, t);
-    addPrim(stageScene->f10, &b->f268);
-    addPrim(stageScene->f10, &b->f238);
-    addPrim(stageScene->f10, &b->f270);
+    addPrim(stageScene->activeOrderingTable, &b->f210);
+    addPrim(stageScene->activeOrderingTable, &b->f1E8);
+    addPrim(stageScene->activeOrderingTable, &b->f248);
+    addPrim(stageScene->activeOrderingTable, t);
+    addPrim(stageScene->activeOrderingTable, &b->f268);
+    addPrim(stageScene->activeOrderingTable, &b->f238);
+    addPrim(stageScene->activeOrderingTable, &b->f270);
     return 0;
 }
 
@@ -3215,7 +3215,7 @@ s32 func_8004C858(void);
 
 s32 stepAndDrawHudMessage(PanelIndicator *arg0)
 {
-    u_long *ot = stageScene->f10;
+    u_long *ot = stageScene->activeOrderingTable;
     HudMessageLayout *r;
     SPRT *p;
     DR_TPAGE *dm;
@@ -3372,7 +3372,7 @@ void updatePanelSelection(Unk80063E4C *state)
         if (gameDisplayState->input.pressed & 0x80000000)
             playGameSample(0x37);
         selectPanelMessagePair(9);
-    } else if ((missionPhaseState->f0 & 0x10) && gameDisplayState->f38C == 3 && !stageScene->f8) {
+    } else if ((missionPhaseState->f0 & 0x10) && gameDisplayState->f38C == 3 && !stageScene->sceneArgument) {
         selectPanelMessagePair(10);
     }
     if (!active)
@@ -3519,7 +3519,7 @@ void beginGuidancePackets(void)
 
 void linkGuidancePackets(void)
 {
-    u_long *ot = stageScene->f10;
+    u_long *ot = stageScene->activeOrderingTable;
     s32 i;
 
     for (i = 0; i < D_800BCFE0[2]; i++)
@@ -3623,30 +3623,30 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
          (u16)view->delta.rot.vy) & 0x3FFF;
     if (t > 0x200 && t < 0x2000) {
         if (t > 0x800) {
-            if (!(stageScene->fC & 0x7F))
+            if (!(stageScene->sceneTicks & 0x7F))
                 startHudCueMessage(0xD);
         }
         func_80043EFC(0, 0x50, 0x78);
     } else if (t >= 0x2000 && t < 0x3E00) {
         if (t < 0x3800) {
-            if (!(stageScene->fC & 0x7F))
+            if (!(stageScene->sceneTicks & 0x7F))
                 startHudCueMessage(0xC);
         }
         func_80043EFC(1, 0xF0, 0x78);
     }
     if (view->result == 1) {
-        if (!(stageScene->fC & 0x7F))
+        if (!(stageScene->sceneTicks & 0x7F))
             startHudCueMessage(3);
     } else {
         d = (u16)e->rotation.vx - angleAtan2(view->delta.pos.vy >> 12, -view->delta.pos.vz >> 12);
         if (d > 0x200 && view->distance > 0x800 && view->distance < 0x4000) {
             if (view->delta.pos.vz < 0 && d > 0x800) {
-                if ((stageScene->fC & 0x7F) == 0x40)
+                if ((stageScene->sceneTicks & 0x7F) == 0x40)
                     startHudCueMessage(0xB);
             }
             func_80043EFC(3, 0xA0, 0xB4);
         } else if (arg0->groundClearance <= 0xFFFFF || d < -0x200) {
-            if ((stageScene->fC & 0x7F) == 0x40)
+            if ((stageScene->sceneTicks & 0x7F) == 0x40)
                 startHudCueMessage(0xA);
             func_80043EFC(2, 0xA0, 0x3C);
         }
@@ -3716,27 +3716,27 @@ s32 func_8004357C(Unk80063E4C *arg0)
             d = t | 0xC000;
         if (d > 0x100) {
             if (d > 0x400) {
-                if (!(stageScene->fC & 0x7F))
+                if (!(stageScene->sceneTicks & 0x7F))
                     startHudCueMessage(0xD);
             }
             func_80043EFC(0, 0x50, 0x78);
         } else if (d < -0x100) {
             if (d < -0x400) {
-                if (!(stageScene->fC & 0x7F))
+                if (!(stageScene->sceneTicks & 0x7F))
                     startHudCueMessage(0xC);
             }
             func_80043EFC(1, 0xF0, 0x78);
         }
         if (view->delta.pos.vy > 0 && e->rotation.vx < 0) {
             if (e->rotation.vx < -0x800) {
-                if ((stageScene->fC & 0x7F) == 0x40)
+                if ((stageScene->sceneTicks & 0x7F) == 0x40)
                     startHudCueMessage(0xA);
             }
             func_80043EFC(2, 0xA0, 0x3C);
         }
         if (view->delta.pos.vy < -1 && e->rotation.vx > 0) {
             if (e->rotation.vx > 0x800) {
-                if ((stageScene->fC & 0x7F) == 0x40)
+                if ((stageScene->sceneTicks & 0x7F) == 0x40)
                     startHudCueMessage(0xB);
             }
             func_80043EFC(3, 0xA0, 0xB4);
@@ -3993,7 +3993,7 @@ void func_80043BF8(Unk80063E4C *arg0)
 void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     Unk800BCFE4 *p = &((Unk800BCFE4 *)D_800BCFE4)[D_800BCFE0[2]];
-    s32 t = *(s32 *)&stageScene->fC; /* FAKE(var): read as a word before the stores; in place it is read as a byte after them */
+    s32 t = *(s32 *)&stageScene->sceneTicks; /* FAKE(var): read as a word before the stores; in place it is read as a byte after them */
     /* FAKE(var): the three words go through a walking pointer; as members
        their stores sink below the reload of the count. */
     s32 *q;
@@ -4305,7 +4305,7 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
             s32 step = distance;
             if (distance >= (s16)q->f1A)
                 step = (s16)q->f1A;
-            if (primaryObjectBindings[index].f18->f1 >= (stageScene->fC & 3))
+            if (primaryObjectBindings[index].f18->f1 >= (stageScene->sceneTicks & 3))
                 p->f4 = s + 1 + (step >> 4);
         }
         if (p->f4 > (s16)q->f1A)
@@ -4319,7 +4319,7 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
         } else {
             if (distance <= (s16)q->f1C)
                 distance = (s16)q->f1C;
-            if (primaryObjectBindings[index].f18->f1 >= (stageScene->fC & 3))
+            if (primaryObjectBindings[index].f18->f1 >= (stageScene->sceneTicks & 3))
                 p->f4 = s + (distance >> 4);
         }
         if (p->f4 < (s16)q->f1C)

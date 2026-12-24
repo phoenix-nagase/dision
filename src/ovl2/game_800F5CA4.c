@@ -881,15 +881,15 @@ void func_800F7C24(int t)
     rect = OVL2_GS->paletteRect;
     rect.h = 1;
     for (i = 0; i < OVL2_GS->paletteRect.h; i++) {
-        DR_LOAD *load = (DR_LOAD *)stageScene->f14;
+        DR_LOAD *load = (DR_LOAD *)stageScene->packetCursor;
 
-        stageScene->f14 = (int)(load + 1);
+        stageScene->packetCursor = (int)(load + 1);
         rect.y = OVL2_GS->paletteRect.y + i;
         SetDrawLoad(load, &rect);
         for (j = 0; j < 8; j++) {
             load->p[j] = *(u_long *)&buf[i * 16 + j * 2];
         }
-        addPrim(stageScene->f10, load);
+        addPrim(stageScene->activeOrderingTable, load);
     }
 }
 
@@ -1310,17 +1310,17 @@ int drawPickCards(int p, int ot)
         bar.y0 = 0x13A;
         bar.x1 = stats[0] * 0x26 / 0xF;
         bar.y1 = 8;
-        stageScene->f14 = (int)emitMenuTile(&bar, (TILE *)stageScene->f14, (u_long *)(ot + 4));
+        stageScene->packetCursor = (int)emitMenuTile(&bar, (TILE *)stageScene->packetCursor, (u_long *)(ot + 4));
         bar.x0 = barX;
         bar.y0 = 0x14D;
         bar.x1 = stats[1] * 0x26 / 0xF;
         bar.y1 = 8;
-        stageScene->f14 = (int)emitMenuTile(&bar, (TILE *)stageScene->f14, (u_long *)(ot + 4));
+        stageScene->packetCursor = (int)emitMenuTile(&bar, (TILE *)stageScene->packetCursor, (u_long *)(ot + 4));
         bar.x0 = barX;
         bar.y0 = 0x160;
         bar.x1 = stats[2] * 0x26 / 0xF;
         bar.y1 = 8;
-        stageScene->f14 = (int)emitMenuTile(&bar, (TILE *)stageScene->f14, (u_long *)(ot + 4));
+        stageScene->packetCursor = (int)emitMenuTile(&bar, (TILE *)stageScene->packetCursor, (u_long *)(ot + 4));
         ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0xC] = stats[3];
         ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0xD] = PICK->f119;
     }
@@ -1904,8 +1904,8 @@ void runStatPanel(void)
             updateMenuStream(1, 0);
     }
     if (*menuPicker != 0x20002) {
-        ClearOTagR((unsigned long *)stageScene->f10, 0x40);
-        setaddr(stageScene->f10, getaddr(OVL2_GS->f8 + 0xC)), setaddr(OVL2_GS->f8 + 0xC, stageScene->f10 + 0xFC);
+        ClearOTagR((unsigned long *)stageScene->activeOrderingTable, 0x40);
+        setaddr(stageScene->activeOrderingTable, getaddr(OVL2_GS->f8 + 0xC)), setaddr(OVL2_GS->f8 + 0xC, stageScene->activeOrderingTable + 0xFC);
         func_800F7BE8();
     }
     if ((unsigned)(*(unsigned short *)menuPicker - 3) < 3) {
@@ -2296,8 +2296,8 @@ void allocateOverlaySceneBuffers(void)
         stageScene->f18[i] = (int)allocResidentBytes(0x100);
         stageScene->f20[i] = (int)allocResidentBytes(0x4800);
     }
-    stageScene->f10 = stageScene->f18[OVL2_CX->f4];
-    stageScene->f14 = stageScene->f20[OVL2_CX->f4];
+    stageScene->activeOrderingTable = stageScene->f18[OVL2_CX->f4];
+    stageScene->packetCursor = stageScene->f20[OVL2_CX->f4];
     sceneObjectSlots = (Ovl2Obj **)allocResidentBytes(0x100);
     extendedSceneObjects = sceneObjectSlots + 32;
     for (i = 0; i < 2; i++) {

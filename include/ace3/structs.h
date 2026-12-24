@@ -68,7 +68,7 @@ typedef struct {
     s32 f3C;
     s32 f40, f44;
     char pad48[8];
-} Unk800BCBAC;
+} CdReadRequest;
 
 typedef union {
     struct { u8 u, v; u16 clut, w, h; } rect;
@@ -302,12 +302,12 @@ typedef struct {
 } Unk800BCE54_268;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    u_long *f10;
-    u_long *f14;
+    s32 flags;
+    s32 sceneState;
+    s32 sceneArgument;
+    s32 sceneTicks;
+    u_long *activeOrderingTable;
+    u_long *packetCursor;
     u_long *orderingTables[2];
     u_long *packetBuffers[2];
     Unk800BCE54_28 *activeCamera;
@@ -695,9 +695,11 @@ typedef struct {
 typedef struct {
     s16 noise[0x210];
     u32 packedNoise[0x6A];
-    s32 f5C8;
-    s32 f5CC;
-    char pad5D0[0x30];
+    s32 effectFlags;
+    s32 gradientStrength;
+    SVECTOR flareDirection;
+    SVECTOR flareCorners[4];
+    SVECTOR flareDirectionQ12;
     Unk800BCF90_600 f600;
     s32 particleMasks[10];
     Unk800BCF90_1098 particles[10][32];
@@ -1025,7 +1027,7 @@ typedef struct {
     s32 f24;
 } SecondaryObjectBinding;
 
-/* What missionPhaseState points to, 0x40 bytes (func_80053BAC clears it). */
+/* What missionPhaseState points to, 0x40 bytes (initMissionScriptState clears it). */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1396,12 +1398,13 @@ typedef struct {
     s32 f4;
     s32 retryStart;
     s32 fC;
-    char pad10[8];
+    s32 gameBaseSector;
+    s32 streamBaseSector;
     s32 f18;
     s32 f1C;
     s32 *tick;
     int f24, result[2];
-} Unk800BCBA8;
+} CdDriveState;
 
 typedef struct { u8 d[12]; } S12;
 
@@ -1569,7 +1572,7 @@ typedef struct {
 typedef struct {
     u32 busy;
     s32 slots[32][4];
-} Unk800BCBB0;
+} StreamChannels;
 
 typedef struct {
     s32 count;

@@ -22,7 +22,11 @@ _Static_assert(sizeof(TerrainStrike) == 0x2C, "packed strike");
 _Static_assert(sizeof(StageEffects) == 0x3B54, "effect pool allocation");
 _Static_assert(sizeof(LineEffect) == 0x1C, "effect line stride");
 _Static_assert(__builtin_offsetof(StageEffects, packedNoise) == 0x420, "packed noise");
-_Static_assert(__builtin_offsetof(StageEffects, f5C8) == 0x5C8, "effect pool +0x5C8");
+_Static_assert(__builtin_offsetof(StageEffects, effectFlags) == 0x5C8, "effect pool +0x5C8");
+_Static_assert(__builtin_offsetof(StageEffects, gradientStrength) == 0x5CC, "gradient strength");
+_Static_assert(__builtin_offsetof(StageEffects, flareDirection) == 0x5D0, "flare direction");
+_Static_assert(__builtin_offsetof(StageEffects, flareCorners) == 0x5D8, "flare quad");
+_Static_assert(__builtin_offsetof(StageEffects, flareDirectionQ12) == 0x5F8, "short flare direction");
 _Static_assert(__builtin_offsetof(StageEffects, f600) == 0x600, "effect pool +0x600");
 _Static_assert(__builtin_offsetof(StageEffects, particleMasks) == 0x1098, "effect pool +0x1098");
 _Static_assert(__builtin_offsetof(StageEffects, f33C0) == 0x33C0, "effect pool +0x33C0");
@@ -123,7 +127,7 @@ typedef struct {
     s32 f78;
 } Unk80089F44_w;
 
-/* func_8008A61C's work area. */
+/* drawOrientedBurstRing's work area. */
 typedef struct {
     s32 f0;
     char pad4[4];
@@ -168,8 +172,8 @@ void drawPointFlash(Unk80085C8C *, SVECTOR *, s32 *);
 void drawExpandingPointQuad(Unk80085C8C *, SVECTOR *, s32 *);
 void drawPointStripFrame(Unk80085C8C *, SVECTOR *, s32 *);
 void drawPulsingPointQuad(Unk80085C8C *, SVECTOR *, s32 *);
-void func_80089F44(BurstDrawRecord *, BurstDrawWork *);
-void func_8008A61C(BurstDrawRecord *, BurstDrawWork *);
+void drawScreenBurstRing(BurstDrawRecord *, BurstDrawWork *);
+void drawOrientedBurstRing(BurstDrawRecord *, BurstDrawWork *);
 void drawBurstFan(BurstDrawRecord *, BurstDrawWork *);
 
 void (*stageEffectDrawers[5])(void) = {
@@ -192,7 +196,7 @@ u32 particleColorTriples[7][3] = {
 };
 
 void (*burstDrawers[3])(BurstDrawRecord *, BurstDrawWork *) = {
-    func_80089F44, func_8008A61C, drawBurstFan,
+    drawScreenBurstRing, drawOrientedBurstRing, drawBurstFan,
 };
 
 FlareLayer flareLayers[] = {
@@ -805,7 +809,7 @@ void recordAndEmitOrientedProjectileImpact(void *a0, void *a1, void *a2, int a3)
     S_800809F0 *p;
     int r;
 
-    r = func_80089E48(a2);
+    r = packDirectionPitchYaw(a2);
     p = (S_800809F0 *)queueExtendedEffect(0, a0, a1);
     p->b2 = a3;
     p->x = r;
@@ -1055,7 +1059,7 @@ void recordAndEmitAircraftExplosion(void *a0, void *a1, int a2)
     void *p;
 
     flag = a2;
-    if (stageScene->f0 & 0x100)
+    if (stageScene->flags & 0x100)
         flag = 1;
 
     p = queuePackedEffect(1, a0, a1);
@@ -1337,7 +1341,7 @@ void emitTimedVelocityEffect(void *a0, void *a1, u32 a2, u32 a3)
     u8 *p;
 
     if (a3 < 2) {
-        if (stageScene->f0 & 0x100) {
+        if (stageScene->flags & 0x100) {
             a3 = 1;
             a2 = 0;
         }
@@ -1379,7 +1383,7 @@ void emitPlayerCrashExplosion(void *arg0, void *arg1)
     x = ((s32 *)arg0)[0];
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
-    if (stageScene->f0 & 0x100) {
+    if (stageScene->flags & 0x100) {
         emitMovingFlashExplosion(x, y, z);
         return;
     }
@@ -1507,7 +1511,7 @@ void recordAndEmitPlayerCrashTrail(void *a0, void *a1, int a2)
     int *p;
     int t;
 
-    if (stageScene->f0 & 0x100) {
+    if (stageScene->flags & 0x100) {
         recordAndEmitPresetTrailParticle(a0, a1, 9);
         emitTimedVelocityEffect(a0, a1, 0, 1);
         return;
@@ -1676,7 +1680,7 @@ void recordAndEmitAlternatingParticles(void *arg0, int arg1)
 {
     int *p;
 
-    if (stageScene->f0 & 0x100)
+    if (stageScene->flags & 0x100)
         return;
 
     p = queuePositionEffect(2, arg0);
@@ -1854,7 +1858,7 @@ void emitSpeedBasedSurfaceTrail(VECTOR *a, VECTOR *b, s32 c)
     VECTOR v;
     int *r;
 
-    if (stageScene->f0 & 0x100)
+    if (stageScene->flags & 0x100)
         return;
     h = ((a->vy - c) >> 12) + 0x400;
     if (h < 0)
@@ -2013,7 +2017,7 @@ void emitTerrainClippedForwardLine(VECTOR *a0, SVECTOR *a1, s32 a2, s32 a3)
         r = &vb;
     else
         r = &vc;
-    if (stageScene->f0 & 2)
+    if (stageScene->flags & 2)
         recordLineEffect((int *)&va, (int *)r, a2, a3);
     if (a3 == 1) {
         va.vx = x;
@@ -2756,7 +2760,7 @@ void initStageEffects(void)
     u16 a1;
 
     initEffectNoise(stageEffects = allocResidentBytes(0x3B54));
-    func_8008B178((char *)stageEffects + 0x5C8);
+    initStageFlareGeometry((char *)stageEffects + 0x5C8);
     copyEffectParams(&stageEffects->gun);
     resetEffectPools();
 
@@ -2907,7 +2911,7 @@ void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
     p->vz = baseZ + deltaZ * 2;
     q->vx = deltaX;
     q->vz = deltaZ;
-    if (stageScene->f0 & 2)
+    if (stageScene->flags & 2)
         recordAndEmitPresetTrailParticle(p, q, 8);
     else
         emitPresetTrailParticle(p, q, 8);
@@ -2919,7 +2923,7 @@ void updateStageEffects(void)
 {
     Unk800BCE4C *e;
 
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         e = *sceneObjectSlots;
         emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -D_800BCEB0->f4);
         if ((*sceneObjectSlots)->f4E > 0)
@@ -2930,10 +2934,10 @@ void updateStageEffects(void)
         if (e->f4E > 0)
             trySpawnZeroGravityParticle(&e->position, (VECTOR *)&e->velocity);
     }
-    func_80089D70(&stageEffects->f36C4);
+    updateEffectCallbacks(&stageEffects->f36C4);
     updateParticlePool(&stageEffects->f600, 3);
     updateParticlePool(stageEffects->particleMasks, 10);
-    func_80089ED8(&stageEffects->f33C0);
+    ageActiveBursts(&stageEffects->f33C0);
     stepGunEffect(&stageEffects->gun);
     ageLineEffectMasks((u16 *)&stageEffects->lineMasks);
     stepTerrainStrikeEffect(&stageEffects->strike);
@@ -2960,12 +2964,12 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
         s16 f1A;
     } Scratch;
 
-    extern void func_8008BA8C(struct Unk8008BA8C_e *, s32, s32);
-    extern void func_8008B310(struct Unk8008B310 *, s32);
+    extern void drawStageFlare(struct Unk8008BA8C_e *, s32, s32);
+    extern void drawMirroredFlareFan(struct Unk8008B310 *, s32);
     extern void drawLayeredStageQuads(void);
     extern void drawActivePointEffects(struct Unk800854B8 *);
     extern void drawActiveParticles(struct Unk8008700C *);
-    extern void func_8008B048(u32 *);
+    extern void drawActiveBursts(u32 *);
     Scratch *sp = (Scratch *)0x1F800000;
     StageScene *g = stageScene;
     s32 v;
@@ -2980,19 +2984,19 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     sp->f18 = g->activeCamera->f18;
     sp->f1A = g->activeCamera->f24;
     if ((g->activeCamera->f50 & 0x870) || (gameDisplayState->f0 & 0x20000000)) {
-        stageEffects->f5C8 |= 1;
+        stageEffects->effectFlags |= 1;
     }
     v = *(s16 *)((char *)stageScene->f244.f0 + 0x6C);
     if (v != 0) {
-        s32 *e = &stageEffects->f5C8;
+        s32 *e = &stageEffects->effectFlags;
 
-        func_8008BA8C((struct Unk8008BA8C_e *)e, v, -D_800BCEB0->f4);
+        drawStageFlare((struct Unk8008BA8C_e *)e, v, -D_800BCEB0->f4);
         v = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
         if (v != 0) {
             if (gameDisplayState->f38E == 0x19 && stageScene->activeCamera->f50 == 2) {
                 *e |= 4;
             } else {
-                func_8008B310((struct Unk8008B310 *)e, v);
+                drawMirroredFlareFan((struct Unk8008B310 *)e, v);
             }
         }
     }
@@ -3007,7 +3011,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     }
     drawActivePointEffects((struct Unk800854B8 *)&stageEffects->f600);
     drawActiveParticles((struct Unk8008700C *)stageEffects->particleMasks);
-    func_8008B048((u32 *)&stageEffects->f33C0);
+    drawActiveBursts((u32 *)&stageEffects->f33C0);
     drawGunFlash(&stageEffects->gun);
     drawActiveLineEffects((u16 *)&stageEffects->lineMasks);
     if (gameDisplayState->f3A5 != 0 || (stageScene->activeCamera->f50 & 0x200)) {
@@ -4491,8 +4495,8 @@ void updateExplosionScreenFlash(int a0, Unk800BCF90_36C4 *a1)
     if (t < 0x100) {
         a1->f0 = a1->f2;
     } else {
-        stageScene->f14 = drawRedScreenFlash(stageScene->f10 + 2, stageScene->f14, t);
-        stageEffects->f5C8 = 1;
+        stageScene->packetCursor = drawRedScreenFlash(stageScene->activeOrderingTable + 2, stageScene->packetCursor, t);
+        stageEffects->effectFlags = 1;
     }
 }
 
@@ -4593,7 +4597,7 @@ void updateStagedGroundExplosion(s32 c, Unk800BCF90_36C4 *r)
             x -= 0x140000;
             y -= 0x78000;
         }
-        if (stageScene->f0 & 2)
+        if (stageScene->flags & 2)
             retriggerGameSampleAtPosition(0x18, &r->f4, 1);
     }
 }
@@ -4642,7 +4646,7 @@ void updateTwoRowExplosion(int age, Unk800BCF90_36C4 *p)
     int i, offset, x, y, z, r, py, px, pz, k;
     Unk800BCF90_1098 *q;
 
-    if (age == 0x50 && (stageScene->f0 & 2)) {
+    if (age == 0x50 && (stageScene->flags & 2)) {
         retriggerGameSampleAtPosition(0x18, &p->f4, 1);
     }
     if ((unsigned)(age - 0x50) < 0x10) {
@@ -4725,7 +4729,7 @@ void emitFinalFlashAndSparkRow(int age, Unk800BCF90_36C4 *slot)
             emitFlashAndSparkCluster(x, y, z);
             x += 0xFA000;
         }
-        if (stageScene->f0 & 2)
+        if (stageScene->flags & 2)
             retriggerGameSampleAtPosition(0x18, &slot->f4, 1);
     }
 }
@@ -4846,14 +4850,14 @@ void startShortColumnExplosion(int a0, int a1, int a2)
         p->f10 = emitFinalFlashAndSparkRow;
     }
 
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         Unk800BCF90_36C4 *r = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (r != 0) {
             *(s32 *)r = 0x3840001;
             r->f4 = a0;
             r->f8 = a1;
             r->fC = a2;
-            r->f10 = func_80089C40;
+            r->f10 = emitPeriodicSmallSpark;
         }
     }
 }
@@ -4875,7 +4879,7 @@ void startGroundExplosionWithRowAtAge140(int a0, int a1, int a2)
         p->f10 = emitFinalFlashAndSparkRow;
     }
 
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
             p->f2 = 0xE10;
@@ -4883,7 +4887,7 @@ void startGroundExplosionWithRowAtAge140(int a0, int a1, int a2)
             p->f4 = a0;
             p->f8 = a1;
             p->fC = a2;
-            p->f10 = func_80089C40;
+            p->f10 = emitPeriodicSmallSpark;
         }
     }
 }
@@ -4905,7 +4909,7 @@ void startGroundExplosionWithRowAtAge150(int a0, int a1, int a2)
         p->f10 = emitFinalFlashAndSparkRow;
     }
 
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
             p->f2 = 0xE10;
@@ -4913,7 +4917,7 @@ void startGroundExplosionWithRowAtAge150(int a0, int a1, int a2)
             p->f4 = a0;
             p->f8 = a1;
             p->fC = a2;
-            p->f10 = func_80089C40;
+            p->f10 = emitPeriodicSmallSpark;
         }
     }
 }
@@ -4948,7 +4952,7 @@ void updateExplosionAlongZ(int a0, Unk800BCF90_36C4 *a1)
     v0 = 0x52;
 L:
     if (a0 == v0) {
-        if (stageScene->f0 & 2) {
+        if (stageScene->flags & 2) {
             retriggerGameSampleAtPosition(0x18, &a1->f4, 1);
         }
     }
@@ -4989,7 +4993,7 @@ void updateExplosionAlongX(int a0, Unk800BCF90_36C4 *a1)
         }
     }
     if (a0 == 0x52) {
-        if (stageScene->f0 & 2) {
+        if (stageScene->flags & 2) {
             retriggerGameSampleAtPosition(0x18, &a1->f4, 1);
         }
     }
@@ -5083,7 +5087,7 @@ void emitMovingFlashExplosion(s32 x, s32 y, s32 z)
     }
 }
 
-void func_8008978C(int a0, int a1, int a2)
+void startGroundExplosionWithRowAtAge90(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
     Unk800BCF90_36C4 *q;
@@ -5097,19 +5101,19 @@ void func_8008978C(int a0, int a1, int a2)
         p->fC = a2 - 0x190000;
         p->f10 = emitFinalFlashAndSparkRow;
     }
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         q = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (q != 0) {
             *(s32 *)q = 0x12C0001;
             q->f4 = a0;
             q->f8 = a1;
             q->fC = a2;
-            q->f10 = func_80089C40;
+            q->f10 = emitPeriodicSmallSpark;
         }
     }
 }
 
-void func_80089880(int a, int b, int c)
+void startGroundExplosionWithRowAtAge88(int a, int b, int c)
 {
     Unk800BCF90_36C4 *r;
     Unk800BCF90_36C4 *r2;
@@ -5125,82 +5129,82 @@ void func_80089880(int a, int b, int c)
         r->f10 = emitFinalFlashAndSparkRow;
     }
 
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         r2 = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (r2 != 0) {
             *(s32 *)r2 = 0x3840001;
             r2->f4 = a;
             r2->f8 = b;
             r2->fC = c;
-            r2->f10 = func_80089C40;
+            r2->f10 = emitPeriodicSmallSpark;
         }
     }
 }
 
-void func_80089974(int a0, int a1, int a2)
+void startRandomRingExplosionWithSmallSparks(int a0, int a1, int a2)
 {
     int *p;
 
     emitRandomlyOrientedRingExplosion(a0, a1, a2);
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = (int *)reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
             p[0] = 0x03840000;
             p[1] = a0;
             p[2] = a1;
             p[3] = a2;
-            p[4] = (int)func_80089C40;
+            p[4] = (int)emitPeriodicSmallSpark;
         }
     }
 }
 
-void func_80089A04(s32 a0, s32 a1, s32 a2)
+void startGroundRingExplosionWithSparks(s32 a0, s32 a1, s32 a2)
 {
     Unk800BCF90_33C0 *p;
 
     emitGroundRingExplosion(a0, a1, a2);
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
             p->packedAgeLifetime = 0x3840000;
             p->x = a0;
             p->y = a1;
             p->z = a2;
-            p->f10 = (s32)func_80089CD8;
+            p->f10 = (s32)emitPeriodicSpark;
         }
     }
 }
 
-void func_80089A94(int a0, int a1, int a2)
+void startGroundRingExplosionWithSmallSparks(int a0, int a1, int a2)
 {
     Unk800BCF90_33C0 *p;
 
     emitGroundRingExplosion(a0, a1, a2);
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
             p->packedAgeLifetime = 0x23280000;
             p->x = a0;
             p->y = a1;
             p->z = a2;
-            p->f10 = (s32)func_80089C40;
+            p->f10 = (s32)emitPeriodicSmallSpark;
         }
     }
 }
 
-void func_80089B24(s32 a0, s32 a1, s32 a2)
+void startColumnExplosionWithSparks(s32 a0, s32 a1, s32 a2)
 {
     Unk800BCF90_33C0 *p;
 
     emitColumnExplosion(a0, a1, a2);
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = reserveEffectPoolSlot(&stageEffects->f36C4, 1, 5);
         if (p != 0) {
             p->packedAgeLifetime = 0x15180000;
             p->x = a0;
             p->y = a1;
             p->z = a2;
-            p->f10 = (s32)func_80089CD8;
+            p->f10 = (s32)emitPeriodicSpark;
         }
     }
 }
@@ -5208,9 +5212,9 @@ void func_80089B24(s32 a0, s32 a1, s32 a2)
 
 const Tbl80089BB4 coordinateEffects = {{
     emitGroundRingExplosion, emitRandomlyOrientedRingExplosion, emitColumnExplosion,
-    startScreenFlashExplosion, func_80089974, func_80089A04,
-    func_80089A94, func_80089B24, startStagedGroundExplosion,
-    func_8008978C, func_8008978C, func_80089880,
+    startScreenFlashExplosion, startRandomRingExplosionWithSmallSparks, startGroundRingExplosionWithSparks,
+    startGroundRingExplosionWithSmallSparks, startColumnExplosionWithSparks, startStagedGroundExplosion,
+    startGroundExplosionWithRowAtAge90, startGroundExplosionWithRowAtAge90, startGroundExplosionWithRowAtAge88,
     startShortColumnExplosion, startTwoRowExplosion, startGroundExplosionWithRowAtAge140,
     startGroundExplosionWithRowAtAge150, startExplosionAlongZ, startExplosionAlongX,
     emitMovingFlashExplosion, emitGroundRingExplosion, emitScreenRingExplosion,
@@ -5226,7 +5230,7 @@ void dispatchCoordinateEffect(void *p, int idx)
     }
 }
 
-void func_80089C40(int a0, Unk800BCF90_36C4 *a1)
+void emitPeriodicSmallSpark(int a0, Unk800BCF90_36C4 *a1)
 {
     int x;
     s32 *p;
@@ -5235,7 +5239,7 @@ void func_80089C40(int a0, Unk800BCF90_36C4 *a1)
     if (x & 7)
         return;
     x = (x >> 3) & 1;
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = &a1->f4;
         if (worldDistance((void *)p, (u8 *)*sceneObjectSlots + 8) > 0x7FFF)
             return;
@@ -5245,7 +5249,7 @@ void func_80089C40(int a0, Unk800BCF90_36C4 *a1)
     }
 }
 
-void func_80089CD8(int a0, Unk800BCF90_36C4 *a1)
+void emitPeriodicSpark(int a0, Unk800BCF90_36C4 *a1)
 {
     int x;
     s32 *p;
@@ -5254,7 +5258,7 @@ void func_80089CD8(int a0, Unk800BCF90_36C4 *a1)
     if (x & 7)
         return;
     x = (x >> 3) & 1;
-    if (stageScene->f0 & 2) {
+    if (stageScene->flags & 2) {
         p = &a1->f4;
         if (worldDistance((void *)p, (u8 *)*sceneObjectSlots + 8) > 0x7FFF)
             return;
@@ -5264,7 +5268,7 @@ void func_80089CD8(int a0, Unk800BCF90_36C4 *a1)
     }
 }
 
-void func_80089D70(int *base)
+void updateEffectCallbacks(int *base)
 {
     Unk80089D70 *r;
     unsigned int flags;
@@ -5293,7 +5297,7 @@ void func_80089D70(int *base)
     }
 }
 
-int func_80089E48(void *a0)
+int packDirectionPitchYaw(void *a0)
 {
     int x, y, z, r, n;
     SVECTOR *a = a0;
@@ -5319,7 +5323,7 @@ int func_80089E48(void *a0)
     return (r << 16) | (n & 0xFFFF);
 }
 
-void func_80089ED8(int *flags) {
+void ageActiveBursts(int *flags) {
     struct S { unsigned short a; short b; char pad[0x14]; };
     unsigned m = *flags;
     struct S *p = (struct S *)(flags + 1);
@@ -5340,7 +5344,7 @@ void func_80089ED8(int *flags) {
     } while (m != 0);
 }
 
-/* The scratchpad header as func_80089F44 reads it. */
+/* The scratchpad header as drawScreenBurstRing reads it. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -5354,7 +5358,7 @@ typedef struct {
 /* A halfword of a packet. */
 #define PKT_H(p, n) (((s16 *)(p))[n])
 
-void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
+void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
 {
     Unk80089F44_w *w = &work->first;
     Unk80089F44_sp *sp;
@@ -5507,7 +5511,7 @@ void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
     sp->f4 = next + 2;
 }
 
-/* The scratchpad header as func_8008A61C reads it. */
+/* The scratchpad header as drawOrientedBurstRing reads it. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -5526,7 +5530,7 @@ typedef struct {
         n = 0; \
     w->fC = sp->f0 + n
 
-void func_8008A61C(BurstDrawRecord *e, BurstDrawWork *work)
+void drawOrientedBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
 {
     Unk8008A61C_w *w = &work->second;
     Unk8008A61C_sp *sp;
@@ -5786,7 +5790,7 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
     sp->f4 = p + 2;
 }
 
-void func_8008B048(u32 *a0)
+void drawActiveBursts(u32 *a0)
 {
     u32 m;
     BurstDrawWork *sp;
@@ -5804,7 +5808,7 @@ void func_8008B048(u32 *a0)
         if (i < 9)
             sp->setup.f24[i + 0x20] = v;
     }
-    if (stageEffects->f5C8 & 4)
+    if (stageEffects->effectFlags & 4)
         sp->setup.f78 = 0xE6000001;
     else
         sp->setup.f78 = 0xE6000000;
@@ -5823,7 +5827,7 @@ typedef struct {
     s32 w[2];
 } Unk8008B178_w2;
 
-/* What func_8008B178 fills: a direction, the four corners and a short direction. */
+/* What initStageFlareGeometry fills: a direction, the four corners and a short direction. */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -5832,7 +5836,7 @@ typedef struct {
     Unk8008B178_w2 f30;
 } Unk8008B178;
 
-void func_8008B178(void *arg0)
+void initStageFlareGeometry(void *arg0)
 {
     Unk8008B178 *out = arg0;
     SVECTOR *sv = (SVECTOR *)0x1F80001C;
@@ -5879,7 +5883,7 @@ typedef struct {
     s32 f4;
 } Unk8008B310_w;
 
-/* func_8008B310's argument: a position at +8. */
+/* drawMirroredFlareFan's argument: a position at +8. */
 typedef struct Unk8008B310 {
     char pad0[8];
     Unk8008B310_w f8;
@@ -5899,7 +5903,7 @@ typedef union {
     DVECTOR v;
 } Unk8008B310_xy;
 
-/* func_8008B310's work area on the scratchpad. */
+/* drawMirroredFlareFan's work area on the scratchpad. */
 typedef struct {
     Unk8008B310_v v;
     Unk8008B310_xy f8;
@@ -5908,7 +5912,7 @@ typedef struct {
     s32 f3C[17];
 } Unk8008B310_1C;
 
-/* The scratchpad as func_8008B310 uses it. */
+/* The scratchpad as drawMirroredFlareFan uses it. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -5920,7 +5924,7 @@ typedef struct {
     u16 f1A;
 } Unk8008B310_sp;
 
-void func_8008B310(Unk8008B310 *a0, s32 a1)
+void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
 {
     Unk8008B310_sp *sp;
     Unk8008B310_1C *work;
@@ -6051,7 +6055,7 @@ typedef union {
     s32 w[2];
 } Unk8008BA8C_vec;
 
-/* The record func_8008BA8C draws: flags, a level, the centre and four corners. */
+/* The record drawStageFlare draws: flags, a level, the centre and four corners. */
 typedef struct Unk8008BA8C_e {
     s32 f0;
     s32 f4;
@@ -6062,7 +6066,7 @@ typedef struct Unk8008BA8C_e {
     SVECTOR f28;
 } Unk8008BA8C_e;
 
-/* The scratchpad work area of func_8008BA8C at 0x1F80001C. */
+/* The scratchpad work area of drawStageFlare at 0x1F80001C. */
 typedef struct {
     Unk8008BA8C_vec f0;
     s16 f8;
@@ -6081,7 +6085,7 @@ typedef struct {
     MATRIX f68;
 } Unk8008BA8C_w;
 
-/* The scratchpad header as func_8008BA8C reads it. */
+/* The scratchpad header as drawStageFlare reads it. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -6093,7 +6097,7 @@ typedef struct {
 
 void func_8008B7AC(Unk8008BA8C_w *, Unk8008BA8C_sp *);
 
-void func_8008BA8C(Unk8008BA8C_e *e, s32 mode, s32 depth)
+void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
 {
     Unk8008BA8C_w *w = (Unk8008BA8C_w *)0x1F80001C;
     Unk8008BA8C_sp *sp = (Unk8008BA8C_sp *)0x1F800000;
@@ -6690,7 +6694,7 @@ void drawMaskedPartFan(void *work)
     int prevxy;
     u_long *ot;
 
-    flags = stageEffects->f5C8;
+    flags = stageEffects->effectFlags;
     col = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
     if (!(flags & 4) || col == 0)
         return;
@@ -6702,7 +6706,7 @@ void drawMaskedPartFan(void *work)
     v = &a0->f80;
     w->f70[0].xy = flags;
     w->f70[0].code = prevxy;
-    w->f70[0].xy = func_80089E48(v);
+    w->f70[0].xy = packDirectionPitchYaw(v);
     m = &a0->f30;
     ((SVECTOR *)&w->f70[0])->vz = 0;
     RotMatrixYXZ(v, m);
@@ -8647,7 +8651,7 @@ void stepGunEffect(GunEffect *p)
         p->tick = x + 1;
     }
 
-    if ((stageScene->f0 & 2) == 0)
+    if ((stageScene->flags & 2) == 0)
         return;
 
     if ((y & 0xFFFF) != 5)

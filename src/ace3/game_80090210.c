@@ -1635,7 +1635,7 @@ void stepTerrainStrikeEffect(TerrainStrike *a0)
             r->y = -120;
             r->w = 0x140;
             r->h = 0xF0;
-            stageScene->f14 = drawSignedFadeRect(stageScene->f10 + 2, stageScene->f14, (u_long *)0x1F800000, (0x400 >> (t - 4)) + 0x100);
+            stageScene->packetCursor = drawSignedFadeRect(stageScene->activeOrderingTable + 2, stageScene->packetCursor, (u_long *)0x1F800000, (0x400 >> (t - 4)) + 0x100);
         }
         if (t == 9)
         {
@@ -1656,7 +1656,7 @@ void stepTerrainStrikeEffect(TerrainStrike *a0)
         if (t >= 0x10)
         {
             s = (0x30 - t) << 5;
-            stageScene->f14 = drawScreenNoise(stageScene->f10 + 2, stageScene->f14, s + (rand() & 0x1FF));
+            stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 2, stageScene->packetCursor, s + (rand() & 0x1FF));
         }
     }
 }
@@ -1769,7 +1769,7 @@ void emitDelayedMoviePoint(Unk80093324 *a0)
     int vy;
     int vz;
 
-    if (((*(s32 *)&stageScene->fC + a0->f2) & 1) == 0)
+    if (((*(s32 *)&stageScene->sceneTicks + a0->f2) & 1) == 0)
     {
         s = a0->fA;
         x = a0->fC + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
@@ -1831,7 +1831,7 @@ void emitRisingMoviePoint(Unk8009351C *a0)
     Unk800BCF90_60C *e;
     int s;
 
-    if (((*(s32 *)&stageScene->fC + a0->f2) & 3) == 0)
+    if (((*(s32 *)&stageScene->sceneTicks + a0->f2) & 3) == 0)
     {
         s = a0->fA;
         e = (Unk800BCF90_60C *)reserveEffectPoolSlot((s32 *)&stageEffects->f600, 3, 7);
@@ -1860,7 +1860,7 @@ void emitMovingMoviePoint(Unk80093324 *a0)
     int y;
     int z;
 
-    if ((*(s32 *)&stageScene->fC & 1) == 0)
+    if ((*(s32 *)&stageScene->sceneTicks & 1) == 0)
     {
         e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->f600, 3, 7);
         if (e != 0)
@@ -2260,7 +2260,7 @@ u_long *drawMovieFade(u_long *ot, u_long *prim, int a2, int a3)
     {
         a3 = -a3;
     }
-    stageEffects->f5C8 = 1;
+    stageEffects->effectFlags = 1;
     prim = drawSignedFadeRect(ot, prim, (u_long *)0x1F800000, a3);
     p = prim;
     prim += 2;
@@ -2377,8 +2377,8 @@ void stepRedMoviePulse(int t)
         {
             a = (a >> 1) + 0x800;
         }
-        stageScene->f14 = drawRedScreenFlash(stageScene->f10 + 2, stageScene->f14, 0x1000 - a);
-        stageEffects->f5C8 = 1;
+        stageScene->packetCursor = drawRedScreenFlash(stageScene->activeOrderingTable + 2, stageScene->packetCursor, 0x1000 - a);
+        stageEffects->effectFlags = 1;
         if (t < 0x187)
         {
             a = rand();
@@ -2465,7 +2465,7 @@ void schedulePositionEffectGroup(int a0)
         e->f4 = tbl->x;
         e->f8 = tbl->y;
         e->fC = tbl->z;
-        e->f10 = func_80089CD8;
+        e->f10 = emitPeriodicSpark;
     }
 }
 
@@ -2480,7 +2480,7 @@ void func_80094380(int a0)
 u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 {
     s16 *depth = stageScene->f288;
-    u_long mask = stageEffects->f5C8 & 4 ? 0xE6000001 : 0xE6000000;
+    u_long mask = stageEffects->effectFlags & 4 ? 0xE6000001 : 0xE6000000;
     int i, x, y;
     int word;
     u32 hi;
@@ -2614,7 +2614,7 @@ void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     a1->fE8[1].v.x = a1->fE8[2].v.x = 160;
     a1->fE8[0].v.y = a1->fE8[1].v.y = -120;
     a1->fE8[2].v.y = a1->fE8[3].v.y = 120;
-    a1->f168 = stageEffects->f5C8;
+    a1->f168 = stageEffects->effectFlags;
     if ((a1->f168 & 1) || (stageScene->f244.f0->f2 & 0x400))
     {
         a1->f16C = 1;
@@ -2831,7 +2831,7 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
     a1->gradient[3] = a1->gradient[4] = stageScene->f244.f0->f8;
     a1->gradient[5] = stageScene->f244.f0->f4;
-    if ((a1->f168 & 2) && (k = stageEffects->f5CC) != 0)
+    if ((a1->f168 & 2) && (k = stageEffects->gradientStrength) != 0)
     {
         gte_mtc2z(6);
         gte_mtc2(k, 8);
@@ -3249,7 +3249,7 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
         addPrims_l(ot, prim, p, tag);
     }
     sp->f4 = p + 2;
-    stageEffects->f5C8 = 0;
+    stageEffects->effectFlags = 0;
     return sp->f4;
 }
 
@@ -3650,7 +3650,7 @@ u_long *func_800962B8(u_long *ot, u_long *prim)
         addPrims_l(ot, prim, p, tag);
     }
     sp->f4 = p + 2;
-    stageEffects->f5C8 = 0;
+    stageEffects->effectFlags = 0;
     return sp->f4;
 }
 
@@ -4771,7 +4771,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     func_80095CB8((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
     emitSkyRingPackets();
     f = 0;
-    if (stageEffects->f5C8 & 4)
+    if (stageEffects->effectFlags & 4)
     {
         f = 1;
     }
@@ -4791,7 +4791,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
         p[1] = f | 0xE6000000;
         addPrims_l(ot, prim, p, tag);
     }
-    stageEffects->f5C8 = 0;
+    stageEffects->effectFlags = 0;
     prim = p + 2;
     return prim;
 }
@@ -4854,7 +4854,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     func_80098414((Unk1F800000_962B8 *)0x1F800000, t);
     func_80098850((Unk1F800000_962B8 *)0x1F800000);
     f = 0;
-    if (stageEffects->f5C8 & 4)
+    if (stageEffects->effectFlags & 4)
     {
         f = 1;
     }
@@ -4878,7 +4878,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
         addPrims_l(ot, prim, p, tag);
     }
     prim = p + 2;
-    stageEffects->f5C8 = 0;
+    stageEffects->effectFlags = 0;
     compressOrderingTableLinks((int *)(ot - 0xFFE), 0xFFF);
     return prim;
 }

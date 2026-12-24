@@ -38,8 +38,8 @@ _Static_assert(__builtin_offsetof(GameDisplay, control) == 0x150, "control");
 _Static_assert(__builtin_offsetof(GameDisplay, frames) == 0x1D8, "frames");
 _Static_assert(__builtin_offsetof(GameDisplay, state) == 0x2200, "state");
 _Static_assert(__builtin_offsetof(GameDisplay, scene) == 0x32CC, "scene");
-_Static_assert(__builtin_offsetof(GameDisplay, scene.f70) == 0x333C, "pending transition");
-_Static_assert(__builtin_offsetof(GameDisplay, scene.f74) == 0x3340, "pending argument");
+_Static_assert(__builtin_offsetof(GameDisplay, scene.pendingState) == 0x333C, "pending transition");
+_Static_assert(__builtin_offsetof(GameDisplay, scene.pendingArgument) == 0x3340, "pending argument");
 _Static_assert(sizeof(GameDisplay) == 0x3348, "display extent");
 #endif
 
@@ -162,8 +162,8 @@ void func_800257E8(void)
     gameDisplayState->f1048[1] = 0;
     gameDisplayState->f1048[11] = 0;
     gameDisplayState->f1048[10] = 0;
-    displayScene->f70 = 1;
-    displayScene->f74 = 0;
+    displayScene->pendingState = 1;
+    displayScene->pendingArgument = 0;
     resetResidentArena(gameDisplayState->heapStart);
 }
 

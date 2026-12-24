@@ -1189,7 +1189,7 @@ void queueTargetedEffect(Unk800BD080_C8 *p)
     queueDelayedEffect(source, target, (u16)p->f1A, p->f9C / p->fA0);
 }
 
-void func_8006ABB8(void)
+void moveWeaponProjectiles(void)
 {
     u32 active = particlePools->f1548;
     Unk800BD080_C8 *slot;
@@ -1215,7 +1215,7 @@ void recordReplayMissileEnd(void *a0);
 /* One pass over the 32 entries of fC8 whose bit is set in f1548: apply the
  * pending flag bits, count f18 down, and when it runs out close the entry
  * and release its two counts. */
-void func_8006AC34(void)
+void finishWeaponProjectileFrame(void)
 {
     ParticlePools *tbl = particlePools;
     u32 active = tbl->f1548;
@@ -1291,15 +1291,15 @@ void func_8006AC34(void)
     particlePools->f1548 = active;
 }
 
-void func_8006AF20(void)
+void updateWeaponProjectiles(void)
 {
     func_8006A11C();
-    func_8006ABB8();
+    moveWeaponProjectiles();
     dispatchEffectPhases();
-    func_8006AC34();
+    finishWeaponProjectileFrame();
 }
 
-/* Reserve the first clear bit immediately. func_8006B110 drains the queue later. */
+/* Reserve the first clear bit immediately. launchQueuedGunShots drains the queue later. */
 s32 queueParticle(s32 flags, Unk80071770 *owner, void *velocity)
 {
     u32 *word;
@@ -1364,7 +1364,7 @@ s32 queueParticleKind(s32 flags, Unk80071770 *owner, void *velocity, s32 kind)
     return 1;
 }
 
-/* Three angles without SVECTOR's padding word, as func_8006B110 keeps them. */
+/* Three angles without SVECTOR's padding word, as launchQueuedGunShots keeps them. */
 typedef struct {
     s16 vx;
     s16 vy;
@@ -1379,7 +1379,7 @@ void recordReplayShotLaunch(void *a, int b, int c, int d);
    random spread unless flag bit 16 is set and a downward bias unless bit 1
    is. A request whose kept word has bit 13 set is also reported through
    recordReplayShotLaunch. */
-void func_8006B110(void)
+void launchQueuedGunShots(void)
 {
     VECTOR out0;
     VECTOR out1;
@@ -1546,7 +1546,7 @@ typedef struct {
 
 #define TARGETS ((ShotTarget *)0x1F800000)
 
-void func_8006B504(void)
+void updateGunShots(void)
 {
     ShotRange range[64];
     u8 dead[8];
@@ -2029,7 +2029,7 @@ void func_8006B504(void)
    zeroes the state, which is otherwise the remaining lifetime. */
 #define ABS(v) ((v) >= 0 ? (v) : -(v))
 
-void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
+void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
                    Unk80090A74 *d, Unk80090A74 *e, Unk80090A74 *f)
 {
     int i;
@@ -2171,15 +2171,15 @@ void allocateParticlePools(void)
     resetParticlePools();
 }
 
-void func_8006C5B4(void)
+void updateMissionProjectiles(void)
 {
-    func_8006B110();
-    func_8006B504();
-    func_8006AF20();
+    launchQueuedGunShots();
+    updateGunShots();
+    updateWeaponProjectiles();
     tickDelayedEffects();
 }
 
-u_long *func_8006C5EC(u_long *ot, u_long *prim)
+u_long *drawGunShots(u_long *ot, u_long *prim)
 {
     Unk80090A74 buf1[129];
     Unk80090A74 buf2[129];
@@ -2189,7 +2189,7 @@ u_long *func_8006C5EC(u_long *ot, u_long *prim)
     Unk80090A74 buf6[129];
     u_long *r;
 
-    func_8006C20C(buf1, buf2, buf3, buf4, buf5, buf6);
+    projectGunShotsByKind(buf1, buf2, buf3, buf4, buf5, buf6);
     r = drawGun1TracerLines(buf1, ot, prim);
     r = drawGun2TracerQuads(buf2, ot, (POLY_FT4 *)r);
     r = drawGun3TracerQuads(buf3, ot, (POLY_FT4 *)r);
@@ -2197,7 +2197,7 @@ u_long *func_8006C5EC(u_long *ot, u_long *prim)
     return drawGun6TracerQuads(buf6, ot, (POLY_FT4 *)r);
 }
 
-void func_8006C6B8(int index, int flags, Unk80071770 *pose)
+void setPlaybackProjectilePose(int index, int flags, Unk80071770 *pose)
 {
     Unk800BD080_C8 *slot = particlePools->fC8;
 
@@ -2214,17 +2214,17 @@ void func_8006C6B8(int index, int flags, Unk80071770 *pose)
     slot->f30 = pose->f10.vz;
 }
 
-void func_8006C740(int index)
+void clearPlaybackProjectile(int index)
 {
     particlePools->f1548 &= ~(1U << index);
 }
 
-/* Starts particle `slot` of the pool func_8006C9B8 steps: marks it live, sets
+/* Starts particle `slot` of the pool stepReplayGunShots steps: marks it live, sets
    its flags and lifetime by kind, puts both ends at pos (the second pushed
    out along the facing that follows pos, by a length that depends on the
    kind) and stores the velocity. An unknown kind leaves the offset vector
    unset, as retail does. */
-void func_8006C760(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
+void launchReplayGunShot(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
 {
     MATRIX m;
     VECTOR out;
@@ -2296,7 +2296,7 @@ void func_8006C760(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
     e->velocity.vz = velocity->vz;
 }
 
-void func_8006C99C(int a0)
+void markReplayGunShotForExpiry(int a0)
 {
     Unk800BD080_15D0 *entry = &particlePools->f15D0[a0];
 
@@ -2308,7 +2308,7 @@ void func_8006C99C(int a0)
    clears the bit when it runs out, adds the velocity to the two positions,
    then, by the complement of the flag word, adds gravity (bit 1) and scales
    the velocity by 4000/4096 through GPF (bit 0). */
-void func_8006C9B8(void)
+void stepReplayGunShots(void)
 {
     u32 *mask;
     int i;
@@ -2372,9 +2372,9 @@ void func_8006C9B8(void)
     }
 }
 
-void func_8006CB10(void)
+void updatePlaybackProjectiles(void)
 {
-    func_8006C9B8();
+    stepReplayGunShots();
 }
 
 s32 getPlayerControlFlags(void)
@@ -2394,7 +2394,7 @@ static inline void addCameraOffset(u16 offsets[][2], int frame)
     stageScene->f292 += offsets[frame][1];
 }
 
-void func_8006CB44(s32 mode)
+void addCameraShake(s32 mode)
 {
     int frame;
 

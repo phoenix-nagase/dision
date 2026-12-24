@@ -423,7 +423,7 @@ typedef struct {
     u32 secondaryEnd;
     s32 f60;
     char pad64[0xC];
-    s32 f70, f74;
+    s32 pendingState, pendingArgument;
 } DisplayScene;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0x1040, "secondary count");

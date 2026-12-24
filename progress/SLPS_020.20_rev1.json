@@ -12613,7 +12613,7 @@
 }
 },
 {
-"name": "func_80028A7C",
+"name": "boostPadAxisResponse",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12621,7 +12621,7 @@
 }
 },
 {
-"name": "func_80028B1C",
+"name": "softenPadAxisResponse",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12645,7 +12645,7 @@
 }
 },
 {
-"name": "func_8002937C",
+"name": "clearPadEffects",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12661,7 +12661,7 @@
 }
 },
 {
-"name": "func_800293F0",
+"name": "playFlightPadEffect",
 "size": 88,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12669,7 +12669,7 @@
 }
 },
 {
-"name": "func_80029448",
+"name": "playWeaponLaunchPadEffect",
 "size": 124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12677,7 +12677,7 @@
 }
 },
 {
-"name": "func_800294C4",
+"name": "playGunFirePadEffect",
 "size": 196,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12685,7 +12685,7 @@
 }
 },
 {
-"name": "func_80029588",
+"name": "playEnvironmentalDamagePadEffect",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12693,7 +12693,7 @@
 }
 },
 {
-"name": "func_800295CC",
+"name": "playGunHitPadEffect",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12701,7 +12701,7 @@
 }
 },
 {
-"name": "func_80029604",
+"name": "playWeaponHitPadEffect",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12709,7 +12709,7 @@
 }
 },
 {
-"name": "func_8002963C",
+"name": "playCrashImpactPadEffect",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12717,7 +12717,7 @@
 }
 },
 {
-"name": "func_80029674",
+"name": "playCrashDescentPadEffect",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12725,7 +12725,7 @@
 }
 },
 {
-"name": "func_800296B8",
+"name": "playCrashStartPadEffect",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12733,7 +12733,7 @@
 }
 },
 {
-"name": "func_800296F0",
+"name": "pulseBothPadMotorsRandomly",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12749,7 +12749,7 @@
 }
 },
 {
-"name": "func_8002995C",
+"name": "getCdIndexEntryAddress",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12757,7 +12757,7 @@
 }
 },
 {
-"name": "func_8002999C",
+"name": "setSpuCdMixMuted",
 "size": 60,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12765,7 +12765,7 @@
 }
 },
 {
-"name": "func_800299D8",
+"name": "setCdMixMatrix",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12789,7 +12789,7 @@
 }
 },
 {
-"name": "func_80029D70",
+"name": "cdStreamSectorReady",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12821,7 +12821,7 @@
 }
 },
 {
-"name": "func_8002A200",
+"name": "handleCdRequestSync",
 "size": 192,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17408,7 +17408,7 @@
 }
 },
 {
-"name": "func_80051E34",
+"name": "applySecondaryDestruction",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17416,7 +17416,7 @@
 }
 },
 {
-"name": "func_80051F88",
+"name": "startSecondaryRemovalCountdown",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17424,7 +17424,7 @@
 }
 },
 {
-"name": "func_80052000",
+"name": "emitSecondaryDestructionEffect",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17432,7 +17432,7 @@
 }
 },
 {
-"name": "func_80052060",
+"name": "checkInactiveSecondaryRemoval",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17440,7 +17440,7 @@
 }
 },
 {
-"name": "func_800520C8",
+"name": "handleSecondaryObjectHpDepletion",
 "size": 488,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17448,7 +17448,7 @@
 }
 },
 {
-"name": "func_800522B0",
+"name": "updateSecondaryMovement",
 "size": 2752,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17456,7 +17456,7 @@
 }
 },
 {
-"name": "func_80052D70",
+"name": "computeWaypointDirectionAndDistance",
 "size": 568,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17488,7 +17488,7 @@
 }
 },
 {
-"name": "func_800539D0",
+"name": "shuffleSecondarySequenceRecords",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17496,7 +17496,7 @@
 }
 },
 {
-"name": "func_80053B24",
+"name": "swapSecondarySequenceRecords",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17504,7 +17504,7 @@
 }
 },
 {
-"name": "func_80053B5C",
+"name": "resetFormationCounters",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17512,7 +17512,7 @@
 }
 },
 {
-"name": "func_80053B78",
+"name": "runMissionEventScriptZero",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17520,7 +17520,7 @@
 }
 },
 {
-"name": "func_80053BA0",
+"name": "resetWaypointEventFlags",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17528,7 +17528,7 @@
 }
 },
 {
-"name": "func_80053BAC",
+"name": "initMissionScriptState",
 "size": 500,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19405,7 +19405,7 @@
 }
 },
 {
-"name": "func_8006ABB8",
+"name": "moveWeaponProjectiles",
 "size": 124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19413,7 +19413,7 @@
 }
 },
 {
-"name": "func_8006AC34",
+"name": "finishWeaponProjectileFrame",
 "size": 748,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19421,7 +19421,7 @@
 }
 },
 {
-"name": "func_8006AF20",
+"name": "updateWeaponProjectiles",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19445,7 +19445,7 @@
 }
 },
 {
-"name": "func_8006B110",
+"name": "launchQueuedGunShots",
 "size": 1012,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19453,7 +19453,7 @@
 }
 },
 {
-"name": "func_8006B504",
+"name": "updateGunShots",
 "size": 3336,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19461,7 +19461,7 @@
 }
 },
 {
-"name": "func_8006C20C",
+"name": "projectGunShotsByKind",
 "size": 804,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19485,7 +19485,7 @@
 }
 },
 {
-"name": "func_8006C5B4",
+"name": "updateMissionProjectiles",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19493,7 +19493,7 @@
 }
 },
 {
-"name": "func_8006C5EC",
+"name": "drawGunShots",
 "size": 204,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19501,7 +19501,7 @@
 }
 },
 {
-"name": "func_8006C6B8",
+"name": "setPlaybackProjectilePose",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19509,7 +19509,7 @@
 }
 },
 {
-"name": "func_8006C740",
+"name": "clearPlaybackProjectile",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19517,7 +19517,7 @@
 }
 },
 {
-"name": "func_8006C760",
+"name": "launchReplayGunShot",
 "size": 572,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19525,7 +19525,7 @@
 }
 },
 {
-"name": "func_8006C99C",
+"name": "markReplayGunShotForExpiry",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19533,7 +19533,7 @@
 }
 },
 {
-"name": "func_8006C9B8",
+"name": "stepReplayGunShots",
 "size": 344,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19541,7 +19541,7 @@
 }
 },
 {
-"name": "func_8006CB10",
+"name": "updatePlaybackProjectiles",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19557,7 +19557,7 @@
 }
 },
 {
-"name": "func_8006CB44",
+"name": "addCameraShake",
 "size": 412,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22096,7 +22096,7 @@
 }
 },
 {
-"name": "func_8008978C",
+"name": "startGroundExplosionWithRowAtAge90",
 "size": 244,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22104,7 +22104,7 @@
 }
 },
 {
-"name": "func_80089880",
+"name": "startGroundExplosionWithRowAtAge88",
 "size": 244,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22112,7 +22112,7 @@
 }
 },
 {
-"name": "func_80089974",
+"name": "startRandomRingExplosionWithSmallSparks",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22120,7 +22120,7 @@
 }
 },
 {
-"name": "func_80089A04",
+"name": "startGroundRingExplosionWithSparks",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22128,7 +22128,7 @@
 }
 },
 {
-"name": "func_80089A94",
+"name": "startGroundRingExplosionWithSmallSparks",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22136,7 +22136,7 @@
 }
 },
 {
-"name": "func_80089B24",
+"name": "startColumnExplosionWithSparks",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22152,7 +22152,7 @@
 }
 },
 {
-"name": "func_80089C40",
+"name": "emitPeriodicSmallSpark",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22160,7 +22160,7 @@
 }
 },
 {
-"name": "func_80089CD8",
+"name": "emitPeriodicSpark",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22168,7 +22168,7 @@
 }
 },
 {
-"name": "func_80089D70",
+"name": "updateEffectCallbacks",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22176,7 +22176,7 @@
 }
 },
 {
-"name": "func_80089E48",
+"name": "packDirectionPitchYaw",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22184,7 +22184,7 @@
 }
 },
 {
-"name": "func_80089ED8",
+"name": "ageActiveBursts",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22192,7 +22192,7 @@
 }
 },
 {
-"name": "func_80089F44",
+"name": "drawScreenBurstRing",
 "size": 1752,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22200,7 +22200,7 @@
 }
 },
 {
-"name": "func_8008A61C",
+"name": "drawOrientedBurstRing",
 "size": 1492,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22216,7 +22216,7 @@
 }
 },
 {
-"name": "func_8008B048",
+"name": "drawActiveBursts",
 "size": 304,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22224,7 +22224,7 @@
 }
 },
 {
-"name": "func_8008B178",
+"name": "initStageFlareGeometry",
 "size": 408,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22232,7 +22232,7 @@
 }
 },
 {
-"name": "func_8008B310",
+"name": "drawMirroredFlareFan",
 "size": 1180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22248,7 +22248,7 @@
 }
 },
 {
-"name": "func_8008BA8C",
+"name": "drawStageFlare",
 "size": 1556,
 "fuzzy_match_percent": 100.0,
 "metadata": {

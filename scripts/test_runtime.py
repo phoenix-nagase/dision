@@ -45,7 +45,7 @@ static Unk800BCE54_28 camera;
             definition(source, "u16 cameraZeroOffsets[8][2] ="),
             definition(source, "u16 cameraNonzeroOffsets[8][2] ="),
             definition(source, "static inline void addCameraOffset("),
-            definition(source, "void func_8006CB44("), """
+            definition(source, "void addCameraShake("), """
 static int expected(int value, int axis, int frame, int mode, int enabled) {
     static const int zero[2][8] = {{0,1,1,2,0,1,0,1}, {0,0,2,0,1,2,1,1}};
     static const int combined[2][8] = {{0,5,6,0,5,0,6,3}, {2,7,6,3,3,3,4,2}};
@@ -73,7 +73,7 @@ int main(void) {
         stage.f28E = b;
         stage.f290 = c;
         stage.f292 = d;
-        func_8006CB44(mode);
+        addCameraShake(mode);
         assert(stage.f28C == expected(a, 0, tick, mode, flags & 3));
         assert(stage.f28E == expected(b, 1, tick, mode, flags & 3));
         assert(stage.f290 == expected(c, 0, tick, mode, flags & 3));

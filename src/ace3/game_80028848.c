@@ -6,9 +6,9 @@
 #include "psyq/libcd.h"
 #include "psyq/libpress.h"
 
-Unk800BCBA8 *D_800BCBA8;
-Unk800BCBAC *D_800BCBAC;
-Unk800BCBB0 *D_800BCBB0;
+CdDriveState *cdDriveStatePtr;
+CdReadRequest *cdReadRequestPtr;
+StreamChannels *streamChannelsPtr;
 
 PadEffect *padEffectSlots;
 
@@ -141,7 +141,7 @@ void scalePadAxes(short *axis, unsigned char *calibration)
     }
 }
 
-int func_80028A7C(int a0)
+int boostPadAxisResponse(int a0)
 {
     short y;
 
@@ -156,7 +156,7 @@ int func_80028A7C(int a0)
     return y;
 }
 
-int func_80028B1C(int x)
+int softenPadAxisResponse(int x)
 {
     int t;
     short r;
@@ -174,7 +174,7 @@ int func_80028B1C(int x)
 
 void resetPadProfiles(PadProfile *profiles)
 {
-    func_8002937C();
+    clearPadEffects();
     if (profiles != 0)
     {
         initPadProfile(1, &profiles[0]);
@@ -211,9 +211,9 @@ void mixPadEffects(u8 *out);
             value = scratch[index]; \
             st->analog = bits | (1U << i); \
             if (cfg->options.flags & 1) \
-                st->axis[i] = (s16)func_80028A7C(value); \
+                st->axis[i] = (s16)boostPadAxisResponse(value); \
             else if (cfg->options.flags & 2) \
-                st->axis[i] = (s16)func_80028B1C(value); \
+                st->axis[i] = (s16)softenPadAxisResponse(value); \
             else \
                 st->axis[i] = value; \
         } else { \
@@ -399,7 +399,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
 #undef MAP_PAD_AXES
 #undef CLEAR_PAD_INPUT
 
-void func_8002937C(void)
+void clearPadEffects(void)
 {
     s32 i;
     PadEffect *p = padEffectSlots;
@@ -425,7 +425,7 @@ PadEffect *claimPadEffect(int arg)
     return 0;
 }
 
-void func_800293F0(int arg)
+void playFlightPadEffect(int arg)
 {
     if (arg < 0x20)
         return;
@@ -441,7 +441,7 @@ void func_800293F0(int arg)
     }
 }
 
-void func_80029448(int arg)
+void playWeaponLaunchPadEffect(int arg)
 {
     PadEffect *p;
 
@@ -461,7 +461,7 @@ void func_80029448(int arg)
 
 const S12 padEffectLevels = {{64, 3, 96, 3, 255, 2, 56, 3, 255, 2, 48, 3}};
 
-void func_800294C4(int arg)
+void playGunFirePadEffect(int arg)
 {
     PadEffect *p;
     S12 buf;
@@ -486,7 +486,7 @@ void func_800294C4(int arg)
     p->type = 1;
 }
 
-void func_80029588(void)
+void playEnvironmentalDamagePadEffect(void)
 {
     PadEffect *s;
 
@@ -497,7 +497,7 @@ void func_80029588(void)
     }
 }
 
-void func_800295CC(void)
+void playGunHitPadEffect(void)
 {
     PadEffect *p;
 
@@ -508,7 +508,7 @@ void func_800295CC(void)
     }
 }
 
-void func_80029604(void)
+void playWeaponHitPadEffect(void)
 {
     PadEffect *p = claimPadEffect(30);
 
@@ -518,7 +518,7 @@ void func_80029604(void)
     }
 }
 
-void func_8002963C(void)
+void playCrashImpactPadEffect(void)
 {
     PadEffect *p = claimPadEffect(0xFA);
 
@@ -529,7 +529,7 @@ void func_8002963C(void)
     }
 }
 
-void func_80029674(void) {
+void playCrashDescentPadEffect(void) {
     PadEffect *p = claimPadEffect(0xA0);
     if (p) {
         p->frames = 1;
@@ -537,7 +537,7 @@ void func_80029674(void) {
     }
 }
 
-void func_800296B8(void)
+void playCrashStartPadEffect(void)
 {
     PadEffect *p = claimPadEffect(0xB4);
     if (p) {
@@ -546,7 +546,7 @@ void func_800296B8(void)
     }
 }
 
-void func_800296F0(void)
+void pulseBothPadMotorsRandomly(void)
 {
     PadEffect *s;
 
@@ -648,17 +648,17 @@ void mixPadEffects(u8 *out)
     out[1] = max2;
 }
 
-int func_8002995C(s32 arg0)
+int getCdIndexEntryAddress(s32 arg0)
 {
     s32 i = arg0 & 0x7FF;
 
     if (arg0 & 0x800)
-        return D_800BCBA8->f1C + i * 8;
+        return cdDriveStatePtr->f1C + i * 8;
     else
-        return D_800BCBA8->f18 + i * 8;
+        return cdDriveStatePtr->f18 + i * 8;
 }
 
-void func_8002999C(int mute)
+void setSpuCdMixMuted(int mute)
 {
     SpuCommonAttr attr;
 
@@ -670,7 +670,7 @@ void func_8002999C(int mute)
     SpuSetCommonAttr(&attr);
 }
 
-void func_800299D8(int vol, int flag)
+void setCdMixMatrix(int vol, int flag)
 {
     CdlATV mix;
 
@@ -701,39 +701,39 @@ void func_800299D8(int vol, int flag)
 void cdSectorReady(u_char com, u_char *response)
 {
     int *param = (int *)response;
-    Unk800BCBA8 *p1;
+    CdDriveState *p1;
     int status;
     int size;
     int pos;
     int tmp;
     union { CdlLOC pos; u32 words[3]; } header;
 
-    p1 = D_800BCBA8;
+    p1 = cdDriveStatePtr;
     p1->result[0] = param[0];
     p1->result[1] = param[1];
     status = 0;
     size = 0x200;
     if (com == 1) {
-        tmp = D_800BCBAC->f0 | 0x1000000;
-        D_800BCBAC->f0 = tmp;
+        tmp = cdReadRequestPtr->f0 | 0x1000000;
+        cdReadRequestPtr->f0 = tmp;
         if (tmp & 0x10)
-            D_800BCBAC->f0 = tmp & ~0x10;
+            cdReadRequestPtr->f0 = tmp & ~0x10;
         CdGetSector(header.words, 3);
         pos = CdPosToInt(&header.pos);
-        if (D_800BCBAC->f24 == 0) {
-            if (pos != D_800BCBAC->f10)
+        if (cdReadRequestPtr->f24 == 0) {
+            if (pos != cdReadRequestPtr->f10)
                 status = 3;
         } else {
-            if (pos != D_800BCBAC->f24 + 1)
+            if (pos != cdReadRequestPtr->f24 + 1)
                 status = 4;
         }
-        D_800BCBAC->f24 = pos;
-        if (D_800BCBAC->f14 < size)
-            size = D_800BCBAC->f14;
-        CdGetSector((void *)(unsigned long)D_800BCBAC->f18, size);
-        D_800BCBAC->f18 += size * 4;
-        D_800BCBAC->f14 -= size;
-        if (D_800BCBAC->f14 <= 0) {
+        cdReadRequestPtr->f24 = pos;
+        if (cdReadRequestPtr->f14 < size)
+            size = cdReadRequestPtr->f14;
+        CdGetSector((void *)(unsigned long)cdReadRequestPtr->f18, size);
+        cdReadRequestPtr->f18 += size * 4;
+        cdReadRequestPtr->f14 -= size;
+        if (cdReadRequestPtr->f14 <= 0) {
             CdReadyCallback(0);
             CdControlF(9, 0);
         }
@@ -741,12 +741,12 @@ void cdSectorReady(u_char com, u_char *response)
         status = 2;
     }
     if (status != 0) {
-        D_800BCBAC->f20 = 0xFF;
-        D_800BCBAC->f34 = status;
-        D_800BCBAC->f0 = (D_800BCBAC->f0 | 0x20) & ~0x10;
-        if (D_800BCBAC->f24 != 0) {
-            D_800BCBAC->f10 = D_800BCBAC->f24 + 1;
-            D_800BCBAC->f24 = 0;
+        cdReadRequestPtr->f20 = 0xFF;
+        cdReadRequestPtr->f34 = status;
+        cdReadRequestPtr->f0 = (cdReadRequestPtr->f0 | 0x20) & ~0x10;
+        if (cdReadRequestPtr->f24 != 0) {
+            cdReadRequestPtr->f10 = cdReadRequestPtr->f24 + 1;
+            cdReadRequestPtr->f24 = 0;
         }
         CdReadyCallback(0);
         CdControlF(9, 0);
@@ -762,81 +762,81 @@ void readStreamSector(void)
     int channel = 0x100;
     int pos, flags;
 
-    flags = D_800BCBAC->f0 | 0x1000000;
-    D_800BCBAC->f0 = flags;
+    flags = cdReadRequestPtr->f0 | 0x1000000;
+    cdReadRequestPtr->f0 = flags;
     if (flags & 0x10)
-        D_800BCBAC->f0 = flags & ~0x10;
+        cdReadRequestPtr->f0 = flags & ~0x10;
     CdGetSector(header.words, 3);
     if (~header.xa.sub[2] & 8)
         return;
     pos = CdPosToInt(&header.xa.pos);
-    if (D_800BCBAC->f0 & 0x1000)
+    if (cdReadRequestPtr->f0 & 0x1000)
         channel = header.xa.sub[1];
-    D_800BCBAC->f14 = D_800BCBAC->f2C - pos;
-    D_800BCBAC->f24 = pos;
-    D_800BCBAC->f44 = *D_800BCBA8->tick;
-    D_800BCBAC->f3C = D_800BCBAC->f44 + 2;
-    D_800BCBAC->f3C += (D_800BCBAC->f14 * 6) / 15;
-    if (channel == 0 && (D_800BCBAC->f0 & 0x4000)) {
-        CdGetSector2(D_800BCBB0, 0x81);
-    } else if ((~D_800BCBAC->f0 & 0x400) &&
-               ((~D_800BCBAC->f0 & 0x2000) || channel == D_800BCBAC->f1D)) {
+    cdReadRequestPtr->f14 = cdReadRequestPtr->f2C - pos;
+    cdReadRequestPtr->f24 = pos;
+    cdReadRequestPtr->f44 = *cdDriveStatePtr->tick;
+    cdReadRequestPtr->f3C = cdReadRequestPtr->f44 + 2;
+    cdReadRequestPtr->f3C += (cdReadRequestPtr->f14 * 6) / 15;
+    if (channel == 0 && (cdReadRequestPtr->f0 & 0x4000)) {
+        CdGetSector2(streamChannelsPtr, 0x81);
+    } else if ((~cdReadRequestPtr->f0 & 0x400) &&
+               ((~cdReadRequestPtr->f0 & 0x2000) || channel == cdReadRequestPtr->f1D)) {
         readStreamChunkSector(header.xa.sub);
     }
-    if (D_800BCBAC->f14 <= 0) {
-        func_8002999C(1);
+    if (cdReadRequestPtr->f14 <= 0) {
+        setSpuCdMixMuted(1);
         CdReadyCallback(0);
         CdControlF(9, 0);
     }
 }
 
-int D_800BCE80;
+int streamSectorPending;
 
-void func_80029D70(u_char a0, u_char *response)
+void cdStreamSectorReady(u_char a0, u_char *response)
 {
     int *a1 = (int *)response;
     int v;
 
-    D_800BCBA8->result[0] = a1[0];
-    D_800BCBA8->result[1] = a1[1];
+    cdDriveStatePtr->result[0] = a1[0];
+    cdDriveStatePtr->result[1] = a1[1];
     v = a0 & 0xFF;
     if (v == 1) {
-        if (D_800BCBA8->f24 != 0) {
+        if (cdDriveStatePtr->f24 != 0) {
             if (DecDCToutSync(1) != 0) {
-                D_800BCE80 = v;
+                streamSectorPending = v;
                 return;
             }
         }
         readStreamSector();
     } else {
-        D_800BCBAC->f34 = 5;
+        cdReadRequestPtr->f34 = 5;
     }
 }
 
-void func_8002A200(u_char, u_char *);
+void handleCdRequestSync(u_char, u_char *);
 
 void startCdRequest(void)
 {
     CdlLOC loc;
-    Unk800BCBAC *p;
+    CdReadRequest *p;
     int *q;
 
-    p = D_800BCBAC;
-    D_800BCE80 = 0;
+    p = cdReadRequestPtr;
+    streamSectorPending = 0;
     p->f20 = 0;
     p->f0 = (p->f0 | 0x80000000) & 0xFCFFEFEF;
     CdIntToPos(p->f10, &loc);
-    CdSyncCallback(func_8002A200);
-    q = D_800BCBA8->result;
+    CdSyncCallback(handleCdRequestSync);
+    q = cdDriveStatePtr->result;
     *q++ = 0;
     *q = 0;
-    D_800BCBB0->busy = 0;
+    streamChannelsPtr->busy = 0;
     CdControlF(2, (u_char *)&loc);
 }
 
 void advanceCdRead(int *result)
 {
-    Unk800BCBAC *s = D_800BCBAC;
+    CdReadRequest *s = cdReadRequestPtr;
     u_char param[8];
     int f;
 
@@ -849,7 +849,7 @@ void advanceCdRead(int *result)
     case 1:
         s->f24 = 0;
         CdReadyCallback(cdSectorReady);
-        D_800BCBAC->f20 = 2;
+        cdReadRequestPtr->f20 = 2;
         CdControlF(6, 0);
         break;
     case 2:
@@ -862,19 +862,19 @@ void advanceCdRead(int *result)
             break;
         s->f0 &= 0x7EFFFFFF;
         CdSyncCallback(0);
-        if (D_800BCBAC->f8)
-            D_800BCBAC->f8(0);
+        if (cdReadRequestPtr->f8)
+            cdReadRequestPtr->f8(0);
         break;
     default:
-        f = D_800BCBAC->f0;
+        f = cdReadRequestPtr->f0;
         if (f & 0x20) {
-            D_800BCBAC->f0 = f & ~0x20;
+            cdReadRequestPtr->f0 = f & ~0x20;
             startCdRequest();
         } else {
-            D_800BCBAC->f0 = f | 0x80;
+            cdReadRequestPtr->f0 = f | 0x80;
             CdSyncCallback(0);
-            if (D_800BCBAC->f8)
-                D_800BCBAC->f8(-2);
+            if (cdReadRequestPtr->f8)
+                cdReadRequestPtr->f8(-2);
         }
         break;
     }
@@ -882,7 +882,7 @@ void advanceCdRead(int *result)
 
 void advanceCdStream(int *result)
 {
-    Unk800BCBAC *s = D_800BCBAC;
+    CdReadRequest *s = cdReadRequestPtr;
     u_char buf[8];
 
     switch (s->f20) {
@@ -898,24 +898,24 @@ void advanceCdStream(int *result)
         break;
     case 0x20:
         s->f24 = 0;
-        CdReadyCallback(func_80029D70);
-        D_800BCBAC->f20 = 0x30;
+        CdReadyCallback(cdStreamSectorReady);
+        cdReadRequestPtr->f20 = 0x30;
         CdControlF(0x1B, 0);
         break;
     case 0x30:
-        func_8002999C(0);
-        D_800BCBAC->f30 = 0x12C;
-        D_800BCBAC->f20 = 0x40;
-        D_800BCBAC->f0 = (D_800BCBAC->f0 & 0xBFFFFFFF) | 0x10;
+        setSpuCdMixMuted(0);
+        cdReadRequestPtr->f30 = 0x12C;
+        cdReadRequestPtr->f20 = 0x40;
+        cdReadRequestPtr->f0 = (cdReadRequestPtr->f0 & 0xBFFFFFFF) | 0x10;
         break;
     case 0x40:
         if (s->f14 <= 0) {
             s->f0 = s->f0 & 0x7EFFFFFF;
             CdSyncCallback(0);
-            D_800BCBAC->f4 = 0;
-            D_800BCBB0->busy = 0;
-            if (D_800BCBAC->f8 != 0)
-                D_800BCBAC->f8(0);
+            cdReadRequestPtr->f4 = 0;
+            streamChannelsPtr->busy = 0;
+            if (cdReadRequestPtr->f8 != 0)
+                cdReadRequestPtr->f8(0);
         } else {
             unsigned f = s->f0;
             if (f & 0x40000000) {
@@ -931,7 +931,7 @@ void advanceCdStream(int *result)
         }
         break;
     default: {
-        Unk800BCBAC *p = D_800BCBAC;
+        CdReadRequest *p = cdReadRequestPtr;
         unsigned f = p->f0;
         if (f & 0x20) {
             p->f0 = f & ~0x20;
@@ -939,28 +939,28 @@ void advanceCdStream(int *result)
         } else {
             p->f0 = f | 0x80;
             CdSyncCallback(0);
-            D_800BCBAC->f4 = 0;
-            D_800BCBB0->busy = 0;
-            if (D_800BCBAC->f8 != 0)
-                D_800BCBAC->f8(-2);
+            cdReadRequestPtr->f4 = 0;
+            streamChannelsPtr->busy = 0;
+            if (cdReadRequestPtr->f8 != 0)
+                cdReadRequestPtr->f8(-2);
         }
         break;
     }
     }
 }
 
-void func_8002A200(unsigned char a0, u_char *response)
+void handleCdRequestSync(unsigned char a0, u_char *response)
 {
     int *a1 = (int *)response;
-    Unk800BCBAC *p;
+    CdReadRequest *p;
     void (*fn)(int *);
 
-    D_800BCBA8->result[0] = a1[0];
-    D_800BCBA8->result[1] = a1[1];
+    cdDriveStatePtr->result[0] = a1[0];
+    cdDriveStatePtr->result[1] = a1[1];
 
     if (a0 == 5)
     {
-        p = D_800BCBAC;
+        p = cdReadRequestPtr;
         if (~p->f0 & 0x80)
         {
             p->f20 = 0xFF;
@@ -982,7 +982,7 @@ void func_8002A200(unsigned char a0, u_char *response)
         return;
     }
 
-    fn = D_800BCBAC->fC;
+    fn = cdReadRequestPtr->fC;
     if (fn)
         fn(a1);
 }
