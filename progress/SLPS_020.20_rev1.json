@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 909728,
 "total_data": 1230067,
-"matched_data": 476423,
+"matched_data": 476711,
 "total_functions": 3049,
 "matched_functions": 2820,
 "complete_code": 311812,
-"complete_data": 161366,
+"complete_data": 161654,
 "total_units": 731,
 "complete_units": 484,
 "fuzzy_match_percent": 93.02683246073299,
 "matched_code_percent": 93.02683246073299,
-"matched_data_percent": 38.73146747291001,
+"matched_data_percent": 38.754880831694535,
 "matched_functions_percent": 92.48934076746474,
 "complete_code_percent": 31.885225785340314,
-"complete_data_percent": 13.118472408413526
+"complete_data_percent": 13.141885767198048
 },
 "units": [
 {
@@ -1629,20 +1629,26 @@
 "total_code": 104,
 "matched_code": 104,
 "matched_code_percent": 100.0,
-"total_data": 0,
-"matched_data": 0,
+"total_data": 144,
+"matched_data": 144,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 104,
 "complete_code_percent": 100.0,
-"complete_data": 0,
+"complete_data": 144,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [],
+"sections": [
+{
+"name": ".data",
+"size": 144,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "toupper",
@@ -8813,7 +8819,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 156,
+"total_data": 12,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -8829,7 +8835,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 156,
+"size": 12,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -18722,7 +18728,7 @@
 }
 },
 {
-"name": "func_8005F7FC",
+"name": "projectTerrainPlanePoint",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18754,7 +18760,7 @@
 }
 },
 {
-"name": "func_80061614",
+"name": "buildTerrainVisibilityGrid",
 "size": 156,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18762,7 +18768,7 @@
 }
 },
 {
-"name": "func_800616B0",
+"name": "projectTerrainPointTriples",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18770,7 +18776,7 @@
 }
 },
 {
-"name": "func_80061768",
+"name": "drawTerrainCellList",
 "size": 632,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18778,7 +18784,7 @@
 }
 },
 {
-"name": "func_800619E0",
+"name": "emitTerrainFlatTexturedQuads",
 "size": 604,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18786,7 +18792,7 @@
 }
 },
 {
-"name": "func_80061C3C",
+"name": "emitTerrainGouraudTexturedQuads",
 "size": 532,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18794,7 +18800,7 @@
 }
 },
 {
-"name": "func_80061E50",
+"name": "averageTerrainVertices",
 "size": 132,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18802,7 +18808,7 @@
 }
 },
 {
-"name": "func_80061ED4",
+"name": "emitTerrainEdgeTriangle",
 "size": 212,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18810,7 +18816,7 @@
 }
 },
 {
-"name": "func_80061FA8",
+"name": "subdivideTerrainQuad",
 "size": 1508,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18818,7 +18824,7 @@
 }
 },
 {
-"name": "func_8006258C",
+"name": "drawNearTerrainQuad",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18826,7 +18832,7 @@
 }
 },
 {
-"name": "func_800626E0",
+"name": "drawFarModels",
 "size": 328,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18834,7 +18840,7 @@
 }
 },
 {
-"name": "func_80062828",
+"name": "projectVertexTriplesToScreenAndDepth",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18842,7 +18848,7 @@
 }
 },
 {
-"name": "func_800628BC",
+"name": "emitProjectedFlatTexturedQuads",
 "size": 380,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18850,7 +18856,7 @@
 }
 },
 {
-"name": "func_80062A38",
+"name": "emitProjectedGouraudTexturedQuads",
 "size": 412,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18858,7 +18864,7 @@
 }
 },
 {
-"name": "func_80062BD4",
+"name": "drawPlainModels",
 "size": 404,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18866,7 +18872,7 @@
 }
 },
 {
-"name": "func_80062D68",
+"name": "emitPlainModelTriangles",
 "size": 352,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18874,7 +18880,7 @@
 }
 },
 {
-"name": "func_80062EC8",
+"name": "emitPlainModelQuads",
 "size": 404,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18882,7 +18888,7 @@
 }
 },
 {
-"name": "func_8006305C",
+"name": "emitDepthCuedPartTriangles",
 "size": 412,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18890,7 +18896,7 @@
 }
 },
 {
-"name": "func_800631F8",
+"name": "emitDepthCuedPartQuads",
 "size": 480,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18898,7 +18904,7 @@
 }
 },
 {
-"name": "func_800633D8",
+"name": "emitLitPartTriangles",
 "size": 436,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19042,7 +19048,7 @@
 }
 },
 {
-"name": "func_80066590",
+"name": "drawBallisticImpactMarker",
 "size": 1252,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19050,7 +19056,7 @@
 }
 },
 {
-"name": "func_80066A74",
+"name": "countBallisticFallFrames",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19058,7 +19064,7 @@
 }
 },
 {
-"name": "func_80066A9C",
+"name": "blendPackedVertexLists",
 "size": 380,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19066,7 +19072,7 @@
 }
 },
 {
-"name": "func_80066C18",
+"name": "blendVertexPairWithBase",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19074,7 +19080,7 @@
 }
 },
 {
-"name": "func_80066C80",
+"name": "resolveFarModelFrames",
 "size": 332,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19082,7 +19088,7 @@
 }
 },
 {
-"name": "func_80066DCC",
+"name": "resolvePlainModelFrames",
 "size": 300,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19090,7 +19096,7 @@
 }
 },
 {
-"name": "func_80066EF8",
+"name": "blendTwoAxisPartVertices",
 "size": 292,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19098,7 +19104,7 @@
 }
 },
 {
-"name": "func_8006701C",
+"name": "blendBrakePartVertices",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19106,7 +19112,7 @@
 }
 },
 {
-"name": "func_8006704C",
+"name": "blendYAxisPartVertices",
 "size": 60,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19114,7 +19120,7 @@
 }
 },
 {
-"name": "func_80067088",
+"name": "blendFilteredPartVertices",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19122,7 +19128,7 @@
 }
 },
 {
-"name": "func_80067144",
+"name": "collectSceneObjectsAndEffects",
 "size": 572,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19130,7 +19136,7 @@
 }
 },
 {
-"name": "func_80067380",
+"name": "appendExtendedSceneObjects",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19138,7 +19144,7 @@
 }
 },
 {
-"name": "func_80067494",
+"name": "buildSceneDrawLists",
 "size": 3744,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19146,7 +19152,7 @@
 }
 },
 {
-"name": "func_80068334",
+"name": "drawSceneObjects",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22853,7 +22859,7 @@
 }
 },
 {
-"name": "func_80094380",
+"name": "triggerMovieSparkGroup",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22869,7 +22875,7 @@
 }
 },
 {
-"name": "func_80094718",
+"name": "initSkyBandView",
 "size": 392,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22877,7 +22883,7 @@
 }
 },
 {
-"name": "func_800948A0",
+"name": "projectAndClipSkyEdges",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22885,7 +22891,7 @@
 }
 },
 {
-"name": "func_800949AC",
+"name": "classifySkyBandCorners",
 "size": 284,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22893,7 +22899,7 @@
 }
 },
 {
-"name": "func_80094AC8",
+"name": "buildGradientSkyEdges",
 "size": 584,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22901,7 +22907,7 @@
 }
 },
 {
-"name": "func_80094D10",
+"name": "buildSkyGradientColors",
 "size": 576,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22909,7 +22915,7 @@
 }
 },
 {
-"name": "func_80094F50",
+"name": "fadeSkyColorByAltitude",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22917,7 +22923,7 @@
 }
 },
 {
-"name": "func_80095018",
+"name": "blendSkyColor",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22925,7 +22931,7 @@
 }
 },
 {
-"name": "func_80095074",
+"name": "emitGradientSkyBands",
 "size": 548,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22941,7 +22947,7 @@
 }
 },
 {
-"name": "func_8009546C",
+"name": "drawGouraudBand",
 "size": 824,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22949,7 +22955,7 @@
 }
 },
 {
-"name": "func_800957A4",
+"name": "drawGradientSky",
 "size": 396,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22957,7 +22963,7 @@
 }
 },
 {
-"name": "func_80095930",
+"name": "emitTexturedSkyArc",
 "size": 904,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22965,7 +22971,7 @@
 }
 },
 {
-"name": "func_80095CB8",
+"name": "emitSkyPoints",
 "size": 744,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22973,7 +22979,7 @@
 }
 },
 {
-"name": "func_80095FA0",
+"name": "prepareCellSkyBands",
 "size": 484,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22981,7 +22987,7 @@
 }
 },
 {
-"name": "func_80096184",
+"name": "emitCellSkyBands",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22989,7 +22995,7 @@
 }
 },
 {
-"name": "func_800962B8",
+"name": "drawCellSkyBands",
 "size": 320,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22997,7 +23003,7 @@
 }
 },
 {
-"name": "func_800963F8",
+"name": "exceedsQuadSpanLimit",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23005,7 +23011,7 @@
 }
 },
 {
-"name": "func_80096518",
+"name": "interpolateCellMidpoint",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23013,7 +23019,7 @@
 }
 },
 {
-"name": "func_800965D4",
+"name": "getCenteredScreenOutcode",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23021,7 +23027,7 @@
 }
 },
 {
-"name": "func_80096630",
+"name": "subdivideAndDrawCellQuad",
 "size": 1048,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23029,7 +23035,7 @@
 }
 },
 {
-"name": "func_80096A48",
+"name": "drawCellSkyGrid",
 "size": 2820,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23037,7 +23043,7 @@
 }
 },
 {
-"name": "func_8009754C",
+"name": "drawCellSky",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23069,7 +23075,7 @@
 }
 },
 {
-"name": "func_80098044",
+"name": "drawTunnelSky",
 "size": 712,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23077,7 +23083,7 @@
 }
 },
 {
-"name": "func_8009830C",
+"name": "projectTunnelRing",
 "size": 264,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23085,7 +23091,7 @@
 }
 },
 {
-"name": "func_80098414",
+"name": "emitTunnelQuads",
 "size": 768,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23093,7 +23099,7 @@
 }
 },
 {
-"name": "func_80098714",
+"name": "projectWireGridRow",
 "size": 316,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23101,7 +23107,7 @@
 }
 },
 {
-"name": "func_80098850",
+"name": "emitWireGridLayers",
 "size": 1048,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23109,7 +23115,7 @@
 }
 },
 {
-"name": "func_80098C68",
+"name": "clipTerrainDeltaToY",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23133,7 +23139,7 @@
 }
 },
 {
-"name": "func_80099750",
+"name": "transformCastVertices",
 "size": 324,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23141,7 +23147,7 @@
 }
 },
 {
-"name": "func_80099894",
+"name": "castTerrainRecords",
 "size": 3056,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23173,7 +23179,7 @@
 }
 },
 {
-"name": "func_8009A944",
+"name": "castModelFaces",
 "size": 2984,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23181,7 +23187,7 @@
 }
 },
 {
-"name": "func_8009B4EC",
+"name": "castSegmentAgainstObject",
 "size": 448,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -24629,20 +24635,26 @@
 "total_code": 104,
 "matched_code": 104,
 "matched_code_percent": 100.0,
-"total_data": 0,
-"matched_data": 0,
+"total_data": 144,
+"matched_data": 144,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 104,
 "complete_code_percent": 100.0,
-"complete_data": 0,
+"complete_data": 144,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [],
+"sections": [
+{
+"name": ".data",
+"size": 144,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "toupper",
@@ -36179,7 +36191,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 3764,
+"total_data": 3620,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -36195,7 +36207,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 3764,
+"size": 3620,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -51181,19 +51193,19 @@
 "total_code": 77772,
 "matched_code": 58648,
 "total_data": 637889,
-"matched_data": 247817,
+"matched_data": 247961,
 "total_functions": 367,
 "matched_functions": 304,
 "complete_code": 30340,
-"complete_data": 31697,
+"complete_data": 31841,
 "total_units": 217,
 "complete_units": 144,
 "fuzzy_match_percent": 75.41017332716144,
 "matched_code_percent": 75.41017332716144,
-"matched_data_percent": 38.84954905947586,
+"matched_data_percent": 38.872123519922745,
 "matched_functions_percent": 82.83378746594005,
 "complete_code_percent": 39.01146942344288,
-"complete_data_percent": 4.969046338783079
+"complete_data_percent": 4.99162079922996
 }
 },
 {
@@ -51203,19 +51215,19 @@
 "total_code": 566916,
 "matched_code": 522444,
 "total_data": 202183,
-"matched_data": 196591,
+"matched_data": 196735,
 "total_functions": 1726,
 "matched_functions": 1565,
 "complete_code": 145644,
-"complete_data": 105994,
+"complete_data": 106138,
 "total_units": 387,
 "complete_units": 249,
 "fuzzy_match_percent": 92.15545160129543,
 "matched_code_percent": 92.15545160129543,
-"matched_data_percent": 97.2341888289322,
+"matched_data_percent": 97.30541143419575,
 "matched_functions_percent": 90.6720741599073,
 "complete_code_percent": 25.69057849840188,
-"complete_data_percent": 52.42478348822601
+"complete_data_percent": 52.49600609348956
 }
 },
 {

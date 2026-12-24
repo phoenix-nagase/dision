@@ -37,6 +37,7 @@ class TrackerTest(unittest.TestCase):
         # Their trailing two bytes per image are linker alignment.
         for program in ("main", "ace3"):
             self.assertEqual(data[program + "/libc2_putchar"], 8)
+            self.assertEqual(data[program + "/libc2_ctype"], 144)
             self.assertEqual(data[program + "/libetc_intr"], 48)
             self.assertEqual(data[program + "/cd_state"], 30)
             self.assertEqual(bss[program + "/gpu_clear"], 36)

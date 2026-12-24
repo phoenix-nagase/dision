@@ -3150,7 +3150,7 @@ four:
 
 extern void buildTransposedYxzRotationQ12(SVECTOR *, MATRIX *);
 
-/* The overlay's copy of ace3's func_80067494 without the far objects: sorts
+/* The overlay's copy of ace3's buildSceneDrawLists without the far objects: sorts
    the object list (16-byte entries ended by a 0xFF model) into the plain
    list (flags 9), the list with animated parts (flag 2) and the list of
    parts without animation, and adds screen marks. An entry further than
@@ -3292,7 +3292,7 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
                     } else {
                         v = p->mesh[2];
                     }
-                    O2->f2C[k] = v;
+                    O2->blendSources[k] = v;
                     if (k == 0) {
                         O2->vertices[2] = v;
                     }
@@ -3488,7 +3488,7 @@ int drawPreviewObjects(int a0, int a1, int a2, int *a3)
     DrawParts b1360[2];
     DrawFar b14A0[32];
 
-    Unk1F800000 *s = (Unk1F800000 *)0x1F800000;
+    SceneDrawScratch *s = (SceneDrawScratch *)0x1F800000;
     char *q;
 
     *a3 = 0;
@@ -3497,13 +3497,13 @@ int drawPreviewObjects(int a0, int a1, int a2, int *a3)
     buildPreviewDrawLists(a0, q, b420, b1220, b1360, b14A0, a3);
     s->f0 = (u_long *)a1;
     s->f4 = (u_long *)a2;
-    func_80066C80(b14A0, s);
-    func_80066DCC(b420, s);
-    func_80067088(b1220, s);
+    resolveFarModelFrames(b14A0, s);
+    resolvePlainModelFrames(b420, s);
+    blendFilteredPartVertices(b1220, s);
     SetRotMatrix((MATRIX *)(stageScene + 0x4C));
-    func_800626E0(b14A0, s);
-    func_80062BD4(b420, s);
-    s->f3F4 = *(unsigned short *)(stageScene + 0xC);
+    drawFarModels(b14A0, s);
+    drawPlainModels(b420, s);
+    s->sceneTicksLow = *(unsigned short *)(stageScene + 0xC);
     drawModelParts(b1220, s);
     drawModelParts(b1360, s);
     return (int)s->f4;

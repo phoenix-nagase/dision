@@ -924,7 +924,7 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     y = a2->f8[0].f4;
     if (x == 0)
     {
-        a2->f8[0].f0 = func_800965D4((short *)&a2->f8[0].f4);
+        a2->f8[0].f0 = getCenteredScreenOutcode((short *)&a2->f8[0].f4);
         a2->f8[1] = a2->f8[2] = a2->f8[0];
         return prim;
     }
@@ -936,7 +936,7 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_mtc2(y << 16 >> 16, 9);
     gte_mtc2(y >> 16, 10);
     gte_gpf12();
-    clip = func_800965D4((short *)&a2->f8[0].f4);
+    clip = getCenteredScreenOutcode((short *)&a2->f8[0].f4);
     gte_mfc2(y, 25);
     gte_mfc2_n(v, 26);
     w = v & 0xFFFF;
@@ -968,7 +968,7 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     *(s16 *)&a1->f30 = -v;
     if (clip != 0)
     {
-        a1->f40 = func_800965D4((short *)&a1->f34);
+        a1->f40 = getCenteredScreenOutcode((short *)&a1->f34);
     }
     gte_swc2o(a1, 12, 0x38);
     gte_swc2o(a1, 13, 0x3C);
@@ -976,17 +976,17 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_lwc2o(a1, 0, 0x28);
     gte_lwc2o(a1, 2, 0x2C);
     gte_lwc2o(a1, 4, 0x30);
-    x = func_800965D4((short *)&a2->f8[1].f4);
+    x = getCenteredScreenOutcode((short *)&a2->f8[1].f4);
     gte_rtpt_b();
     a2->f8[1].f0 = x;
     if (clip != 0)
     {
-        y = func_800965D4((short *)&a1->f38);
+        y = getCenteredScreenOutcode((short *)&a1->f38);
         a1->f44 = y;
         y &= clip & x;
         if (y != 0)
         {
-            y &= func_800965D4((short *)&a1->f3C);
+            y &= getCenteredScreenOutcode((short *)&a1->f3C);
         }
     }
     if (!(clip & y))
@@ -1007,7 +1007,7 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_swc2o(a1, 12, 0x3C);
     if (clip != 0)
     {
-        clip &= func_800965D4((short *)&a1->f3C);
+        clip &= getCenteredScreenOutcode((short *)&a1->f3C);
         x = a1->f40;
         y = a1->f44;
     }
@@ -1028,8 +1028,8 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     }
     gte_swc2o(a1, 13, 0x38);
     gte_swc2o(a2, 14, 0x1C);
-    clip &= a2->f8[2].f0 = func_800965D4((short *)&a2->f8[2].f4);
-    if (clip == 0 || (clip &= func_800965D4((short *)&a1->f38)) == 0)
+    clip &= a2->f8[2].f0 = getCenteredScreenOutcode((short *)&a2->f8[2].f4);
+    if (clip == 0 || (clip &= getCenteredScreenOutcode((short *)&a1->f38)) == 0)
     {
         QUAD(p);
         x = a2->f8[2].f4;
@@ -1076,7 +1076,7 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     p = prim;
     a1->f28 = 0x10000000;
     gte_gpf12_b();
-    clip = func_800965D4((short *)&a2->f8[0].f4);
+    clip = getCenteredScreenOutcode((short *)&a2->f8[0].f4);
     gte_mfc2(y, 25);
     gte_mfc2_n(v, 26);
     v &= 0xFFFF;
@@ -1129,13 +1129,13 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
             gte_swc2o(a1, 13, 0x38);
             gte_swc2o(a1, 14, 0x3C);
             x = clip;
-            x &= func_800965D4((short *)&a1->f34);
+            x &= getCenteredScreenOutcode((short *)&a1->f34);
             if (x != 0)
             {
-                x &= func_800965D4((short *)&a1->f38);
+                x &= getCenteredScreenOutcode((short *)&a1->f38);
                 if (x != 0)
                 {
-                    x &= func_800965D4((short *)&a1->f3C);
+                    x &= getCenteredScreenOutcode((short *)&a1->f3C);
                     if (x != 0)
                     {
                         continue;
@@ -2469,7 +2469,7 @@ void schedulePositionEffectGroup(int a0)
     }
 }
 
-void func_80094380(int a0)
+void triggerMovieSparkGroup(int a0)
 {
     if (a0 == 500)
     {
@@ -2593,7 +2593,7 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     return p;
 }
 
-void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void initSkyBandView(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
     a0->f8 = stageScene->activeCamera->f4 >> 12;
     a0->fC = stageScene->activeCamera->f8 >> 12;
@@ -2625,7 +2625,7 @@ void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
 }
 
-void func_800948A0(Unk1F80001C *a0, int n)
+void projectAndClipSkyEdges(Unk1F80001C *a0, int n)
 {
     s32 *p;
     s32 *q;
@@ -2669,7 +2669,7 @@ void func_800948A0(Unk1F80001C *a0, int n)
     }
 }
 
-void func_800949AC(Unk1F80001C *a0)
+void classifySkyBandCorners(Unk1F80001C *a0)
 {
     s32 *p;
     s32 *out;
@@ -2728,7 +2728,7 @@ void func_800949AC(Unk1F80001C *a0)
 
 #define PT(i, k) ((s16 *)a1->f2C[i])[k]
 
-int func_80094AC8(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+int buildGradientSkyEdges(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
     int h;
     int sh;
@@ -2794,7 +2794,7 @@ int func_80094AC8(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     return w;
 }
 
-void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void buildSkyGradientColors(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
     int k;
     int i;
@@ -2803,7 +2803,7 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     a1->gradient[0] = stageScene->f244.f0->f1C | 0x30303;
     if (a0->fC < -33000)
     {
-        func_80094F50((u8 *)&a1->gradient[0], a0->fC);
+        fadeSkyColorByAltitude((u8 *)&a1->gradient[0], a0->fC);
     }
     k = (stageScene->f244.f0->f3E * 2 - ((s16)a0->f16 >> 1)) & 0x1FFF;
     if (k > 0x1000)
@@ -2825,7 +2825,7 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         {
             if (a1->gradient[i] != a1->gradient[i + 2])
             {
-                func_80095018(&a1->gradient[i], a1->gradient[i + 2], k);
+                blendSkyColor(&a1->gradient[i], a1->gradient[i + 2], k);
             }
         }
     }
@@ -2850,7 +2850,7 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
 }
 
-void func_80094F50(u8 *a0, int a1)
+void fadeSkyColorByAltitude(u8 *a0, int a1)
 {
     if (a1 > -41192)
     {
@@ -2894,7 +2894,7 @@ void func_80094F50(u8 *a0, int a1)
     gte_strgb(a0);
 }
 
-void func_80095018(s32 *a0, int a1, int a2)
+void blendSkyColor(s32 *a0, int a1, int a2)
 {
     if (a2 > 0)
     {
@@ -2914,7 +2914,7 @@ void func_80095018(s32 *a0, int a1, int a2)
     }
 }
 
-void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void emitGradientSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
     int k;
     int m;
@@ -2939,26 +2939,26 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         }
         if (m & 3)
         {
-            func_8009546C(a0, a1, 1);
+            drawGouraudBand(a0, a1, 1);
         }
         if (m & 6)
         {
-            func_8009546C(a0, a1, 2);
+            drawGouraudBand(a0, a1, 2);
         }
         if (k != 0)
         {
-            func_80095CB8(a0, a1, k);
+            emitSkyPoints(a0, a1, k);
         }
         if (m & 0xC)
         {
-            func_8009546C(a0, a1, 3);
+            drawGouraudBand(a0, a1, 3);
         }
         if (m & 8)
         {
             if (a1->f170 != 0)
             {
                 a1->gradient[4] = a1->gradient[5];
-                func_8009546C(a0, a1, 4);
+                drawGouraudBand(a0, a1, 4);
             }
             else
             {
@@ -3004,7 +3004,7 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         }
         if (k != 0)
         {
-            func_80095CB8(a0, a1, k);
+            emitSkyPoints(a0, a1, k);
         }
     }
 }
@@ -3088,7 +3088,7 @@ void drawFlatBand(Unk1F800000_962B8 *draw, Unk1F80001C *view, int band)
     }
 }
 
-void func_8009546C(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
+void drawGouraudBand(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
 {
     s32 c1;
     s32 c0;
@@ -3196,7 +3196,7 @@ void func_8009546C(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
     }
 }
 
-u_long *func_800957A4(u_long *ot, u_long *prim)
+u_long *drawGradientSky(u_long *ot, u_long *prim)
 {
     Unk1F800000_962B8 *sp;
     Unk1F80001C *r;
@@ -3209,7 +3209,7 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     sp = (Unk1F800000_962B8 *)0x1F800000;
     sp->f0 = ot;
     sp->f4 = prim + 2;
-    func_80094718((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    initSkyBandView((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
     if (gameDisplayState->missionSlot == 6)
     {
         r->f170 = 1;
@@ -3218,14 +3218,14 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     {
         r->f170 = 0;
     }
-    func_80094D10(sp, r);
-    func_800948A0(r, func_80094AC8(sp, r));
-    func_800949AC(r);
-    func_80095074(sp, r);
+    buildSkyGradientColors(sp, r);
+    projectAndClipSkyEdges(r, buildGradientSkyEdges(sp, r));
+    classifySkyBandCorners(r);
+    emitGradientSkyBands(sp, r);
     t = stageScene->f244.f0->f2;
     if (t & 0x200)
     {
-        func_80095930(sp, r);
+        emitTexturedSkyArc(sp, r);
     }
     f = 0;
     if (r->f168 & 4)
@@ -3253,7 +3253,7 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     return sp->f4;
 }
 
-/* The words of stageScene->f268 that func_80095930 reads. */
+/* The words of stageScene->f268 that emitTexturedSkyArc reads. */
 typedef struct {
     char pad0[4];
     s32 f4;
@@ -3264,7 +3264,7 @@ typedef struct {
 /* A halfword of the work words. */
 #define R_H(r, n) (((s16 *)(r)->f114)[n])
 
-void func_80095930(Unk1F800000_962B8 *sp, Unk1F80001C *r)
+void emitTexturedSkyArc(Unk1F800000_962B8 *sp, Unk1F80001C *r)
 {
     StageScene *ctx;
     Unk80095930_268 *src;
@@ -3403,7 +3403,7 @@ void func_80095930(Unk1F800000_962B8 *sp, Unk1F80001C *r)
     sp->f4 = p;
 }
 
-void func_80095CB8(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
+void emitSkyPoints(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
 {
     u_long *first;
     u_long *cur;
@@ -3512,7 +3512,7 @@ void func_80095CB8(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
     }
 }
 
-void func_80095FA0(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void prepareCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
     int h;
     int w;
@@ -3566,7 +3566,7 @@ void func_80095FA0(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
 }
 
-void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+void emitCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
     int m;
     u_long *p;
@@ -3587,11 +3587,11 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
             }
             if (m & 1)
             {
-                func_8009546C(a0, a1, 1);
+                drawGouraudBand(a0, a1, 1);
             }
             if ((m >> 2) & 1)
             {
-                func_8009546C(a0, a1, 3);
+                drawGouraudBand(a0, a1, 3);
             }
         }
         if (m & 6)
@@ -3611,7 +3611,7 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
 }
 
-u_long *func_800962B8(u_long *ot, u_long *prim)
+u_long *drawCellSkyBands(u_long *ot, u_long *prim)
 {
     Unk1F800000_962B8 *sp;
     u_long *q;
@@ -3623,11 +3623,11 @@ u_long *func_800962B8(u_long *ot, u_long *prim)
     q = prim + 2;
     sp->f0 = ot;
     sp->f4 = q;
-    func_80094718((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
-    func_80095FA0((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
-    func_800948A0((Unk1F80001C *)0x1F80001C, 4);
-    func_800949AC((Unk1F80001C *)0x1F80001C);
-    func_80096184((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    initSkyBandView((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    prepareCellSkyBands((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    projectAndClipSkyEdges((Unk1F80001C *)0x1F80001C, 4);
+    classifySkyBandCorners((Unk1F80001C *)0x1F80001C);
+    emitCellSkyBands((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
     f = 0;
     if (((Unk1F80001C *)0x1F80001C)->f168 & 4)
     {
@@ -3657,7 +3657,7 @@ u_long *func_800962B8(u_long *ot, u_long *prim)
 #define MAX2(a, b) ((a) > (b) ? (a) : (b))
 #define MIN2(a, b) ((a) < (b) ? (a) : (b))
 
-int func_800963F8(int p0, int p1, int p2, int p3)
+int exceedsQuadSpanLimit(int p0, int p1, int p2, int p3)
 {
     int a;
     int b;
@@ -3683,7 +3683,7 @@ int func_800963F8(int p0, int p1, int p2, int p3)
     (((((a) & 0xFF00FF) + ((b) & 0xFF00FF)) >> 1 & 0xFF00FF) | \
      ((((a) & ~0xFF00FF) + ((b) & ~0xFF00FF)) >> 1 & ~0xFF00FF))
 
-void func_80096518(Unk80096518 *a0, Unk80096518 *a1, Unk80096518 *a2)
+void interpolateCellMidpoint(Unk80096518 *a0, Unk80096518 *a1, Unk80096518 *a2)
 {
     a0->f0 = (a1->f0 + a2->f0) >> 1;
     a0->f2 = (a1->f2 + a2->f2) >> 1;
@@ -3692,7 +3692,7 @@ void func_80096518(Unk80096518 *a0, Unk80096518 *a1, Unk80096518 *a2)
     a0->f12 = AVG_BYTES(a1->f12, a2->f12);
 }
 
-int func_800965D4(short *a0)
+int getCenteredScreenOutcode(short *a0)
 {
     int r;
     int x;
@@ -3720,7 +3720,7 @@ int func_800965D4(short *a0)
     return r;
 }
 
-/* What func_80096630 draws into: the next free packet, and the texture
+/* What subdivideAndDrawCellQuad draws into: the next free packet, and the texture
    page and palette words. */
 typedef struct {
     u_long *f0;
@@ -3732,7 +3732,7 @@ typedef struct {
 /* Split a quad in four around its edge and centre points, and draw or split
    again each quarter. q holds the four corners and receives the quarter's
    own four after them. */
-void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int depth)
+void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int depth)
 {
     Unk80096518 *v;
     u_long *p;
@@ -3747,13 +3747,13 @@ void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int de
     s32 a; /* FAKE(var): retail keeps a1 for the projection flags, the corner index, the two areas and the packet words in turn */
     s32 b; /* FAKE(var): retail keeps a2 for the shared clip bits, the second area and the packet words in turn */
 
-    func_80096518(buf, q[0], q[1]);
+    interpolateCellMidpoint(buf, q[0], q[1]);
     gte_ldv0(buf);
-    func_80096518(buf + 1, q[0], q[2]);
+    interpolateCellMidpoint(buf + 1, q[0], q[2]);
     gte_rtps_b();
-    func_80096518(buf + 2, q[1], q[3]);
-    func_80096518(buf + 3, q[2], q[3]);
-    func_80096518(buf + 4, q[1], q[2]);
+    interpolateCellMidpoint(buf + 2, q[1], q[3]);
+    interpolateCellMidpoint(buf + 3, q[2], q[3]);
+    interpolateCellMidpoint(buf + 4, q[1], q[2]);
     for (i = 0, v = buf; i < 4; i++, v++)
     {
         gte_swc2o(v, 14, 8);
@@ -3769,7 +3769,7 @@ void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int de
         }
         else
         {
-            v->f6 = func_800965D4((short *)&v->f8);
+            v->f6 = getCenteredScreenOutcode((short *)&v->f8);
         }
     }
     gte_swc2o(v, 14, 8);
@@ -3782,7 +3782,7 @@ void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int de
     }
     else
     {
-        c = func_800965D4((short *)&v->f8);
+        c = getCenteredScreenOutcode((short *)&v->f8);
     }
     v->f6 = c;
     depth--;
@@ -3862,7 +3862,7 @@ void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int de
                 {
                     any = -1;
                 }
-                else if (any > 0 && func_800963F8(q[4]->f8, q[5]->f8, q[6]->f8, q[7]->f8) != 0)
+                else if (any > 0 && exceedsQuadSpanLimit(q[4]->f8, q[5]->f8, q[6]->f8, q[7]->f8) != 0)
                 {
                     any = -1;
                 }
@@ -3870,7 +3870,7 @@ void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int de
         }
         if (any < 0 && depth >= 0)
         {
-            func_80096630(q + 4, buf + 5, ctx, depth);
+            subdivideAndDrawCellQuad(q + 4, buf + 5, ctx, depth);
             continue;
         }
         p = ctx->f0;
@@ -3958,11 +3958,11 @@ typedef struct {
     else \
     { \
         gte_dpcs_b(); \
-        v->f6 = func_800965D4((short *)&v->f8); \
+        v->f6 = getCenteredScreenOutcode((short *)&v->f8); \
         gte_swc2o(v, 22, 12); \
     }
 
-u_long *func_80096A48(TerrainGrid *grid, u_long *ot, u_long *prim)
+u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
 {
     CellScratch *sp;
     Unk80096518 *v;
@@ -4331,7 +4331,7 @@ u_long *func_80096A48(TerrainGrid *grid, u_long *ot, u_long *prim)
                         col = sp->edge[1].f8;
                         a = sp->edge[2].f8;
                         word = sp->edge[3].f8;
-                        if (func_800963F8(c3, col, a, word) != 0)
+                        if (exceedsQuadSpanLimit(c3, col, a, word) != 0)
                         {
                             lo = -1;
                         }
@@ -4350,7 +4350,7 @@ u_long *func_80096A48(TerrainGrid *grid, u_long *ot, u_long *prim)
                 sp->corners[1]->f12 = 0x803F;
                 sp->corners[2]->f12 = 0xBF00;
                 sp->corners[3]->f12 = 0xBF3F;
-                func_80096630(sp->corners, sp->subdivision, (Unk80096630_c *)sp, 4);
+                subdivideAndDrawCellQuad(sp->corners, sp->subdivision, (Unk80096630_c *)sp, 4);
                 continue;
             }
             {
@@ -4403,11 +4403,11 @@ u_long *func_80096A48(TerrainGrid *grid, u_long *ot, u_long *prim)
 #undef COL_96A48
 #undef CLIP_96A48
 
-u_long *func_8009754C(TerrainGrid *grid, u_long *ot, u_long *prim)
+u_long *drawCellSky(TerrainGrid *grid, u_long *ot, u_long *prim)
 {
     u_long *t;
-    t = func_80096A48(grid, ot, prim);
-    return func_800962B8(ot, t);
+    t = drawCellSkyGrid(grid, ot, prim);
+    return drawCellSkyBands(ot, t);
 }
 
 void projectSkyRing(Unk8009757C *out, s16 *src, int scale)
@@ -4468,7 +4468,7 @@ void projectSkyRing(Unk8009757C *out, s16 *src, int scale)
         gte_swc2o(out, 14, 4);
         gte_mtc2(neg, 1);
         gte_nccs();
-        out->f0 = func_800965D4((short *)&out->f4);
+        out->f0 = getCenteredScreenOutcode((short *)&out->f4);
         gte_swc2o(out, 22, 12);
     }
     *out = out[-24];
@@ -4560,7 +4560,7 @@ void emitSkyRingPackets(void)
         gte_mtc2z(0);
         gte_mtc2(-0x1000, 1);
         gte_nccs();
-        base->f0 = func_800965D4((short *)&base->f4);
+        base->f0 = getCenteredScreenOutcode((short *)&base->f4);
         gte_swc2o(base, 22, 8);
     }
     gte_ldrgbdir(0x3C838383);
@@ -4768,7 +4768,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     sp->f16 = stageScene->activeCamera->f16;
     sp->f18 = stageScene->activeCamera->f18;
     sp->f1A = stageScene->activeCamera->f24;
-    func_80095CB8((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
+    emitSkyPoints((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
     emitSkyRingPackets();
     f = 0;
     if (stageEffects->effectFlags & 4)
@@ -4798,10 +4798,10 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
 
 void compressOrderingTableLinks(int *base, int n);
 u_long *drawWeightedFrameStrips(u_long *ot, u_long *buf, u_long *a2, int a3);
-void func_80098414(Unk1F800000_962B8 *sp, s32 t);
-void func_80098850(Unk1F800000_962B8 *sp);
+void emitTunnelQuads(Unk1F800000_962B8 *sp, s32 t);
+void emitWireGridLayers(Unk1F800000_962B8 *sp);
 
-u_long *func_80098044(u_long *ot, u_long *prim)
+u_long *drawTunnelSky(u_long *ot, u_long *prim)
 {
     Unk1F800000_962B8 *sp;
     u_long *q;
@@ -4851,8 +4851,8 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     sp->f4 = s;
     gte_SetRotMatrix(&stageScene->f4C);
     gte_SetTransMatrix(&stageScene->f4C);
-    func_80098414((Unk1F800000_962B8 *)0x1F800000, t);
-    func_80098850((Unk1F800000_962B8 *)0x1F800000);
+    emitTunnelQuads((Unk1F800000_962B8 *)0x1F800000, t);
+    emitWireGridLayers((Unk1F800000_962B8 *)0x1F800000);
     f = 0;
     if (stageEffects->effectFlags & 4)
     {
@@ -4883,7 +4883,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     return prim;
 }
 
-void func_8009830C(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
+void projectTunnelRing(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
 {
     s32 *v;
     int i;
@@ -4927,13 +4927,13 @@ void func_8009830C(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
         }
         gte_swc2o(out, 14, 4);
         gte_dpcs();
-        out->f0 = func_800965D4((short *)&out->f4);
+        out->f0 = getCenteredScreenOutcode((short *)&out->f4);
         gte_swc2o(out, 22, 8);
     }
     *out = out[-20];
 }
 
-void func_80098414(Unk1F800000_962B8 *sp, s32 t)
+void emitTunnelQuads(Unk1F800000_962B8 *sp, s32 t)
 {
     Unk8009830C *buf;
     u_long *prim;
@@ -4968,13 +4968,13 @@ void func_80098414(Unk1F800000_962B8 *sp, s32 t)
     gte_ldfc0();
     base = 0x3000 - ((t << 7) & 0x3FF);
     prim = sp->f4;
-    func_8009830C(buf, (Unk8009830C_Out *)((char *)buf + 0xA0), base);
+    projectTunnelRing(buf, (Unk8009830C_Out *)((char *)buf + 0xA0), base);
     for (i = 0; i < 24; i++)
     {
         p1 = (Unk8009830C_Out *)((char *)buf + (((i + 1) & 1) * 0xFC + 0xA0));
         p0 = (Unk8009830C_Out *)((char *)buf + ((i & 1) * 0xFC + 0xA0));
         base -= 0x400;
-        func_8009830C(buf, p1, base);
+        projectTunnelRing(buf, p1, base);
         a = p0[0].f0;
         c = p1[0].f0;
         for (j = 0; j < 20; j++, p0++, p1++)
@@ -5019,7 +5019,7 @@ void func_80098414(Unk1F800000_962B8 *sp, s32 t)
     gte_ctc2((u16)sp->f1A, 26);
 }
 
-void func_80098714(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
+void projectWireGridRow(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
 {
     int x;
     int y;
@@ -5083,8 +5083,8 @@ void func_80098714(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
     out->f0 = -1;
 }
 
-/* The scratchpad from 0x1F80001C as func_80098850 lays it out: the saved
-   matrix, the point func_80098714 starts from, and two rows of 17 points. */
+/* The scratchpad from 0x1F80001C as emitWireGridLayers lays it out: the saved
+   matrix, the point projectWireGridRow starts from, and two rows of 17 points. */
 typedef struct {
     s32 f0[8];
     s32 f20;
@@ -5098,7 +5098,7 @@ typedef struct {
 /* One of the two rows, by the parity of its index. */
 #define ROW_98850(buf, n) ((Unk8009830C_Out *)((char *)(buf) + (((n) & 1) * 0xCC + 0x34)))
 
-void func_80098850(Unk1F800000_962B8 *sp)
+void emitWireGridLayers(Unk1F800000_962B8 *sp)
 {
     Unk80098850 *buf;
     u_long *prim;
@@ -5123,7 +5123,7 @@ void func_80098850(Unk1F800000_962B8 *sp)
     setDepthCueRange(0x7D0, 0x4E20, x);
     gte_ReadRotMatrix(buf);
     gte_ReadRotMatrix_tr(buf);
-    gte_SetRotMatrix((MATRIX *)((char *)stageScene + 0x2C)); /* a matrix the struct has no field for yet */
+    gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x1000, 1);
     x = sp->f8;
@@ -5156,7 +5156,7 @@ void func_80098850(Unk1F800000_962B8 *sp)
             hi = 0x10;
         }
         k = x + 1;
-        func_80098714((Unk80098714 *)buf, ROW_98850(buf, k), x);
+        projectWireGridRow((Unk80098714 *)buf, ROW_98850(buf, k), x);
         for (j = k; j <= hi; j++)
         {
             r1 = ROW_98850(buf, j + 1);
@@ -5170,7 +5170,7 @@ void func_80098850(Unk1F800000_962B8 *sp)
             }
             else
             {
-                func_80098714((Unk80098714 *)buf, r1, j);
+                projectWireGridRow((Unk80098714 *)buf, r1, j);
             }
             c = r0->f0;
             for (i = 0; i < 16; i++, r0++, r1++)
@@ -5245,7 +5245,7 @@ void func_80098850(Unk1F800000_962B8 *sp)
 
 #undef ROW_98850
 
-int func_80098C68(VECTOR *a0, SVECTOR *a1, int a2, VECTOR *out)
+int clipTerrainDeltaToY(VECTOR *a0, SVECTOR *a1, int a2, VECTOR *out)
 {
     int y0;
     int dx;
@@ -5371,7 +5371,7 @@ typedef struct {
         z_ = p->z[i] + tz; \
         gte_mtc2_2(xy_, z_, r0, r1); \
     }
-void func_80099750(s32 *a0, s16 *a1, SVECTOR *out)
+void transformCastVertices(s32 *a0, s16 *a1, SVECTOR *out)
 {
     Unk80099750_Tri *p;
     int n;
@@ -5423,8 +5423,8 @@ typedef struct {
     s32 *f10;
 } Unk8009A944_m;
 
-/* The ray casts' own GTE and divider statements (func_80099894 and
-   func_8009A944). */
+/* The ray casts' own GTE and divider statements (castTerrainRecords and
+   castModelFaces). */
 /* FAKE(asm): gte_stlvnl_v0 lists $14 with $12 and $13 as the SDK's
    macros do although it does not write it: without it the loop counter
    moves from t7 to t6. The quotient of gte_div is read back with gte_mflo;
@@ -5676,7 +5676,7 @@ typedef struct {
 
 #define REC_99894 ((TerrainCastRecord *)buf)
 
-int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
+int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
 {
     SVECTOR dir;
     MATRIX m1;
@@ -5738,7 +5738,7 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
     for (; ~REC_99894->id & 0x200000; buf = REC_99894 + 1)
     {
         model = (Unk8009A944_m *)a3[REC_99894->id & 0x1FF];
-        func_80099750(model->f4, (s16 *)buf, (SVECTOR *)a2);
+        transformCastVertices(model->f4, (s16 *)buf, (SVECTOR *)a2);
         verts = (void *)a2;
         nb = *(void **)((char *)stageScene + 0x25C);
         FACES_9A944(quads, n1, f1, e1, model->f10, 0x30, 1, NEGL_99894)
@@ -5790,7 +5790,7 @@ int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int ce
         v.vx = (end->vx - start->vx) >> 12;
         v.vy = (end->vy - start->vy) >> 12;
         v.vz = (end->vz - start->vz) >> 12;
-        r = func_80099894(&v, out, scratch, stageScene->f244.f8, records);
+        r = castTerrainRecords(&v, out, scratch, stageScene->f244.f8, records);
         out->vx += start->vx;
         out->vy += start->vy;
         out->vz += start->vz;
@@ -5858,7 +5858,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
         va.vx = (end[0] - start[0]) >> 12;
         va.vy = (end[1] - start[1]) >> 12;
         va.vz = (end[2] - start[2]) >> 12;
-        r = func_80099894(&va, (VECTOR *)result, scratch, q->f8, records);
+        r = castTerrainRecords(&va, (VECTOR *)result, scratch, q->f8, records);
         result[0] += start[0];
         result[1] += start[1];
         result[2] += start[2];
@@ -5891,14 +5891,14 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     v1.vx -= v0.vx;
     v1.vy -= v0.vy;
     v1.vz -= v0.vz;
-    r = func_80099894(&v1, out, a3, q->f8, buf);
+    r = castTerrainRecords(&v1, out, a3, q->f8, buf);
     out->vx += a0->vx;
     out->vy += a0->vy;
     out->vz += a0->vz;
     return r;
 }
 
-int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, void *a4, SVECTOR *a5)
+int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, void *a4, SVECTOR *a5)
 {
     SVECTOR dir;
     MATRIX m1;
@@ -5956,7 +5956,7 @@ int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, voi
     gte_SetRotMatrix(&m2);
     gte_SetTransMatrix(&m2);
     gte_mtc2(0, 14);
-    func_80099750(a4, (s16 *)a5, a2);
+    transformCastVertices(a4, (s16 *)a5, a2);
     verts = a2;
     nb = *(void **)((char *)stageScene + 0x25C);
     FACES_9A944(quads, n1, f1, e1, ((Unk8009A944_m *)model)->f10, 0x30, 1, NEGL_9A944)
@@ -5979,7 +5979,7 @@ int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, voi
     return best;
 }
 
-int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *a4)
+int castSegmentAgainstObject(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *a4)
 {
     VECTOR v;
     SVECTOR sv;
@@ -6018,7 +6018,7 @@ int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *
                 k2 = k + 1;
             }
             m = tbl[k];
-            a4 = func_80066A9C(frac, m->f4, tbl[k2]->f4, d);
+            a4 = blendPackedVertexLists(frac, m->f4, tbl[k2]->f4, d);
         }
         else
         {
@@ -6032,8 +6032,8 @@ int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *
         d = m->f4;
     }
     /* FAKE(var): d takes the result; with a variable of its own, cse passes a4
-       to func_80066A9C and a4 lands in a3 where retail has the table. */
-    d = (void *)func_8009A944(&v, out, a4, m, d, &sv);
+       to blendPackedVertexLists and a4 lands in a3 where retail has the table. */
+    d = (void *)castModelFaces(&v, out, a4, m, d, &sv);
     out->vx += a0->vx;
     out->vy += a0->vy;
     out->vz += a0->vz;

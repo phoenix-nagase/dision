@@ -208,7 +208,7 @@ void initMissionHud(void)
     p->cameraTargetSlot = 0xFF;
     p->warningState = 0;
     p->warningTicks = 0;
-    objectViewState.f28 = 0xC80;
+    objectViewState.closeTargetRange = 0xC80;
     initAvionicsHudPackets();
     allocateFlightHudPackets();
     initRadarPackets();

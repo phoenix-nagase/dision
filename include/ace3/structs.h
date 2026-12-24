@@ -762,7 +762,7 @@ typedef union {
     } v;
 } Unk1F80001C_E8;
 
-/* The scratchpad from 0x1F80001C as func_800962B8 and what it calls lay it out. */
+/* The scratchpad from 0x1F80001C as drawCellSkyBands and what it calls lay it out. */
 typedef struct {
     SVECTOR f0;
     MATRIX f8;
@@ -846,7 +846,7 @@ typedef struct {
     s32 f14;
 } Unk80093324;
 
-/* The third argument of func_8009B4EC. */
+/* The third argument of castSegmentAgainstObject. */
 typedef struct {
     char pad0[4];
     u8 f4;
@@ -1259,8 +1259,11 @@ typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s32 f8[3]; s32
 
 typedef struct {
     MATRIX rotation;
-    s32 f20, f24, f28, f2C;
+    s32 f20, f24, closeTargetRange, f2C;
 } ObjectViewState;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(ObjectViewState, closeTargetRange) == 0x28, "target range");
+#endif
 
 typedef struct {
     u32 flags;
@@ -1411,7 +1414,7 @@ typedef struct { u8 d[12]; } S12;
 /* The second argument of emitLineEffectDisc and emitLineEffectCap: the rotation matrix saved in f0, two angles, and scratch screen points with their clip codes. */
 typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; s32 f44; } Unk80091A70;
 
-/* One end of what drawRoundedLineEffect draws: three packed screen points, each after its clip code (func_800965D4). */
+/* One end of what drawRoundedLineEffect draws: three packed screen points, each after its clip code (getCenteredScreenOutcode). */
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
 

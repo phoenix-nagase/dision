@@ -189,16 +189,16 @@
     : : "r"(r0) : "$12", "$13", "$14", "memory")
 
 /* A halfword store that is an asm statement, for the value gte_mfc2_n just
-   read (func_80062828, func_80062BD4: the three screen depths as shorts). A C
+   read (projectVertexTriplesToScreenAndDepth, drawPlainModels: the three screen depths as shorts). A C
    store cannot stand in: as the last statement of the loop it is taken into
    the branch's delay slot, where retail has a nop, and loop.c makes a second
    pointer for it. Two statements per depth (gte_mfc2_n then this), not one
    three-depth macro: the statement count sets the live lengths, and with
-   them global-alloc's order, that func_80062BD4 needs. */
+   them global-alloc's order, that drawPlainModels needs. */
 #define gte_sho(r0, r1, o) __asm__ volatile("sh %0, " #o "(%1)" : : "r"(r0), "r"(r1) : "memory")
 
 /* Three projected vertices as 16-byte records: screen xy, screen z and the
-   depth cue of the last one (func_800626E0). One operand, so the output
+   depth cue of the last one (drawFarModels). One operand, so the output
    pointer counts one reference in the loop: with nine gte_swc2o it outranks
    every other loop register and takes v1 where retail has t3. */
 #define gte_stsxyzp3(r0) __asm__ volatile( \
@@ -207,7 +207,7 @@
     "swc2 $14, 32(%0)\n\tswc2 $19, 36(%0)\n\tswc2 $8, 40(%0)" \
     : : "r"(r0) : "memory")
 
-/* The SDK's average of three depths (func_80062D68 and the AVSZ3 rows). */
+/* The SDK's average of three depths (emitPlainModelTriangles and the AVSZ3 rows). */
 #define gte_avsz3() __asm__ volatile("nop\n\tnop\n\tavsz3")
 
 /* The SDK's second and third vertex loads (emitLitPartQuads: one statement each;
@@ -224,7 +224,7 @@
     "swc2 $13, 0x14(%0)\n\tswc2 $14, 0x20(%0)\n\tswc2 $12, 0x2C(%0)" : : "r"(r0) : "memory")
 
 /* The SDK's three screen points and three colours into a POLY_GT3, one
-   operand each (func_800633D8; either one is enough there to put the packet
+   operand each (emitLitPartTriangles; either one is enough there to put the packet
    pointer below the record pointer). */
 #define gte_stsxy3_gt3(r0) __asm__ volatile( \
     "swc2 $12, 8(%0)\n\tswc2 $13, 20(%0)\n\tswc2 $14, 32(%0)" : : "r"(r0) : "memory")
@@ -233,12 +233,12 @@
 
 /* The four colour words of a twelve-word terrain record (primary colour and
    the three colour FIFO entries, for dpct then dpcs) in one statement, so the
-   record pointer counts one reference (func_80061C3C: as four gte_lwc2o it
+   record pointer counts one reference (emitTerrainGouraudTexturedQuads: as four gte_lwc2o it
    outranks the point table and the record cursor: s0/s1/s2 rotate). */
 #define gte_ldrgb4_rec(r0) __asm__ volatile( \
     "lwc2 $6, 0x20(%0)\n\tlwc2 $20, 0x24(%0)\n\tlwc2 $21, 0x28(%0)\n\tlwc2 $22, 0x2C(%0)" : : "r"(r0))
 
-/* The last screen depth as a halfword through t4 (func_8006258C); the header's
+/* The last screen depth as a halfword through t4 (drawNearTerrainQuad); the header's
    gte_stszotz and gte_stflg are the same shape for other values. */
 #define gte_stszh(r0) __asm__ volatile( \
     "mfc2 $12, $19\n\tnop\n\tsh $12, 0(%0)" : : "r"(r0) : "$12", "memory")

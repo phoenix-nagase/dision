@@ -21,7 +21,7 @@ extern u8 recordSelectionIds[20];
 extern Ovl2Cam *stageScene;
 extern GameFrame *D_800BCE58; /* Resident gameFrames. */
 extern void updateCameraPose(Unk800BCE54_28 *);
-extern u_long *func_80068334(s32, u_long *, u_long *, s32 *);
+extern u_long *drawSceneObjects(s32, u_long *, u_long *, s32 *);
 extern char D_800CCE10[];
 extern CardHeader *cardHeader;
 extern Ovl2Cur *drawScriptCursor;
@@ -7214,7 +7214,7 @@ void drawOverlayScene(void)
 
     /* Retail leaves the full center X in a3. The resident renderer
        treats it as a work pointer. See docs/runtime.md. */
-    q = func_80068334((s32)c->f244, (u_long *)c->activeOrderingTable + 1, (u_long *)c->packetCursor, (s32 *)centerX);
+    q = drawSceneObjects((s32)c->f244, (u_long *)c->activeOrderingTable + 1, (u_long *)c->packetCursor, (s32 *)centerX);
 
     after = stageScene;
     restoreX = after->centerX;

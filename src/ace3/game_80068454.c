@@ -868,7 +868,7 @@ typedef union {
     } result;
 } CollisionWork;
 
-int func_8009B4EC(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
+int castSegmentAgainstObject(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
 
 #define SLOT_ABS(x) ((x) >= 0 ? (x) : -(x))
 
@@ -984,7 +984,7 @@ void func_8006A11C(void)
         obj = work.pairs[i].obj;
         slot = work.pairs[i].slot;
         if ((obj->flags & 0x1020) == 0x1020 && (~obj->f5 & 2)) {
-            result = func_8009B4EC((VECTOR *)&slot->f1C, (VECTOR *)&slot->f38,
+            result = castSegmentAgainstObject((VECTOR *)&slot->f1C, (VECTOR *)&slot->f38,
                                    (Unk8009B4EC *)obj, &work.result.point, (u_long *)0x1F800000);
         } else {
             work.result.point.vx = slot->f1C;
@@ -1717,7 +1717,7 @@ void updateGunShots(void)
         int r;
 
         if ((t->flags & 0x1020) == 0x1020 && (~t->f5 & 2)) {
-            r = func_8009B4EC(&s->start, &s->velocity, (Unk8009B4EC *)t, &at, (u_long *)0x1F800000);
+            r = castSegmentAgainstObject(&s->start, &s->velocity, (Unk8009B4EC *)t, &at, (u_long *)0x1F800000);
         } else {
             at.vx = s->start.vx;
             at.vy = s->start.vy;

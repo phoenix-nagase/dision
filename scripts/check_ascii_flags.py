@@ -51,6 +51,11 @@ def check(image, base, addresses):
     if offset < 0 or image.find(flags, offset + 1) >= 0:
         raise ValueError("expected one ASCII table")
     start = base + offset
+    if (addresses["asciiClassTable"] != start - 1 or not offset
+            or image[offset - 1] != 0):
+        raise ValueError("ASCII table prefix")
+    if image[offset + 128:offset + 143] != bytes(15):
+        raise ValueError("ASCII table alignment")
     if addresses["asciiFlags"] != start:
         raise ValueError("asciiFlags address")
     end = min((a for a in addresses.values() if a > start), default=None)
