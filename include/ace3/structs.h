@@ -181,15 +181,15 @@ typedef struct {
 /* sceneObjectSlots points to 64 pointers. Only entries 32..63 (extendedSceneObjects)
  * have the full layout. Entries 0..1 end before f58 and 2..31 before f5C. */
 typedef struct {
-    s32 f0;
+    s32 flags;
     u8 f4;
     u8 f5;
     u16 f6;
-    VECTOR f8;
-    SVECTOR f18;
+    VECTOR position;
+    SVECTOR rotation;
     VECTOR f20;
     SVECTOR f30;
-    VECTOR f38;
+    VECTOR velocity;
     s16 f48;
     s16 f4A;
     s16 f4C;
@@ -224,8 +224,8 @@ typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32
 
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE4C, f8) == 8, "player pose origin");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, f18) - __builtin_offsetof(Unk800BCE4C, f8)
+_Static_assert(__builtin_offsetof(Unk800BCE4C, position) == 8, "player pose origin");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) - __builtin_offsetof(Unk800BCE4C, position)
                == __builtin_offsetof(CamPose, rot), "player pose rotation");
 #endif
 
@@ -310,7 +310,7 @@ typedef struct {
     u_long *f14;
     u_long *orderingTables[2];
     u_long *packetBuffers[2];
-    Unk800BCE54_28 *f28;
+    Unk800BCE54_28 *activeCamera;
     MATRIX f2C;
     MATRIX f4C;
     char pad6C[0xC];
@@ -697,7 +697,7 @@ typedef struct {
     TerrainStrike strike;
 } StageEffects;
 
-/* What func_80093484 and func_8009351C fill a slot from. */
+/* What emitMovieBurst and emitMovieFramePoint fill a slot from. */
 typedef struct {
     char pad0[2];
     s16 f2;
@@ -710,7 +710,7 @@ typedef struct {
 } Unk8009351C;
 
 
-/* What func_80093944 fills a slot from. */
+/* What emitMovieLineEffect fills a slot from. */
 typedef struct {
     char pad0[2];
     s16 f2;
@@ -817,7 +817,7 @@ typedef struct {
 _Static_assert(sizeof(TerrainCastRecord) == 12, "terrain cast record stride");
 #endif
 
-/* What func_80093324 fills a slot from. */
+/* What emitTrailingMovieParticle fills a slot from. */
 typedef struct {
     char pad0[2];
     s16 f2;
@@ -841,7 +841,7 @@ typedef struct {
     s32 f10;
 } Unk8009B4EC;
 
-/* An entry of the position tables func_8009423C spawns from. */
+/* An entry of the position tables schedulePositionEffectGroup spawns from. */
 typedef struct {
     s32 x, y, z;
 } EffectPosition;

@@ -4,8 +4,8 @@
 
 /* Opcode zero terminates the list before dispatch. */
 void *(*movieCommandHandlers[9])(void *) = {
-    func_800393B0, func_80038E98, func_80039028,
-    readSlotPose, func_8003916C, func_80039230,
+    func_800393B0, readMovieCameraPose, readMovieSlotPoseAndFlag,
+    readSlotPose, readMovieEffectCommand, func_80039230,
     func_80039380, readCameraCommand, func_80039388,
 };
 
@@ -35,15 +35,15 @@ u8 movieSlotIndices[96] = {
 
 volatile int D_800BCF78;
 
-extern void func_8009351C(Unk8009351C *, int);
-extern void func_80093484(Unk8009351C *, int);
-extern void func_800935AC(Unk80093324 *, int, int);
-extern void func_80092B80(void *);
-extern void func_80092D90(Unk80093324 *);
-extern void func_80093040(Unk8009351C *);
-extern void func_8009319C(Unk80093324 *);
-extern void func_80093324(Unk80093324 *, int);
-extern void func_800937D8(Unk80093324 *, int);
+extern void emitMovieFramePoint(Unk8009351C *, int);
+extern void emitMovieBurst(Unk8009351C *, int);
+extern void emitSeededMoviePoints(Unk80093324 *, int, int);
+extern void emitShortMoviePoint(void *);
+extern void emitDelayedMoviePoint(Unk80093324 *);
+extern void emitRisingMoviePoint(Unk8009351C *);
+extern void emitMovingMoviePoint(Unk80093324 *);
+extern void emitTrailingMovieParticle(Unk80093324 *, int);
+extern void emitScatteredMovieParticles(Unk80093324 *, int);
 
 void *func_80039230(void *command)
 {
@@ -55,43 +55,43 @@ void *func_80039230(void *command)
 
     switch (op) {
     case 0: case 1: case 2: case 3: case 4: case 5:
-        func_8009351C((Unk8009351C *)p, op);
+        emitMovieFramePoint((Unk8009351C *)p, op);
         break;
     case 8: case 9:
-        func_80093484((Unk8009351C *)p, op - 8);
+        emitMovieBurst((Unk8009351C *)p, op - 8);
         break;
     case 10:
-        func_800935AC((Unk80093324 *)p, *(short *)(p + 8), 0);
+        emitSeededMoviePoints((Unk80093324 *)p, *(short *)(p + 8), 0);
         break;
     case 11:
-        func_800935AC((Unk80093324 *)p, *(short *)(p + 8), 1);
+        emitSeededMoviePoints((Unk80093324 *)p, *(short *)(p + 8), 1);
         break;
     case 12:
-        func_800935AC((Unk80093324 *)p, *(short *)(p + 8), 2);
+        emitSeededMoviePoints((Unk80093324 *)p, *(short *)(p + 8), 2);
         break;
     case 13: case 17:
-        func_80092B80(p);
+        emitShortMoviePoint(p);
         break;
     case 14: case 18: case 19:
-        func_80092D90((Unk80093324 *)p);
+        emitDelayedMoviePoint((Unk80093324 *)p);
         break;
     case 15:
-        func_80093040((Unk8009351C *)p);
+        emitRisingMoviePoint((Unk8009351C *)p);
         break;
     case 20:
-        func_8009319C((Unk80093324 *)p);
+        emitMovingMoviePoint((Unk80093324 *)p);
         break;
     case 21:
-        func_80093324((Unk80093324 *)p, 0);
+        emitTrailingMovieParticle((Unk80093324 *)p, 0);
         break;
     case 22:
-        func_80093324((Unk80093324 *)p, 1);
+        emitTrailingMovieParticle((Unk80093324 *)p, 1);
         break;
     case 23:
-        func_80093324((Unk80093324 *)p, 2);
+        emitTrailingMovieParticle((Unk80093324 *)p, 2);
         break;
     case 31:
-        func_800937D8((Unk80093324 *)p, 4);
+        emitScatteredMovieParticles((Unk80093324 *)p, 4);
         break;
     default:
         break;
@@ -108,7 +108,7 @@ void *func_80039388(void *arg) {
     void *s0;
 
     s0 = arg;
-    func_80093944(s0);
+    emitMovieLineEffect(s0);
     return (u8 *)s0 + 0x20;
 }
 
@@ -167,7 +167,7 @@ void func_80039430(void) {
     resetEffectPools();
     resetMessageChannels();
     resetParticlePools();
-    func_8002CC44(1, 0, 0);
+    setInputSpriteLayout(1, 0, 0);
     h = gameDisplayState->f3AC;
     D_800BCF6C = 0;
     if (h != 0) {
@@ -185,9 +185,9 @@ void func_80039430(void) {
     D_800BCF64 = 0;
 }
 
-extern void func_80038E48(void);
-extern void func_80038E58(void);
-extern void func_80038D1C(int);
+extern void clearActiveEffectMask(void);
+extern void clearObjectDrawFlags(void);
+extern void restoreSceneAfterMovie(int);
 
 void func_800395D4(void)
 {
@@ -200,10 +200,10 @@ void func_800395D4(void)
     idx = movieSlotIndices[gameDisplayState->stageIndex];
     base = stageScene->f26C;
     D_800BCF60 = base[idx] + 4;
-    func_80038E48();
-    func_80038E58();
+    clearActiveEffectMask();
+    clearObjectDrawFlags();
     func_800393B8((void *)D_800BCF60);
-    func_8002CC44(0xFF, 0, 0);
+    setInputSpriteLayout(0xFF, 0, 0);
     func_80030750();
     p = gameDisplayState;
     p->f0 &= ~0x10000000;
@@ -220,13 +220,13 @@ void func_800395D4(void)
         flag = 0;
         break;
     }
-    func_80038D1C(flag);
+    restoreSceneAfterMovie(flag);
 }
 
 extern void updateMovieTransition(void);
 extern int getReadyStreamChunkCount(void);
-extern void func_80092AB8(void);
-extern void func_80093FC0(int t);
+extern void clearMovieFrameEffects(void);
+extern void stepRedMoviePulse(int t);
 extern void func_80094380(int a0);
 
 /* The movie stream being played: its data, its header, the frames in the
@@ -258,7 +258,7 @@ void func_800396E8(void)
         return;
     }
     if (D_800BCF74 < 0x17) {
-        func_8002CC44(0xFF, 0, 0);
+        setInputSpriteLayout(0xFF, 0, 0);
     }
     updateMovieTransition();
     ready = getReadyStreamChunkCount();
@@ -282,7 +282,7 @@ void func_800396E8(void)
         D_800BCF60 = (u32)D_800BCF80 + movieChunkIndex * 0x23C;
         D_800BCF74 = D_800BCF84->f6 - movieChunkIndex;
         if (gameDisplayState->stageIndex == 0x26) {
-            func_80093FC0(D_800BCF68.value - D_800BCF74 + 2);
+            stepRedMoviePulse(D_800BCF68.value - D_800BCF74 + 2);
         } else if (gameDisplayState->stageIndex == 0x48) {
             func_80094380(D_800BCF68.value - D_800BCF74 + 2);
         }
@@ -303,12 +303,12 @@ void func_800396E8(void)
         requestSceneChange(0x40, stageScene->f8);
         return;
     }
-    func_80038E48();
-    func_80038E58();
+    clearActiveEffectMask();
+    clearObjectDrawFlags();
     size = *(s32 *)D_800BCF60;
-    func_80092AB8();
+    clearMovieFrameEffects();
     func_800393B8((void *)(D_800BCF60 + 4));
-    func_800850D8();
+    updateStageEffects();
     mode = gameDisplayState->stageIndex;
     if (mode != 0x4B && mode != 0x25) {
         applyMovieSlots((void *)(D_800BCF60 + ((u32)size >> 2 << 2)));

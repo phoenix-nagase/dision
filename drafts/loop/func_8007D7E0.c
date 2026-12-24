@@ -23,7 +23,7 @@ void func_8007D7E0(void)
 
     for (i = 0; i < 0x20; i++) {
         p = sceneObjectSlots[i];
-        if ((p->f0 & 0x14000) != 0x14000 || !(p->f5 & 8)) {
+        if ((p->flags & 0x14000) != 0x14000 || !(p->f5 & 8)) {
             (D_800BD0B0 + i + 0x18000)[0x4228] = -1;
             continue;
         }
@@ -31,12 +31,12 @@ void func_8007D7E0(void)
         if (s * 2 >= 0x3E || s < 0)
             continue;
         b = (s32 *)0x1F800000;
-        buildYxzRotationQ12(&p->f18, (MATRIX *)0x1F800020);
+        buildYxzRotationQ12(&p->rotation, (MATRIX *)0x1F800020);
         t = (s16 *)(D_800B4144 + s * 16);
         gte_SetRotMatrix((MATRIX *)b);
-        x = p->f8.vx;
-        y = p->f8.vy;
-        z = p->f8.vz;
+        x = p->position.vx;
+        y = p->position.vy;
+        z = p->position.vz;
         gte_ldv0(t);
         gte_rtv0();
         gte_stlvnl((VECTOR *)0x1F800040);

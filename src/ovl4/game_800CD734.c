@@ -47,7 +47,7 @@ extern void applyStreamMix(void);
 extern int syncStreamQueue(int);
 extern void requestStreamMode(s32);
 extern void requestStreamFadeOut(int);
-extern void func_8002D844(int);
+extern void setGameCdVolume(int);
 extern int queueTextf(char *, ...);
 
 typedef struct {
@@ -88,7 +88,7 @@ void updateSamplePlayer(void)
     if (volume < 0) volume = 0;
     if (volume > 32767) volume = 32767;
     if (volume != PLAYER->volume) {
-        func_8002D844(volume);
+        setGameCdVolume(volume);
         PLAYER->volume = volume;
     }
     if (PLAYER->attenuation != att) {

@@ -132,10 +132,10 @@ void func_8004DC38(void)
     if (m == 2 || m == 3 || m == 0 || m == 1 || (m == 7 && gameDisplayState->f38C != 7)) {
         for (i = 2; i < 0x20; i++) {
             o = sceneObjectSlots[i];
-            if ((o->f0 & 0x40) && (objectSlotFlags[i] & 0x400000)) {
-                o->f0 &= ~0x400;
+            if ((o->flags & 0x40) && (objectSlotFlags[i] & 0x400000)) {
+                o->flags &= ~0x400;
             } else {
-                o->f0 &= ~0x4000;
+                o->flags &= ~0x4000;
             }
         }
     }
@@ -144,7 +144,7 @@ void func_8004DC38(void)
         if (id == 0)
             continue;
         o = sceneObjectSlots[id];
-        o->f0 |= 0x4000;
+        o->flags |= 0x4000;
         q = &D_800BCEC0[id];
         func_8004E0FC(id);
         func_8004E124(id);
@@ -170,35 +170,35 @@ void func_8004DC38(void)
             Unk800BCE4C *a = sceneObjectSlots[id];
             Unk800BCE4C *pl = sceneObjectSlots[0];
 
-            a->f8 = pl->f8;
-            a->f8.vz += 0x1000000;
-            a->f8.vy -= 0x100000;
+            a->position = pl->position;
+            a->position.vz += 0x1000000;
+            a->position.vy -= 0x100000;
             if (gameDisplayState->difficulty >= 2) {
                 if (rand() & 1) {
-                    a->f8.vx += 0x400000;
+                    a->position.vx += 0x400000;
                 } else {
-                    a->f8.vx -= 0x400000;
+                    a->position.vx -= 0x400000;
                 }
             }
-            a->f18 = pl->f18;
-            a->f38 = pl->f38;
-            a->f20.vz = pl->f38.vz;
+            a->rotation = pl->rotation;
+            a->velocity = pl->velocity;
+            a->f20.vz = pl->velocity.vz;
             q->requestedActionId = 0x13;
             break;
         }
         case 5:
         case 6:
-            *(Unk80071770 *)&o->f8 = *(Unk80071770 *)&D_800BCF00[id].f4;
+            *(Unk80071770 *)&o->position = *(Unk80071770 *)&D_800BCF00[id].f4;
             q->requestedActionId = 0x14;
             break;
         case 7: {
             Unk800BCE4C *a = sceneObjectSlots[id];
             Unk800BCE4C *pl = sceneObjectSlots[0];
 
-            a->f8 = pl->f8;
-            a->f8.vx += pl->f38.vx * 150;
-            a->f8.vz += pl->f38.vz * 150;
-            a->f18 = pl->f18;
+            a->position = pl->position;
+            a->position.vx += pl->velocity.vx * 150;
+            a->position.vz += pl->velocity.vz * 150;
+            a->rotation = pl->rotation;
             if (i == 0) {
                 q->requestedActionId = 0x15;
             } else {
@@ -232,7 +232,7 @@ s32 func_8004E060(void)
 
 void func_8004E0FC(s32 arg0)
 {
-    sceneObjectSlots[arg0]->f0 |= 0x10000;
+    sceneObjectSlots[arg0]->flags |= 0x10000;
 }
 
 void func_8004E124(s32 arg0)
@@ -278,19 +278,19 @@ void func_8004E124(s32 arg0)
     configureTargetMarker(arg0, c);
     configureRadarBlip(arg0, c);
     if (c->f9 == 1) {
-        o->f0 |= 0x800;
+        o->flags |= 0x800;
     } else if (c->f9 == 2) {
-        o->f0 |= 0x1000;
+        o->flags |= 0x1000;
     }
     if (c->fC != -1) {
         o->f4A = c->fC;
-        o->f0 |= 0x200;
+        o->flags |= 0x200;
     } else {
         o->f4A = 0;
     }
     if (c->fE != -1) {
         o->f4C = c->fE;
-        o->f0 |= 0x400;
+        o->flags |= 0x400;
     } else {
         o->f4C = 0;
     }
@@ -305,7 +305,7 @@ void func_8004E3A8(void)
     Unk800BCEFC *r;
     for (i = 0; i < 0x20; i++) {
         o = extendedSceneObjects[i];
-        o->f0 = i + 0x20;
+        o->flags = i + 0x20;
         objectSlotFlags[i + 0x20] = 0;
     }
     for (i = 0; i < D_800BCEF0; i++) {
@@ -313,20 +313,20 @@ void func_8004E3A8(void)
         r = &D_800BCEFC[i];
         q = r->f8;
         c = r->fC;
-        o->f0 |= 0x4000;
+        o->flags |= 0x4000;
         D_800C67A0[i + 0x20] = allocResidentBytes(0xC);
         objectSlotState[i + 0x20] = allocResidentBytes(0x28);
         func_8004D800(i + 0x20);
         if (q->f0 == 0) {
-            o->f0 |= 0x40;
+            o->flags |= 0x40;
         } else if (q->f0 == 1) {
-            o->f0 |= 0x80;
+            o->flags |= 0x80;
         } else if (q->f0 == 2) {
-            o->f0 |= 0x100;
+            o->flags |= 0x100;
         }
         o->f54 = 0;
         o->f5 = 0;
-        *(Unk80071770 *)&o->f8 = *(Unk80071770 *)&q->f4; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
+        *(Unk80071770 *)&o->position = *(Unk80071770 *)&q->f4; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
         if (q->f2 == 0xFF) {
             o->f4 = 0;
         } else {
@@ -344,11 +344,11 @@ void func_8004E3A8(void)
         o->f30.vx = 0;
         o->f30.vy = 0;
         o->f30.vz = 0;
-        o->f38.vx = 0;
-        o->f38.vy = 0;
-        o->f38.vz = 0;
+        o->velocity.vx = 0;
+        o->velocity.vy = 0;
+        o->velocity.vz = 0;
         o->f54 = 0x80000000;
-        objectSlotState[i + 0x20]->f4 = worldDistance(&o->f8, &sceneObjectSlots[0]->f8);
+        objectSlotState[i + 0x20]->f4 = worldDistance(&o->position, &sceneObjectSlots[0]->position);
         o->f58 = 0;
         o->f59 = 0;
         o->f5A = 0;
@@ -368,7 +368,7 @@ void func_8004E620(void)
     s32 h = v & 0xF0;
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
-        if ((~o->f0 & 0x4000) == 0 && o->f4E > 0) {
+        if ((~o->flags & 0x4000) == 0 && o->f4E > 0) {
             Unk800BCF04 *q = D_800BCEFC[i].f8;
             if (q->f1D == m || q->f1D == h) {
                 func_8004E900(i);
@@ -403,7 +403,7 @@ s32 func_8004E80C(void)
     }
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
-        if ((~o->f0 & 0x4000) == 0 && o->f4E > 0) {
+        if ((~o->flags & 0x4000) == 0 && o->f4E > 0) {
             s32 c = D_800BCEFC[i].f8->f1D;
             if (c != 0x11) {
                 if (c != t) {
@@ -420,7 +420,7 @@ void func_8004E900(s32 arg0)
     Unk800BCF04 *q = D_800BCEFC[arg0].f8;
     Unk800BCE4C *p = sceneObjectSlots[arg0 + 0x20];
     if (q->f2 != 0xFF) {
-        p->f0 |= 0x10000;
+        p->flags |= 0x10000;
     }
 }
 
@@ -464,19 +464,19 @@ void activateSecondaryObject(s32 arg0)
     configureTargetMarker(arg0 + 0x20, c);
     configureRadarBlip(arg0 + 0x20, c);
     if (c->f9 == 1) {
-        o->f0 |= 0x800;
+        o->flags |= 0x800;
     } else if (c->f9 == 2) {
-        o->f0 |= 0x1000;
+        o->flags |= 0x1000;
     }
     if (c->fC != -1) {
         o->f4A = c->fC;
-        o->f0 |= 0x200;
+        o->flags |= 0x200;
     } else {
         o->f4A = 0;
     }
     if (c->fE != -1) {
         o->f4C = c->fE;
-        o->f0 |= 0x400;
+        o->flags |= 0x400;
     } else {
         o->f4C = 0;
     }
@@ -508,9 +508,9 @@ s32 configureTargetMarker(s32 arg0, Unk800BCF2C *arg1)
     q->f3 = o->f48;
     if (objectSlotFlags[arg0] & 0x100) {
         q->f5 = 1;
-    } else if (o->f0 & 0x40) {
+    } else if (o->flags & 0x40) {
         q->f5 = 3;
-    } else if (o->f0 & 0x100) {
+    } else if (o->flags & 0x100) {
         q->f5 = 2;
     } else {
         q->f5 = 0;
@@ -531,9 +531,9 @@ s32 configureRadarBlip(s32 arg0, Unk800BCF2C *arg1)
     }
     if (objectSlotFlags[arg0] & 0x100) {
         p->color = 1;
-    } else if (sceneObjectSlots[arg0]->f0 & 0x40) {
+    } else if (sceneObjectSlots[arg0]->flags & 0x40) {
         p->color = 2;
-    } else if (sceneObjectSlots[arg0]->f0 & 0x100) {
+    } else if (sceneObjectSlots[arg0]->flags & 0x100) {
         p->color = 3;
     } else {
         p->color = 0;
@@ -547,10 +547,10 @@ void stepPredictedTargetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    p->f68.f0.vx = o->f8.vx + o->f38.vx;
-    p->f68.f0.vy = o->f8.vy + o->f38.vy;
-    p->f68.f0.vz = o->f8.vz + o->f38.vz;
-    p->f68.f10 = o->f18;
+    p->f68.f0.vx = o->position.vx + o->velocity.vx;
+    p->f68.f0.vy = o->position.vy + o->velocity.vy;
+    p->f68.f0.vz = o->position.vz + o->velocity.vz;
+    p->f68.f10 = o->rotation;
     clampObjectGoal(arg0, &p->f68.f0);
     p->requestedSteeringId = 4;
     p->f61 = 4;
@@ -564,7 +564,7 @@ void stepTargetOffsetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    transformLocalPoint((Unk80071770 *)&t->f8, &p->f44, &p->f68.f0);
+    transformLocalPoint((Unk80071770 *)&t->position, &p->f44, &p->f68.f0);
     clampObjectGoal(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
         objectSlotFlags[arg0] |= 0x20;
@@ -572,7 +572,7 @@ void stepTargetOffsetAction(s32 arg0)
     } else {
         p->requestedSteeringId = 4;
     }
-    if ((~o->f0 & 0x40) && p->f3F == 0) {
+    if ((~o->flags & 0x40) && p->f3F == 0) {
         p->f61 = 4;
     } else {
         p->f61 = 7;
@@ -586,7 +586,7 @@ void stepFormationOffsetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    transformLocalPoint((Unk80071770 *)&o->f8, &p->f44, &p->f68.f0);
+    transformLocalPoint((Unk80071770 *)&o->position, &p->f44, &p->f68.f0);
     clampObjectGoal(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
         p->requestedSteeringId = 7;
@@ -603,7 +603,7 @@ void stepDirectTargetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    p->f68.f0 = o->f8;
+    p->f68.f0 = o->position;
     clampObjectGoal(arg0, &p->f68.f0);
     p->requestedSteeringId = 4;
     p->f61 = 6;
@@ -626,13 +626,13 @@ s32 stepPlayerFollowAction(s32 arg0)
         if (gameDisplayState->difficulty >= 2) {
             p->actionCounter >>= 1;
         }
-        p->f68.f0.vy = lead->f8.vy;
+        p->f68.f0.vy = lead->position.vy;
     } else if (p->actionPhase == 1) {
         p->f3F = 0;
         clock = (u8)stageScene->fC;
         a = clock << 6;
-        p->f68.f0.vx = (u32)lead->f8.vx + ((u32)lead->f38.vx << 12);
-        p->f68.f0.vz = (u32)lead->f8.vz + ((u32)lead->f38.vz << 12);
+        p->f68.f0.vx = (u32)lead->position.vx + ((u32)lead->velocity.vx << 12);
+        p->f68.f0.vz = (u32)lead->position.vz + ((u32)lead->velocity.vz << 12);
         if (gameDisplayState->difficulty >= 2) {
             s32 sine = angleSinTable[a & 0x3FFF];
             s32 cosine = angleSinTable[(a & 0x3FFF) + 0x1000];
@@ -664,13 +664,13 @@ s32 stepPlayerFollowAction(s32 arg0)
                 p->f68.f10.vx = 0x2000;
                 p->f68.f10.vy = 0;
                 if (stageScene->fC & 1) {
-                    p->f68.f10.vz = -0x1000 - o->f18.vz;
+                    p->f68.f10.vz = -0x1000 - o->rotation.vz;
                 } else {
-                    p->f68.f10.vz = 0x1000 - o->f18.vz;
+                    p->f68.f10.vz = 0x1000 - o->rotation.vz;
                 }
                 p->requestedSteeringId = 0xC;
             } else if (k->f0 >= 2 && !(stageScene->fC & 7)) {
-                switch (o->f8.vx & 3) {
+                switch (o->position.vx & 3) {
                 case 0:
                     p->f68.f10.vx = 0x1000;
                     p->f68.f10.vy = 0;
@@ -687,14 +687,14 @@ s32 stepPlayerFollowAction(s32 arg0)
                     p->f68.f10.vz = 0x1000;
                     break;
                 case 3:
-                    p->f68.f10.vx = (o->f8.vy & 0x1FFF) + 0x2000;
+                    p->f68.f10.vx = (o->position.vy & 0x1FFF) + 0x2000;
                     p->f68.f10.vy = 0;
-                    p->f68.f10.vz = o->f8.vz & 0x1FFF;
+                    p->f68.f10.vz = o->position.vz & 0x1FFF;
                     break;
                 }
                 p->requestedSteeringId = 0xF;
             } else if (k->f0 != 0 && (stageScene->fC & 7) == 1) {
-                switch (o->f8.vx & 3) {
+                switch (o->position.vx & 3) {
                 case 0:
                     p->requestedSteeringId = 0xA;
                     break;
@@ -788,7 +788,7 @@ s32 stepThreatResponseAction(s32 arg0)
     }
     o->f5 |= 8;
     if (p->actionPhase == 7) {
-        p->f68 = *(Unk80071770 *)&sceneObjectSlots[0]->f8;
+        p->f68 = *(Unk80071770 *)&sceneObjectSlots[0]->position;
         p->requestedSteeringId = 4;
         p->f61 = 6;
         return 0;
@@ -848,9 +848,9 @@ s32 stepThreatResponseAction(s32 arg0)
             }
             if (gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
                 if (stageScene->fC & 1) {
-                    ang = -0x1000 - o->f18.vz;
+                    ang = -0x1000 - o->rotation.vz;
                 } else {
-                    ang = 0x1000 - o->f18.vz;
+                    ang = 0x1000 - o->rotation.vz;
                 }
             } else if (lvl == 3) {
                 s32 q = m->f68;
@@ -863,10 +863,10 @@ s32 stepThreatResponseAction(s32 arg0)
                     ang >>= 1;
                 }
             } else if ((lvl == 0 && w->f0 != 3) || w->f0 == 0) {
-                if (abs(o->f18.vz) > 0x1000) {
+                if (abs(o->rotation.vz) > 0x1000) {
                     p->f68.f10.vx = 0;
                     p->f68.f10.vy = 0;
-                    p->f68.f10.vz = -o->f18.vz;
+                    p->f68.f10.vz = -o->rotation.vz;
                     p->requestedSteeringId = 0xC;
                     if (p->f1C == 0xA) {
                         p->f61 = 1;
@@ -875,10 +875,10 @@ s32 stepThreatResponseAction(s32 arg0)
                     }
                     return 0;
                 }
-                if (o->f18.vz > 0) {
-                    ang = -0x1000 - o->f18.vz;
+                if (o->rotation.vz > 0) {
+                    ang = -0x1000 - o->rotation.vz;
                 } else {
-                    ang = 0x1000 - o->f18.vz;
+                    ang = 0x1000 - o->rotation.vz;
                 }
             }
             p->f68.f10.vx = actorPitchBase[lvl] + (w->f1 << actorPitchShift[lvl]);
@@ -959,7 +959,7 @@ void stepVerticalClimbAction(s32 arg0)
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
-        o->f8.vy -= 0x1000000;
+        o->position.vy -= 0x1000000;
         p->requestedSteeringId = 0x1A;
     }
     p->f61 = 9;
@@ -972,30 +972,30 @@ s32 stepSpawnAndClimbAction(s32 arg0)
     if (p->actionPhase == 0) {
         s32 k = 0;
         s32 n = findLastColorZeroSlot();
-        if (n != -1 && sceneObjectSlots[n]->f8.vx < 0) {
+        if (n != -1 && sceneObjectSlots[n]->position.vx < 0) {
             k = 3;
         }
         k += rand() % 3;
-        o->f8.vx = actorSpawnX[k];
-        o->f8.vz = actorSpawnZ[k];
-        o->f18.vx = 0x1000;
-        o->f18.vy = 0x2000;
-        o->f18.vz = 0;
+        o->position.vx = actorSpawnX[k];
+        o->position.vz = actorSpawnZ[k];
+        o->rotation.vx = 0x1000;
+        o->rotation.vy = 0x2000;
+        o->rotation.vz = 0;
         p->actionPhase = 1;
     }
     if (p->actionPhase == 1) {
         p->f61 = 9;
         p->requestedSteeringId = 0x1A;
-        if (o->f8.vy < -0x1400000) {
+        if (o->position.vy < -0x1400000) {
             p->actionPhase = 2;
         }
     }
     if (p->actionPhase == 2) {
         p->f61 = 0;
         p->requestedSteeringId = 0;
-        if (o->f8.vz < -0x20000000) {
+        if (o->position.vz < -0x20000000) {
             p->actionPhase = 3;
-            p->f68.f0.vx = o->f8.vx;
+            p->f68.f0.vx = o->position.vx;
             p->f68.f0.vy = -0x19000000;
             p->f68.f0.vz = -0x39000000;
         }
@@ -1003,7 +1003,7 @@ s32 stepSpawnAndClimbAction(s32 arg0)
     if (p->actionPhase == 3) {
         p->f61 = 0;
         p->requestedSteeringId = 5;
-        if (o->f8.vy < -0x19000000) {
+        if (o->position.vy < -0x19000000) {
             p->actionPhase = 4;
             runMissionScript(D_800BCEAC->f148[0]);
         }
@@ -1022,15 +1022,15 @@ void stepHeadingOscillation(s32 arg0)
         p->f61 = 0;
     }
     if (p->actionPhase == 1) {
-        p->f68.f0 = t->f8;
+        p->f68.f0 = t->position;
         if (p->f88 > 0x2000) {
             s32 s = angleSinTable[((u32)stageScene->fC << 7) & 0x3FFF];
             s32 x, z;
 
-            x = (angleSinTable[o->f18.vy & 0x3FFF] * s) >> 14;
-            o->f8.vx += x;
-            z = (angleSinTable[(o->f18.vy & 0x3FFF) + 0x1000] * s) >> 14;
-            o->f8.vz += z;
+            x = (angleSinTable[o->rotation.vy & 0x3FFF] * s) >> 14;
+            o->position.vx += x;
+            z = (angleSinTable[(o->rotation.vy & 0x3FFF) + 0x1000] * s) >> 14;
+            o->position.vz += z;
         }
         if (p->f88 < 0x200) {
             runMissionScript(D_800BCEAC->f148[0]);
@@ -1383,7 +1383,7 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
     }
     if (n == D_800BCEF8[arg0].f18->f14) {
         p->requestedActionId = 0;
-        p->f44 = sceneObjectSlots[0]->f8;
+        p->f44 = sceneObjectSlots[0]->position;
         p->f38++;
         return 1;
     }
@@ -1506,10 +1506,10 @@ s32 updateScriptedPathTask(s32 arg0)
         p->f1C = 0xFF;
         return 0;
     }
-    v = o->f8; /* never read again */
-    o->f38.vx = (b->f0 - a->f0) * f / 8 + a->f0 - o->f8.vx;
-    o->f38.vy = (b->f4 - a->f4) * f / 8 + a->f4 - o->f8.vy;
-    o->f38.vz = (b->f8 - a->f8) * f / 8 + a->f8 - o->f8.vz;
+    v = o->position; /* never read again */
+    o->velocity.vx = (b->f0 - a->f0) * f / 8 + a->f0 - o->position.vx;
+    o->velocity.vy = (b->f4 - a->f4) * f / 8 + a->f4 - o->position.vy;
+    o->velocity.vz = (b->f8 - a->f8) * f / 8 + a->f8 - o->position.vz;
     dx = b->fC - a->fC;
     dy = b->fE - a->fE;
     dz = b->f10 - a->f10;
@@ -1540,9 +1540,9 @@ s32 updateScriptedPathTask(s32 arg0)
     if (dz < -0x2000) {
         dz += 0x4000;
     }
-    o->f18.vx = a->fC + dx * f / 8;
-    o->f18.vy = a->fE + dy * f / 8;
-    o->f18.vz = a->f10 + dz * f / 8;
+    o->rotation.vx = a->fC + dx * f / 8;
+    o->rotation.vy = a->fE + dy * f / 8;
+    o->rotation.vz = a->f10 + dz * f / 8;
     p->requestedActionId = 0xD;
     p->requestedSteeringId = 8;
     p->f61 = 9;
@@ -1586,7 +1586,7 @@ void updateSecondaryObjectBehavior(void)
 {
     s32 i;
     for (i = 0; i < 0x20; i++) {
-        if ((~extendedSceneObjects[i]->f0 & 0xC000) == 0) {
+        if ((~extendedSceneObjects[i]->flags & 0xC000) == 0) {
             updateSecondaryObjectSlot(i);
         }
     }
@@ -1601,19 +1601,19 @@ void refreshSecondaryUpdateFlags(void)
     for (i = 0; i < 0x20; i++) {
         s32 j = i + 0x20;
         Unk800BCE4C *o = extendedSceneObjects[i];
-        o->f0 &= ~0x8000;
-        if ((~o->f0 & 0x4000) == 0) {
+        o->flags &= ~0x8000;
+        if ((~o->flags & 0x4000) == 0) {
             s32 f = objectSlotFlags[j];
             if (f & 1) {
                 if (f & 0x10) {
-                    o->f0 |= 0x8000;
+                    o->flags |= 0x8000;
                 } else if (objectSlotState[j]->f0 & 0x80) {
-                    o->f0 |= 0x8000;
+                    o->flags |= 0x8000;
                 } else if (sceneObjectSlots[j]->f4E <= 0) {
-                    o->f0 |= 0x8000;
+                    o->flags |= 0x8000;
                 }
             } else if (f & 2) {
-                o->f0 |= 0x8000;
+                o->flags |= 0x8000;
             }
         }
     }
@@ -1625,11 +1625,11 @@ void applySecondaryObjectMotion(void)
     s32 m;
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = extendedSceneObjects[i];
-        if ((~o->f0 & 0xC000) == 0 && !(objectSlotFlags[i + 0x20] & 0x400000)) {
+        if ((~o->flags & 0xC000) == 0 && !(objectSlotFlags[i + 0x20] & 0x400000)) {
             if (o->f54 & 0x80000000) {
-                o->f8.vx += o->f38.vx;
-                o->f8.vy += o->f38.vy;
-                o->f8.vz += o->f38.vz;
+                o->position.vx += o->velocity.vx;
+                o->position.vy += o->velocity.vy;
+                o->position.vz += o->velocity.vz;
             }
             o->f54 &= 0xFF000000;
         }
@@ -1638,16 +1638,16 @@ void applySecondaryObjectMotion(void)
     if (m == 8) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->f0 & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x41) {
-                emitPositionEffect(&o->f8, gameDisplayState->frameCounter + i * 8, 0);
+            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x41) {
+                emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 0);
             }
         }
     }
     if (m == 0x30) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->f0 & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x3E) {
-                emitPositionEffect(&o->f8, gameDisplayState->frameCounter + i * 8, 1);
+            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x3E) {
+                emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 1);
             }
         }
     }
@@ -1678,7 +1678,7 @@ void updateNearestSecondaryVoice(void)
     D_800BCFF4 = 0x100000;
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = extendedSceneObjects[i];
-        if ((~o->f0 & 0xC000) == 0 && (o->f48 == 0x23 || o->f48 == 0x24 || o->f48 == 0x2B)) {
+        if ((~o->flags & 0xC000) == 0 && (o->f48 == 0x23 || o->f48 == 0x24 || o->f48 == 0x2B)) {
             Unk800BCF24 *e = (Unk800BCF24 *)objectSlotState[i + 0x20];
             if (e != 0 && D_800BCFF4 > e->f4) {
                 D_800BCFF1 = i + 0x20;
@@ -1701,7 +1701,7 @@ void updateNearestSecondaryVoice(void)
                 return;
             }
         }
-        updateSoundDirection(&sourceAudio, &stageScene->f28->f4, &sceneObjectSlots[D_800BCFF1]->f8);
+        updateSoundDirection(&sourceAudio, &stageScene->activeCamera->f4, &sceneObjectSlots[D_800BCFF1]->position);
         restoreGameVoice(D_800BCFF0);
         attenuateGameVoiceByDistance(D_800BCFF0, &sourceAudio, 2);
         panGameVoiceByDirection(D_800BCFF0, &sourceAudio);
@@ -1802,7 +1802,7 @@ s32 func_80051E34(s32 arg0)
     if (q->fE == 0xFE) {
         func_80051F88(arg0);
     } else if (q->fE != 0xFF) {
-        o->f0 |= 0x10000;
+        o->flags |= 0x10000;
         o->f4 = q->fE;
     }
     if (q->fF != 0xFF) {
@@ -1818,10 +1818,10 @@ void func_80051F88(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     s32 i;
-    o->f0 &= ~0x10000;
+    o->flags &= ~0x10000;
     i = arg0 + 0x20;
-    o->f0 &= ~0x8000;
-    o->f0 &= ~0x400;
+    o->flags &= ~0x8000;
+    o->flags &= ~0x400;
     objectSlotFlags[i] = (objectSlotFlags[i] & 0xFF000000) | 4;
     objectCountdowns[i] = 0x96;
 }
@@ -1831,7 +1831,7 @@ s32 func_80052000(s32 arg0)
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     Unk800BCF20 *q = D_800BCEFC[arg0].f18;
     if (q != 0) {
-        VECTOR *v = &o->f8;
+        VECTOR *v = &o->position;
         s32 n = q->f0;
         if (n != 0) {
             return func_8008130C(v, (n & 0x7F) - 1);
@@ -1857,20 +1857,20 @@ s32 func_800520C8(s32 arg0)
         return 0;
     }
     if (o->f4E <= 0) {
-        o->f0 &= ~0x200;
+        o->flags &= ~0x200;
         if (objectSlotFlags[i] & 0x100) {
             D_800BCEB4->f20++;
         }
         if (objectSlotFlags[i] & 0x200) {
             D_800BCEB4->f21++;
         }
-        if ((objectSlotFlags[i] & 0x800) && !(o->f50 & 0x3F) && (~o->f0 & 0x40)) {
+        if ((objectSlotFlags[i] & 0x800) && !(o->f50 & 0x3F) && (~o->flags & 0x40)) {
             if (gameDisplayState->f39D & 1) {
-                tryStartTargetTrackingCamera(o->f0);
+                tryStartTargetTrackingCamera(o->flags);
             }
             if (gameDisplayState->f38C == 0x16 && o->f48 == 0x46) {
                 selectDisplayMessage(0x2E);
-            } else if (o->f0 & 0x80) {
+            } else if (o->flags & 0x80) {
                 selectDisplayMessage(7);
             }
         }
@@ -1925,25 +1925,25 @@ s32 func_800522B0(s32 arg0)
     }
     switch (q->f0) {
     case 0:
-        o->f38.vx = 0;
-        o->f38.vy = 0;
-        o->f38.vz = 0;
+        o->velocity.vx = 0;
+        o->velocity.vy = 0;
+        o->velocity.vz = 0;
         break;
     case 1:
-        o->f38.vx = (q->f8 * angleSinTable[q->f2 & 0x3FFF]) >> 14;
-        o->f38.vy = 0;
-        o->f38.vz = (angleSinTable[(q->f2 & 0x3FFF) + 0x1000] * q->f8) >> 14;
+        o->velocity.vx = (q->f8 * angleSinTable[q->f2 & 0x3FFF]) >> 14;
+        o->velocity.vy = 0;
+        o->velocity.vz = (angleSinTable[(q->f2 & 0x3FFF) + 0x1000] * q->f8) >> 14;
         break;
     case 2:
-        o->f38.vx = 0;
-        o->f38.vy = q->f4;
-        o->f38.vz = 0;
+        o->velocity.vx = 0;
+        o->velocity.vy = q->f4;
+        o->velocity.vz = 0;
         break;
     case 3:
         if (o->f58 == 0 || o->f58 == 3) {
-            o->f38.vy -= 0x100;
+            o->velocity.vy -= 0x100;
         } else {
-            o->f38.vy += 0x100;
+            o->velocity.vy += 0x100;
         }
         o->f5C++;
         if (o->f5C == 0x40) {
@@ -1953,17 +1953,17 @@ s32 func_800522B0(s32 arg0)
             }
             o->f5C = 0;
         }
-        o->f38.vx = 0;
-        o->f38.vz = 0;
+        o->velocity.vx = 0;
+        o->velocity.vz = 0;
         break;
     case 4:
         if (o->f58 == 0) {
-            a = o->f8;
+            a = o->position;
             b.vx = q->fC[0];
             b.vy = q->fC[1];
             b.vz = q->fC[2];
         } else if (o->f58 == 1) {
-            a = o->f8;
+            a = o->position;
             b.vx = q->f18[0];
             b.vy = q->f18[1];
             b.vz = q->f18[2];
@@ -1973,7 +1973,7 @@ s32 func_800522B0(s32 arg0)
                 a.vy = q->f18[1];
                 a.vz = q->f18[2];
             } else {
-                a = o->f8;
+                a = o->position;
             }
             b.vx = q->f24[0];
             b.vy = q->f24[1];
@@ -1985,17 +1985,17 @@ s32 func_800522B0(s32 arg0)
             o->f58++;
         }
         if (gameDisplayState->f38C == 0x2B && o->f58 == 3 && r == 0) {
-            if ((o->f0 & 0x40) && (~D_800BD004 & 0x40)) {
+            if ((o->flags & 0x40) && (~D_800BD004 & 0x40)) {
                 runMissionScript(D_800BCEAC->f148[0]);
                 D_800BD004 |= 0x40;
-            } else if ((o->f0 & 0x80) && (~D_800BD004 & 0x80)) {
+            } else if ((o->flags & 0x80) && (~D_800BD004 & 0x80)) {
                 runMissionScript(D_800BCEAC->f148[1]);
                 D_800BD004 |= 0x80;
             }
         }
-        o->f38.vx = (q->f8 * out.vx) >> 14;
-        o->f38.vy = (q->f8 * out.vy) >> 14;
-        o->f38.vz = (q->f8 * out.vz) >> 14;
+        o->velocity.vx = (q->f8 * out.vx) >> 14;
+        o->velocity.vy = (q->f8 * out.vy) >> 14;
+        o->velocity.vz = (q->f8 * out.vz) >> 14;
         }
         break;
     case 5:
@@ -2008,28 +2008,28 @@ s32 func_800522B0(s32 arg0)
             b5.vy = q->f18[1];
             b5.vz = q->f18[2];
         }
-        if (func_80052D70(&o->f8, &b5, &out5) < q->f8) {
+        if (func_80052D70(&o->position, &b5, &out5) < q->f8) {
             if (o->f58 == 0) {
                 o->f58 = 1;
             } else {
                 o->f58 = 0;
             }
         }
-        o->f38.vx = (q->f8 * out5.vx) >> 14;
-        o->f38.vy = (q->f8 * out5.vy) >> 14;
-        o->f38.vz = (q->f8 * out5.vz) >> 14;
+        o->velocity.vx = (q->f8 * out5.vx) >> 14;
+        o->velocity.vy = (q->f8 * out5.vy) >> 14;
+        o->velocity.vz = (q->f8 * out5.vz) >> 14;
         break;
     case 6:
         o->f5 |= 4;
         if (o->f58 == 0) {
-            o->f38.vx = 0;
-            o->f38.vy = q->f4;
-            o->f38.vz = 0;
-            if (o->f8.vy - q->fC[1] >= -0x100000) {
+            o->velocity.vx = 0;
+            o->velocity.vy = q->f4;
+            o->velocity.vz = 0;
+            if (o->position.vy - q->fC[1] >= -0x100000) {
                 o->f6 = 0x3000;
             }
-            if (o->f8.vy >= q->fC[1]) {
-                o->f8.vy = q->fC[1];
+            if (o->position.vy >= q->fC[1]) {
+                o->position.vy = q->fC[1];
                 o->f6 = 0x1000;
                 o->f58 = 1;
                 o->f60 = 0;
@@ -2045,20 +2045,20 @@ s32 func_800522B0(s32 arg0)
             }
             o->f60++;
         } else if (o->f58 == 2) {
-            if (q->fC[1] < o->f8.vy) {
-                o->f8.vy = q->fC[1];
+            if (q->fC[1] < o->position.vy) {
+                o->position.vy = q->fC[1];
             }
             b6.vx = q->fC[0];
             b6.vy = q->fC[1];
             b6.vz = q->fC[2];
-            r = func_80052D70(&o->f8, &b6, &out6);
+            r = func_80052D70(&o->position, &b6, &out6);
             if ((~D_800BCEB4->f0 & 0x40) && r == 0) {
                 runMissionScript(D_800BCEAC->f148[0]);
                 D_800BCEB4->f0 |= 0x40;
             }
-            o->f38.vx = (q->f8 * out6.vx) >> 14;
-            o->f38.vy = (q->f8 * out6.vy) >> 14;
-            o->f38.vz = (q->f8 * out6.vz) >> 14;
+            o->velocity.vx = (q->f8 * out6.vx) >> 14;
+            o->velocity.vy = (q->f8 * out6.vy) >> 14;
+            o->velocity.vz = (q->f8 * out6.vz) >> 14;
             if ((s16)o->f6 == 0x4000) {
                 o->f68 = -0x200;
             } else if ((s16)o->f6 == 0x2000) {
@@ -2068,9 +2068,9 @@ s32 func_800522B0(s32 arg0)
         }
         break;
     case 7:
-        v.vx = sceneObjectSlots[0]->f8.vx >> 12;
-        v.vy = sceneObjectSlots[0]->f8.vy >> 12;
-        v.vz = sceneObjectSlots[0]->f8.vz >> 12;
+        v.vx = sceneObjectSlots[0]->position.vx >> 12;
+        v.vy = sceneObjectSlots[0]->position.vy >> 12;
+        v.vz = sceneObjectSlots[0]->position.vz >> 12;
         if (v.vx > -0x5000 && v.vx < -0x4800 && v.vy > -0x400 && v.vz < -0x1800 && v.vz > -0x5800) {
             if (~o->f5 & 4) {
                 objectSlotFlags[arg0 + 0x20] |= 0x20000;
@@ -2078,7 +2078,7 @@ s32 func_800522B0(s32 arg0)
         }
         break;
     case 8:
-        if (o->f8.vz - sceneObjectSlots[0]->f8.vz < q->fC[0]) {
+        if (o->position.vz - sceneObjectSlots[0]->position.vz < q->fC[0]) {
             if (~o->f5 & 4) {
                 objectSlotFlags[arg0 + 0x20] |= 0x20000;
             }
@@ -2089,7 +2089,7 @@ s32 func_800522B0(s32 arg0)
         if (arg0 == 0) {
             best = 0x7FFFFFFF;
             for (i = 0; i < 3; i++) {
-                s32 d = worldDistance(&actorFormationCenters[i], &p->f8);
+                s32 d = worldDistance(&actorFormationCenters[i], &p->position);
                 if (d < best) {
                     best = d;
                     D_800BD008 = i;
@@ -2129,9 +2129,9 @@ s32 func_800522B0(s32 arg0)
         o->f5 |= 4;
         o->f4 = D_800BCEFC[arg0].f8->f2 + (3 - (D_800BCFFC[D_800BD008] >> 12)) * 2;
         o->f6 = D_800BCFFC[D_800BD008] & 0xFFF;
-        o->f8.vx = actorFormationCenters[D_800BD008].vx + ((arg0 & 1) << 24) - 0x800000;
-        o->f8.vy = actorFormationCenters[D_800BD008].vy;
-        o->f8.vz = actorFormationCenters[D_800BD008].vz - ((arg0 >> 1) << 24) + 0x800000;
+        o->position.vx = actorFormationCenters[D_800BD008].vx + ((arg0 & 1) << 24) - 0x800000;
+        o->position.vy = actorFormationCenters[D_800BD008].vy;
+        o->position.vz = actorFormationCenters[D_800BD008].vz - ((arg0 >> 1) << 24) + 0x800000;
         break;
     }
 }
@@ -2185,7 +2185,7 @@ s32 updateSecondaryAttack(s32 arg0)
         return 0;
     }
     if (gameDisplayState->f38C == 0xC && o->f48 == 0x36) {
-        s32 x = o->f8.vx;
+        s32 x = o->position.vx;
         if (x >= -0x1B000000 && x <= -0x19000000) {
             return 0;
         }
@@ -2204,7 +2204,7 @@ s32 updateSecondaryAttack(s32 arg0)
     if (k == 0xFF) {
         o->f5B = chooseObjectParent(i);
         if (o->f5B == k) {
-            if (o->f0 & 0x80) {
+            if (o->flags & 0x80) {
                 o->f5B = 0;
             }
             if (o->f5B == k) {
@@ -2219,7 +2219,7 @@ s32 updateSecondaryAttack(s32 arg0)
         if (~objectSlotFlags[o->f5B] & 1) {
             o->f5B = 0xFF;
         }
-        d = abs((o->f8.vx - t->f8.vx) >> 12) + abs((o->f8.vy - t->f8.vy) >> 12) + abs((o->f8.vz - t->f8.vz) >> 12);
+        d = abs((o->position.vx - t->position.vx) >> 12) + abs((o->position.vy - t->position.vy) >> 12) + abs((o->position.vz - t->position.vz) >> 12);
     }
     if (c->f4 < d) {
         o->f5B = detachObjectLink(i);
@@ -2245,18 +2245,18 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     s32 n;
     s32 spread;
     s32 a;
-    o->f6C.f0 = o->f8;
-    o->f84 = t->f8;
+    o->f6C.f0 = o->position;
+    o->f84 = t->position;
     n = arg1 / 144;
-    o->f84.vx += t->f38.vx * n;
-    o->f84.vy += t->f38.vy * n;
-    o->f84.vz += t->f38.vz * n;
+    o->f84.vx += t->velocity.vx * n;
+    o->f84.vy += t->velocity.vy * n;
+    o->f84.vz += t->velocity.vz * n;
     o->f84.vy -= (n * 0x29D * n) >> 1;
-    d.vx = (o->f84.vx - o->f8.vx) >> 12;
-    d.vy = (o->f84.vy - o->f8.vy) >> 12;
-    d.vz = (o->f84.vz - o->f8.vz) >> 12;
+    d.vx = (o->f84.vx - o->position.vx) >> 12;
+    d.vy = (o->f84.vy - o->position.vy) >> 12;
+    d.vz = (o->f84.vz - o->position.vz) >> 12;
     vectorToPitchYaw(&d, &o->f6C.f10);
-    if (gameDisplayState->difficulty == 0 && (o->f0 & 0x80)) {
+    if (gameDisplayState->difficulty == 0 && (o->flags & 0x80)) {
         spread = 0x258;
     } else if (c->f1 == 0) {
         spread = 0;
@@ -2269,7 +2269,7 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
         o->f6C.f10.vx += rand() % (spread * 2) - spread;
         o->f6C.f10.vy += rand() % (spread * 2) - spread;
     }
-    a = o->f6C.f10.vx - o->f18.vx;
+    a = o->f6C.f10.vx - o->rotation.vx;
     if (a > 0x1000) {
         a = 0x2000 - a;
     } else if (a < -0x1000) {
@@ -2281,7 +2281,7 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     if (c->fA < a) {
         return 1;
     }
-    a = (o->f6C.f10.vy - o->f18.vy) & 0x3FFF;
+    a = (o->f6C.f10.vy - o->rotation.vy) & 0x3FFF;
     if (a < c->fC) {
         a += 0x4000;
     }
@@ -2290,7 +2290,7 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     }
     if (o->f5A == 0) {
         if (o->f64 % c->f10 == 0) {
-            queueParticleKind(o->f0, &o->f6C, &particleZeroVelocity, c->f0 - 1);
+            queueParticleKind(o->flags, &o->f6C, &particleZeroVelocity, c->f0 - 1);
         }
         if (o->f64 >= c->f12) {
             o->f5A = 1;
@@ -2334,13 +2334,13 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     count = o->f64;
     o->f5A = 0;
     o->f64 = 0;
-    o->f6C.f0 = o->f8;
-    o->f84 = t->f8;
-    d.vx = (o->f84.vx - o->f8.vx) >> 12;
-    d.vy = (o->f84.vy - o->f8.vy) >> 12;
-    d.vz = (o->f84.vz - o->f8.vz) >> 12;
+    o->f6C.f0 = o->position;
+    o->f84 = t->position;
+    d.vx = (o->f84.vx - o->position.vx) >> 12;
+    d.vy = (o->f84.vy - o->position.vy) >> 12;
+    d.vz = (o->f84.vz - o->position.vz) >> 12;
     vectorToPitchYaw(&d, &o->f6C.f10);
-    a = o->f6C.f10.vx - o->f18.vx;
+    a = o->f6C.f10.vx - o->rotation.vx;
     if (a > 0x1000) {
         a = 0x2000 - a;
     } else if (a < -0x1000) {
@@ -2352,7 +2352,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     if (c->fA < a) {
         return 1;
     }
-    a = (o->f6C.f10.vy - o->f18.vy) & 0x3FFF;
+    a = (o->f6C.f10.vy - o->rotation.vy) & 0x3FFF;
     if (a < c->fC) {
         a += 0x4000;
     }
@@ -2364,7 +2364,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     flags = 0;
     if (c->f0 == 0x11) {
         flags = 0x100;
-        if (gameDisplayState->difficulty != 0 || !(o->f0 & 0x80)) {
+        if (gameDisplayState->difficulty != 0 || !(o->flags & 0x80)) {
             if (c->f1 == 0) {
                 flags = 0x20100;
             } else if (c->f1 == 1) {
@@ -2374,7 +2374,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     }
     if (o->f5A == 0) {
         a = c->f12;
-        if (o->f0 & 0x80) {
+        if (o->flags & 0x80) {
             if (gameDisplayState->difficulty == 0) {
                 a <<= 1;
             }
@@ -2389,19 +2389,19 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
             switch (c->f0) {
             case 0x11:
             case 0x14:
-                spawnPresetMissile(o->f0, &o->f6C, &effectZeroVelocity, t->f0, flags);
+                spawnPresetMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags, flags);
                 break;
             case 0x12:
-                func_80068C0C(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
+                func_80068C0C(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
                 break;
             case 0x13:
-                spawnTerrainGuidedMissile(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
+                spawnTerrainGuidedMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
                 break;
             case 0x18:
-                func_80068BA8(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
+                func_80068BA8(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
                 break;
             case 0x19:
-                spawnBallisticAreaProjectile(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
+                spawnBallisticAreaProjectile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
                 break;
             }
             o->f5A = 1;
@@ -2622,17 +2622,17 @@ void updateMissionEvents(void)
 
     if (mode == 2) {
         if (gameDisplayState->f38C == 0xF && k == 0 && stageScene->fC == 0) {
-            func_8009423C(3);
+            schedulePositionEffectGroup(3);
         }
         if (gameDisplayState->f38C == 0x23 && stageScene->f8 == 0 && stageScene->fC == 0) {
-            func_8009423C(4);
+            schedulePositionEffectGroup(4);
         }
         if (gameDisplayState->f38C == 0x2E && stageScene->fC == 0) {
             if (stageScene->f8 == 0) {
-                func_8009423C(1);
+                schedulePositionEffectGroup(1);
             }
             if (stageScene->f8 == 1) {
-                func_8009423C(2);
+                schedulePositionEffectGroup(2);
             }
         }
     }
@@ -2697,7 +2697,7 @@ void updateMissionEvents(void)
                         if (D_800BCEB4->f18 == ((Unk800540E0 *)D_800BCEB0)->f22 - 0x258) {
                             runMissionScript(D_800BCEAC->f148[2]);
                         }
-                        if (D_800BCEB4->f18 >= ((Unk800540E0 *)D_800BCEB0)->f22 - 0x258 && sceneObjectSlots[0]->f8.vy > -0x4E20000) {
+                        if (D_800BCEB4->f18 >= ((Unk800540E0 *)D_800BCEB0)->f22 - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                             selectPanelMessagePair(6);
                         }
                     }
@@ -2727,15 +2727,15 @@ void updateMissionEvents(void)
                 }
             }
             if (gameDisplayState->f38C == 0xE && stageScene->f8 == 0 && (~D_800BCEB4->f0 & 1)) {
-                if (!(D_800BCEB4->f0 & 2) && sceneObjectSlots[0]->f8.vy > -0x4E20000) {
+                if (!(D_800BCEB4->f0 & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                     D_800BCEB4->f0 |= 1;
                     runMissionScript(D_800BCEAC->f148[3]);
                 }
-                if ((D_800BCEB4->f0 & 2) && sceneObjectSlots[0]->f8.vy > -0x4E20000) {
-                    stageScene->f14 = func_80084474(stageScene->f10 + 1, stageScene->f14, 0x2FD);
+                if ((D_800BCEB4->f0 & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
+                    stageScene->f14 = drawScreenNoise(stageScene->f10 + 1, stageScene->f14, 0x2FD);
                 }
             }
-            if (gameDisplayState->f38C == 6 && sceneObjectSlots[0]->f8.vy < -0xA00000) {
+            if (gameDisplayState->f38C == 6 && sceneObjectSlots[0]->position.vy < -0xA00000) {
                 cancelRadioCues();
                 runMissionScript(D_800BCEAC->f148[0]);
             }
@@ -2751,7 +2751,7 @@ void updateMissionEvents(void)
             }
             if (gameDisplayState->f38C == 0x2C && stageScene->f8 == 0 && (~D_800BCEB4->f0 & 1)) {
                 Unk800BCE4C *o = sceneObjectSlots[0];
-                VECTOR *pos = &o->f8;
+                VECTOR *pos = &o->position;
                 if (pos->vy < -0x600000) {
                     selectPanelMessagePair(4);
                 }
@@ -2759,7 +2759,7 @@ void updateMissionEvents(void)
                     D_800BCEB4->f0 |= 1;
                     runMissionScript(D_800BCEAC->f148[0]);
                 }
-                if (o->f8.vx > -0x1F40000 && o->f8.vx < 0x5208000 && pos->vz > -0x4650000 && pos->vz < 0x1388000) {
+                if (o->position.vx > -0x1F40000 && o->position.vx < 0x5208000 && pos->vz > -0x4650000 && pos->vz < 0x1388000) {
                     D_800BCEB4->f0 |= 1;
                     runMissionScript(D_800BCEAC->f148[1]);
                 }
@@ -2795,10 +2795,10 @@ void updateMissionEvents(void)
                         D_800BD014 += 0x10;
                     }
                 }
-                stageScene->f14 = func_80084474(stageScene->f10 + 1, stageScene->f14, D_800BD014);
+                stageScene->f14 = drawScreenNoise(stageScene->f10 + 1, stageScene->f14, D_800BD014);
             }
             if (gameDisplayState->f38C == 0x2A) {
-                s32 y = sceneObjectSlots[0]->f8.vy;
+                s32 y = sceneObjectSlots[0]->position.vy;
                 s32 t = stageScene->fC & 0x1F;
                 if (y >= 0 && t == 0) {
                     applyPlayerHazardDamage();
@@ -2813,18 +2813,18 @@ void updateMissionEvents(void)
             D_800BCEB4->f0 &= ~4;
             if (gameDisplayState->f38C == 0x17 && stageScene->f8 == 0) {
                 Unk800BCE4C *o = sceneObjectSlots[0];
-                VECTOR *pos = &o->f8;
-                if (abs(o->f8.vx) <= 0x946FFFF && abs(pos->vz) <= 0x946FFFF && pos->vy > -0x3C00000) {
+                VECTOR *pos = &o->position;
+                if (abs(o->position.vx) <= 0x946FFFF && abs(pos->vz) <= 0x946FFFF && pos->vy > -0x3C00000) {
                     D_800BCEB4->f0 |= 4;
                 }
             }
             if (gameDisplayState->f38C == 0x37) {
                 if (gameDisplayState->difficulty == 0) {
-                    if (sceneObjectSlots[0]->f8.vz > 0x11D28000) {
+                    if (sceneObjectSlots[0]->position.vz > 0x11D28000) {
                         runMissionScript(D_800BCEAC->f148[1]);
                     }
                 } else {
-                    if (sceneObjectSlots[0]->f8.vz > 0x343F0000) {
+                    if (sceneObjectSlots[0]->position.vz > 0x343F0000) {
                         runMissionScript(D_800BCEAC->f148[0]);
                     }
                 }
@@ -3043,9 +3043,9 @@ u8 *runMissionScript(u8 *p)
             break;
         case 0x16:
             a = *p++;
-            sceneObjectSlots[(u8)a]->f0 &= ~0x4000;
+            sceneObjectSlots[(u8)a]->flags &= ~0x4000;
             if ((u8)a < 0x20) {
-                sceneObjectSlots[(u8)a]->f0 &= 0xFFFEFFFF;
+                sceneObjectSlots[(u8)a]->flags &= 0xFFFEFFFF;
             }
             break;
         case 0x17:
@@ -3082,8 +3082,8 @@ u8 *runMissionScript(u8 *p)
             a = *p++;
             if (*p == 1) {
                 objectSlotFlags[(u8)a] |= 0x100;
-                sceneObjectSlots[(u8)a]->f0 &= ~0x1C0;
-                sceneObjectSlots[(u8)a]->f0 |= 0x80;
+                sceneObjectSlots[(u8)a]->flags &= ~0x1C0;
+                sceneObjectSlots[(u8)a]->flags |= 0x80;
                 D_800C67A0[(u8)a]->f5 = 1;
                 D_800C6A60[(u8)a].color = 1;
                 objectSlotFlags[(u8)a] &= ~0x200;
@@ -3098,8 +3098,8 @@ u8 *runMissionScript(u8 *p)
             a = *p++;
             if (*p == 1) {
                 objectSlotFlags[(u8)a] |= 0x200;
-                sceneObjectSlots[(u8)a]->f0 &= ~0x1C0;
-                sceneObjectSlots[(u8)a]->f0 |= 0x40;
+                sceneObjectSlots[(u8)a]->flags &= ~0x1C0;
+                sceneObjectSlots[(u8)a]->flags |= 0x40;
                 D_800C67A0[(u8)a]->f5 = 3;
                 D_800C6A60[(u8)a].color = 2;
                 objectSlotFlags[(u8)a] &= ~0x100;
@@ -3205,7 +3205,7 @@ u8 *runMissionScript(u8 *p)
             if ((u8)a == 0) {
                 resetPlayerFlightAtPose(&pose);
             } else {
-                *(Unk80071770 *)&sceneObjectSlots[(u8)a]->f8 = pose;
+                *(Unk80071770 *)&sceneObjectSlots[(u8)a]->position = pose;
             }
             break;
         case 0x29:
@@ -3624,7 +3624,7 @@ void startRadioStream(s32 arg0)
     radioCueState = RADIO_STREAM;
     radioStreamPhase = 2;
     queueMissionCueStream(gameDisplayState->f38C, arg0);
-    func_8002CC44(0, 0, 0);
+    setInputSpriteLayout(0, 0, 0);
 }
 
 s32 updateRadioStream(void)
@@ -3639,7 +3639,7 @@ s32 updateRadioStream(void)
     }
     if (radioStreamPhase == 1) {
         radioStreamPhase = 0;
-        func_8002CC44(0xFF, 0, 0);
+        setInputSpriteLayout(0xFF, 0, 0);
         if (stageScene->f4 == 4) {
             func_8005697C(D_800BCEB4->f2C);
         }
@@ -3662,7 +3662,7 @@ void setRadioScript(s32 arg0)
     D_800BD030->firstSpriteCode = D_800BD030->secondSpriteCode = 0;
     radioCueState = RADIO_SCRIPT;
     D_800BD030->fC = 0;
-    func_8002CC44(0, 0, 0);
+    setInputSpriteLayout(0, 0, 0);
 }
 
 s32 updateRadioScript(void)
@@ -3670,7 +3670,7 @@ s32 updateRadioScript(void)
     Unk800BD030_0 *r = D_800BD030->nextStep;
     if (r == 0) {
         if (D_800BD030->voiceSlot != 0xFF && getGameVoiceState(D_800BD030->voiceSlot) == 0) {
-            func_8002CC44(0xFF, 0, 0);
+            setInputSpriteLayout(0xFF, 0, 0);
             D_800BD030->voiceSlot = 0xFF;
             hidePanelPortrait(1);
         }

@@ -9,7 +9,7 @@ extern Unk80112E18 *D_80112E18;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD028);
 
-int func_800FD408(int mask)
+int stepPictureMovie(int mask)
 {
     int *p;
     int val;
@@ -44,7 +44,7 @@ POLY_FT4 *drawPagedTexture(POLY_FT4 *p, u_long *ot, RECT *r, RECT *c)
     return p + 1;
 }
 
-int func_800FD634(void)
+int prepareGroundLoad(void)
 {
     int flags;
 
@@ -60,7 +60,7 @@ int func_800FD634(void)
     return 0x4000000;
 }
 
-int func_800FD698(void)
+int stepGroundLoad(void)
 {
     int ret;
 
@@ -122,7 +122,7 @@ void uploadPageRows(int page)
     }
 }
 
-void func_800FD8F4(int arg)
+void uploadRecordPageSelection(int arg)
 {
     u8 *p = D_80112E1C;
     Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
@@ -134,13 +134,13 @@ void func_800FD8F4(int arg)
     uploadMenuTimAt(table[index], 0x3C0, 0x100, 0x300, mode);
 }
 
-void func_800FD958(void)
+void showRecordPage(void)
 {
     unsigned char one = 1;
 
     *D_80112E1C = one;
     uploadPageRows(D_80112E1C[5]);
-    func_800FD8F4(D_80112E1C[4]);
+    uploadRecordPageSelection(D_80112E1C[4]);
     *(unsigned char *)(menuGridState[0x17] + 0x2F) = one;
 }
 
@@ -156,7 +156,7 @@ extern int D_80112DD4;
 #define PAD_NEW (*(int *)(gameDisplayState + 0x12C))
 #define PAD_REPEAT (*(int *)(gameDisplayState + 0x130))
 
-void func_800FD9CC(void)
+void handleRecordPageInput(void)
 {
     int arrows;
 
@@ -185,7 +185,7 @@ void func_800FD9CC(void)
             D_80112DD4 = 0xC;
             playGameSample(0x3D);
         }
-        func_800FD8F4(PG_ROW);
+        uploadRecordPageSelection(PG_ROW);
     }
     if (PAD_REPEAT & 1) {
         if (PG_ROW == 0) {
@@ -201,7 +201,7 @@ void func_800FD9CC(void)
             PG_ROW--;
             playGameSample(0x3D);
         }
-        func_800FD8F4(PG_ROW);
+        uploadRecordPageSelection(PG_ROW);
     }
     if (PAD_REPEAT & 0x200) {
         if (PG_PAGE < PG_LAST) {
@@ -213,7 +213,7 @@ void func_800FD9CC(void)
             D_80112DD4 = 0xC;
         }
         uploadPageRows(PG_PAGE);
-        func_800FD8F4(PG_ROW);
+        uploadRecordPageSelection(PG_ROW);
     }
     if (PAD_REPEAT & 0x100) {
         if (PG_PAGE != 0) {
@@ -223,7 +223,7 @@ void func_800FD9CC(void)
             D_80112DD4 = 0xC;
         }
         uploadPageRows(PG_PAGE);
-        func_800FD8F4(PG_ROW);
+        uploadRecordPageSelection(PG_ROW);
     }
     if ((PAD_NEW & 0x10) && (PAD_HELD & 0x2F) == 0) {
         *(short *)(D_80112E1C + 2) = 1;
@@ -238,7 +238,7 @@ void func_800FD9CC(void)
     *(unsigned char *)(menuGridState[0x17] + 0x34) = PG_ROW;
 }
 
-void func_800FDE78(void) {
+void applyRecordPageAction(void) {
     int i;
 
     if (*(short *)(D_80112E1C + 2) == 1) {
@@ -255,13 +255,13 @@ void func_800FDE78(void) {
     (*(unsigned char **)((char *)menuGridState + 0x5C))[0x2F] = 0;
 }
 
-void func_800FDF38(void)
+void showRecordDifficultyMenu(void)
 {
     *D_80112E1C = 4;
     *(unsigned char *)(*(int *)((char *)menuGridState + 0x5C) + 0x2F) = 1;
 }
 
-void func_800FDF64(void)
+void handleRecordDifficultyInput(void)
 {
     ((char *)menuGridState[23])[0x33] = 0;
     if (*(int *)(gameDisplayState + 0x130) & 2) {
@@ -297,7 +297,7 @@ void func_800FDF64(void)
     ((char *)menuGridState[23])[0x34] = *(unsigned char *)(gameDisplayState + 0x394);
 }
 
-void func_800FE0D4(void)
+void applyRecordDifficultyAction(void)
 {
     int p = (int)D_80112E1C;
 
@@ -307,7 +307,7 @@ void func_800FE0D4(void)
         break;
     case 2:
         uploadPageRows(*(u8 *)(p + 5));
-        func_800FD8F4(*(u8 *)(D_80112E1C + 4));
+        uploadRecordPageSelection(*(u8 *)(D_80112E1C + 4));
         setActiveDrawSlotMask(0, 0x4000003);
         *(u8 *)D_80112E1C = 0;
         break;

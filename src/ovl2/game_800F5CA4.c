@@ -237,7 +237,7 @@ int initOverlay2Scene(void)
     D_800BCE48->f10 = 0;
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
-    func_8002CBCC();
+    initInputSprites();
     menuGraphics = (int *)allocResidentBytes(0x284);
     for (i = 0; i < 2; i++)
         OVL2_GS->packetBuffers[i] = (int)allocResidentBytes(0x8000);
@@ -441,11 +441,11 @@ int runDebriefFrame(void)
     }
     if (OVL2_GS->f268 == 1) {
         if (getCdStreamTicks() != 0) {
-            func_8002CC44(3, 0, 0);
+            setInputSpriteLayout(3, 0, 0);
             OVL2_GS->f268 = 2;
         }
     } else if (OVL2_GS->f268 == 2) {
-        OVL2_GS->f274 = (int)func_8002D3F4((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
+        OVL2_GS->f274 = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
     }
     OVL2_GS->f274 = emitMenuDrawScripts(OVL2_GS->f274);
     stepDebriefEvents();
@@ -832,8 +832,8 @@ int func_800F7994(int a)
     func_800AFD08(e[1], OVL2_MN->f4);
     stageScene->f250[8] = OVL2_MN->f4;
     relocateOffsets(stageScene->f250[8], (int *)(stageScene->f250[8] + 4), 6);
-    sceneObjectSlots[0]->f0 = 0;
-    sceneObjectSlots[2]->f0 |= 0x1C000;
+    sceneObjectSlots[0]->flags = 0;
+    sceneObjectSlots[2]->flags |= 0x1C000;
     setMenuRamp(2, 1, 0, 0x19);
     setMenuRamp(8, 1, 0, 0x19);
     if (OVL2_MN->f120 != 0) {
@@ -1620,7 +1620,7 @@ void handleStatPanelBrowseInput(void)
         setMenuRamp(8, 3, -1, -1);
         playGameSample(0x5B);
         playGameSample(0x3B);
-        func_80100994();
+        retractMenuPathSprites();
         ((short *)D_80112E10)[1] = 2;
         ((short *)D_80112E10)[0] = 2;
     }
@@ -1877,14 +1877,14 @@ void initStatPanel(void)
     setMenuRamp(n, 1, 0, 0x19);
     setMenuRamp(7, 1, 0, 0x19);
     setActiveDrawSlotMask(0, 0x7701);
-    sceneObjectSlots[2]->f0 |= 0x1C000;
+    sceneObjectSlots[2]->flags |= 0x1C000;
     sceneObjectSlots[2]->f4 = 2;
-    sceneObjectSlots[2]->f8.vx = 0;
-    sceneObjectSlots[2]->f8.vy = 0;
-    sceneObjectSlots[2]->f8.vz = 0;
-    sceneObjectSlots[2]->f18.vx = 0;
-    sceneObjectSlots[2]->f18.vy = 0x1000;
-    sceneObjectSlots[2]->f18.vz = 0x1000;
+    sceneObjectSlots[2]->position.vx = 0;
+    sceneObjectSlots[2]->position.vy = 0;
+    sceneObjectSlots[2]->position.vz = 0;
+    sceneObjectSlots[2]->rotation.vx = 0;
+    sceneObjectSlots[2]->rotation.vy = 0x1000;
+    sceneObjectSlots[2]->rotation.vz = 0x1000;
     LoadImage(&OVL2_GS->paletteRect, (u_long *)OVL2_GS->paletteFrom);
     DrawSync(0);
     OVL2_MN->f10 = 3;
@@ -2301,17 +2301,17 @@ void allocateOverlaySceneBuffers(void)
     sceneObjectSlots = (Ovl2Obj **)allocResidentBytes(0x100);
     extendedSceneObjects = sceneObjectSlots + 32;
     for (i = 0; i < 2; i++) {
-        (sceneObjectSlots[i] = (Ovl2Obj *)allocResidentBytes(0x58))->f0 = 0;
+        (sceneObjectSlots[i] = (Ovl2Obj *)allocResidentBytes(0x58))->flags = 0;
     }
     for (i = 2; i < 0x20; i++) {
-        (sceneObjectSlots[i] = (Ovl2Obj *)allocResidentBytes(0x5C))->f0 = 0;
+        (sceneObjectSlots[i] = (Ovl2Obj *)allocResidentBytes(0x5C))->flags = 0;
     }
     for (i = 0; i < 0x20; i++) {
         sceneObjectSlots[i]->f5 = 0;
         sceneObjectSlots[i]->f6 = 0;
     }
     for (i = 0; i < 0x20; i++) {
-        (extendedSceneObjects[i] = (Ovl2Obj *)allocResidentBytes(0x94))->f0 = 0;
+        (extendedSceneObjects[i] = (Ovl2Obj *)allocResidentBytes(0x94))->flags = 0;
     }
     /* Retail requests one word. The other 63 entries overlap the next nine allocations. */
     stageScene->f250 = (int *)allocResidentBytes(4);
@@ -2375,27 +2375,27 @@ void initOverlaySceneCamera(void)
     Ovl2Cam *p;
 
     memset(&buf, 0, sizeof(buf));
-    stageScene->f28 = &stageScene->camera;
-    initCamera(stageScene->f28, 200, 8000, 0x6D60, &buf);
+    stageScene->activeCamera = &stageScene->camera;
+    initCamera(stageScene->activeCamera, 200, 8000, 0x6D60, &buf);
     initOverlaySceneLighting();
     p = stageScene;
-    p->f28->f4 = 0;
-    p->f28->f8 = 0xFFE00000;
-    p->f28->fC = 0;
-    p->f28->f14 = -0x1000;
-    p->f28->f16 = 0;
-    p->f28->f18 = 0;
+    p->activeCamera->f4 = 0;
+    p->activeCamera->f8 = 0xFFE00000;
+    p->activeCamera->fC = 0;
+    p->activeCamera->f14 = -0x1000;
+    p->activeCamera->f16 = 0;
+    p->activeCamera->f18 = 0;
     p->f2C.t[2] = 0;
     p->f2C.t[1] = 0;
     p->f2C.t[0] = 0;
     p->f4C.t[2] = 0;
     p->f4C.t[1] = 0;
     p->f4C.t[0] = 0;
-    buildYxzRotationQ12((SVECTOR *)&p->f28->f14, &p->f2C);
+    buildYxzRotationQ12((SVECTOR *)&p->activeCamera->f14, &p->f2C);
     TransposeMatrix(&stageScene->f2C, &stageScene->f4C);
     halveGroundMatrixRowsXZ(&stageScene->f4C);
     SetGeomOffset(0, 0);
-    func_800A7138(stageScene->f28->f24);
+    func_800A7138(stageScene->activeCamera->f24);
 }
 
 void resetPictureMovieDecoder(void) {

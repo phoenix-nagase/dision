@@ -38,7 +38,7 @@ static const PlayerAircraftIds playerAircraftIds = {{
 
 void configureStageBounds(int a0)
 {
-    int *r = (int *)stageScene->f28;
+    int *r = (int *)stageScene->activeCamera;
 
     switch (a0) {
     case 6:
@@ -128,10 +128,10 @@ void configureStageBounds(int a0)
 Unk800BCE48 *D_800BCE48;
 int stepStageLoading(void);
 void initDisplayMessageBuffers(void);
-void func_80038B2C(void);
+void initMissionRuntime(void);
 void initMissionHud(void);
 void initMessageChannels(void);
-void func_80084A6C(void);
+void initStageEffects(void);
 void allocateParticlePools(void);
 void initPlayerAircraft(Unk800BCE4C *arg0);
 void func_800324AC(u32 arg0);
@@ -264,16 +264,16 @@ int func_80032754(void)
     for (i = 0; i < 0x40; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i];
 
-        o->f0 = 0;
+        o->flags = 0;
         o->f4 = 0;
         o->f5 = 0;
         o->f6 = 0;
-        o->f8.vx = 0;
-        o->f8.vy = 0;
-        o->f8.vz = 0;
-        o->f18.vx = 0;
-        o->f18.vy = 0;
-        o->f18.vz = 0;
+        o->position.vx = 0;
+        o->position.vy = 0;
+        o->position.vz = 0;
+        o->rotation.vx = 0;
+        o->rotation.vy = 0;
+        o->rotation.vz = 0;
     }
     for (i = 0; i < 0x40; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i];
@@ -284,9 +284,9 @@ int func_80032754(void)
         o->f30.vx = 0;
         o->f30.vy = 0;
         o->f30.vz = 0;
-        o->f38.vx = 0;
-        o->f38.vy = 0;
-        o->f38.vz = 0;
+        o->velocity.vx = 0;
+        o->velocity.vy = 0;
+        o->velocity.vz = 0;
         o->f48 = 0;
         o->f4A = 0;
         o->f4C = 0;
@@ -351,14 +351,14 @@ int func_80032754(void)
         ApplyMatrixSV(&m, &v, (SVECTOR *)c->f6C[1]);
     }
     initDisplayMessageBuffers();
-    func_80038B2C();
+    initMissionRuntime();
     aircraftIds = playerAircraftIds;
     pl = sceneObjectSlots[0];
     pl->f4 = 0;
     pl->f48 = aircraftIds.id[gameDisplayState->f38E];
     initMissionHud();
     initMessageChannels();
-    func_80084A6C();
+    initStageEffects();
     allocateParticlePools();
     initPlayerAircraft(sceneObjectSlots[0]);
     func_8004D794(0);
@@ -367,11 +367,11 @@ int func_80032754(void)
         Unk800BCE4C *o = sceneObjectSlots[i];
         s32 n;
 
-        if (~o->f0 & 0x4000) {
+        if (~o->flags & 0x4000) {
             continue;
         }
         n = o->f4;
-        if ((o->f0 & 0x20) && (~o->f5 & 2)) {
+        if ((o->flags & 0x20) && (~o->f5 & 2)) {
             if (n >= gameDisplayState->stageCountB) {
                 continue;
             }
@@ -385,7 +385,7 @@ int func_80032754(void)
                 n = 0xF;
             }
         }
-        if (o->f0 & 0x20) {
+        if (o->flags & 0x20) {
             if (o->f4A <= 0) {
                 o->f4A = n - o->f4A;
             }
@@ -438,7 +438,7 @@ void func_80032F3C(void)
 
     if ((~gameDisplayState->f0 & 0x20000000) == 0)
         return;
-    p = stageScene->f28;
+    p = stageScene->activeCamera;
     updatePlayerFlight();
     func_80045898();
     updatePrimaryObjects();
@@ -446,7 +446,7 @@ void func_80032F3C(void)
     func_8004658C();
     func_8006C5B4();
     func_8007DAC8();
-    func_800850D8();
+    updateStageEffects();
     buf.f0 = D_800BD098->f1C;
     buf.f4 = D_800BD098->f8;
     buf.f8 = D_800BD098->fC;
@@ -478,7 +478,7 @@ void func_800330CC(void)
     func_8007F8E4();
     func_8006CB10();
     func_8007DAC8();
-    func_800850D8();
+    updateStageEffects();
 }
 
 void func_80033104(void)
@@ -491,7 +491,7 @@ void func_80033104(void)
     func_8005C270();
     if ((~*(u32 *)gameDisplayState) & 0x20000000) {
         if ((~stageScene->f4) & 0x1000) {
-            s = stageScene->f28;
+            s = stageScene->activeCamera;
             updatePlayerFlight();
             func_80045898();
             updatePrimaryObjects();
@@ -499,7 +499,7 @@ void func_80033104(void)
             func_8004658C();
             func_8006C5B4();
             func_8007DAC8();
-            func_800850D8();
+            updateStageEffects();
             buf[0] = D_800BD098->f1C;
             updatePlayerTargeting((Unk8003A23C *)(&buf[0]));
             v = buf[4];
@@ -516,7 +516,7 @@ void func_800331E0(void)
     int buf[6];
 
     if ((~gameDisplayState->f0 & 0x20000000) != 0) {
-        p = stageScene->f28;
+        p = stageScene->activeCamera;
         updatePlayerFlight();
         func_80045898();
         updatePrimaryObjects();
@@ -524,7 +524,7 @@ void func_800331E0(void)
         func_8004658C();
         func_8006C5B4();
         func_8007DAC8();
-        func_800850D8();
+        updateStageEffects();
         buf[0] = D_800BD098->f1C;
         updatePlayerTargeting((Unk8003A23C *)buf);
         p->fBC = buf[4];
@@ -562,7 +562,7 @@ void func_80033324(void)
     stageScene->f14 = func_8007DB00(stageScene->f10 + 1, stageScene->f14);
     SetRotMatrix(&stageScene->f4C);
     SetTransMatrix(&stageScene->f4C);
-    stageScene->f14 = func_80085204(stageScene->f10 + 1, stageScene->f14);
+    stageScene->f14 = drawStageEffects(stageScene->f10 + 1, stageScene->f14);
 }
 
 extern MATRIX stageIdentityMatrix;
@@ -602,7 +602,7 @@ void drawStageEnvironment(void)
     TerrainGrid grid;
     SVECTOR rot;
     VECTOR pos;
-    Unk800BCE54_28 *cam = stageScene->f28;
+    Unk800BCE54_28 *cam = stageScene->activeCamera;
 
     rot.vx = cam->f14 >> 2;
     rot.vy = cam->f16 >> 2;
@@ -671,7 +671,7 @@ void func_800337BC(void)
 
 void func_800337DC(void)
 {
-    stageScene->f14 = func_8002D3F4(stageScene->f10, stageScene->f14);
+    stageScene->f14 = updateAndDrawInputSprites(stageScene->f10, stageScene->f14);
 }
 
 void submitStageHud(void)
@@ -694,7 +694,7 @@ void submitStageHud(void)
     objects = sceneObjectSlots;
     state = D_800BD098;
     ratio = (objects[0]->f4E * 0x1000) / state->f14;
-    camera = stageScene->f28;
+    camera = stageScene->activeCamera;
     args->f18 = ratio;
     if (ratio > 0x1000)
         args->f18 = 0x1000;
@@ -724,8 +724,8 @@ void submitStageHud(void)
 
         idx = mode & 0x3F;
         object = objects[idx];
-        args->position = &object->f8;
-        args->angles = &object->f18;
+        args->position = &object->position;
+        args->angles = &object->rotation;
         if (idx < 2) {
             Unk800BD094 *control = D_800BD094;
             int pitch = control->f48;
@@ -773,8 +773,8 @@ void func_800339E0(StageSetup setup)
     stageScene->f290 = 0;
     stageScene->f292 = 0;
     setup();
-    updateCameraPose(stageScene->f28);
-    func_800332E4((SVECTOR *)stageScene->f28, &stageScene->f2C, &stageScene->f4C);
+    updateCameraPose(stageScene->activeCamera);
+    func_800332E4((SVECTOR *)stageScene->activeCamera, &stageScene->f2C, &stageScene->f4C);
     {
         GameFrame *f = &gameFrames[gameDisplayState->f4]; /* FAKE(var): the frame pointer is its own value */
 
@@ -1462,7 +1462,7 @@ void setStageHudVisible(s32 arg0)
 {
     if (arg0 == 0 ||
         ((u8 *)gameDisplayState)[0x39E] != 0 ||
-        (stageScene->f28->f50 & 0x800)) {
+        (stageScene->activeCamera->f50 & 0x800)) {
         stageScene->f0 |= 1;
     } else {
         stageScene->f0 &= -2;
@@ -2022,7 +2022,7 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
     rect.y = (0xF0 - rect.h) >> 1;
     rect.x = (0x140 - rect.w) >> 1;
     k = inv << 1;
-    prim = func_800847A8(ot, prim, &rect, k);
+    prim = drawStageNoiseRect(ot, prim, &rect, k);
     u = D_800BCBE0->f0 << 6;
     if (u > 0x1000) {
         u = 0x1000;
@@ -2132,7 +2132,7 @@ u_long *drawStageZoom(u_long *ot, u_long *prim)
     rect.h = h;
     rect.x = (320 - w) >> 1;
     rect.y = (240 - h) >> 1;
-    prim = func_800847A8(ot, prim, &rect, remaining * 2);
+    prim = drawStageNoiseRect(ot, prim, &rect, remaining * 2);
     D_800BCBE0->f38 = D_800BCBE0->f38 + 1;
     return prim;
 }
@@ -2202,7 +2202,7 @@ s32 updateMissionScene(void)
     if (mode & 2) {
         gameDisplayState->f0 |= 0x10000000;
         if (D_800BCEB4->dispatchCount == 1 && stageScene->f8 == 0 && stageScene->fC < 0x10) {
-            stageScene->f14 = func_80084560(stageScene->f10 + 1, stageScene->f14, 0x1000 - (stageScene->fC << 8));
+            stageScene->f14 = drawScreenNoiseFade(stageScene->f10 + 1, stageScene->f14, 0x1000 - (stageScene->fC << 8));
         }
         if (stageScene->fC == 0) {
             if (gameDisplayState->f38C == 0x2A) {
@@ -2247,9 +2247,9 @@ s32 updateMissionScene(void)
             gameDisplayState->f0 |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
-        } else if (o->f8.vx < D_800BCEB0->f10 || D_800BCEB0->f14 < o->f8.vx || o->f8.vz < D_800BCEB0->f18 || D_800BCEB0->f1C < o->f8.vz
-                   || (gameDisplayState->f38C == 0x3A && o->f8.vy > -0x300000)
-                   || (gameDisplayState->f38C == 0x2A && (o->f8.vy < -0xEA60000 || o->f8.vy > 0x3A98000))) {
+        } else if (o->position.vx < D_800BCEB0->f10 || D_800BCEB0->f14 < o->position.vx || o->position.vz < D_800BCEB0->f18 || D_800BCEB0->f1C < o->position.vz
+                   || (gameDisplayState->f38C == 0x3A && o->position.vy > -0x300000)
+                   || (gameDisplayState->f38C == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
             if (gameDisplayState->f38C != 0x20 && gameDisplayState->f38C != 0x2F && gameDisplayState->f38C != 0x35) {
                 D_800BCEB4->pendingFlags = 5;
                 D_800BCEB4->route = 9;
@@ -2453,8 +2453,8 @@ s32 updateMissionScene(void)
 }
 
 extern void setMissionTransitionCameraMode(void);
-extern void func_80038054(int, int);
-extern int func_80038078(int, int);
+extern void selectStageMovie(int, int);
+extern int selectStageStream(int, int);
 
 /* jpn1 mission scripts supply routes 0..5. Initialization and resident
  * overrides also supply 0 and 9. When no low flag is set, this function
@@ -2492,18 +2492,18 @@ void dispatchNextMissionScene(void)
         } else if (route == 1) {
             next = 0x10;
             argument = p->f24;
-            func_80038054(gameDisplayState->f38C, argument);
+            selectStageMovie(gameDisplayState->f38C, argument);
         } else if (route == 2) {
             next = 0x4000;
             argument = p->f26;
-            func_80038078(gameDisplayState->f38C, argument);
+            selectStageStream(gameDisplayState->f38C, argument);
         } else if (route == 3) {
             argument = p->f25;
             next = 0x400;
         } else if (route == 4) {
             gameDisplayState->f3A0 = 3;
             next = 0x1000000;
-            func_80038078(gameDisplayState->f38C, p->f26);
+            selectStageStream(gameDisplayState->f38C, p->f26);
             argument = 0;
             finishDebriefReplay();
             func_8003048C();
@@ -2529,12 +2529,12 @@ void dispatchNextMissionScene(void)
     requestSceneChange(next, argument);
 }
 
-void func_80038054(int idx, int off)
+void selectStageMovie(int idx, int off)
 {
     gameDisplayState->stageIndex = stageMovieIndices[idx][off];
 }
 
-int func_80038078(int a0, int a1)
+int selectStageStream(int a0, int a1)
 {
     GameDisplayState *ctx = gameDisplayState;
     int v = stageStreamIndices[a0][a1];
@@ -2564,11 +2564,11 @@ void updateLinkedObjectFlags(void)
         u32 flags;
         u32 cleared;
 
-        object->f0 &= 0xFFFF7FFF;
-        if ((~object->f0 & 0x4000) == 0) {
+        object->flags &= 0xFFFF7FFF;
+        if ((~object->flags & 0x4000) == 0) {
             cleared = objectSlotFlags[i] & 0xFFFBFFFF;
             objectSlotFlags[i] = cleared;
-            if (object->f4E >= 10000 && (cleared & 0x800000) && (object->f0 & 0x80)) {
+            if (object->f4E >= 10000 && (cleared & 0x800000) && (object->flags & 0x80)) {
                 objectSlotFlags[i] = cleared | 0x40000;
             }
             flags = objectSlotFlags[i];
@@ -2577,22 +2577,22 @@ void updateLinkedObjectFlags(void)
                     int child;
 
                     if (flags & 0x10)
-                        object->f0 |= 0x8000;
+                        object->flags |= 0x8000;
                     else if (objectSlotState[i]->f0 & 0x80)
-                        object->f0 |= 0x8000;
+                        object->flags |= 0x8000;
                     else if (objects[i]->f4E <= 0)
-                        object->f0 |= 0x8000;
+                        object->flags |= 0x8000;
                     else if (steps[i].f60 == 0)
-                        object->f0 |= 0x8000;
+                        object->flags |= 0x8000;
 
                     child = objectLinks[i].c;
-                    if (child != 0xFF && (objects[child]->f0 & 0x40))
-                        object->f0 |= 0x8000;
+                    if (child != 0xFF && (objects[child]->flags & 0x40))
+                        object->flags |= 0x8000;
                     child = objectLinks[i].d;
-                    if (child != 0xFF && (objects[child]->f0 & 0x40))
-                        object->f0 |= 0x8000;
+                    if (child != 0xFF && (objects[child]->flags & 0x40))
+                        object->flags |= 0x8000;
                 } else if (flags & 2) {
-                    object->f0 |= 0x8000;
+                    object->flags |= 0x8000;
                 }
             }
         }
@@ -2616,18 +2616,18 @@ int markObjectDying(int index)
     return v;
 }
 
-void func_80038320(int idx)
+void startObjectRemovalCountdown(int idx)
 {
     Unk800BCE4C *p;
     int *q;
 
     p = sceneObjectSlots[idx];
-    p->f0 &= ~0x200;
-    p->f0 &= ~0x400;
-    p->f0 &= 0xFFFF7FFF;
+    p->flags &= ~0x200;
+    p->flags &= ~0x400;
+    p->flags &= 0xFFFF7FFF;
     q = &objectSlotFlags[idx];
     *q &= 0xFF000000;
-    p->f0 &= ~0x10000;
+    p->flags &= ~0x10000;
     *q |= 4;
     objectCountdowns[idx] = 0x96;
 }
@@ -2645,22 +2645,22 @@ void applyPrimaryObjectMotion(void)
 
     for (i = 2; i < 0x20; i++) {
         o = sceneObjectSlots[i];
-        if (~o->f0 & 0xC000) {
+        if (~o->flags & 0xC000) {
             continue;
         }
         if (o->f54 & 0x800000) {
-            func_80030F64(&o->f18, &o->f30);
+            func_80030F64(&o->rotation, &o->f30);
         }
         if (o->f54 & 0x400000) {
-            rotateVectorByAngles(&o->f20, &o->f30, &o->f38);
+            rotateVectorByAngles(&o->f20, &o->f30, &o->velocity);
         }
         if (o->f54 & 0x200000) {
-            rotateVectorByAngles(&o->f20, &o->f18, &o->f38);
+            rotateVectorByAngles(&o->f20, &o->rotation, &o->velocity);
         }
         if (o->f54 < 0) {
-            o->f8.vx += o->f38.vx;
-            o->f8.vy += o->f38.vy;
-            o->f8.vz += o->f38.vz;
+            o->position.vx += o->velocity.vx;
+            o->position.vy += o->velocity.vy;
+            o->position.vz += o->velocity.vz;
         }
         o->f54 &= 0xFF000000;
     }
@@ -2672,14 +2672,14 @@ void applyPrimaryObjectMotion(void)
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];
 
-            if (~q->f0 & 0xC000) {
+            if (~q->flags & 0xC000) {
                 continue;
             }
-            if (q->f8.vy < (s32)0xFF4AC000) {
-                q->f8.vy = 0xFF4AC000;
+            if (q->position.vy < (s32)0xFF4AC000) {
+                q->position.vy = 0xFF4AC000;
             }
-            if (q->f8.vy > (s32)0xFFF9C000) {
-                q->f8.vy = 0xFFF9C000;
+            if (q->position.vy > (s32)0xFFF9C000) {
+                q->position.vy = 0xFFF9C000;
             }
         }
     }
@@ -2687,21 +2687,21 @@ void applyPrimaryObjectMotion(void)
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];
 
-            if (~q->f0 & 0xC000) {
+            if (~q->flags & 0xC000) {
                 continue;
             }
-            emitSpeedBasedSurfaceTrail(&q->f8, &q->f38, -D_800BCEB0->f4);
+            emitSpeedBasedSurfaceTrail(&q->position, &q->velocity, -D_800BCEB0->f4);
         }
     }
     if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && D_800BCEB4->f3C >= 3) {
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];
 
-            if (~q->f0 & 0xC000) {
+            if (~q->flags & 0xC000) {
                 continue;
             }
             if (q->f48 == 0x2D && (objectSlotFlags[i] & 0x200000)) {
-                emitTimedVelocityEffect(&q->f8, &q->f38, stageScene->fC + i, 3);
+                emitTimedVelocityEffect(&q->position, &q->velocity, stageScene->fC + i, 3);
                 break;
             }
         }
@@ -2709,23 +2709,23 @@ void applyPrimaryObjectMotion(void)
     if (m == 0x1F || m == 0x20 || m == 0x21 || m == 0x26 || m == 0x2E || m == 0x2F || m == 0x30 || m == 0x35) {
         for (i = 2; i < 0x20; i++) {
             o = sceneObjectSlots[i];
-            if (~o->f0 & 0xC000) {
+            if (~o->flags & 0xC000) {
                 continue;
             }
             if (o->f48 == 0x1A) {
                 if (((m == 0x21 || m == 0x30 || m == 0x35) && o->f4E <= 200 && o->f4E > 0) || (m == 0x26 && stageScene->f8 == 1)) {
-                    emitTimedVelocityEffect(&o->f8, &o->f38, stageScene->fC + i, 2);
+                    emitTimedVelocityEffect(&o->position, &o->velocity, stageScene->fC + i, 2);
                     o->f5 &= ~8;
                 } else if (~D_800BCEB4->f0 & 2) {
                     if (!(m == 0x26 && stageScene->f8 > 0) && !(m == 0x30 && stageScene->f8 >= 2) && (o->f5 & 8)) {
-                        recordAndEmitPresetTrailParticle(&o->f8, &o->f38, 2);
+                        recordAndEmitPresetTrailParticle(&o->position, &o->velocity, 2);
                         o->f5 &= ~8;
                     }
                 }
             }
             if (o->f48 == 0x1B) {
                 if ((m == 0x21 || m == 0x2E || m == 0x35) && o->f4E <= 200 && o->f4E > 0) {
-                    emitTimedVelocityEffect(&o->f8, &o->f38, stageScene->fC + i, 2);
+                    emitTimedVelocityEffect(&o->position, &o->velocity, stageScene->fC + i, 2);
                     o->f5 &= ~8;
                 }
             }
@@ -2734,11 +2734,11 @@ void applyPrimaryObjectMotion(void)
     if (m == 0x22 || m == 0x36) {
         for (i = 2; i < 0x20; i++) {
             o = sceneObjectSlots[i];
-            if (~o->f0 & 0xC000) {
+            if (~o->flags & 0xC000) {
                 continue;
             }
             if (o->f48 == 0x19 && (o->f5 & 8)) {
-                recordAndEmitPresetTrailParticle(&o->f8, &o->f38, 3);
+                recordAndEmitPresetTrailParticle(&o->position, &o->velocity, 3);
                 o->f5 &= ~8;
             }
         }
@@ -2748,7 +2748,7 @@ void applyPrimaryObjectMotion(void)
             Unk800BCE4C *q = sceneObjectSlots[i];
             s32 flags;
 
-            if (~q->f0 & 0xC000) {
+            if (~q->flags & 0xC000) {
                 continue;
             }
             flags = objectSlotFlags[i];
@@ -2756,7 +2756,7 @@ void applyPrimaryObjectMotion(void)
                 continue;
             }
             if (q->f48 == 0x27 && (flags & 0x200000)) {
-                recordAndEmitReverseTrailParticle(&q->f8, &q->f38);
+                recordAndEmitReverseTrailParticle(&q->position, &q->velocity);
             }
         }
     }
@@ -2764,10 +2764,10 @@ void applyPrimaryObjectMotion(void)
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];
 
-            if (~q->f0 & 0xC000) {
+            if (~q->flags & 0xC000) {
                 continue;
             }
-            recordAndEmitPresetTrailParticle(&q->f8, &q->f38, 4);
+            recordAndEmitPresetTrailParticle(&q->position, &q->velocity, 4);
         }
     }
 }
@@ -2779,7 +2779,7 @@ void updatePrimaryObjects(void)
     applyPrimaryObjectMotion();
 }
 
-void func_80038A6C(void)
+void initPrimarySceneObjects(void)
 {
     Unk800BCE4C *p;
     Unk800BCE4C **q;
@@ -2788,29 +2788,29 @@ void func_80038A6C(void)
     p = *sceneObjectSlots;
     p->f4 = 0;
     q = sceneObjectSlots;
-    p->f0 = 0x1C240;
+    p->flags = 0x1C240;
     *(s32 *)((char *)p + 8) = 0;
     *(s32 *)((char *)p + 0xC) = 0xFFB50000;
     *(s32 *)((char *)p + 0x10) = 0;
     *(s16 *)((char *)p + 0x18) = 0;
     *(s16 *)((char *)p + 0x1A) = 0;
     *(s16 *)((char *)p + 0x1C) = 0;
-    q[1]->f0 = 1;
+    q[1]->flags = 1;
 }
 
-void func_80038AD4(void)
+void initExtendedSceneObjects(void)
 {
     func_8004E3A8();
 }
 
-void func_80038AF4(char *a0)
+void bindCameraToPlayerPose(char *a0)
 {
     Unk800BCE4C **p;
     int v;
 
     p = sceneObjectSlots;
     *(int *)a0 |= 0x100;
-    v = (int)&(*p)->f8;
+    v = (int)&(*p)->position;
     *(int *)(a0 + 0x38) = 0;
     *(int *)(a0 + 0x3C) = 0;
     *(int *)(a0 + 0x40) = 0;
@@ -2820,7 +2820,7 @@ void func_80038AF4(char *a0)
     *(int *)(a0 + 0x34) = v;
 }
 
-void func_80038B2C(void)
+void initMissionRuntime(void)
 {
     char *p;
 
@@ -2833,15 +2833,15 @@ void func_80038B2C(void)
     initMissionObjects();
     resolveMissionScripts();
     func_80053BAC();
-    func_8002CBCC();
+    initInputSprites();
     initRadioCueQueue();
     func_8004CE9C();
     resetSavedPose();
     initDebriefReplay();
-    func_80038A6C();
-    func_80038AD4();
+    initPrimarySceneObjects();
+    initExtendedSceneObjects();
     func_80045FF0();
-    func_80038AF4((char *)stageScene->f28);
+    bindCameraToPlayerPose((char *)stageScene->activeCamera);
     resetPanelCue();
     resetSecondarySourceVoice();
 }
@@ -2855,7 +2855,7 @@ void initMissionPhaseState(void)
     *(u32 *)gameDisplayState |= 0x10000000;
 }
 
-void func_80038C78(void) {
+void saveSceneForMovie(void) {
     int off;
     int i = 0;
     u_long *p = (u_long *)gameDisplayState;
@@ -2865,7 +2865,7 @@ void func_80038C78(void) {
     resetParticlePools();
     D_800BCF5C = peekResidentArena(i);
     D_800BCF58 = allocResidentBytes(0x98C);
-    copyWordsForward((int *)D_800BCF58, (int *)stageScene->f28, 0x63);
+    copyWordsForward((int *)D_800BCF58, (int *)stageScene->activeCamera, 0x63);
     do {
         copyWordsForward((int *)(D_800BCF58 + off), (int *)sceneObjectSlots[i], 8);
         i++;
@@ -2875,14 +2875,14 @@ void func_80038C78(void) {
 
 extern void resetEffectPools(void);
 
-void func_80038D1C(int arg0)
+void restoreSceneAfterMovie(int arg0)
 {
     Unk800BCE54_28 *p;
     s32 temp[8];
     int i;
     int off;
 
-    p = stageScene->f28;
+    p = stageScene->activeCamera;
     copyWordsForward((int *)p, (int *)D_800BCF58, 0x63);
     setCameraRange(p, p->f28, p->f2A, p->f24, stageScene->f288);
 
@@ -2893,9 +2893,9 @@ void func_80038D1C(int arg0)
             copyWordsForward(temp, (int *)(D_800BCF58 + off), 8);
             {
                 Unk800BCE4C *q = sceneObjectSlots[i];
-                q->f0 = temp[0];
+                q->flags = temp[0];
                 if (i == 0) {
-                    resetPlayerFlightAtPose((Unk80071770 *)&q->f8);
+                    resetPlayerFlightAtPose((Unk80071770 *)&q->position);
                 }
             }
         }
@@ -2918,21 +2918,21 @@ void func_80038D1C(int arg0)
     dispatchNextMissionScene();
 }
 
-void func_80038E48(void)
+void clearActiveEffectMask(void)
 {
     D_800BD080->f1548 = 0;
 }
 
-void func_80038E58(void) {
+void clearObjectDrawFlags(void) {
     int i;
     for (i = 0; i < 0x40; i++) {
-        sceneObjectSlots[i]->f0 &= 0xFFFEFFFF;
+        sceneObjectSlots[i]->flags &= 0xFFFEFFFF;
     }
 }
 
-void *func_80038E98(void *a0)
+void *readMovieCameraPose(void *a0)
 {
-    Unk800BCE54_28 *dst = stageScene->f28;
+    Unk800BCE54_28 *dst = stageScene->activeCamera;
 
     dst->f14 = ((u16 *)a0)[2];
     dst->f16 = ((u16 *)a0)[3];
@@ -2954,7 +2954,7 @@ void *readCameraCommand(void *command)
         struct { unsigned op:8, mode:2, slot:6, param:16; } bits;
     } cmd;
 
-    view = stageScene->f28;
+    view = stageScene->activeCamera;
     value = *(s16 *)((char *)command + 2);
     scale = view->f24;
     lower = view->f28;
@@ -3022,7 +3022,7 @@ typedef struct {
     s16 f1E;
 } Dst80039028;
 
-void *func_80039028(void *command)
+void *readMovieSlotPoseAndFlag(void *command)
 {
     Src80039028 *a0 = command;
     Dst80039028 *a1;
@@ -3049,17 +3049,17 @@ void *readSlotPose(void *command)
     s16 *angles = (s16 *)cmd;
 
     p = sceneObjectSlots[(cmd[0] >> 8) & 0x3F];
-    p->f0 |= 0x14000;
-    p->f18.vx = angles[2];
-    p->f18.vy = angles[3];
-    p->f18.vz = angles[4];
-    p->f8.vx = cmd[3] << 12;
-    p->f8.vy = cmd[4] << 12;
-    p->f8.vz = cmd[5] << 12;
+    p->flags |= 0x14000;
+    p->rotation.vx = angles[2];
+    p->rotation.vy = angles[3];
+    p->rotation.vz = angles[4];
+    p->position.vx = cmd[3] << 12;
+    p->position.vy = cmd[4] << 12;
+    p->position.vz = cmd[5] << 12;
     return cmd + 6;
 }
 
-void *func_8003916C(void *p)
+void *readMovieEffectCommand(void *p)
 {
     Unk80071770 loc;
     unsigned int *wp = (unsigned int *)p;

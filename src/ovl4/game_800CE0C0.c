@@ -381,7 +381,7 @@ extern Unk800BCE48 *D_800BCE48;
 extern ConsoleCommand consoleScript[157];
 extern u8 *consoleLines[];
 extern u_long *drawConsoleText(u_long *, u_long *, int, int, int);
-extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
+extern u_long *drawSignedFadeRect(u_long *ot, u_long *prim, u_long *a2, int a3);
 
 u32 transitionPages[5] = {0};
 Ovl4Text *D_800D1544 = 0;
@@ -517,6 +517,6 @@ int updateConsoleScene(void)
     case 11:
         return CONTEXT->f3A0 | 0x60000000;
     }
-    STATE->prim = func_80093B2C(CONTEXT->ot, STATE->prim, (u_long *)rect, consoleFade);
+    STATE->prim = drawSignedFadeRect(CONTEXT->ot, STATE->prim, (u_long *)rect, consoleFade);
     return 0;
 }

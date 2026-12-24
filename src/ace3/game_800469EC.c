@@ -73,7 +73,7 @@ void func_8004CE9C(void);
 void func_8004C824(void);
 s32 updatePrimaryGun(s32 arg0);
 s32 updatePrimaryLauncher(s32 arg0);
-void func_80038320(s32 arg0);
+void startObjectRemovalCountdown(s32 arg0);
 s32 messageGlyphIndex(u8 c);
 void func_8004E0FC(s32 arg0);
 void func_8004E124(s32 arg0);
@@ -111,7 +111,7 @@ void dispatchObjectTasks(void)
     for (i = 2; i < 32; i++) {
         obj = sceneObjectSlots[i];
         p = &D_800BCEC0[i];
-        if (~obj->f0 & 0xC000)
+        if (~obj->flags & 0xC000)
             continue;
         if (objectSlotFlags[i] & 2) {
             objectSlotFlags[i] &= ~0x100000;
@@ -168,7 +168,7 @@ void dispatchObjectTasks(void)
         }
         if (p->currentActionId == 5)
             continue;
-        if ((obj->f0 & 0x1C0) != 0x40 && (objectSlotState[i]->f0 & 0x2000000) &&
+        if ((obj->flags & 0x1C0) != 0x40 && (objectSlotState[i]->f0 & 0x2000000) &&
             gameDisplayState->difficulty != 3) {
             p->requestedActionId = 5;
             p->f60 = detachObjectLink(i);
@@ -237,7 +237,7 @@ void dispatchObjectActions(void)
     unsigned inp;
 
     for (i = 2; i < 0x20; i++) {
-        inp = sceneObjectSlots[i]->f0;
+        inp = sceneObjectSlots[i]->flags;
         p = &D_800BCEC0[i];
         if ((~inp & 0xC000) != 0)
             continue;
@@ -314,7 +314,7 @@ void updateObjectSteering(void)
     for (i = 2; i < 32; i++) {
         obj = sceneObjectSlots[i];
         p = &D_800BCEC0[i];
-        if (~obj->f0 & 0xC000)
+        if (~obj->flags & 0xC000)
             continue;
         if (p->f1C == 6)
             continue;
@@ -383,11 +383,11 @@ void updateObjectSteering(void)
         }
     }
     for (i = 2; i < 32; i++) {
-        if ((~sceneObjectSlots[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
+        if ((~sceneObjectSlots[i]->flags & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
             applyPendingObjectTurn(i);
     }
     for (i = 2; i < 32; i++) {
-        if ((~sceneObjectSlots[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
+        if ((~sceneObjectSlots[i]->flags & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
             updateObjectForwardSpeed(i);
     }
 }
@@ -397,7 +397,7 @@ s32 checkObjectFloorApproach(s32 arg0)
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
     s32 lim = D_800BCEF8[arg0].f18->f8;
-    s32 y = e->f8.vy;
+    s32 y = e->position.vy;
     s32 t;
     s32 a;
     s32 b;
@@ -405,18 +405,18 @@ s32 checkObjectFloorApproach(s32 arg0)
     if (lim < y) {
         return 2;
     }
-    if (e->f38.vy <= 0) {
+    if (e->velocity.vy <= 0) {
         return 0;
     }
-    t = (lim - y) / e->f38.vy;
+    t = (lim - y) / e->velocity.vy;
     if (t < 0) {
         return 2;
     }
-    a = e->f18.vz / ((s16)q->f18 >> 1);
+    a = e->rotation.vz / ((s16)q->f18 >> 1);
     if (a < 0) {
         a = -a;
     }
-    b = -e->f18.vx / ((s16)q->f1A >> 1);
+    b = -e->rotation.vx / ((s16)q->f1A >> 1);
     if (b < 0) {
         b = 0;
     }
@@ -429,7 +429,7 @@ s32 checkObjectCeilingApproach(s32 arg0)
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
     s32 lim = D_800BCEF8[arg0].f18->f4;
-    s32 y = e->f8.vy;
+    s32 y = e->position.vy;
     s32 t;
     s32 a;
     s32 b;
@@ -437,18 +437,18 @@ s32 checkObjectCeilingApproach(s32 arg0)
     if (y < lim) {
         return 2;
     }
-    if (e->f38.vy >= 0) {
+    if (e->velocity.vy >= 0) {
         return 0;
     }
-    t = (lim - y) / e->f38.vy;
+    t = (lim - y) / e->velocity.vy;
     if (t < 0) {
         return 2;
     }
-    a = e->f18.vz / ((s16)q->f18 >> 1);
+    a = e->rotation.vz / ((s16)q->f18 >> 1);
     if (a < 0) {
         a = -a;
     }
-    b = -e->f18.vx / ((s16)q->f1C >> 1);
+    b = -e->rotation.vx / ((s16)q->f1C >> 1);
     if (b < 0) {
         b = 0;
     }
@@ -464,16 +464,16 @@ s32 checkMissionBoundary(s32 arg0)
     s32 z;
     s32 z2;
 
-    x = e->f8.vx;
-    if (x < D_800BCEB0->f10 || x > D_800BCEB0->f14 || (z = e->f8.vz) < D_800BCEB0->f18 || z > D_800BCEB0->f1C) {
+    x = e->position.vx;
+    if (x < D_800BCEB0->f10 || x > D_800BCEB0->f14 || (z = e->position.vz) < D_800BCEB0->f18 || z > D_800BCEB0->f1C) {
         return 2;
     }
-    x += e->f38.vx << 8;
-    z2 = z + (e->f38.vz << 8);
+    x += e->velocity.vx << 8;
+    z2 = z + (e->velocity.vz << 8);
     if (x < D_800BCEB0->f10 || x > D_800BCEB0->f14 || z2 < D_800BCEB0->f18 || z2 > D_800BCEB0->f1C) {
         return 1;
     }
-    y = e->f8.vy + (e->f38.vy << 8);
+    y = e->position.vy + (e->velocity.vy << 8);
     if (gameDisplayState->f38C == 0x2A) {
         if (y > 0x3A98000) {
             return 1;
@@ -496,20 +496,20 @@ s32 updateTaskBoundsFlags(s32 arg0)
 
     p->f0 |= 0x3000000;
     if (p->f1C == 2 || p->f1C == 4 || p->f1C == 9 || p->f1C == 0xA) {
-        tgt = sceneObjectSlots[p->f1F]->f8;
+        tgt = sceneObjectSlots[p->f1F]->position;
     } else {
         tgt = p->f20;
     }
-    if (tgt.vx + p->f30 >= e->f8.vx && tgt.vx - p->f30 <= e->f8.vx && tgt.vz + p->f30 >= e->f8.vz && tgt.vz - p->f30 <= e->f8.vz) {
+    if (tgt.vx + p->f30 >= e->position.vx && tgt.vx - p->f30 <= e->position.vx && tgt.vz + p->f30 >= e->position.vz && tgt.vz - p->f30 <= e->position.vz) {
         p->f0 &= ~0x1000000;
     }
     if (p->f1C == 2 || p->f1C == 4 || p->f1C == 9 || p->f1C == 0xA) {
-        if (tgt.vx + p->f34 >= e->f8.vx && tgt.vx - p->f34 <= e->f8.vx && tgt.vz + p->f34 >= e->f8.vz && tgt.vz - p->f34 <= e->f8.vz
-            && tgt.vy + 0x800000 >= e->f8.vy && tgt.vy - 0x800000 <= e->f8.vy) {
+        if (tgt.vx + p->f34 >= e->position.vx && tgt.vx - p->f34 <= e->position.vx && tgt.vz + p->f34 >= e->position.vz && tgt.vz - p->f34 <= e->position.vz
+            && tgt.vy + 0x800000 >= e->position.vy && tgt.vy - 0x800000 <= e->position.vy) {
             p->f0 &= ~0x2000000;
         }
     } else {
-        if (tgt.vx + p->f34 >= e->f8.vx && tgt.vx - p->f34 <= e->f8.vx && tgt.vz + p->f34 >= e->f8.vz && tgt.vz - p->f34 <= e->f8.vz) {
+        if (tgt.vx + p->f34 >= e->position.vx && tgt.vx - p->f34 <= e->position.vx && tgt.vz + p->f34 >= e->position.vz && tgt.vz - p->f34 <= e->position.vz) {
             p->f0 &= ~0x2000000;
         }
     }
@@ -590,10 +590,10 @@ s32 updatePrimaryGun(s32 i)
         case 5:
             if ((p->f5C.word & 0x50) == 0x50) {
                 u32 count = p->f5C.parts.count;
-                pos = &obj->f8;
+                pos = &obj->position;
                 if (count & 1)
                     score++;
-                emitTerrainClippedForwardLine(pos, &obj->f18, (count & 0xF) << 6, 0);
+                emitTerrainClippedForwardLine(pos, &obj->rotation, (count & 0xF) << 6, 0);
                 if ((p->f5C.parts.count & 0xF) == 0)
                     playGameSampleAtPosition(0xD, pos, 0);
             }
@@ -602,7 +602,7 @@ s32 updatePrimaryGun(s32 i)
             break;
         }
         if (score == 2) {
-            queueParticleKind(obj->f0, (Unk80071770 *)&obj->f8, &obj->f38, rule->f0 - 1);
+            queueParticleKind(obj->flags, (Unk80071770 *)&obj->position, &obj->velocity, rule->f0 - 1);
         }
     } else {
         p->f5C.parts.count = 0;
@@ -634,11 +634,11 @@ s32 updatePrimaryLauncher(s32 i)
     if (!cfg || !cfg->f0)
         return 0;
     if (gameDisplayState->f38C == 0x17 && stageScene->f8 == 0) {
-        if (obj->f8.vy > -0x3C00000)
+        if (obj->position.vy > -0x3C00000)
             return 0;
-        if (abs(obj->f8.vx) < 0x9470000)
+        if (abs(obj->position.vx) < 0x9470000)
             return 0;
-        if (abs(obj->f8.vz) < 0x9470000)
+        if (abs(obj->position.vz) < 0x9470000)
             return 0;
     }
     if (p->f60 < 32) {
@@ -661,7 +661,7 @@ s32 updatePrimaryLauncher(s32 i)
         return 0;
     }
     delay = params->f16;
-    if (obj->f0 & 0x80) {
+    if (obj->flags & 0x80) {
         if (gameDisplayState->difficulty == 0)
             delay *= 2;
         if (gameDisplayState->difficulty >= 2) {
@@ -677,7 +677,7 @@ s32 updatePrimaryLauncher(s32 i)
         switch (kind) {
         case 1:
         case 4:
-            if (gameDisplayState->difficulty == 0 && (obj->f0 & 0x80))
+            if (gameDisplayState->difficulty == 0 && (obj->flags & 0x80))
                 mode = 0;
             else
                 mode = D_800BCEF8[i].f18->f0;
@@ -692,7 +692,7 @@ s32 updatePrimaryLauncher(s32 i)
                 flags = 0x10102;
                 break;
             case 3:
-                if (obj->f0 & 0x40)
+                if (obj->flags & 0x40)
                     flags = 0x20202;
                 else if (gameDisplayState->difficulty == 3)
                     flags = 0x20202;
@@ -703,26 +703,26 @@ s32 updatePrimaryLauncher(s32 i)
                 flags = 0x10202;
                 break;
             }
-            spawnPresetMissile(obj->f0, &obj->f8, &obj->f38, target->f0, flags);
+            spawnPresetMissile(obj->flags, &obj->position, &obj->velocity, target->flags, flags);
             break;
         case 2:
-            func_80068C0C(obj->f0, &obj->f8, &obj->f38, target->f0);
+            func_80068C0C(obj->flags, &obj->position, &obj->velocity, target->flags);
             break;
         case 3:
-            spawnTerrainGuidedMissile(obj->f0, &obj->f8, &obj->f38, target->f0);
+            spawnTerrainGuidedMissile(obj->flags, &obj->position, &obj->velocity, target->flags);
             break;
         case 8:
-            func_80068BA8(obj->f0, &obj->f8, &obj->f38, target->f0);
+            func_80068BA8(obj->flags, &obj->position, &obj->velocity, target->flags);
             break;
         case 9:
-            spawnBallisticAreaProjectile(obj->f0, &obj->f8, &obj->f38, target->f0);
+            spawnBallisticAreaProjectile(obj->flags, &obj->position, &obj->velocity, target->flags);
             break;
         }
         p->f5C.parts.timer = 0;
         if (objectSlotFlags[i] & 0x800000) {
-            if ((sceneObjectSlots[i]->f0 & 0x40) && p->f60 < 32)
+            if ((sceneObjectSlots[i]->flags & 0x40) && p->f60 < 32)
                 requestPanelCue(3, 0, D_800BCEF8[i].f10->f3);
-            if (sceneObjectSlots[i]->f0 & 0x80)
+            if (sceneObjectSlots[i]->flags & 0x80)
                 requestPanelCue(7, 0, D_800BCEF8[i].f10->f3);
         }
     }
@@ -731,7 +731,7 @@ s32 updatePrimaryLauncher(s32 i)
     if (p->f5C.parts.timer > (delay >> 1) && p->f5C.parts.timer < params->f16)
         D_800C6EA0.f2C |= 1;
     if (p->f5C.parts.timer == (delay >> 2)) {
-        if ((objectSlotFlags[i] & 0x800000) && (obj->f0 & 0x80))
+        if ((objectSlotFlags[i] & 0x800000) && (obj->flags & 0x80))
             requestPanelCue(6, 0, D_800BCEF8[i].f10->f3);
         else
             requestPanelCue(0, 0, 0);
@@ -749,7 +749,7 @@ void updateNearestObjectVoices(void)
     for (i = 2; i < 0x20; i++) {
         if (!(~objectSlotFlags[i] & 1) && !(objectSlotFlags[i] & 0x400000)) {
             if (objectSlotState[i]->f20 & 0x10000) {
-                d = worldDistance(&stageScene->f28->f4, &sceneObjectSlots[i]->f8);
+                d = worldDistance(&stageScene->activeCamera->f4, &sceneObjectSlots[i]->position);
             } else {
                 d = 0x8000;
             }
@@ -772,12 +772,12 @@ void updateNearestObjectVoices(void)
     }
     func_8002F770(id, out);
     if (trackedSlots[0].objectIndex != -1) {
-        trackedSlots[0].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[0].objectIndex]->f8;
+        trackedSlots[0].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[0].objectIndex]->position;
     }
     if (trackedSlots[1].objectIndex != -1) {
-        trackedSlots[1].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[1].objectIndex]->f8;
+        trackedSlots[1].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[1].objectIndex]->position;
     }
-    func_8002F9AC(&stageScene->f28->f4);
+    func_8002F9AC(&stageScene->activeCamera->f4);
 }
 
 void initDebriefReplay(void)
@@ -796,7 +796,7 @@ void initDebriefReplay(void)
     p->count = 0;
     p->samples = 0;
     *((u8 *)gameDisplayState + 0x956) = 0;
-    pos = &sceneObjectSlots[0]->f8;
+    pos = &sceneObjectSlots[0]->position;
     x = ((pos->vx >> 12) + 0x40000) >> 11;
     if (x < 0) {
         x = 0;
@@ -818,7 +818,7 @@ void initDebriefReplay(void)
 void sampleDebriefPath(void)
 {
     ReplayData *p = &gameDisplayState->replay;
-    VECTOR *pos = &sceneObjectSlots[0]->f8;
+    VECTOR *pos = &sceneObjectSlots[0]->position;
     s32 v;
 
     if (*(s32 *)&stageScene->fC % 120 == 0 && p->samples < 450) {
@@ -865,7 +865,7 @@ void recordDebriefEvent(s32 arg0)
             return;
         }
     }
-    if (~obj->f0 & 0x80) {
+    if (~obj->flags & 0x80) {
         e->id = 0x74;
     } else if (e->id == 0x30) {
         e->id = 0x72;
@@ -889,7 +889,7 @@ void recordDebriefEvent(s32 arg0)
             e->color = 1;
             D_800BCEB4->f2D++;
         }
-    } else if (obj->f0 & 0x100) {
+    } else if (obj->flags & 0x100) {
         e->color = 3;
         if (!(obj->f50 & 0x3F)) {
             D_800BCEB4->fB++;
@@ -897,14 +897,14 @@ void recordDebriefEvent(s32 arg0)
     } else if (!(obj->f50 & 0x3F)) {
         e->color = 0;
         D_800BCEB4->f2E++;
-    } else if (obj->f0 & 0x40) {
+    } else if (obj->flags & 0x40) {
         e->color = 2;
     } else {
         e->color = 1;
         D_800BCEB4->f2D++;
     }
     e->slot = arg0;
-    v = ((obj->f8.vx >> 12) + 0x40000) >> 11;
+    v = ((obj->position.vx >> 12) + 0x40000) >> 11;
     if (v < 0) {
         v = 0;
     }
@@ -912,7 +912,7 @@ void recordDebriefEvent(s32 arg0)
         v = 0xFF;
     }
     e->x = v;
-    v = ((obj->f8.vz >> 12) + 0x40000) >> 11;
+    v = ((obj->position.vz >> 12) + 0x40000) >> 11;
     if (v < 0) {
         v = 0;
     }
@@ -1267,7 +1267,7 @@ s32 stepAimThenAdjustHeight(s32 i)
     case 0:
         target.vx = p->f68.f0.vx >> 12;
         target.vz = p->f68.f0.vz >> 12;
-        d = obj->f8.vy - angleAtan2(target.vx, target.vz);
+        d = obj->position.vy - angleAtan2(target.vx, target.vz);
         if (d < 0)
             d = -d;
         if (d > 0x400)
@@ -1277,9 +1277,9 @@ s32 stepAimThenAdjustHeight(s32 i)
         break;
     case 1:
         target.vx = p->f68.f0.vx;
-        target.vy = obj->f8.vy;
+        target.vy = obj->position.vy;
         target.vz = p->f68.f0.vz;
-        getLocalPositionDelta(&obj->f8, &target, &local);
+        getLocalPositionDelta(&obj->position, &target, &local);
         d = angleFromForward(&local.vx);
         requestLocalGoalTurn(i, &local, d, &rot);
         d = rot.vx;
@@ -1300,7 +1300,7 @@ s32 stepAimThenAdjustHeight(s32 i)
     case 3:
         requestPitchForHeight(i, &p->f68.f0);
         limit = 0x7FFFF;
-        d = obj->f8.vy - p->f68.f0.vy;
+        d = obj->position.vy - p->f68.f0.vy;
         if (abs(d) <= limit)
             p->steeringPhase = 4;
         break;
@@ -1326,24 +1326,24 @@ void stepFormationAlignment(s32 arg0)
         p->steeringPhase = 1;
         break;
     case 1:
-        d = (t->f18.vx - e->f18.vx) & 0x3FFF;
+        d = (t->rotation.vx - e->rotation.vx) & 0x3FFF;
         if (d > 0x2000) {
             d -= 0x4000;
         }
-        e->f18.vx += d / 4;
-        d = (t->f18.vz - e->f18.vz) & 0x3FFF;
+        e->rotation.vx += d / 4;
+        d = (t->rotation.vz - e->rotation.vz) & 0x3FFF;
         if (d > 0x2000) {
             d -= 0x4000;
         }
-        e->f18.vz += d / 4;
-        d = (t->f18.vy - e->f18.vy) & 0x3FFF;
+        e->rotation.vz += d / 4;
+        d = (t->rotation.vy - e->rotation.vy) & 0x3FFF;
         if (d > 0x2000) {
             d -= 0x4000;
         }
-        e->f18.vy += d / 4;
-        e->f8.vx += (p->f68.f0.vx - e->f8.vx) >> 8;
-        e->f8.vy += (p->f68.f0.vy - e->f8.vy) >> 8;
-        e->f8.vz += (p->f68.f0.vz - e->f8.vz) >> 8;
+        e->rotation.vy += d / 4;
+        e->position.vx += (p->f68.f0.vx - e->position.vx) >> 8;
+        e->position.vy += (p->f68.f0.vy - e->position.vy) >> 8;
+        e->position.vz += (p->f68.f0.vz - e->position.vz) >> 8;
         break;
     case 2:
         p->requestedSteeringId = 0xFF;
@@ -1408,7 +1408,7 @@ s32 stepBankedGoalTracking(s32 i)
     case 3:
         requestPitchForHeight(i, &p->f68.f0);
         limit = 0x3FFFF;
-        d = obj->f8.vy - p->f68.f0.vy;
+        d = obj->position.vy - p->f68.f0.vy;
         if (abs(d) <= limit)
             p->steeringPhase = 0;
         break;
@@ -1443,24 +1443,24 @@ void stepGoalYawAndHeight(s32 arg0)
         p->steeringPhase = 1;
         break;
     case 1:
-        d = (angleAtan2((p->f68.f0.vx - e->f8.vx) >> 12, (p->f68.f0.vz - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
+        d = (angleAtan2((p->f68.f0.vx - e->position.vx) >> 12, (p->f68.f0.vz - e->position.vz) >> 12) - e->rotation.vy) & 0x3FFF;
         if (d >= 0x2000) {
             d |= 0xC000;
         }
         if (abs(d) < q->f1E) {
-            e->f18.vy += d;
+            e->rotation.vy += d;
         } else if (d > 0) {
-            e->f18.vy += q->f1E;
+            e->rotation.vy += q->f1E;
         } else if (d < 0) {
-            e->f18.vy -= q->f1E;
+            e->rotation.vy -= q->f1E;
         }
-        dy = p->f68.f0.vy - e->f8.vy;
+        dy = p->f68.f0.vy - e->position.vy;
         if (dy > 0x5000) {
-            e->f8.vy += 0x5000;
+            e->position.vy += 0x5000;
         } else if (dy < -0x5000) {
-            e->f8.vy -= 0x5000;
+            e->position.vy -= 0x5000;
         } else {
-            e->f8.vy += dy;
+            e->position.vy += dy;
         }
         break;
     case 2:
@@ -1557,9 +1557,9 @@ s32 stepMotionReset(s32 arg0)
     switch (p->steeringPhase) {
     case 0:
         p->steeringPhase = 1;
-        e->f38.vx = 0;
-        e->f38.vy = 0;
-        e->f38.vz = 0;
+        e->velocity.vx = 0;
+        e->velocity.vy = 0;
+        e->velocity.vz = 0;
         e->f20.vx = 0;
         e->f20.vy = 0;
         e->f20.vz = 0;
@@ -1589,9 +1589,9 @@ s32 stepTurnAndApproach(int a)
     switch (p->steeringPhase) {
     case 0:
         p->steeringPhase = 1;
-        e->f38.vx = 0;
-        e->f38.vy = 0;
-        e->f38.vz = 0;
+        e->velocity.vx = 0;
+        e->velocity.vy = 0;
+        e->velocity.vz = 0;
         e->f20.vx = 0;
         e->f20.vy = 0;
         e->f20.vz = 0;
@@ -1600,26 +1600,26 @@ s32 stepTurnAndApproach(int a)
         p->f80.vz = 0;
         break;
     case 1:
-        d = (angleAtan2((p->f68.f0.vx - e->f8.vx) >> 12, (p->f68.f0.vz - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
+        d = (angleAtan2((p->f68.f0.vx - e->position.vx) >> 12, (p->f68.f0.vz - e->position.vz) >> 12) - e->rotation.vy) & 0x3FFF;
         if (d >= 0x2000)
             d |= 0xC000;
         if (d > 0x40)
-            e->f18.vy += 0x40;
+            e->rotation.vy += 0x40;
         else if (d < -0x40)
-            e->f18.vy -= 0x40;
+            e->rotation.vy -= 0x40;
         else
-            e->f18.vy += d;
+            e->rotation.vy += d;
         if (d == 0)
             p->steeringPhase = 2;
         break;
     case 2:
-        e->f8.vx += angleSinTable[e->f18.vy & 0x3FFF] * 5 >> 2;
-        e->f8.vz += angleSinTable[(e->f18.vy & 0x3FFF) + 0x1000] * 5 >> 2;
-        dx = (p->f68.f0.vx - e->f8.vx) >> 12;
-        dz = (p->f68.f0.vz - e->f8.vz) >> 12;
+        e->position.vx += angleSinTable[e->rotation.vy & 0x3FFF] * 5 >> 2;
+        e->position.vz += angleSinTable[(e->rotation.vy & 0x3FFF) + 0x1000] * 5 >> 2;
+        dx = (p->f68.f0.vx - e->position.vx) >> 12;
+        dz = (p->f68.f0.vz - e->position.vz) >> 12;
         if (abs(dx) < 5 && abs(dz) < 5) {
-            e->f8.vx = p->f68.f0.vx;
-            e->f8.vz = p->f68.f0.vz;
+            e->position.vx = p->f68.f0.vx;
+            e->position.vz = p->f68.f0.vz;
             p->steeringPhase = 3;
         }
         break;
@@ -1694,12 +1694,12 @@ s32 stepPositionBasedRoll(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        if (e->f8.vz > 0) {
-            p->f80.vz = -0x4000 - e->f18.vz;
-        } else if (e->f8.vz < 0) {
-            p->f80.vz = 0x4000 - e->f18.vz;
-        } else if (e->f8.vz == 0) {
-            if (e->f8.vx & 1) {
+        if (e->position.vz > 0) {
+            p->f80.vz = -0x4000 - e->rotation.vz;
+        } else if (e->position.vz < 0) {
+            p->f80.vz = 0x4000 - e->rotation.vz;
+        } else if (e->position.vz == 0) {
+            if (e->position.vx & 1) {
                 p->f80.vz = -0x4000;
             } else {
                 p->f80.vz = 0x4000;
@@ -1727,11 +1727,11 @@ s32 stepRollWithLocalYSpeed(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        if (e->f8.vz > 0) {
-            p->f80.vz = -0x4000 - e->f18.vz;
-        } else if (e->f8.vz < 0) {
-            p->f80.vz = 0x4000 - e->f18.vz;
-        } else if (e->f8.vx & 1) {
+        if (e->position.vz > 0) {
+            p->f80.vz = -0x4000 - e->rotation.vz;
+        } else if (e->position.vz < 0) {
+            p->f80.vz = 0x4000 - e->rotation.vz;
+        } else if (e->position.vx & 1) {
             p->f80.vz = -0x4000;
         } else {
             p->f80.vz = 0x4000;
@@ -1830,28 +1830,28 @@ s32 stepPitchAndSpeedRecovery(s32 a)
             p->steeringPhase = 2;
         break;
     case 2:
-        v = obj->f38.vx;
+        v = obj->velocity.vx;
         if (abs(v) > 0xA000)
-            obj->f38.vx = v >> 1;
-        v = obj->f38.vz;
+            obj->velocity.vx = v >> 1;
+        v = obj->velocity.vz;
         if (abs(v) > 0xA000)
-            obj->f38.vz = v >> 1;
+            obj->velocity.vz = v >> 1;
         c = (s16)q->f1A * 2;
         t = p->f68.f10.vx;
         if (t < c)
             c = t;
-        obj->f18.vx += c;
+        obj->rotation.vx += c;
         p->f68.f10.vx -= c;
         if (p->f68.f10.vx == 0)
             p->steeringPhase = 3;
         break;
     case 3:
         p->f61 = 10;
-        if (obj->f18.vx > 0 && abs(obj->f18.vz) < 0x1000) {
-            if (obj->f18.vx > (s16)q->f1A)
-                obj->f18.vx -= q->f1A;
-        } else if (obj->f18.vx > -0x1000) {
-            obj->f18.vx -= q->f1A;
+        if (obj->rotation.vx > 0 && abs(obj->rotation.vz) < 0x1000) {
+            if (obj->rotation.vx > (s16)q->f1A)
+                obj->rotation.vx -= q->f1A;
+        } else if (obj->rotation.vx > -0x1000) {
+            obj->rotation.vx -= q->f1A;
         }
         if (obj->f20.vz >= q->fC) {
             if (p->f68.f10.vy == 0) {
@@ -1888,15 +1888,15 @@ void stepSpiralDescent(s32 arg0)
     c->f61 = 9;
     switch (c->steeringPhase) {
     case 0:
-        obj->f8.vx = 0xFDBE0000;
-        obj->f8.vy = 0xFF59A000 - step * duration;
-        obj->f8.vz = 0xF15CC000;
-        obj->f18.vx = 0;
-        obj->f18.vy = 0;
-        obj->f18.vz = 0x400;
-        obj->f38.vx = 0;
-        obj->f38.vy = 0;
-        obj->f38.vz = 0;
+        obj->position.vx = 0xFDBE0000;
+        obj->position.vy = 0xFF59A000 - step * duration;
+        obj->position.vz = 0xF15CC000;
+        obj->rotation.vx = 0;
+        obj->rotation.vy = 0;
+        obj->rotation.vz = 0x400;
+        obj->velocity.vx = 0;
+        obj->velocity.vy = 0;
+        obj->velocity.vz = 0;
         obj->f20.vx = 0;
         obj->f20.vy = 0;
         obj->f20.vz = 0;
@@ -1904,29 +1904,29 @@ void stepSpiralDescent(s32 arg0)
         break;
     case 1:
         t = ((c->steeringTicks << 15) / duration) & 0x3FFF;
-        obj->f8.vx = 0xFDBE0000 - (angleSinTable[t] << 11);
-        obj->f8.vz = 0xF35CC000 - (angleSinTable[t + 0x1000] << 11);
+        obj->position.vx = 0xFDBE0000 - (angleSinTable[t] << 11);
+        obj->position.vz = 0xF35CC000 - (angleSinTable[t + 0x1000] << 11);
         if (c->steeringTicks == duration) {
-            obj->f8.vy = 0xFF59A000;
+            obj->position.vy = 0xFF59A000;
             c->steeringPhase = 2;
         } else {
-            obj->f8.vy = 0xFF59A000 - step * (duration - c->steeringTicks);
+            obj->position.vy = 0xFF59A000 - step * (duration - c->steeringTicks);
         }
-        obj->f18.vy = t - 0x1000;
+        obj->rotation.vy = t - 0x1000;
         t = duration - c->steeringTicks;
-        if (t < obj->f18.vz) {
-            obj->f18.vz = t;
+        if (t < obj->rotation.vz) {
+            obj->rotation.vz = t;
         }
         break;
     case 2:
         t = 0x130 - (c->steeringTicks - duration);
-        obj->f8.vx -= t << 9;
-        if (obj->f8.vy > (s32)0xFFB9A000) {
-            obj->f8.vy = 0xFFB9A000;
-        } else if (obj->f8.vy < (s32)0xFFB9A000) {
-            obj->f8.vy += 0x8000;
+        obj->position.vx -= t << 9;
+        if (obj->position.vy > (s32)0xFFB9A000) {
+            obj->position.vy = 0xFFB9A000;
+        } else if (obj->position.vy < (s32)0xFFB9A000) {
+            obj->position.vy += 0x8000;
         }
-        obj->f8.vz = 0xF15CC000;
+        obj->position.vz = 0xF15CC000;
         if (t == 0) {
             c->steeringPhase = 3;
         }
@@ -1948,24 +1948,24 @@ s32 stepVerticalClimb(s32 arg0)
     p->f61 = 9;
     switch (p->steeringPhase) {
     case 0:
-        e->f38.vx = 0;
-        e->f38.vy = 0;
-        e->f38.vz = 0;
+        e->velocity.vx = 0;
+        e->velocity.vy = 0;
+        e->velocity.vz = 0;
         e->f20.vx = 0;
         e->f20.vy = 0;
         e->f20.vz = 0;
         p->steeringPhase = 1;
         break;
     case 1:
-        if (-q->f4 < e->f38.vy) {
-            e->f38.vy -= q->f10;
+        if (-q->f4 < e->velocity.vy) {
+            e->velocity.vy -= q->f10;
         }
-        if (e->f8.vy < (s32)0xE7000000) {
+        if (e->position.vy < (s32)0xE7000000) {
             p->steeringPhase = 2;
         }
         break;
     case 2:
-        e->f38.vy = 0;
+        e->velocity.vy = 0;
         break;
     case 3:
         p->requestedSteeringId = 0xFF;
@@ -1990,10 +1990,10 @@ void updateDelayedPose(s32 arg0)
     switch (p->steeringPhase) {
     case 0:
         for (i = 0; i < 0x40; i++) {
-            leadPoseHistory[i].f0.vx = lead->f8.vx - lead->f38.vx * (0x40 - i);
-            leadPoseHistory[i].f0.vy = lead->f8.vy - lead->f38.vy * (0x40 - i);
-            leadPoseHistory[i].f0.vz = lead->f8.vz - lead->f38.vz * (0x40 - i);
-            leadPoseHistory[i].f10 = lead->f18;
+            leadPoseHistory[i].f0.vx = lead->position.vx - lead->velocity.vx * (0x40 - i);
+            leadPoseHistory[i].f0.vy = lead->position.vy - lead->velocity.vy * (0x40 - i);
+            leadPoseHistory[i].f0.vz = lead->position.vz - lead->velocity.vz * (0x40 - i);
+            leadPoseHistory[i].f10 = lead->rotation;
             leadPoseFlags[i] = 1;
         }
         p->steeringPhase = 1;
@@ -2003,17 +2003,17 @@ void updateDelayedPose(s32 arg0)
         i = gameDisplayState->f24 & 0x3F;
         h = &tbl[i];
         fl = &leadPoseFlags[i];
-        *(Unk80071770 *)&e->f8 = *h;
+        *(Unk80071770 *)&e->position = *h;
         if (*fl == 0) {
             e->f4E = 0;
         }
-        *h = *(Unk80071770 *)&lead->f8;
+        *h = *(Unk80071770 *)&lead->position;
         if (lead->f4E > 0) {
             *fl = 1;
         } else {
             *fl = 0;
         }
-        e->f38 = lead->f38;
+        e->velocity = lead->velocity;
         break;
     case 2:
         p->requestedSteeringId = 0xFF;
@@ -2036,9 +2036,9 @@ void stepVerticalLimitRecovery(s32 arg0)
     switch (p->steeringPhase) {
     case 0:
         if (stepDirectLeveling(arg0) == 0) {
-            if (e->f8.vy > hi) {
+            if (e->position.vy > hi) {
                 p->steeringPhase = 1;
-            } else if (e->f8.vy < lo) {
+            } else if (e->position.vy < lo) {
                 p->steeringPhase = 1;
             } else {
                 p->steeringPhase = 2;
@@ -2046,12 +2046,12 @@ void stepVerticalLimitRecovery(s32 arg0)
         }
         break;
     case 1:
-        if (e->f8.vy > hi) {
+        if (e->position.vy > hi) {
             v.vz = 0;
             v.vx = 0;
             v.vy = lo;
             requestPitchForHeight(arg0, &v);
-        } else if (e->f8.vy < lo) {
+        } else if (e->position.vy < lo) {
             v.vz = 0;
             v.vx = 0;
             v.vy = hi;
@@ -2079,13 +2079,13 @@ void stepMissionBoundaryTurn(s32 arg0)
     switch (p->steeringPhase) {
     case 0:
         if (gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
-            v.vx = (e->f8.vx >> 12) + 0xE000;
-            v.vz = (e->f8.vz >> 12) + 0x2000;
+            v.vx = (e->position.vx >> 12) + 0xE000;
+            v.vz = (e->position.vz >> 12) + 0x2000;
         } else {
-            v.vx = e->f8.vx >> 12;
-            v.vz = e->f8.vz >> 12;
+            v.vx = e->position.vx >> 12;
+            v.vz = e->position.vz >> 12;
         }
-        d = (angleAtan2(v.vx, v.vz) - e->f18.vy - 0x2000) & 0x3FFF;
+        d = (angleAtan2(v.vx, v.vz) - e->rotation.vy - 0x2000) & 0x3FFF;
         if (d >= 0x2000) {
             d |= 0xC000;
         }
@@ -2093,9 +2093,9 @@ void stepMissionBoundaryTurn(s32 arg0)
         p->f80.vy = 0;
         p->f80.vx = 0;
         if (d > 0) {
-            p->f80.vz = 0x1000 - e->f18.vz;
+            p->f80.vz = 0x1000 - e->rotation.vz;
         } else if (d < 0) {
-            p->f80.vz = -0x1000 - e->f18.vz;
+            p->f80.vz = -0x1000 - e->rotation.vz;
         } else {
             p->f80.vz = 0;
         }
@@ -2142,13 +2142,13 @@ void stepImmediateDestruction(s32 arg0)
         if (e->f48 == 0x2C) {
             flag = 1;
         }
-        recordAndEmitAircraftExplosion(&e->f8, &e->f38, flag);
+        recordAndEmitAircraftExplosion(&e->position, &e->velocity, flag);
         break;
     case 1:
         p->steeringPhase = 2;
         break;
     case 2:
-        func_80038320(arg0);
+        startObjectRemovalCountdown(arg0);
         break;
     default:
         p->steeringPhase = 0;
@@ -2168,17 +2168,17 @@ void stepDelayedDestruction(s32 arg0)
         p->steeringPhase = 1;
         break;
     case 1:
-        pos = &e->f8;
-        vel = &e->f38;
+        pos = &e->position;
+        vel = &e->velocity;
         emitTimedVelocityEffect(pos, vel, p->steeringTicks, 1);
-        if (p->steeringTicks >= (e->f8.vx & 0x1F) + 0x10) {
+        if (p->steeringTicks >= (e->position.vx & 0x1F) + 0x10) {
             recordAndEmitAircraftExplosion(pos, vel, 0);
             playGameSampleAtPosition(0x1B, pos, 0);
             p->steeringPhase = 2;
         }
         break;
     case 2:
-        func_80038320(arg0);
+        startObjectRemovalCountdown(arg0);
         break;
     default:
         p->steeringPhase = 0;
@@ -2227,21 +2227,21 @@ void stepSpinningDestruction(s32 arg0)
         break;
     case 1:
         e->f54 |= 0x800000;
-        e->f38.vy += 0x400;
-        emitTimedVelocityEffect(&e->f8, &e->f38, p->steeringTicks, 0);
+        e->velocity.vy += 0x400;
+        emitTimedVelocityEffect(&e->position, &e->velocity, p->steeringTicks, 0);
         if (gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
             lim = 0;
         } else {
             lim = 0xFF800000;
         }
-        if (e->f8.vy > lim) {
-            recordAndEmitAircraftExplosion(&e->f8, &e->f38, 0);
-            playGameSampleAtPosition(0x1B, &e->f8, 0);
+        if (e->position.vy > lim) {
+            recordAndEmitAircraftExplosion(&e->position, &e->velocity, 0);
+            playGameSampleAtPosition(0x1B, &e->position, 0);
             p->steeringPhase = 2;
         }
         break;
     case 2:
-        func_80038320(arg0);
+        startObjectRemovalCountdown(arg0);
         break;
     default:
         p->steeringPhase = 0;
@@ -2270,28 +2270,28 @@ void stepBankingDestruction(s32 arg0)
         p->steeringPhase = 1;
         break;
     case 1:
-        if (e->f18.vz < 0 && e->f18.vz > -0x400) {
-            e->f18.vz -= 4;
-        } else if (e->f18.vz >= 0 && e->f18.vz < 0x400) {
-            e->f18.vz += 4;
-        } else if (e->f18.vx < 0 && e->f18.vx > -0x800) {
-            e->f18.vx -= 4;
-        } else if (e->f18.vx >= 0 && e->f18.vx < 0x800) {
-            e->f18.vx -= 4;
+        if (e->rotation.vz < 0 && e->rotation.vz > -0x400) {
+            e->rotation.vz -= 4;
+        } else if (e->rotation.vz >= 0 && e->rotation.vz < 0x400) {
+            e->rotation.vz += 4;
+        } else if (e->rotation.vx < 0 && e->rotation.vx > -0x800) {
+            e->rotation.vx -= 4;
+        } else if (e->rotation.vx >= 0 && e->rotation.vx < 0x800) {
+            e->rotation.vx -= 4;
         }
-        pos = &e->f8;
-        vel = &e->f38;
+        pos = &e->position;
+        vel = &e->velocity;
         e->f54 |= 0x800000;
-        e->f38.vy += 0x29D;
+        e->velocity.vy += 0x29D;
         emitTimedVelocityEffect(pos, vel, p->steeringTicks, 0);
-        if (e->f8.vy > (s32)0xFF800000) {
+        if (e->position.vy > (s32)0xFF800000) {
             recordAndEmitAircraftExplosion(pos, vel, 0);
             playGameSampleAtPosition(0x1B, pos, 0);
             p->steeringPhase = 2;
         }
         break;
     case 2:
-        func_80038320(arg0);
+        startObjectRemovalCountdown(arg0);
         break;
     default:
         p->steeringPhase = 0;
@@ -2307,9 +2307,9 @@ void stepAccelerationAndPitchUp(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        e->f38.vz = 0;
-        e->f38.vy = 0;
-        e->f38.vx = 0;
+        e->velocity.vz = 0;
+        e->velocity.vy = 0;
+        e->velocity.vx = 0;
         e->f20.vz = 0;
         e->f20.vy = 0;
         e->f20.vx = 0;
@@ -2324,7 +2324,7 @@ void stepAccelerationAndPitchUp(s32 arg0)
         }
         break;
     case 2:
-        if (e->f8.vy < D_800BCEF8[arg0].f18->f8) {
+        if (e->position.vy < D_800BCEF8[arg0].f18->f8) {
             p->steeringPhase = 3;
         }
         break;
@@ -2505,9 +2505,9 @@ void propagateLinkedObjectDestruction(void)
             ea = sceneObjectSlots[a];
             eb = sceneObjectSlots[b];
             if (ea->f4E <= 0 && eb->f4E > 0) {
-                if ((~objectSlotFlags[b] & 1) && (eb->f0 & 0x10000)) {
+                if ((~objectSlotFlags[b] & 1) && (eb->flags & 0x10000)) {
                     if (b < 0x20) {
-                        func_80038320(b);
+                        startObjectRemovalCountdown(b);
                     } else {
                         activateSecondaryObject(b - 0x20);
                     }
@@ -2519,10 +2519,10 @@ void propagateLinkedObjectDestruction(void)
             }
             if ((stageScene->f4 & 0xE) && b < 0x20) {
                 if ((objectSlotFlags[a] & 4) && (~objectSlotFlags[b] & 4)) {
-                    func_80038320(b);
+                    startObjectRemovalCountdown(b);
                 }
-                if ((~ea->f0 & 0x4000) && (eb->f0 & 0x4000)) {
-                    eb->f0 &= ~0x4000;
+                if ((~ea->flags & 0x4000) && (eb->flags & 0x4000)) {
+                    eb->flags &= ~0x4000;
                 }
             }
         }
@@ -2549,10 +2549,10 @@ void copyLinkedTargetRanges(void)
                 *dst = *objectSlotState[a];
             }
             ea = sceneObjectSlots[a];
-            if (!(~ea->f0 & 0x4000)) {
+            if (!(~ea->flags & 0x4000)) {
                 eb = sceneObjectSlots[b];
-                if (!(~eb->f0 & 0x4000) && (ea->f0 & 0x2000)) {
-                    eb->f0 |= 0x2000;
+                if (!(~eb->flags & 0x4000) && (ea->flags & 0x2000)) {
+                    eb->flags |= 0x2000;
                 }
             }
         }
@@ -3011,7 +3011,7 @@ void initPrimaryObjectSlots(void)
 
     for (i = 2; i < 0x20; i++) {
         obj = sceneObjectSlots[i];
-        obj->f0 = i;
+        obj->flags = i;
         objectSlotFlags[i] = 0;
     }
     for (i = 2; i < D_800BCEE8; i++) {
@@ -3019,32 +3019,32 @@ void initPrimaryObjectSlots(void)
         rec = (Unk800BCF00_x *)D_800BCEF8[i].fC;
         kind = D_800BCEF8[i].f10;
         init = D_800BCEF8[i].activeStep;
-        obj->f0 |= 0x4000;
+        obj->flags |= 0x4000;
         D_800C67A0[i] = (Unk800C67A0 *)allocResidentBytes(sizeof(Unk800C67A0));
         objectSlotState[i] = (ObjectSlotState *)allocResidentBytes(sizeof(ObjectSlotState));
         func_8004D800(i);
         if (rec->f0 == 0) {
-            obj->f0 |= 0x40;
+            obj->flags |= 0x40;
         } else if (rec->f0 == 1) {
-            obj->f0 |= 0x80;
+            obj->flags |= 0x80;
         } else if (rec->f0 == 2) {
-            obj->f0 |= 0x100;
+            obj->flags |= 0x100;
         }
         obj->f4 = rec->f2;
         obj->f4E = kind->f0;
         obj->f48 = rec->f1;
-        obj->f8 = rec->f4;
-        obj->f18 = rec->f14;
-        objectSlotState[i]->f4 = worldDistance(&obj->f8, &sceneObjectSlots[0]->f8);
+        obj->position = rec->f4;
+        obj->rotation = rec->f14;
+        objectSlotState[i]->f4 = worldDistance(&obj->position, &sceneObjectSlots[0]->position);
         obj->f20.vx = 0;
         obj->f20.vy = 0;
         obj->f20.vz = D_800BCEF8[i].f14->f4;
         obj->f30.vx = 0;
         obj->f30.vy = 0;
         obj->f30.vz = 0;
-        obj->f38.vx = 0;
-        obj->f38.vy = 0;
-        obj->f38.vz = 0;
+        obj->velocity.vx = 0;
+        obj->velocity.vy = 0;
+        obj->velocity.vz = 0;
         obj->f54 = 0x80200000;
         c = &D_800BCEC0[i];
         c->f0 = 0;
@@ -3089,7 +3089,7 @@ void func_8004DB40(void)
 
     for (i = 2; i < 0x20; i++) {
         e = sceneObjectSlots[i];
-        if (!(~e->f0 & 0x4000) && e->f4E > 0) {
+        if (!(~e->flags & 0x4000) && e->f4E > 0) {
             q = D_800BCEF8[i].fC;
             if (q->f1D == b || q->f1D == (b & 0xF0)) {
                 func_8004E0FC(i);

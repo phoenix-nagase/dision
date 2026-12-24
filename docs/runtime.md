@@ -3466,7 +3466,7 @@ index zero. The other 59 IDs agree. Keep those two lengths distinct.
 
 Only stages 2, 14 and 31 set the second halfword of the shorter
 table. Both flag values select input layout 2. A set flag also
-passes ground bundle slot 6 to func_8002D6E0, which simply returns
+passes ground bundle slot 6 to ignoreMenuBundleEntry, which simply returns
 zero in jpn1. No extra loading behavior is implied by this call.
 
 updateMapScreen reserves one tile before emitting the marker list.
@@ -5501,3 +5501,126 @@ initializer resets the signed age and writes three packed XYZ triplets. It
 casts the shorter segment against terrain before extending the first endpoint.
 The last endpoint has no fourth word. The step reads the old age, draws lines
 at ages 4 through 16 and clears the active word at age 49.
+
+## Resident sprite and sound updates
+
+The picture viewer uses `getResourceDiscMask` to choose a disc prompt.
+Masks 1 and 3 take the first branch, and mask 2 takes the second.
+The separate availability check also considers drive status.
+
+`updateAndDrawInputSprites` reads three seven-bit frame codes from a
+changed stream value. A value of −1 updates the remembered word but
+leaves the codes intact. Slot timers run through the same update even
+when drawing is disabled. Layout 9 copies a VRAM strip. Layout 10 draws
+textured quads with a vertical span of twice the source height minus
+one. Other layouts use sprites and may add a portrait.
+
+`initGameSound` resets 24 voice records, configures the mixer with CD
+mixing off, then initializes timers, reverb and the sound queue. For a
+pending key-on, `applyGameVoiceAttributes` supplies the sample address,
+envelope, notes and channel levels before the batched key command.
+Stereo preserves the sign of each level. Mono averages the magnitudes
+with a single shift after scaling. `offsetPackedNote` adds the pitch
+adjustment in units of 1/128 of a note and repacks the signed result.
+
+## Overlay 2 movie playback, ground loading and record selection
+
+`stepPictureMovie` starts playback on one call and polls on later calls.
+When a poll reports completion, the next call finishes playback and
+returns 1.
+
+Scene step 5 resets the menu phase. Flag `0x20` selects stage 59 even
+when flag `0x08` is also set. Flag `0x08` bypasses the loading screen
+and forces the ground loader to run in step 6. On that path, the scene
+advances as soon as the loader starts the ramp.
+
+The record viewer shows four missions per page. Moving down from the
+fourth row continues at the top of the next page when one exists.
+Paging forward keeps the row where possible and stops at the last
+entry on a short page.
+
+Confirming a mission opens the difficulty menu. The three choices run
+from 0 through 2. Confirming the difficulty starts the disc check
+sequence. Canceling returns to the same page and row and keeps the
+changed difficulty. Canceling at the mission list exits the viewer.
+
+## Movie frame effects
+
+Before reading each frame’s commands, `clearMovieFrameEffects` releases the
+points reserved by the previous frame and clears the burst and line masks
+and the active terrain strike. Other points and particles keep their own
+lifetimes. Movie command 5 takes 24 bytes. Its subcommands 0–5 and 10–12
+reserve points for one frame. Command 8 takes 32 bytes and packs two line
+widths into the low bytes of the first endpoint’s X and Y coordinates.
+
+For a positive count, `emitSeededMoviePoints` saves one random draw and
+seeds the generator from the command. A candidate outside its lifetime
+still consumes the two draws for placement and size. A live candidate
+that cannot get a slot skips both draws. The final reseed uses the saved
+draw.
+
+Stage `0x26` pulses a red overlay at movie times 11 through 735. It also
+emits particles on odd times through 389. At 390 the pulse range narrows.
+The separate movie fade uses addition or subtraction and skips drawing
+when the input reaches 4096.
+
+## Mission setup and movie playback
+
+`initMissionRuntime` selects a mission block before it initializes objects and resolves scripts. A leading count of three selects one of three relative offsets at random. Other counts leave the block pointer at the start. Setup initializes the primary and extended slots and binds the camera to the player pose.
+
+`dispatchNextMissionScene` uses route 1 to select a stage movie and routes 2 and 4 to select a stage stream. On entry to scene 0x10, the mission script runs before `saveSceneForMovie` saves the camera and the first 32 bytes of each of the 64 object slots.
+
+Before processing a movie command list, playback clears the active effect mask and the draw flag on every slot. Opcodes 1 and 2 load camera and object poses respectively. Opcode 2 also copies command bit 14 into an object flag. Opcode 3 leaves that flag alone. Opcode 4 starts or stops an effect when bits 8–10 are zero. All four commands advance by 24 bytes.
+
+At cleanup, `restoreSceneAfterMovie` restores the camera and its range. Movie indices 2, 4, 20, 30, 68 and 85 restore only the first word of each slot and reset player flight at the current pose. Other indices restore all 32 saved bytes per slot. The game then rewinds the arena, resets the effect and particle pools and dispatches the next mission scene.
+
+## Overlay 2 menu rings, sprites and save trails
+
+The menu ring trail and its sprites share a 64-point path. Each time the accumulated distance reaches 390 units, the path advances and keeps the remainder. The first pass draws rings at every eighth point from 0 through 48 and queues six depth-cued palette uploads. The second pass draws consecutive rings from 48 through 63. Both passes use point 48, so the two sections meet there.
+
+The sprites start at random path indices from 0 through 63. A nonzero path step advances those indices modulo 62. The sprite transition finishes at 64 steps. The ring transition takes 96 steps and starts five voices when extension finishes.
+
+The save menu draws three separate trails only when the ring and sprite effects are both idle at frame entry. Each trail keeps 15 positions. If none lies inside the view, the renderer resets the entire trail at a randomly chosen edge. Otherwise it joins adjacent sections with four shaded quads per segment. A stop request still allows a final draw on the update that clears the state.
+
+## Stage effects and screen noise
+
+`updateStageEffects` runs scheduled callbacks before aging the points and
+particles they can create. A point starting at age −1 reaches zero on that
+tick. A slot reaching its lifetime expires before it moves.
+
+`drawActivePointEffects` projects up to 96 points in three groups of 32.
+Only the first two groups reach the quad drawers. The third group still
+uses slots and ages normally. The four drawers animate a flash, an
+expanding square, a frame from a horizontal strip or a pulsing quad.
+
+`drawActiveParticles` takes a separate path. Style zero draws a dot for
+projected sizes below three, a flat triangle for sizes three through six
+and a textured triangle from seven up. Other styles select clusters of
+dots. Each cluster packet carries six dots in three color pairs.
+
+`appendNoiseSprites` tiles a rectangle in rows of 32 × 48 sprites,
+trimming the last column and row to fit. Each sprite consumes one random
+draw for its texture coordinates. A full 320 × 240 pass consumes 50 draws.
+`drawScreenNoise` skips zero intensity and uses the sign to select additive
+or subtractive blending.
+
+## Boot sequence clock
+
+`runChainedSoundTick` invokes the previous interrupt handler when present,
+then advances the sequence. `runHalfRateSoundTick` alternates the word at
+0x8019470C instead. Zero arms the next tick. A nonzero word is cleared
+before advancing the sequence. The previous handler is skipped on both
+phases of the half-rate path.
+
+## Scene object pose and camera
+
+The resident scene and the overlay preview both use a 64-entry object pointer table. Entries 0–1, 2–31 and 32–63 have different allocation sizes. The common pose fits even in the smallest allocation.
+
+| Object offset | Field | Use |
+| --- | --- | --- |
+| 0x00 | `s32 flags` | A packed word. Resident code uses the low six bits for the slot and higher bits for state. The preview tests mask `0x14000` before submitting a model. |
+| 0x08 | `VECTOR position` | World coordinates. A pointer here can also address the start of the complete 24-byte pose. |
+| 0x18 | `SVECTOR rotation` | Object angles used to rotate local vectors and orient the rendered model. |
+| 0x38 | `VECTOR velocity` in the resident object | World displacement per update. Both primary and extended motion passes add the three components to position when movement is requested. The preview has no confirmed use of this vector. |
+
+In `StageScene` and `Ovl2Cam`, `activeCamera` at 0x28 points to the camera used for view updates. Both initializers set it to the embedded `camera` at 0xB8. The two fields remain separate, and consumers read the pointer.

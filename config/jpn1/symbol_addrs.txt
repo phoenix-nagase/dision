@@ -336,6 +336,7 @@ spuTransferCallback = 0x80194910;
 soundTickMode = 0x801946F8; // size:0x8
 soundTickCallbacks = 0x80194700; // size:0x8
 soundTickFlags = 0x80194708; // size:0x4
+soundTickPhase = 0x8019470C; // size:0x4
 dmaHandlers = 0x8019467C; // size:0x20
 intrMadr = 0x8019469C; // size:0x4
 gpuClearPacket = 0x801C9D00;
@@ -661,5 +662,7 @@ spuBusDelay = 0x801948EC; // size:0x4
 // Names given with tools/rename.py, in address order.
 startIntr = 0x8012CADC; // type:func
 dispatchDmaInterrupts = 0x8012D254; // type:func
+runChainedSoundTick = 0x8012D988; // type:func
+runHalfRateSoundTick = 0x8012D9D4; // type:func
 SpuInit = 0x801318F8; // type:func
 setSpuReadDelay = 0x80132548; // type:func

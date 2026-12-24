@@ -335,9 +335,9 @@ void func_80025F68(void)
     func_80025E38();
     initStreamQueue();
     func_80025EA0();
-    func_8002D75C();
-    func_8002CBCC();
-    func_8002D880(1);
+    initGameSound();
+    initInputSprites();
+    setGameCdMix(1);
 }
 
 void func_80025FE8(void)

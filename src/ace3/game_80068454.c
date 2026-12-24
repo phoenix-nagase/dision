@@ -48,9 +48,9 @@ void tickDelayedEffects(void)
             if (--r->f0 < 0) {
                 p = sceneObjectSlots[r->f4 & 0x3F];
                 mask &= ~(1U << i);
-                if ((p->f0 & 0x4200) == 0x4200) {
+                if ((p->flags & 0x4200) == 0x4200) {
                     u32 filter = r->f8 & 0x1C0;
-                    if (p->f0 & filter)
+                    if (p->flags & filter)
                         continue;
                     p->f54 |= (u16)r->f2;
                     p->f50 = r->f8;
@@ -110,9 +110,9 @@ Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
         s32 ownerIndex = owner & 0x3F;
         Unk800BCE4C *target = sceneObjectSlots[ownerIndex];
         D_800BD080->owners[ownerIndex]++;
-        position = &target->f8;
+        position = &target->position;
         D_800BD080->slots[ownerIndex] = i;
-        velocity = &target->f38;
+        velocity = &target->velocity;
         if (owner & 0x20) {
             D_800BD080->f4 |= one << (owner & 0x1F);
         } else {
@@ -351,7 +351,7 @@ Unk800BD080_C8 *func_80068D0C(s32 arg0, void *arg1, void *arg2, s32 arg3)
     p->f88 = 0xA00;
     p->f35 |= 0x18;
     if (arg3 != -1) {
-        d = worldDistance(arg1, &sceneObjectSlots[arg3 & 0x3F]->f8);
+        d = worldDistance(arg1, &sceneObjectSlots[arg3 & 0x3F]->position);
         if (arg3 & 0x20) {
             p->f98 = (d >> 2) + (d >> 1);
         } else {
@@ -755,12 +755,12 @@ void func_80069E10(Unk800BD080_C8 *entry)
     if (entry->f0 & 1)
         return;
     src = sceneObjectSlots[entry->f70 & 0x3F];
-    entry->f1C = src->f8.vx;
-    entry->f20 = src->f8.vy;
-    entry->f24 = src->f8.vz;
-    entry->f2C = src->f18.vx;
-    entry->f2E = src->f18.vy;
-    entry->f30 = src->f18.vz;
+    entry->f1C = src->position.vx;
+    entry->f20 = src->position.vy;
+    entry->f24 = src->position.vz;
+    entry->f2C = src->rotation.vx;
+    entry->f2E = src->rotation.vy;
+    entry->f30 = src->rotation.vz;
     func_800809F0(&entry->f1C, &entry->f8C, &entry->normal, 0);
     playGameSampleAtPosition(0x1D, &entry->f1C, 0);
 }
@@ -899,13 +899,13 @@ void func_8006A11C(void)
     for (i = 0; i < 64; i++) {
         s32 px, py, pz, flags;
         Unk800BCE4C *obj = sceneObjectSlots[i];
-        flags = obj->f0;
+        flags = obj->flags;
         if ((flags & 0x4200) == 0x4200) {
             count++;
             radius = obj->f4A;
-            px = obj->f8.vx;
-            py = obj->f8.vy;
-            pz = obj->f8.vz;
+            px = obj->position.vx;
+            py = obj->position.vy;
+            pz = obj->position.vz;
             px = px >> 12;
             py = py >> 12;
             pz = pz >> 12;
@@ -983,7 +983,7 @@ void func_8006A11C(void)
         Unk800BD080_C8 *slot;
         obj = work.pairs[i].obj;
         slot = work.pairs[i].slot;
-        if ((obj->f0 & 0x1020) == 0x1020 && (~obj->f5 & 2)) {
+        if ((obj->flags & 0x1020) == 0x1020 && (~obj->f5 & 2)) {
             result = func_8009B4EC((VECTOR *)&slot->f1C, (VECTOR *)&slot->f38,
                                    (Unk8009B4EC *)obj, &work.result.point, (u_long *)0x1F800000);
         } else {
@@ -1151,18 +1151,18 @@ void queueEffectsInRange(Unk800BD080_C8 *p, int range)
 
     for (i = 0; i < 64; i++) {
         e = sceneObjectSlots[i];
-        flags = e->f0;
+        flags = e->flags;
         if ((flags & 0x4200) != 0x4200 || (flags & mask))
             continue;
-        dx = e->f8.vx - (u32)px;
-        dy = e->f8.vy - (u32)py;
-        dz = e->f8.vz - (u32)pz;
+        dx = e->position.vx - (u32)px;
+        dy = e->position.vy - (u32)py;
+        dz = e->position.vz - (u32)pz;
         dx >>= 12;
         dy >>= 12;
         dz >>= 12;
         if (SLOT_ABS(dx) + SLOT_ABS(dy) + SLOT_ABS(dz) + e->f4A > limit)
             continue;
-        d = worldDistance(&e->f8, &p->f1C);
+        d = worldDistance(&e->position, &p->f1C);
         if (range < d)
             continue;
         queueDelayedEffect(p->f6C, flags, p->f1A, d / p->fA0);
@@ -1179,7 +1179,7 @@ void queueTargetedEffect(Unk800BD080_C8 *p)
 
     if (p->f0 & 1)
         return;
-    target = sceneObjectSlots[p->f70 & 0x3F]->f0;
+    target = sceneObjectSlots[p->f70 & 0x3F]->flags;
     if ((target & 0x4200) != 0x4200)
         return;
     source = p->f6C;
@@ -1571,14 +1571,14 @@ void func_8006B504(void)
     count = 0;
     for (i = 0; i < 64; i++) {
         Unk800BCE4C *t = sceneObjectSlots[i];
-        int f = t->f0;
+        int f = t->flags;
         int x, y, z, r;
 
         if ((f & 0x4200) == 0x4200) {
             count++;
-            x = t->f8.vx;
-            y = t->f8.vy;
-            z = t->f8.vz;
+            x = t->position.vx;
+            y = t->position.vy;
+            z = t->position.vz;
             r = t->f4A;
             x >>= 12;
             y >>= 12;
@@ -1716,7 +1716,7 @@ void func_8006B504(void)
         int loud;
         int r;
 
-        if ((t->f0 & 0x1020) == 0x1020 && (~t->f5 & 2)) {
+        if ((t->flags & 0x1020) == 0x1020 && (~t->f5 & 2)) {
             r = func_8009B4EC(&s->start, &s->velocity, (Unk8009B4EC *)t, &at, (u_long *)0x1F800000);
         } else {
             at.vx = s->start.vx;
@@ -2053,12 +2053,12 @@ void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
     int dummy;
     VECTOR *camera;
 
-    camera = (VECTOR *)&stageScene->f28->f4;
+    camera = (VECTOR *)&stageScene->activeCamera->f4;
     cx = camera->vx;
     cy = camera->vy;
     cz = camera->vz;
-    range = stageScene->f28->f24 << 2;
-    range += stageScene->f28->f24 << 3;
+    range = stageScene->activeCamera->f24 << 2;
+    range += stageScene->activeCamera->f24 << 3;
     bits = D_800BD080->f33D0;
     for (i = 0; i < 128; i += 32, bits++) {
         mask = *bits;
@@ -2398,7 +2398,7 @@ void func_8006CB44(s32 mode)
 {
     int frame;
 
-    if (stageScene->f28->f50 & 3) {
+    if (stageScene->activeCamera->f50 & 3) {
         frame = gameDisplayState->frameCounter & 7;
         if (mode == 1) {
             addCameraOffset(cameraBonusOffsets, frame);

@@ -8,13 +8,13 @@ extern int runDebriefFrame(void);
 extern int initGroundLoadNotices(void);
 extern int showGroundLoadNotices(void);
 extern int stepGroundLoadingScreen(void);
-extern int func_800FD634(void);
-extern int func_800FD698(void);
+extern int prepareGroundLoad(void);
+extern int stepGroundLoad(void);
 extern int stepMenuSceneEntry(void);
 extern int runMenuSceneFrame(void);
 
 int (*overlay2SceneHandlers[9])(void) = {
     initOverlay2Scene, runDebriefFrame, initGroundLoadNotices,
-    showGroundLoadNotices, stepGroundLoadingScreen, func_800FD634,
-    func_800FD698, stepMenuSceneEntry, runMenuSceneFrame,
+    showGroundLoadNotices, stepGroundLoadingScreen, prepareGroundLoad,
+    stepGroundLoad, stepMenuSceneEntry, runMenuSceneFrame,
 };
