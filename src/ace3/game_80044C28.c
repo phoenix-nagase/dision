@@ -15,15 +15,6 @@ _Static_assert(__builtin_offsetof(PrimaryObjectBinding, destructionScript) == 0x
 
 s32 computeObjectSpeedLimits(s32 y, s32 *out0, s32 *midSpeed, s32 *out2);
 
-/* Forward speed profile. Cruise at +4, maximum at +8, minimum at +0xC, acceleration limit at +0x10. */
-typedef struct {
-    char pad0[4];
-    s32 cruiseSpeed;
-    s32 maxSpeed;
-    s32 minSpeed;
-    s32 accelerationLimit;
-} Unk80044C28;
-
 s32 updateObjectForwardSpeed(s32 idx)
 {
     s32 lowSpeed;
@@ -31,7 +22,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     s32 highSpeed;
     Unk800BCE4C *o = sceneObjectSlots[idx];
     ObjectController *a = &objectControllers[idx];
-    Unk80044C28 *lim = (Unk80044C28 *)primaryObjectBindings[idx].flightParams;
+    PrimaryFlightProfile *lim = primaryObjectBindings[idx].flightParams;
     s32 rate;
     s32 step;
     s32 lo;

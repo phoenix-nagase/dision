@@ -1152,7 +1152,7 @@ typedef struct {
 typedef struct {
     s32 flightMode;
     s32 cruiseSpeed;
-    s32 f8;
+    s32 maxSpeed;
     s32 minSpeed;
     s32 accelerationLimit;
     u16 bankAngleLimit;
@@ -1212,6 +1212,7 @@ typedef struct {
 } MissionBlock;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(PrimaryFlightProfile, maxSpeed) == 8, "forward speed limit");
 _Static_assert(__builtin_offsetof(StageScene, missionData) == 0x260, "mission data");
 _Static_assert(__builtin_offsetof(StageScene, objectIndices) == 0x264, "object lookup");
 #endif

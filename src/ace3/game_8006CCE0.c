@@ -2728,7 +2728,7 @@ void updatePlayerFlight(void)
         playerChaseView->result = r;
     }
     if (player->hitPoints <= 0 && !(playerFlightState->controlFlags & 0x7000)) {
-        gameDisplayState->f958++;
+        gameDisplayState->stageCrashCount++;
         beginPlayerCrash(0);
         if (~stageScene->flags & 0x10) {
             if (playerFlightState->flightEventFlags & 0x2F) {

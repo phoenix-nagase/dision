@@ -62,21 +62,10 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, groundBundle) == 0x20, "ground bundle 
 #define OVL2_SN menuSoundState
 
 extern void markStageOptions(unsigned int);
-/* The per-mission tallies in the context gameDisplayState points to. */
-typedef struct {
-    char pad0[0x958];
-    short gain;
-    char pad95A[0xE4C - 0x95A];
-    int kills[60];
-    int score[60];
-    int allTime;
-    int allKills;
-    int allScore;
-} Ovl2Tally;
-#define OVL2_TALLY ((Ovl2Tally *)gameDisplayState)
 
 void tallyMissionResults(void)
 {
+    GameDisplayState *state;
     MenuRecordBlock *s;
     ReplayData *r;
     u8 m;
@@ -84,7 +73,7 @@ void tallyMissionResults(void)
     u8 rank;
     short t;
 
-    s = (MenuRecordBlock *)(gameDisplayState + 0x95C);
+    s = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
     r = &((GameDisplayState *)gameDisplayState)->replay;
     m = ((GameDisplayState *)gameDisplayState)->replay.mission;
     diff = ((GameDisplayState *)gameDisplayState)->difficulty;
@@ -150,10 +139,11 @@ void tallyMissionResults(void)
         break;
     }
     ((MenuGridPrefix *)menuGridState)->selection->f1 = rank;
-    OVL2_TALLY->kills[m] = r->count;
-    OVL2_TALLY->allKills += r->count;
-    OVL2_TALLY->score[m] += OVL2_TALLY->gain;
-    OVL2_TALLY->allScore += OVL2_TALLY->gain;
+    state = (GameDisplayState *)gameDisplayState;
+    state->menuRecordBlock.lastDebriefEventCount[m] = r->count;
+    state->menuRecordBlock.totalDebriefEvents += r->count;
+    state->menuRecordBlock.missionCrashes[m] += (s16)state->stageCrashCount;
+    state->menuRecordBlock.totalCrashes += (s16)state->stageCrashCount;
 }
 
 /* The two eight-row lists start at +0x110 in the debrief allocation. */
@@ -2184,7 +2174,7 @@ int func_800FBC40(void) { return 0; }
 
 int initGroundLoadNotices(void)
 {
-    char *p;
+    GameDisplayState *p;
 
     ((char *)menuGraphics)[0x7C] = 0;
     ((char *)menuGraphics)[0x7D] = 0;
@@ -2192,12 +2182,12 @@ int initGroundLoadNotices(void)
     setDrawScriptBank(relocateOffsetList(drawBundleB), 8, 2);
     setActiveDrawSlotMask(2, 0);
     setMenuRamp(1, 1, 0, 0x78);
-    if (*(u8 *)(gameDisplayState + 0x957) == 1) {
+    if (OVL2_CX->f957 == 1) {
         setActiveDrawSlotMask(2, 0x40);
         menuGraphics[0x14] = 0x78;
-        p = gameDisplayState;
-        ((Ovl2Tally *)p)->score[((Ovl2Ctx *)p)->missionSlot] += ((Ovl2Tally *)p)->gain;
-        ((Ovl2Tally *)p)->allScore += ((Ovl2Tally *)p)->gain;
+        p = (GameDisplayState *)gameDisplayState;
+        p->menuRecordBlock.missionCrashes[p->missionSlot] += (s16)p->stageCrashCount;
+        p->menuRecordBlock.totalCrashes += (s16)p->stageCrashCount;
     }
     if (OVL2_CX->menuModeFlags & 1) {
         setActiveDrawSlotMask(2, 0x80);
