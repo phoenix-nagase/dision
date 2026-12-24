@@ -691,16 +691,16 @@ void initMenuGlyphQuads(s32 x, s32 y)
 
     menuTileBuffers = (MenuTileBuffers *)allocResidentBytes(12);
     for (i = 0; i < 2; i++) {
-        menuTileBuffers->f8 = menuTileBuffers->f0[i] = (void *)allocResidentBytes(4000);
+        menuTileBuffers->glyphQuadCursor = menuTileBuffers->glyphQuadBuffers[i] = (void *)allocResidentBytes(4000);
         for (j = 0; j < 100; j++) {
-            setPolyFT4(menuTileBuffers->f8);
-            setSemiTrans(menuTileBuffers->f8, 0);
-            menuTileBuffers->f8->r0 = 0x80;
-            menuTileBuffers->f8->g0 = 0x80;
-            menuTileBuffers->f8->b0 = 0x80;
-            menuTileBuffers->f8->tpage = 0x1D;
-            menuTileBuffers->f8->clut = getClut(x, y);
-            menuTileBuffers->f8++;
+            setPolyFT4(menuTileBuffers->glyphQuadCursor);
+            setSemiTrans(menuTileBuffers->glyphQuadCursor, 0);
+            menuTileBuffers->glyphQuadCursor->r0 = 0x80;
+            menuTileBuffers->glyphQuadCursor->g0 = 0x80;
+            menuTileBuffers->glyphQuadCursor->b0 = 0x80;
+            menuTileBuffers->glyphQuadCursor->tpage = 0x1D;
+            menuTileBuffers->glyphQuadCursor->clut = getClut(x, y);
+            menuTileBuffers->glyphQuadCursor++;
         }
     }
     rect.x = x;
@@ -773,12 +773,12 @@ void appendMenuGlyphRun(s16 x, s16 y, s16 start, s16 count, u_long *ot)
     s32 i;
 
     for (i = start; i < start + count; i++) {
-        setUV4(menuTileBuffers->f8, (i % 16) * 16, (i / 16) * 16, (i % 16) * 16 + 15, (i / 16) * 16,
+        setUV4(menuTileBuffers->glyphQuadCursor, (i % 16) * 16, (i / 16) * 16, (i % 16) * 16 + 15, (i / 16) * 16,
                (i % 16) * 16, (i / 16) * 16 + 15, (i % 16) * 16 + 15, (i / 16) * 16 + 15);
-        setXY4(menuTileBuffers->f8, x + (i - start) * 16, y, x + (i - start) * 16 + 16, y,
+        setXY4(menuTileBuffers->glyphQuadCursor, x + (i - start) * 16, y, x + (i - start) * 16 + 16, y,
                x + (i - start) * 16, y + 0x20, x + (i - start) * 16 + 16, y + 0x20);
-        addPrim(ot, menuTileBuffers->f8);
-        menuTileBuffers->f8++;
+        addPrim(ot, menuTileBuffers->glyphQuadCursor);
+        menuTileBuffers->glyphQuadCursor++;
     }
 }
 
@@ -789,7 +789,7 @@ void resetMenuGlyphQuads(void)
 
     i = *(int *)((char *)gameDisplayState + 4);
     q = menuTileBuffers;
-    q->f8 = *(POLY_FT4 **)((char *)q + (i << 2));
+    q->glyphQuadCursor = *(POLY_FT4 **)((char *)q + (i << 2));
 }
 
 void setMenuTextOrigin(s32 x, s32 y)
@@ -1869,7 +1869,7 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     TILE *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != menuDrawContext->scriptConditions[r->fC]) {
+    if (r->conditionIndex != 0 && r->conditionValue != menuDrawContext->scriptConditions[r->conditionIndex]) {
         return command;
     }
     p = (TILE *)menuDrawContext->packetCursor;
@@ -1897,7 +1897,7 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     SPRT *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != menuDrawContext->scriptConditions[r->fC]) {
+    if (r->conditionIndex != 0 && r->conditionValue != menuDrawContext->scriptConditions[r->conditionIndex]) {
         return command;
     }
     p = (SPRT *)menuDrawContext->packetCursor;
@@ -2044,7 +2044,7 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     LINE_F2 *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != menuDrawContext->scriptConditions[r->fC]) {
+    if (r->conditionIndex != 0 && r->conditionValue != menuDrawContext->scriptConditions[r->conditionIndex]) {
         return command;
     }
     p = (LINE_F2 *)menuDrawContext->packetCursor;

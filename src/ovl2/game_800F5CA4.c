@@ -163,17 +163,17 @@ void resetDebriefEventLists(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        DEBRIEF_ROWS->a[i].f29 = 0;
-        DEBRIEF_ROWS->a[i].f28 = 0;
-        DEBRIEF_ROWS->a[i].f0 = 0;
+        DEBRIEF_ROWS->a[i].eventCount = 0;
+        DEBRIEF_ROWS->a[i].id = 0;
+        DEBRIEF_ROWS->a[i].labelFirstByte = 0;
     }
     for (i = 0; i < 8; i++) {
-        DEBRIEF_ROWS->b[i].f29 = 0;
-        DEBRIEF_ROWS->b[i].f28 = 0;
-        DEBRIEF_ROWS->b[i].f0 = 0;
+        DEBRIEF_ROWS->b[i].eventCount = 0;
+        DEBRIEF_ROWS->b[i].id = 0;
+        DEBRIEF_ROWS->b[i].labelFirstByte = 0;
     }
-    DEBRIEF_ROWS->f3D0 = 0;
-    DEBRIEF_ROWS->f3D1 = 0;
+    DEBRIEF_ROWS->countA = 0;
+    DEBRIEF_ROWS->countB = 0;
 }
 
 void clearDetailAndPictureStatus(void)
@@ -217,11 +217,11 @@ extern u8 menuStageRemap[60];
 #define CXB(off) (*(u8 *)(gameDisplayState + (off)))
 /* The head of the block menuLists points to, as this function clears it. */
 typedef struct {
-    char f0, f1;
-    short f2;
+    char mode, nextEvent;
+    short elapsedSeconds;
     int f4[2];
     char padC[0x3D4 - 0xC];
-    short f3D4;
+    short modeTicks;
 } Ovl2BigHead;
 #define BGH ((Ovl2BigHead *)menuLists)
 
@@ -339,11 +339,11 @@ int initOverlay2Scene(void)
     }
     tallyMissionResults();
     menuLists = (u8 *)allocResidentBytes(0x3D8);
-    BGH->f0 = 0;
-    BGH->f2 = 0;
-    BGH->f1 = 0;
-    BGH->f0 = 0;
-    BGH->f3D4 = 0;
+    BGH->mode = 0;
+    BGH->elapsedSeconds = 0;
+    BGH->nextEvent = 0;
+    BGH->mode = 0;
+    BGH->modeTicks = 0;
     OVL2_GS->f268 = 0;
     for (i = 0; i < 2; i++)
         BGH->f4[i] = (int)allocResidentBytes(0x1000);
@@ -670,16 +670,16 @@ void initMenuSoundState(void)
 
     menuSoundState = p = (Ovl2Snd *)allocResidentBytes(0x101C); /* FAKE(expr): the global is stored first, then the fields through p */
     p->fC = 0x3FFF;
-    p->f4 = 0;
-    p->f8 = 0;
-    p->f0 = 0;
+    p->queuedStreamIndex = 0;
+    p->requestedStreamIndex = 0;
+    p->streamFlags = 0;
     p->f10 = 0xFF;
     p->f14 = 0;
 }
 
 void setMenuStreamRequestTable(void *a0)
 {
-    OVL2_SN->f1018 = (int)a0;
+    OVL2_SN->streamRequestTable = (int)a0;
 }
 
 void updateMenuStream(int a, int b)
@@ -687,34 +687,34 @@ void updateMenuStream(int a, int b)
     int r;
 
     r = syncStreamQueue(1);
-    OVL2_SN->f8 = b;
+    OVL2_SN->requestedStreamIndex = b;
     switch (a) {
     case 1:
         if (r == 0) {
-            enqueueStreamTrackList((u8 *)OVL2_SN->f1018 + (b * 3 << 2), 1, 0);
-            OVL2_SN->f4 = OVL2_SN->f8;
-            OVL2_SN->f0 |= 1;
+            enqueueStreamTrackList((u8 *)OVL2_SN->streamRequestTable + (b * 3 << 2), 1, 0);
+            OVL2_SN->queuedStreamIndex = OVL2_SN->requestedStreamIndex;
+            OVL2_SN->streamFlags |= 1;
         }
         break;
     case 2:
-        if (OVL2_SN->f0 & 2)
+        if (OVL2_SN->streamFlags & 2)
             requestStreamMode(0);
         else
             requestStreamMode(1);
         break;
     case 3:
         requestStreamFadeOut(0);
-        OVL2_SN->f0 &= ~1;
-        OVL2_SN->f0 &= ~2;
+        OVL2_SN->streamFlags &= ~1;
+        OVL2_SN->streamFlags &= ~2;
         break;
     }
-    if (OVL2_SN->f4 != OVL2_SN->f8 || (r == 0 && (OVL2_SN->f0 & 1))) {
+    if (OVL2_SN->queuedStreamIndex != OVL2_SN->requestedStreamIndex || (r == 0 && (OVL2_SN->streamFlags & 1))) {
         if (r < 2 && !(OVL2_CX->held & 0xC) && a == 0) {
             requestStreamFadeOut(0);
-            enqueueStreamTrackList((u8 *)OVL2_SN->f1018 + (OVL2_SN->f8 * 3 << 2), 1, 0);
-            OVL2_SN->f4 = OVL2_SN->f8;
-            OVL2_SN->f0 |= 1;
-            OVL2_SN->f0 &= ~2;
+            enqueueStreamTrackList((u8 *)OVL2_SN->streamRequestTable + (OVL2_SN->requestedStreamIndex * 3 << 2), 1, 0);
+            OVL2_SN->queuedStreamIndex = OVL2_SN->requestedStreamIndex;
+            OVL2_SN->streamFlags |= 1;
+            OVL2_SN->streamFlags &= ~2;
         }
     }
 }
@@ -1057,7 +1057,7 @@ extern int getStageOptionId(int, int, int, int);
 /* The two pick lists in the menu record's padding: for each, the shown and
  * the wanted entry, and the entry count. */
 typedef struct {
-    short f0;
+    short panelStep;
     char pad2[0x12];
     u8 shownA, shownB;
     u8 wantA, wantB;
@@ -1066,7 +1066,7 @@ typedef struct {
     DR_MODE modes[2];
     char padD0[0x48];
     u8 side;
-    u8 f119;
+    u8 selectedOptionId;
     u8 countA, countB;
 } Ovl2Pick;
 #define PICK ((Ovl2Pick *)menuPicker)
@@ -1146,7 +1146,7 @@ void updateLoadoutCardSelection(void)
     setDrawSelectionByte(8, 0);
     setDrawSelectionByte(0xB, 0);
     setDrawSelectionByte(0xA, 0);
-    if (PICK->f0 != 5) {
+    if (PICK->panelStep != 5) {
         if (OVL2_CX->pressedOrRepeat & 8) {
             if (PICK->side == 0 && PICK->shownA < PICK->countA - 1) {
                 PICK->wantA = PICK->shownA + 1;
@@ -1187,9 +1187,9 @@ void updateLoadoutCardSelection(void)
     setDrawSelectionByte(0xE, arrows);
     setDrawSelectionByte(0xF, PICK->side);
     if (PICK->side == 0) {
-        PICK->f119 = getStageOptionId(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0, PICK->wantA);
+        PICK->selectedOptionId = getStageOptionId(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0, PICK->wantA);
     } else if (PICK->side == 1) {
-        PICK->f119 = getStageOptionId(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 2, PICK->wantB);
+        PICK->selectedOptionId = getStageOptionId(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 2, PICK->wantB);
     }
 }
 
@@ -1301,7 +1301,7 @@ int drawPickCards(int p, int ot)
         SetDrawMode(m, 0, 0, 0x4C, 0);
         addPrim((u_long *)(ot + 4), m);
         barX = offset + 0x10A;
-        stats = cardPanelStats[PICK->f119];
+        stats = cardPanelStats[PICK->selectedOptionId];
         bar.r = 0xE5;
         bar.g = 0xE5;
         bar.b = 0xD5;
@@ -1322,7 +1322,7 @@ int drawPickCards(int p, int ot)
         bar.y1 = 8;
         stageScene->packetCursor = (int)emitMenuTile(&bar, (TILE *)stageScene->packetCursor, (u_long *)(ot + 4));
         ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0xC] = stats[3];
-        ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0xD] = PICK->f119;
+        ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0xD] = PICK->selectedOptionId;
     }
     return p;
 }
@@ -1878,7 +1878,7 @@ void initStatPanel(void)
     setMenuRamp(7, 1, 0, 0x19);
     setActiveDrawSlotMask(0, 0x7701);
     sceneObjectSlots[2]->flags |= 0x1C000;
-    sceneObjectSlots[2]->f4 = 2;
+    sceneObjectSlots[2]->modelIndex = 2;
     sceneObjectSlots[2]->position.vx = 0;
     sceneObjectSlots[2]->position.vy = 0;
     sceneObjectSlots[2]->position.vz = 0;
@@ -2307,8 +2307,8 @@ void allocateOverlaySceneBuffers(void)
         (sceneObjectSlots[i] = (Ovl2Obj *)allocResidentBytes(0x5C))->flags = 0;
     }
     for (i = 0; i < 0x20; i++) {
-        sceneObjectSlots[i]->f5 = 0;
-        sceneObjectSlots[i]->f6 = 0;
+        sceneObjectSlots[i]->modelFlags = 0;
+        sceneObjectSlots[i]->modelFrameQ12 = 0;
     }
     for (i = 0; i < 0x20; i++) {
         (extendedSceneObjects[i] = (Ovl2Obj *)allocResidentBytes(0x94))->flags = 0;
@@ -2660,9 +2660,9 @@ void beginPictureMovie(void)
     movieRequest->offsetY = 0;
     v = menuGraphics[0x4B];
     if (v)
-        movieRequest->f34 = v;
+        movieRequest->streamId = v;
     movieRequest->rgb24 = 0;
-    movieRequest->f3C = 0;
+    movieRequest->vramBackup = 0;
     movieRequest->timeout = 0x78;
     s.x = a;
     s.y = b;

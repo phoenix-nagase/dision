@@ -132,7 +132,7 @@ int stepPadSlotSetup(GamePadSlot *slot)
     extendedId = PadInfoMode(port, 2, 0);
     slot->padState = state;
     if (state == 0) {
-        slot->input->f0 = 0;
+        slot->input->setupDevice = 0;
         slot->input->motors = 0;
         slot->input->mode = 0;
         slot->state = 0;
@@ -141,7 +141,7 @@ int stepPadSlotSetup(GamePadSlot *slot)
     switch (slot->state) {
     case 0:
         if (state == 2) {
-            slot->input->f0 = mapPadIdToDevice(modeId);
+            slot->input->setupDevice = mapPadIdToDevice(modeId);
             slot->input->motors = *(u8 *)&gamePadState->mode & 1;
             PadSetAct(port, slot->input->output, 2);
             result = modeId;
@@ -159,7 +159,7 @@ int stepPadSlotSetup(GamePadSlot *slot)
             device = findDeviceByPadModes(modes);
             mainMode = lookupPadMainMode(device);
             value = lookupPadModeLock(device);
-            slot->input->f0 = device;
+            slot->input->setupDevice = device;
             PadSetMainMode(port, mainMode, value);
             slot->input->motors = 0;
             slot->state = 1;
@@ -301,7 +301,7 @@ void decodePadPacket(u16 *packet, GamePadSlot *slot)
         if (sample->device != 0)
             sample->status = 8;
         slot->state = 0;
-        sample->f0 = 0;
+        sample->setupDevice = 0;
         sample->motors = 0;
         sample->output[5] = 0;
         sample->output[4] = 0;

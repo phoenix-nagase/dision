@@ -49,8 +49,8 @@ void _SpuInit(int hot)
     spuReverbState.mode = 0;
     spuReverbState.left = 0;
     spuReverbState.right = 0;
-    spuReverbState.f8 = 0;
-    spuReverbState.fC = 0;
+    spuReverbState.delay = 0;
+    spuReverbState.feedback = 0;
     spuReverbStartUnits = spuReverbStarts[0];
     _spu_FsetRXX(0xD1, spuReverbStarts[0], 0);
     spuBlockLimit = 0;

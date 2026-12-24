@@ -726,7 +726,7 @@ void initStreamRing(s32 *base, s32 size, s32 mode)
     s->writeChunkHeader = s->headers;
     s->payloadWords = (bytes - 0x20) >> 2;
     s->writeChunkPayload = s->payloads;
-    s->f24 = -1;
+    s->lastChunkKey = -1;
     s->writeSectorHeader = s->writeChunkHeader;
     s->writeSectorPayload = s->writeChunkPayload;
     s->readHeader = s->writeSectorHeader;
@@ -782,7 +782,7 @@ void readStreamChunkSector(u8 *subheader)
         sector->sectorState = 0;
         return;
     }
-    if (streamCursorPtr->f24 != sector->chunkKey) {
+    if (streamCursorPtr->lastChunkKey != sector->chunkKey) {
         if (sector->sectorIndex != 0) {
             return;
         }
@@ -802,7 +802,7 @@ void readStreamChunkSector(u8 *subheader)
                 return;
             }
         }
-        streamCursorPtr->f24 = sector->chunkKey;
+        streamCursorPtr->lastChunkKey = sector->chunkKey;
         if ((s32 *)sector != slot) {
             src = (s32 *)sector;
             dst = slot;
@@ -1001,9 +1001,9 @@ s32 stepStreamRead(StreamCommand *cmd)
     int r;
     switch (cmd->stage) {
     case 0:
-        streamQueuePtr->activeId = cmd->f2;
+        streamQueuePtr->activeId = cmd->entryId;
         streamQueuePtr->readDone = 0;
-        r = submitCdIndexEntry((u32 *)getCdIndexEntryAddress(cmd->f2), (s32)cmd->data, 0, recordStreamReadResult, 0);
+        r = submitCdIndexEntry((u32 *)getCdIndexEntryAddress(cmd->entryId), (s32)cmd->data, 0, recordStreamReadResult, 0);
         if (r == 1)
             cmd->stage = r;
         break;
@@ -1132,12 +1132,12 @@ s32 stepStreamPlayback(StreamCommand *cmd)
     case 0:
         streamQueuePtr->volume = 0xFF;
         setCdMixMatrix(0xFF, streamQueuePtr->mono);
-        flags = cmd->fC;
-        if (~cmd->f2 & 0x1000)
+        flags = cmd->playbackFlags;
+        if (~cmd->entryId & 0x1000)
             flags &= ~0x1000;
         streamQueuePtr->readDone = 0;
-        streamQueuePtr->activeId = cmd->f2;
-        r = submitCdIndexEntry((u32 *)getCdIndexEntryAddress(cmd->f2), (s32)cmd->data, cmd->f8,
+        streamQueuePtr->activeId = cmd->entryId;
+        r = submitCdIndexEntry((u32 *)getCdIndexEntryAddress(cmd->entryId), (s32)cmd->data, cmd->f8,
                            recordStreamReadResult, flags);
         if (r == 1)
             cmd->stage = r;
@@ -1317,7 +1317,7 @@ s32 *enqueueStreamRead(s32 id, void *dst, void (*callback)(s32))
     p->writeCount = idx + 1;
     cmd = &p->commands[idx & 15];
     cmd->opcode = 2;
-    cmd->f2 = id;
+    cmd->entryId = id;
     cmd->data = dst;
     cmd->complete = callback;
     cmd->stage = 0;
@@ -1364,7 +1364,7 @@ void enqueueStreamTrackList(void *data, int arg1, void (*done)(s32))
     p->writeCount = i + 1;
     cmd = &p->commands[i & 15];
     cmd->opcode = 3;
-    cmd->f2 = 0;
+    cmd->entryId = 0;
     cmd->data = data;
     cmd->f8 = arg1;
     cmd->complete = done;
@@ -1381,10 +1381,10 @@ void enqueueStreamPlayback(int id, int data, int arg2, int flags, void (*callbac
     p->writeCount = i + 1;
     cmd = &p->commands[i & 15];
     cmd->opcode = 4;
-    cmd->f2 = id;
+    cmd->entryId = id;
     cmd->data = (void *)data;
     cmd->f8 = arg2;
-    cmd->fC = flags;
+    cmd->playbackFlags = flags;
     cmd->stage = 0;
     cmd->complete = callback;
 }
@@ -2029,7 +2029,7 @@ int setGameVoiceNote(int idx, u16 val)
 
 short getGameSampleDefaultNote(int idx)
 {
-    return gameSampleDescriptors[idx].f8;
+    return gameSampleDescriptors[idx].defaultNote;
 }
 
 int getGameSampleDefaultNoteAndVolumes(int idx, unsigned short *a1, unsigned short *a2)
@@ -2038,7 +2038,7 @@ int getGameSampleDefaultNoteAndVolumes(int idx, unsigned short *a1, unsigned sho
     GameSampleDescriptor *p = base + idx;
     *a1 = p->left;
     *a2 = p->right;
-    return p->f8;
+    return p->defaultNote;
 }
 
 int setGameVoiceVolume(int idx, short x, short y)
@@ -2242,7 +2242,7 @@ int initGameVoice(int sample, int idx)
     p->sampleIndex = sample;
     p->initialVolume.left = p->volume.left = q->left;
     p->initialVolume.right = p->volume.right = q->right;
-    p->note = t = q->f8;
+    p->note = t = q->defaultNote;
     p->initialNote = t;
     p->targetLevel = 0x80;
     p->currentLevel = 0x80;
@@ -2317,34 +2317,34 @@ s32 updateSoundDirection(void *a0, s32 *a1, VECTOR *a2)
     s32 t;
 
     d = worldDistance(a1, a2);
-    if (((Unk8002E8DC *)a0)->f0 == 0 || ((Unk8002E8DC *)a0)->f0 == 0x100000) {
-        ((Unk8002E8DC *)a0)->f4 = 0;
+    if (((Unk8002E8DC *)a0)->distance == 0 || ((Unk8002E8DC *)a0)->distance == 0x100000) {
+        ((Unk8002E8DC *)a0)->closingDelta = 0;
     } else {
-        ((Unk8002E8DC *)a0)->f4 = ((Unk8002E8DC *)a0)->f0 - d;
+        ((Unk8002E8DC *)a0)->closingDelta = ((Unk8002E8DC *)a0)->distance - d;
     }
-    t = ((Unk8002E8DC *)a0)->f4;
+    t = ((Unk8002E8DC *)a0)->closingDelta;
     if (t < 0) {
         t = -t;
     }
     if (t >= 0x12D) {
-        ((Unk8002E8DC *)a0)->f4 = 0;
+        ((Unk8002E8DC *)a0)->closingDelta = 0;
     }
-    ((Unk8002E8DC *)a0)->f0 = d;
+    ((Unk8002E8DC *)a0)->distance = d;
     buildTransposedYxzRotationQ12((SVECTOR *)(a1 + 4), &m);
     v.vx = (a2->vx - a1[0]) >> 12;
     v.vy = (a2->vy - a1[1]) >> 12;
     v.vz = (a2->vz - a1[2]) >> 12;
     ApplyMatrixLV(&m, &v, &out);
-    ((Unk8002E8DC *)a0)->f8 = angleAtan2(out.vz, out.vx) & 0x3FFF;
+    ((Unk8002E8DC *)a0)->listenerAngle = angleAtan2(out.vz, out.vx) & 0x3FFF;
     if (out.vz >= 0) {
-        ((Unk8002E8DC *)a0)->fA += 0x100;
+        ((Unk8002E8DC *)a0)->blendOffset += 0x100;
     } else {
-        ((Unk8002E8DC *)a0)->fA -= 0x100;
+        ((Unk8002E8DC *)a0)->blendOffset -= 0x100;
     }
-    if (((Unk8002E8DC *)a0)->fA > 0x400) {
-        ((Unk8002E8DC *)a0)->fA = 0x400;
-    } else if (((Unk8002E8DC *)a0)->fA < -0x400) {
-        ((Unk8002E8DC *)a0)->fA = -0x400;
+    if (((Unk8002E8DC *)a0)->blendOffset > 0x400) {
+        ((Unk8002E8DC *)a0)->blendOffset = 0x400;
+    } else if (((Unk8002E8DC *)a0)->blendOffset < -0x400) {
+        ((Unk8002E8DC *)a0)->blendOffset = -0x400;
     }
 }
 
@@ -2365,7 +2365,7 @@ s32 attenuateGameVoiceByDistance(s32 idx, Unk8002E8DC *src, s32 shift)
         return 0xFF;
     p = &gameVoices[idx];
     p->flags |= 0x10;
-    v = (u32)src->f0 << shift;
+    v = (u32)src->distance << shift;
     v = 0x3FFFU - (u32)v;
     if (v < 0)
         v = 0;
@@ -2392,7 +2392,7 @@ s32 panGameVoiceByDirection(s32 idx, void *arg)
     p = &gameVoices[idx];
     p->flags |= 0x10;
     x = p->volume.left;
-    a = (((Unk8002E8DC *)arg)->f8 >> 1) & 0x3FFF;
+    a = (((Unk8002E8DC *)arg)->listenerAngle >> 1) & 0x3FFF;
     px = x * angleSinTable[a];
     py = x * angleSinTable[a + 0x1000];
     p->volume.left = px >> 14;
@@ -2403,7 +2403,7 @@ s32 panGameVoiceByDirection(s32 idx, void *arg)
     if (p->volume.right < 0) {
         p->volume.right = -p->volume.right;
     }
-    lim = 0x4000 - (((Unk8002E8DC *)arg)->f0 << 6);
+    lim = 0x4000 - (((Unk8002E8DC *)arg)->distance << 6);
     if (lim < 0) {
         lim = 0;
     }
@@ -2464,7 +2464,7 @@ s32 mixVoicePair(s32 src, s32 dst, Unk8002E8DC *source)
     } else {
         negative = ((u16)to->volume.right >> 14) & 2;
     }
-    offset = source->fA;
+    offset = source->blendOffset;
     if (offset > 0x400) {
         to->volume.left = 0;
         to->volume.right = 0;
@@ -2525,30 +2525,30 @@ u8 updateApproachSound(void *a_, void *b_)
     ApproachVoiceState *b = b_;
     u8 t;
 
-    if (b->f0 == 0 && (u32)a->f0 < b->f4) {
-        t = b->f6;
-        if (t < a->f4) {
-            b->f0 = 1;
-            if (a->fA >= 0) {
-                b->f3 = playGameSampleOnFreeVoice(b->f1);
+    if (b->triggered == 0 && (u32)a->distance < b->distanceLimit) {
+        t = b->closingThreshold;
+        if (t < a->closingDelta) {
+            b->triggered = 1;
+            if (a->blendOffset >= 0) {
+                b->voiceIndex = playGameSampleOnFreeVoice(b->nonnegativeSample);
             } else {
-                b->f3 = playGameSampleOnFreeVoice(b->f2);
+                b->voiceIndex = playGameSampleOnFreeVoice(b->negativeSample);
             }
-        } else if ((t >> 1) < a->f4) {
-            b->f0 = 1;
-            b->f3 = playGameSample(rand() % 3 + 10);
+        } else if ((t >> 1) < a->closingDelta) {
+            b->triggered = 1;
+            b->voiceIndex = playGameSample(rand() % 3 + 10);
         }
-        offsetGameVoiceNote(b->f3, -(rand() & 0x3FF));
+        offsetGameVoiceNote(b->voiceIndex, -(rand() & 0x3FF));
     }
-    if (b->f0 == 1) {
-        if (b->f3 != 0xFF) {
-            if (gameVoices[b->f3].state == 0) {
-                b->f3 = 0xFF;
-                b->f0 = 0;
+    if (b->triggered == 1) {
+        if (b->voiceIndex != 0xFF) {
+            if (gameVoices[b->voiceIndex].state == 0) {
+                b->voiceIndex = 0xFF;
+                b->triggered = 0;
             }
         }
     }
-    return b->f3;
+    return b->voiceIndex;
 }
 
 void initVoiceModulation(u8 *arg0, u8 arg1)
@@ -2704,7 +2704,7 @@ void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
         updateSoundDirection(&v, &stageScene->activeCamera->positionX, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
-        invertLeftVolumeForNegativeOffset(h, v.fA);
+        invertLeftVolumeForNegativeOffset(h, v.blendOffset);
         offsetGameVoiceNote(h, (rand() & 0x3FF) - 0x200);
     }
 }
@@ -2721,7 +2721,7 @@ void retriggerGameSampleAtPosition(s32 a0, void *a1, s32 a2)
         updateSoundDirection(&v, &stageScene->activeCamera->positionX, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
-        invertLeftVolumeForNegativeOffset(h, v.fA);
+        invertLeftVolumeForNegativeOffset(h, v.blendOffset);
         offsetGameVoiceNote(h, (rand() & 0x3FF) - 0x200);
     }
 }
@@ -2736,7 +2736,7 @@ int initTrackedSlots(int count)
         slotChannels.ids[0][i] = 3 * i + 6;
         slotChannels.ids[1][i] = 3 * i + 7;
         slotChannels.ids[2][i] = 3 * i + 8;
-        trackedSlots[i].f0 = 0;
+        trackedSlots[i].pendingVoiceFlags = 0;
         trackedSlots[i].objectIndex = -1;
         resetSoundDirection(&trackedSlots[i].direction);
         trackedSlots[i].alternate[0] = 0;
@@ -2767,7 +2767,7 @@ void resetTrackedSlots(void)
         slotChannels.ids[1][i] = 0xFF;
         slotChannels.ids[2][i] = 0xFF;
 
-        trackedSlots[i].f0 = 0;
+        trackedSlots[i].pendingVoiceFlags = 0;
         trackedSlots[i].objectIndex = -1;
         resetSoundDirection(&trackedSlots[i].direction);
         trackedSlots[i].alternate[0] = 0;
@@ -2776,7 +2776,7 @@ void resetTrackedSlots(void)
 
 void setTrackedSlotDistance(int idx, int val)
 {
-    trackedSlots[idx].direction.f0 = val;
+    trackedSlots[idx].direction.distance = val;
 }
 
 extern u8 trackedVoiceByType[48];
@@ -2821,10 +2821,10 @@ void assignTrackedSlots(s32 *ids, s32 *out)
                 if (!((taken >> j) & 1)) {
                     trackedSlots[i].objectIndex = ids[j];
                     if (ids[j] == -1) {
-                        trackedSlots[i].f0 |= 2;
+                        trackedSlots[i].pendingVoiceFlags |= 2;
                         resetSoundDirection(&trackedSlots[i].direction);
                     } else {
-                        trackedSlots[i].f0 |= 1;
+                        trackedSlots[i].pendingVoiceFlags |= 1;
                         selectTrackedVoicePreset(i, ids[j]);
                     }
                     out[j] = i;
@@ -2868,8 +2868,8 @@ void updateTrackedVoices(void *arg0)
         if (first == 0xFF || second == 0xFF || third == 0xFF) {
             continue;
         }
-        if (slot->f0 & 1) {
-            slot->f0 &= ~1;
+        if (slot->pendingVoiceFlags & 1) {
+            slot->pendingVoiceFlags &= ~1;
             playGameSampleOnVoice(pre->samples[0], first);
             playGameSampleOnVoice(pre->samples[1], second);
             playGameSampleOnVoice(pre->samples[2], third);
@@ -2883,8 +2883,8 @@ void updateTrackedVoices(void *arg0)
             initVoiceModulation(thirdEffect, third);
             setVoiceVolumeModulation(thirdEffect, pre->counts[2], pre->parameters[4]);
             setVoiceNoteModulation(thirdEffect, pre->counts[3], pre->parameters[6]);
-        } else if (slot->f0 & 2) {
-            slot->f0 &= ~2;
+        } else if (slot->pendingVoiceFlags & 2) {
+            slot->pendingVoiceFlags &= ~2;
             setGameVoiceVolume(first, 0, 0);
             setGameVoiceVolume(second, 0, 0);
             setGameVoiceVolume(third, 0, 0);
@@ -3010,14 +3010,14 @@ s32 updateEngineVoices(FlightAudio *arg0)
         setGameVoiceVolume(engineVoiceSlot2, SOUNDS[engineSampleId2].left + t, SOUNDS[engineSampleId2].right + t);
     }
     if (engineVoiceSlot1 != 0xFF) {
-        setGameVoiceNote(engineVoiceSlot1, offsetPackedNote(SOUNDS[engineSampleId1].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
-        t = arg0->fA << 2;
+        setGameVoiceNote(engineVoiceSlot1, offsetPackedNote(SOUNDS[engineSampleId1].pitch, ((arg0->speed - 0x24000) << 9) >> 16));
+        t = arg0->retainedRollRate << 2;
         setGameVoiceVolume(engineVoiceSlot1, SOUNDS[engineSampleId1].left - t, SOUNDS[engineSampleId1].right + t);
     }
     if (engineVoiceSlot0 != 0xFF) {
-        setGameVoiceNote(engineVoiceSlot0, offsetPackedNote(SOUNDS[engineSampleId0].pitch, (abs(arg0->fC) << 18) >> 16));
-        t = abs(arg0->fC) << 3;
-        v = arg0->f4 - 0x200000;
+        setGameVoiceNote(engineVoiceSlot0, offsetPackedNote(SOUNDS[engineSampleId0].pitch, (abs(arg0->retainedPitchRate) << 18) >> 16));
+        t = abs(arg0->retainedPitchRate) << 3;
+        v = arg0->groundClearance - 0x200000;
         if (v < 0) {
             v = 0;
         }

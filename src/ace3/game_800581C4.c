@@ -187,10 +187,10 @@ int initPictureStreamArena(int a0, int a1, int cursor, int size, int p5, int p6,
 
     movieStreamState = (MovieStreamState *)cursor;
     cursor += sizeof(MovieStreamState);
-    setup.fC = cursor;
-    setup.f8 = (((unsigned)size + 3) >> 2) << 2;
-    cursor += setup.f8;
-    setup.f4 = a0;
+    setup.ringAddress = cursor;
+    setup.ringBytes = (((unsigned)size + 3) >> 2) << 2;
+    cursor += setup.ringBytes;
+    setup.streamId = a0;
     setup.f0.word = a1;
     setup.f10[0] = p5;
     setup.f10[1] = p6;
@@ -208,9 +208,9 @@ int initPictureStreamArena(int a0, int a1, int cursor, int size, int p5, int p6,
 void initPictureStreamState(Unk800586AC *a)
 {
     int i, j, k;
-    movieStreamState->streamId = a->f4;
-    movieStreamState->ringBytes = a->f8;
-    movieStreamState->ringAddress = a->fC;
+    movieStreamState->streamId = a->streamId;
+    movieStreamState->ringBytes = a->ringBytes;
+    movieStreamState->ringAddress = a->ringAddress;
     movieStreamState->fA1 = a->f0.mode;
     movieStreamState->writeBank = 0;
     movieStreamState->displayBank = 0;
@@ -1158,7 +1158,7 @@ void beginStageStream(void)
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
-        movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
+        movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].inputMode == 1;
     } else {
         movieInputState->showInput = 0;
     }
@@ -1259,7 +1259,7 @@ int beginMenuStream(void)
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
-        movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
+        movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].inputMode == 1;
     } else {
         movieInputState->showInput = 0;
     }
@@ -1774,7 +1774,7 @@ void drawHudSpeed(HudState *h, u_long *ot, HudPackets *p)
 
     sprite = p->sprites + 1;
     x = 64;
-    value = (h->f8 * 28) >> 12;
+    value = (h->speed * 28) >> 12;
     for (i = 0; i < 4; i++) {
         setHudDigitSprite(value % 10, x, 137, 1, sprite, h->color);
         value /= 10;
@@ -1791,7 +1791,7 @@ void drawHudSpeed(HudState *h, u_long *ot, HudPackets *p)
     p->sprites[0].g0 = h->g;
     p->sprites[0].b0 = h->b;
     a = &p->quads[0];
-    angle = (h->f8 << 2) & 0x3FFF;
+    angle = (h->speed << 2) & 0x3FFF;
     a->r0 = b->r0 = h->lineR;
     a->g0 = b->g0 = h->lineG;
     a->b0 = b->b0 = h->lineB;
@@ -2153,44 +2153,44 @@ void initHudAmmoPackets(Unk8005D844 *p)
 {
     int i;
 
-    p->f3 = 4;
-    p->f7 = 0x66;
-    p->fE = 0x7F98;
-    p->fC = 0x9E;
-    p->fD = 0x21;
-    p->f10 = 0x19;
-    p->f12 = 0x14;
-    p->f8 = 0xEE;
-    p->fA = 0xBE;
+    p->packetLength = 4;
+    p->code = 0x66;
+    p->clut = 0x7F98;
+    p->u0 = 0x9E;
+    p->v0 = 0x21;
+    p->w = 0x19;
+    p->h = 0x14;
+    p->x0 = 0xEE;
+    p->y0 = 0xBE;
     p++;
     for (i = 1; i < 5; i++) {
-        p->f3 = 4;
-        p->f7 = 0x66;
-        p->fE = 0x7F98;
-        p->fC = 0x38;
-        p->fD = 0x30;
-        p->f10 = 5;
-        p->f12 = 7;
-        p->f8 = 0xED + i * 5;
-        p->fA = 0xB6;
+        p->packetLength = 4;
+        p->code = 0x66;
+        p->clut = 0x7F98;
+        p->u0 = 0x38;
+        p->v0 = 0x30;
+        p->w = 5;
+        p->h = 7;
+        p->x0 = 0xED + i * 5;
+        p->y0 = 0xB6;
         p++;
     }
     for (i = 5; i < 7; i++) {
-        p->f3 = 4;
-        p->f7 = 0x66;
-        p->fE = 0x7F98;
-        p->fC = 0x38;
-        p->fD = 0x30;
-        p->f10 = 5;
-        p->f12 = 7;
-        p->f8 = 0xE3 + i * 5;
-        p->fA = 0xAD;
+        p->packetLength = 4;
+        p->code = 0x66;
+        p->clut = 0x7F98;
+        p->u0 = 0x38;
+        p->v0 = 0x30;
+        p->w = 5;
+        p->h = 7;
+        p->x0 = 0xE3 + i * 5;
+        p->y0 = 0xAD;
         p++;
     }
     for (i = 7; i < 10; i++) {
-        p->f3 = 4;
-        p->f7 = 0x66;
-        p->fE = 0x7F98;
+        p->packetLength = 4;
+        p->code = 0x66;
+        p->clut = 0x7F98;
         p++;
     }
 }
@@ -2243,16 +2243,16 @@ void initHudLowerRightFrame(Unk8005DCA8 *arg0)
     LINE_F2 *line;
     SPRT *sprt;
 
-    setSprt(&arg0->f0);
-    arg0->f0.clut = 0x7F18;
-    arg0->f0.u0 = 0xDA;
-    arg0->f0.v0 = 0x11;
-    arg0->f0.w = 0x26;
-    arg0->f0.h = 0x27;
-    arg0->f0.x0 = 0xE6;
-    arg0->f0.y0 = 0xA4;
-    setSemiTrans(&arg0->f0, 1);
-    sprt = &arg0->f14;
+    setSprt(&arg0->frameSprite);
+    arg0->frameSprite.clut = 0x7F18;
+    arg0->frameSprite.u0 = 0xDA;
+    arg0->frameSprite.v0 = 0x11;
+    arg0->frameSprite.w = 0x26;
+    arg0->frameSprite.h = 0x27;
+    arg0->frameSprite.x0 = 0xE6;
+    arg0->frameSprite.y0 = 0xA4;
+    setSemiTrans(&arg0->frameSprite, 1);
+    sprt = &arg0->cornerSprite;
     sprt->u0 = 0x2A;
     sprt->v0 = 0x2F;
     sprt->w = 8;
@@ -2262,31 +2262,31 @@ void initHudLowerRightFrame(Unk8005DCA8 *arg0)
     sprt->x0 = 0xDF;
     sprt->y0 = 0xDB;
     setSemiTrans(sprt, 1);
-    line = &arg0->f28;
+    line = &arg0->bottomLine;
     setLineF2(line);
     line->x0 = 0;
     line->y0 = 0xE2;
     line->x1 = 0xDE;
     line->y1 = 0xE2;
     setSemiTrans(line, 1);
-    line = &arg0->f38;
+    line = &arg0->verticalLine;
     setLineF2(line);
     line->x0 = 0xE6;
     line->y0 = 0xDA;
     line->x1 = 0xE6;
     line->y1 = 0xCB;
     setSemiTrans(line, 1);
-    line = &arg0->f48;
+    line = &arg0->rightLine;
     setLineF2(line);
     line->x0 = 0x10C;
     line->y0 = 0xA4;
     line->x1 = 0x140;
     line->y1 = 0xA4;
     setSemiTrans(line, 1);
-    CatPrim(&arg0->f0, sprt);
-    CatPrim(sprt, &arg0->f28);
-    CatPrim(&arg0->f28, &arg0->f38);
-    CatPrim(&arg0->f38, line);
+    CatPrim(&arg0->frameSprite, sprt);
+    CatPrim(sprt, &arg0->bottomLine);
+    CatPrim(&arg0->bottomLine, &arg0->verticalLine);
+    CatPrim(&arg0->verticalLine, line);
 }
 
 void drawHudLowerRightFrame(HudState *arg0, u_long *arg1, void *arg2)
@@ -2325,30 +2325,30 @@ void initHudUpperLeftFrame(Unk8005DEFC *arg0)
     LINE_F2 *line;
     SPRT *sprt;
 
-    line = &arg0->f28;
+    line = &arg0->leftLine;
     setLineF2(line);
     setSemiTrans(line, 1);
     line->x0 = 0;
     line->y0 = 0x2D;
     line->x1 = 4;
     line->y1 = 0x2D;
-    line = &arg0->f38;
+    line = &arg0->topLine;
     setLineF2(line);
     setSemiTrans(line, 1);
     line->x0 = 0x55;
     line->y0 = 0xE;
     line->x1 = 0x140;
     line->y1 = 0xE;
-    setSprt(&arg0->f0);
-    setSemiTrans(&arg0->f0, 1);
-    arg0->f0.clut = 0x7F98;
-    arg0->f0.x0 = 5;
-    arg0->f0.y0 = 0xC;
-    arg0->f0.u0 = 0;
-    arg0->f0.v0 = 0x37;
-    arg0->f0.w = 0x50;
-    arg0->f0.h = 0x49;
-    sprt = &arg0->f14;
+    setSprt(&arg0->frameSprite);
+    setSemiTrans(&arg0->frameSprite, 1);
+    arg0->frameSprite.clut = 0x7F98;
+    arg0->frameSprite.x0 = 5;
+    arg0->frameSprite.y0 = 0xC;
+    arg0->frameSprite.u0 = 0;
+    arg0->frameSprite.v0 = 0x37;
+    arg0->frameSprite.w = 0x50;
+    arg0->frameSprite.h = 0x49;
+    sprt = &arg0->overlaySprite;
     setSprt(sprt);
     setSemiTrans(sprt, 1);
     sprt->clut = 0x7F98;
@@ -2358,9 +2358,9 @@ void initHudUpperLeftFrame(Unk8005DEFC *arg0)
     sprt->v0 = 0x2D;
     sprt->w = 0xC;
     sprt->h = 0xA;
-    CatPrim(&arg0->f28, line);
-    CatPrim(line, &arg0->f0);
-    CatPrim(&arg0->f0, sprt);
+    CatPrim(&arg0->leftLine, line);
+    CatPrim(line, &arg0->frameSprite);
+    CatPrim(&arg0->frameSprite, sprt);
 }
 
 void drawHudUpperLeftFrame(HudState *arg0, u_long *arg1, void *arg2)
@@ -2456,7 +2456,7 @@ void drawFlightHud(Unk80063E4C *p)
 
     h.flags = 0x7F;
     h.altitude = p->position->vy + missionParameters->altitudeOffset + 0x42000;
-    h.f8 = p->speed;
+    h.speed = p->speed;
     h.gauge = p->healthRatio;
     h.count = p->count;
     h.marks = p->marks;

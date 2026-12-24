@@ -2079,11 +2079,11 @@ void updatePlayerFlightAudio(void)
     PlayerFlightState *p = playerFlightState;
     AxisOutput *out = flightAxisOutput;
 
-    flightAudio.f4 = playerFlightOutput->groundClearance;
-    flightAudio.f0 = p->speed;
+    flightAudio.groundClearance = playerFlightOutput->groundClearance;
+    flightAudio.speed = p->speed;
     flightAudio.throttle = out->throttle;
-    flightAudio.fC = p->retainedPitchRate;
-    flightAudio.fA = p->retainedRollRate;
+    flightAudio.retainedPitchRate = p->retainedPitchRate;
+    flightAudio.retainedRollRate = p->retainedRollRate;
     updateEngineVoices(&flightAudio);
 }
 

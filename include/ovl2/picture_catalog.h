@@ -5,7 +5,7 @@
 
 typedef struct {
     short fileId, resourceId;
-    u8 f4, icon, category, f7;
+    u8 inputSpriteLayout, icon, category, layoutVariant;
 } PictureRecord;
 
 typedef struct {

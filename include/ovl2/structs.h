@@ -25,8 +25,8 @@ typedef struct { char pad[0xC]; short f; } Unk80112DDC;
 
 typedef struct {
     char pad_[0x10];
-    int f10;
-    void *f14;
+    int frameCounter;
+    void *commandCursor;
 } PictureViewer;
 
 typedef struct {
@@ -54,7 +54,7 @@ typedef struct {
 
 /* The view uses the same slots for shrinking and moving ground markers. */
 typedef struct {
-    u16 f0;
+    u16 iconIndex;
     s16 state;
     s16 left;
     s16 life;
@@ -103,12 +103,12 @@ typedef struct {
 
 typedef struct {
     char pad0[0x38];
-    char *f38[2];
+    char *mapQuadBuffers[2];
     char pad40[0x10];
-    int f50;
+    int mapFrame;
     char pad54[0x30];
-    short f84;
-    short f86;
+    short viewerBank;
+    short menuStep;
 } Unk80112DC4_84;
 
 typedef struct { char pad[0xE0]; int fE0; } Unk80112DDC_E0;
@@ -213,7 +213,7 @@ typedef struct {
     MATRIX cameraMatrix;
     short pathWavePhase;
     char pad6E[2];
-    short f70;
+    short pathIncrement;
     short pathRemainder;
     short pathSteps;
     char pad76[0x7C - 0x76];
@@ -238,8 +238,8 @@ typedef struct {
     MATRIX m0;
     char pad20[0x20];
     MATRIX m40;
-    int f60[5];
-    int f74[5];
+    int currentSectionSxy[5];
+    int previousSectionSxy[5];
     char pad88[0xD8 - 0x88];
     VECTOR vD8;
     char padE8[0x194 - 0xE8];
@@ -257,17 +257,17 @@ typedef struct {
 } PreviewEntry;
 
 typedef struct {
-    u8 f0, f1;
-    u16 f2;
-    u8 f4, f5;
+    u8 modelIndex, modelFlags;
+    u16 modelFrameQ12;
+    u8 drawFlags, isSelected;
     s16 f6;
-    VECTOR *f8;
-    int fC;
+    VECTOR *position;
+    int markId;
 } Unk801073B0_R;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk801073B0_R) == 0x10, "draw list stride");
-_Static_assert(__builtin_offsetof(Unk801073B0_R, f8) == 8, "draw list position");
+_Static_assert(__builtin_offsetof(Unk801073B0_R, position) == 8, "draw list position");
 #endif
 
 /* Source of a LINE_F4 vertex set: four points, a colour and the abe flag. */
@@ -375,20 +375,20 @@ typedef struct {
 /* What the entries of the pointer table sceneObjectSlots point to (ace3's Unk800BCE4C, head only). */
 typedef struct {
     s32 flags;
-    u8 f4;
-    u8 f5;
-    u16 f6;
+    u8 modelIndex;
+    u8 modelFlags;
+    u16 modelFrameQ12;
     VECTOR position;
     SVECTOR rotation;
     VECTOR f20;
     SVECTOR f30;
     VECTOR f38;
-    s16 f48;
+    s16 drawListSelector;
 } Ovl2Obj;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Obj, rotation) == 0x18, "preview rotation");
-_Static_assert(__builtin_offsetof(Ovl2Obj, f48) == 0x48, "draw list selector");
+_Static_assert(__builtin_offsetof(Ovl2Obj, drawListSelector) == 0x48, "draw list selector");
 _Static_assert(__builtin_offsetof(Ovl2Cam, activeCamera) == 0x28, "camera pointer");
 _Static_assert(__builtin_offsetof(Ovl2Cam, camera) == 0xB8, "embedded camera");
 _Static_assert(__builtin_offsetof(Ovl2Cam, drawTablesPrefix) == 0x244, "renderer input");
@@ -418,7 +418,7 @@ typedef struct {
     char pad0[0xB9A];
     u16 fB9A;
     char padB9C[6];
-    u16 fBA2;
+    u16 tpage;
 } Ovl2QuadTail;
 /* The block gameDisplayState points to (the game's context record); fields as far as typed. */
 typedef struct {
@@ -616,14 +616,14 @@ typedef struct {
 
 /* The record menuSoundState points to (sound/BGM request state: flags, current and requested index, table at 0x1018). */
 typedef struct {
-    int f0;
-    int f4;
-    int f8;
+    int streamFlags;
+    int queuedStreamIndex;
+    int requestedStreamIndex;
     int fC;
     int f10;
     int f14;
     SpuDecodedData capture;
-    int f1018;
+    int streamRequestTable;
 } Ovl2Snd;
 
 /* Record detailPageState points to (a menu list: index bytes at 2 and 3, a count byte at 4, the primitive buffer at 0x200, a byte table at 0x204, counts at 0x254). */
@@ -754,7 +754,7 @@ typedef struct {
 
 /* Scratch block as advanceAndDrawMenuPathSprites lays it out. */
 typedef struct {
-    int f0;
+    int depthBucket;
     MATRIX m4;
     MATRIX m24;
     MATRIX m44;
@@ -817,10 +817,10 @@ typedef struct {
 } S1_ED880;
 
 typedef struct {
-    char f0;
+    char labelFirstByte;
     char pad1[0x27];
-    char f28;
-    char f29;
+    char id;
+    char eventCount;
     char pad2[2];
 } Unk2C;
 
@@ -828,8 +828,8 @@ typedef struct {
     char pad[0x110];
     Unk2C a[8];
     Unk2C b[8];
-    char f3D0;
-    char f3D1;
+    char countA;
+    char countB;
 } UnkBig;
 
 /* Stack descriptor passed by 800FC764 to the movie decoder initializer. */

@@ -1100,11 +1100,11 @@ void emitTerrainGouraudTexturedQuads(TerrainDraw *s)
 
 void averageTerrainVertices(AvgS *dst, AvgS *a, AvgS *b)
 {
-    dst->f0 = (a->f0 + b->f0) >> 1;
-    dst->f2 = (a->f2 + b->f2) >> 1;
-    dst->f4 = (a->f4 + b->f4) >> 1;
-    dst->f8 = ((a->f8 & (int)0xFEFEFEFF) + (b->f8 & (int)0xFEFEFEFF)) >> 1;
-    dst->f6 = ((a->f6 & (int)0xFEFEFEFF) + (b->f6 & (int)0xFEFEFEFF)) >> 1;
+    dst->x = (a->x + b->x) >> 1;
+    dst->y = (a->y + b->y) >> 1;
+    dst->z = (a->z + b->z) >> 1;
+    dst->rgb = ((a->rgb & (int)0xFEFEFEFF) + (b->rgb & (int)0xFEFEFEFF)) >> 1;
+    dst->uv = ((a->uv & (int)0xFEFEFEFF) + (b->uv & (int)0xFEFEFEFF)) >> 1;
 }
 
 /* Projects one textured, shaded triangle and links it unless the GTE flags
@@ -1761,13 +1761,13 @@ void drawPlainModels(void *arg0, SceneDrawScratch *arg1)
     int t;
 
     for (; rec->lod >= 0; arg0 = rec + 1) {
-        arg1->fC = (void *)rec->lod;
+        arg1->lodShift = (void *)rec->lod;
         gte_SetRotMatrix(&rec->m);
         gte_SetTransMatrix(&rec->m);
         if (rec->setup != 0) {
             rec->setup(arg1);
         }
-        out = (int *)&arg1->f4;
+        out = (int *)&arg1->outputCursor;
         v = rec->mesh;
         h = (short *)((char *)arg1 + 0x29E);
         q = v + 1;
@@ -1804,9 +1804,9 @@ void drawPlainModels(void *arg0, SceneDrawScratch *arg1)
             gte_mfc2_n(t, 19);
             gte_sho(t, h, 4);
         } while (n > 0);
-        arg1->f8 = rec->model->triangles;
+        arg1->polygonList = rec->model->triangles;
         emitPlainModelTriangles((PartDraw *)arg1);
-        arg1->f8 = rec->model->quads;
+        arg1->polygonList = rec->model->quads;
         emitPlainModelQuads((PartDraw *)arg1);
     }
 }
@@ -2618,7 +2618,7 @@ void linkAvionicsHudPackets(void)
 
 void drawOrientationMarkerForLookOffset(Unk80063E4C *arg0, s32 arg1)
 {
-    unsigned short *p = ((Unk80064400Arg *)arg0)->f10;
+    unsigned short *p = ((Unk80064400Arg *)arg0)->lookAngles;
 
     if ((unsigned short)(p[0] + 2) < 5 &&
         (unsigned short)(p[1] + 2) < 5 &&
@@ -3661,11 +3661,11 @@ void resolveFarModelFrames(DrawFar *arg0, SceneDrawScratch *arg1)
     s32 *dst;
 
     for (; arg0->model != 0; arg0++) {
-        if (~arg0->f0 & 4) {
+        if (~arg0->modelFlags & 4) {
             continue;
         }
-        lod = (s16)arg0->f2 >> 12;
-        frac = arg0->f2 & 0xFFF;
+        lod = (s16)arg0->modelFrameQ12 >> 12;
+        frac = arg0->modelFrameQ12 & 0xFFF;
         if (lod < 0) {
             lod = 0;
         }
@@ -3679,11 +3679,11 @@ void resolveFarModelFrames(DrawFar *arg0, SceneDrawScratch *arg1)
             }
             m0 = (s32 *)arg0->slot[lod];
             m1 = (s32 *)arg0->slot[next];
-            dst = (s32 *)arg1->f4;
-            arg1->f4 = (u_long *)(dst + 9);
+            dst = (s32 *)arg1->outputCursor;
+            arg1->outputCursor = (u_long *)(dst + 9);
             copyWordsForward(dst, m0, 9);
-            dst[1] = (s32)arg1->f4;
-            arg1->f4 = blendPackedVertexLists(frac, (s32 *)m0[1], (s32 *)m1[1], arg1->f4);
+            dst[1] = (s32)arg1->outputCursor;
+            arg1->outputCursor = blendPackedVertexLists(frac, (s32 *)m0[1], (s32 *)m1[1], arg1->outputCursor);
             arg0->model = (DrawModel *)dst;
         } else {
             arg0->model = arg0->slot[lod];
@@ -3702,11 +3702,11 @@ void resolvePlainModelFrames(DrawPlain *arg0, SceneDrawScratch *arg1)
     s32 *v1;
 
     for (; arg0->lod >= 0; arg0++) {
-        if (~arg0->f0 & 4) {
+        if (~arg0->modelFlags & 4) {
             continue;
         }
-        lod = arg0->f2 >> 12;
-        frac = arg0->f2 & 0xFFF;
+        lod = arg0->modelFrameQ12 >> 12;
+        frac = arg0->modelFrameQ12 & 0xFFF;
         if (lod < 0) {
             lod = 0;
         }
@@ -3733,8 +3733,8 @@ void resolvePlainModelFrames(DrawPlain *arg0, SceneDrawScratch *arg1)
             v0 = m0->mesh[2];
             v1 = m1->mesh[2];
         }
-        arg0->mesh = arg1->f4;
-        arg1->f4 = blendPackedVertexLists(frac, v0, v1, arg1->f4);
+        arg0->mesh = arg1->outputCursor;
+        arg1->outputCursor = blendPackedVertexLists(frac, v0, v1, arg1->outputCursor);
     }
 }
 
@@ -3802,14 +3802,14 @@ void blendFilteredPartVertices(DrawParts *part, SceneDrawScratch *work)
 
     while (part->lod >= 0) {
         p = part->filter;
-        part->vertices[2] = work->f4;
-        cursor = blendTwoAxisPartVertices(p->z, p->x, part->blendSources, work->f4, (u_long *)&work->f10);
-        work->f4 = cursor;
+        part->vertices[2] = work->outputCursor;
+        cursor = blendTwoAxisPartVertices(p->z, p->x, part->blendSources, work->outputCursor, (u_long *)&work->blendScratchStart);
+        work->outputCursor = cursor;
         part->vertices[3] = cursor;
-        cursor = blendBrakePartVertices(p->brake, &part->blendSources[5], work->f4);
-        work->f4 = cursor;
+        cursor = blendBrakePartVertices(p->brake, &part->blendSources[5], work->outputCursor);
+        work->outputCursor = cursor;
         part->vertices[4] = cursor;
-        work->f4 = blendYAxisPartVertices(p->y, &part->blendSources[7], work->f4);
+        work->outputCursor = blendYAxisPartVertices(p->y, &part->blendSources[7], work->outputCursor);
         part++;
     }
 }
@@ -4018,8 +4018,8 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
             gte_mtc2_2((x & 0xFFFF) | (y << 16), z, 0, 1);
             gte_rtps();
             if (arg1->drawListMask & 9) {
-                O1->f0 = arg1->modelFlags;
-                O1->f2 = arg1->modelFrameQ12;
+                O1->modelFlags = arg1->modelFlags;
+                O1->modelFrameQ12 = arg1->modelFrameQ12;
                 O1->slot = &TB->near[idx];
                 O1->lod = lod;
                 O1->model = model;
@@ -4246,8 +4246,8 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
             gte_SetRotMatrix(rot);
             gte_mtc2_2((x & 0xFFFF) | (y << 16), z, 0, 1);
             gte_rtps();
-            O4->f0 = arg1->modelFlags;
-            O4->f2 = arg1->modelFrameQ12;
+            O4->modelFlags = arg1->modelFlags;
+            O4->modelFrameQ12 = arg1->modelFrameQ12;
             idx = arg1->modelIndex;
             model = TB->far[idx];
             O4->slot = &TB->far[idx];
@@ -4307,8 +4307,8 @@ u_long *drawSceneObjects(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     *arg3 = 0;
     appendExtendedSceneObjects(collectSceneObjectsAndEffects(list));
     buildSceneDrawLists(arg0, list, buf1, buf2, buf3, buf4, arg3);
-    sp->f0 = arg1;
-    sp->f4 = arg2;
+    sp->orderingTable = arg1;
+    sp->outputCursor = arg2;
     resolveFarModelFrames(buf4, sp);
     resolvePlainModelFrames(buf1, sp);
     blendFilteredPartVertices(buf2, sp);
@@ -4318,5 +4318,5 @@ u_long *drawSceneObjects(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     sp->sceneTicksLow = stageScene->sceneTicks;
     drawModelParts(buf2, sp);
     drawModelParts(buf3, sp);
-    return sp->f4;
+    return sp->outputCursor;
 }

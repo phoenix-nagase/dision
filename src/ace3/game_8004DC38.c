@@ -1442,14 +1442,14 @@ s32 updateScriptedSteeringTask(s32 arg0)
     arg0 = p->flags; /* FAKE(var): the flags share the parameter's variable; a local of their own swaps two registers */
     e = &tbl[p->taskCounter];
     if (!(arg0 & 0x400000)) {
-        switch (e->f3) {
+        switch (e->advanceCondition) {
         case 1:
-            if (p->goalDistance < e->f4) {
+            if (p->goalDistance < e->advanceThreshold) {
                 p->flags = arg0 | 0x400000;
             }
             break;
         case 2:
-            if (p->steeringTicks >= e->f4) {
+            if (p->steeringTicks >= e->advanceThreshold) {
                 p->flags = arg0 | 0x400000;
             }
             break;
@@ -1472,8 +1472,8 @@ end:
 
 s32 loadObjectSteeringStep(ObjectController *arg0, Unk80050FA8 *arg1)
 {
-    arg0->requestedSteeringId = arg1->f1;
-    arg0->steeringGoal = arg1->f8;
+    arg0->requestedSteeringId = arg1->steeringId;
+    arg0->steeringGoal = arg1->steeringGoal;
     if (arg0->requestedSteeringId == 0x32 || arg0->requestedSteeringId == 0x33) {
         arg0->speedMode = 9;
     } else {
@@ -1721,7 +1721,7 @@ s32 updateSecondaryObjectSlot(s32 arg0)
         checkInactiveSecondaryRemoval(arg0);
         return 0;
     }
-    if (q != 0 && q->f1 == 1 && q->f3 != 0) {
+    if (q != 0 && q->startTrigger == 1 && q->frameCount != 0) {
         objectSlotFlags[i] |= 0x20000;
     }
     handleSecondaryObjectHpDepletion(arg0);
@@ -1740,42 +1740,42 @@ s32 advanceSecondaryFrameSequence(s32 arg0)
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
     SecondaryFrameSequence *q = r->sequenceParams;
     s32 i = arg0 + 0x20;
-    if (q == 0 && q->f2 == 0) {
+    if (q == 0 && q->endMode == 0) {
         return 0;
     }
     o->f5 |= 4;
-    o->f6 = (o->f60 << 12) / q->f4[o->f59] + (o->f59 << 12);
+    o->f6 = (o->f60 << 12) / q->frameDurations[o->f59] + (o->f59 << 12);
     o->f60 += o->f68;
-    if (q->f4[o->f59] < o->f60) {
-        o->f60 -= q->f4[o->f59];
+    if (q->frameDurations[o->f59] < o->f60) {
+        o->f60 -= q->frameDurations[o->f59];
         o->f59++;
     } else if (o->f60 < 0) {
         o->f59--;
         if (o->f59 >= 0) {
-            o->f60 = q->f4[o->f59];
+            o->f60 = q->frameDurations[o->f59];
         }
     }
-    if (o->f59 == q->f3 - 1) {
-        if (q->f2 == 1) {
+    if (o->f59 == q->frameCount - 1) {
+        if (q->endMode == 1) {
             objectSlotFlags[i] &= ~0x20000;
-        } else if (q->f2 == 2) {
+        } else if (q->endMode == 2) {
             objectSlotFlags[i] &= ~0x20000;
             startSecondaryRemovalCountdown(arg0);
-        } else if (q->f2 == 3) {
+        } else if (q->endMode == 3) {
             o->f59 = 0;
             o->f60 = 0;
         } else {
-            s8 n = q->f3 - 2;
+            s8 n = q->frameCount - 2;
             o->f59 = n;
-            o->f60 = q->f4[n];
+            o->f60 = q->frameDurations[n];
             o->f68 = -1;
         }
     }
     if (o->f59 < 0) {
-        if (q->f2 == 4) {
+        if (q->endMode == 4) {
             objectSlotFlags[i] &= ~0x20000;
         }
-        if (q->f2 == 5) {
+        if (q->endMode == 5) {
             objectSlotFlags[i] &= ~0x20000;
             startSecondaryRemovalCountdown(arg0);
         } else {
@@ -1799,16 +1799,16 @@ s32 applySecondaryDestruction(s32 arg0)
     if (q == 0) {
         return 0;
     }
-    if (q->fE == 0xFE) {
+    if (q->replacementOrRemoval == 0xFE) {
         startSecondaryRemovalCountdown(arg0);
-    } else if (q->fE != 0xFF) {
+    } else if (q->replacementOrRemoval != 0xFF) {
         o->flags |= 0x10000;
-        o->f4 = q->fE;
+        o->f4 = q->replacementOrRemoval;
     }
-    if (q->fF != 0xFF) {
-        applyTerrainTileChanges(q->fF);
+    if (q->terrainChangeIndex != 0xFF) {
+        applyTerrainTileChanges(q->terrainChangeIndex);
     }
-    if (q->f1 == 3 && q->f3 != 0) {
+    if (q->startTrigger == 3 && q->frameCount != 0) {
         objectSlotFlags[i] |= 0x20000;
     }
     emitSecondaryDestructionEffect(arg0);
@@ -1832,7 +1832,7 @@ s32 emitSecondaryDestructionEffect(s32 arg0)
     SecondaryFrameSequence *q = secondaryObjectBindings[arg0].sequenceParams;
     if (q != 0) {
         VECTOR *v = &o->position;
-        s32 n = q->f0;
+        s32 n = q->destructionEffectCode;
         if (n != 0) {
             return recordAndDispatchCoordinateEffect(v, (n & 0x7F) - 1);
         }
@@ -1844,7 +1844,7 @@ void checkInactiveSecondaryRemoval(s32 arg0)
 {
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
     Unk800BCE4C *o = extendedSceneObjects[arg0];
-    if (r->movementParams->f0 == 6 && o->f58 == 0) {
+    if (r->movementParams->movementKind == 6 && o->f58 == 0) {
         startSecondaryRemovalCountdown(arg0);
     }
 }
@@ -1891,14 +1891,14 @@ u_long *drawFrameBlend(u_long *ot, u_long *buf, int a);
 
 /* What SecondaryObjectBinding.movementParams points to, as updateSecondaryMovement reads it: a movement kind and its parameters. */
 typedef struct {
-    u8 f0;
+    u8 movementKind;
     char pad1;
-    u16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC[3];
-    s32 f18[3];
-    s32 f24[3];
+    u16 heading;
+    s32 verticalVelocity;
+    s32 speed;
+    s32 firstWaypointOrDepthThreshold[3];
+    s32 secondWaypoint[3];
+    s32 thirdWaypoint[3];
 } Unk800522B0;
 
 /* PROTO: early exit returns zero, normal path has no result. Caller ignores it. */
@@ -1923,20 +1923,20 @@ s32 updateSecondaryMovement(s32 arg0)
     if (objectSlotFlags[arg0 + 0x20] & 0x400000) {
         return 0;
     }
-    switch (q->f0) {
+    switch (q->movementKind) {
     case 0:
         o->velocity.vx = 0;
         o->velocity.vy = 0;
         o->velocity.vz = 0;
         break;
     case 1:
-        o->velocity.vx = (q->f8 * angleSinTable[q->f2 & 0x3FFF]) >> 14;
+        o->velocity.vx = (q->speed * angleSinTable[q->heading & 0x3FFF]) >> 14;
         o->velocity.vy = 0;
-        o->velocity.vz = (angleSinTable[(q->f2 & 0x3FFF) + 0x1000] * q->f8) >> 14;
+        o->velocity.vz = (angleSinTable[(q->heading & 0x3FFF) + 0x1000] * q->speed) >> 14;
         break;
     case 2:
         o->velocity.vx = 0;
-        o->velocity.vy = q->f4;
+        o->velocity.vy = q->verticalVelocity;
         o->velocity.vz = 0;
         break;
     case 3:
@@ -1959,29 +1959,29 @@ s32 updateSecondaryMovement(s32 arg0)
     case 4:
         if (o->f58 == 0) {
             a = o->position;
-            b.vx = q->fC[0];
-            b.vy = q->fC[1];
-            b.vz = q->fC[2];
+            b.vx = q->firstWaypointOrDepthThreshold[0];
+            b.vy = q->firstWaypointOrDepthThreshold[1];
+            b.vz = q->firstWaypointOrDepthThreshold[2];
         } else if (o->f58 == 1) {
             a = o->position;
-            b.vx = q->f18[0];
-            b.vy = q->f18[1];
-            b.vz = q->f18[2];
+            b.vx = q->secondWaypoint[0];
+            b.vy = q->secondWaypoint[1];
+            b.vz = q->secondWaypoint[2];
         } else {
             if (o->f58 != 2 && gameDisplayState->missionSlot == 0x2B) {
-                a.vx = q->f18[0];
-                a.vy = q->f18[1];
-                a.vz = q->f18[2];
+                a.vx = q->secondWaypoint[0];
+                a.vy = q->secondWaypoint[1];
+                a.vz = q->secondWaypoint[2];
             } else {
                 a = o->position;
             }
-            b.vx = q->f24[0];
-            b.vy = q->f24[1];
-            b.vz = q->f24[2];
+            b.vx = q->thirdWaypoint[0];
+            b.vy = q->thirdWaypoint[1];
+            b.vz = q->thirdWaypoint[2];
         }
         {
         s32 r = computeWaypointDirectionAndDistance(&a, &b, &out);
-        if (o->f58 < 3 && r < q->f8) {
+        if (o->f58 < 3 && r < q->speed) {
             o->f58++;
         }
         if (gameDisplayState->missionSlot == 0x2B && o->f58 == 3 && r == 0) {
@@ -1993,43 +1993,43 @@ s32 updateSecondaryMovement(s32 arg0)
                 waypointEventFlags |= 0x80;
             }
         }
-        o->velocity.vx = (q->f8 * out.vx) >> 14;
-        o->velocity.vy = (q->f8 * out.vy) >> 14;
-        o->velocity.vz = (q->f8 * out.vz) >> 14;
+        o->velocity.vx = (q->speed * out.vx) >> 14;
+        o->velocity.vy = (q->speed * out.vy) >> 14;
+        o->velocity.vz = (q->speed * out.vz) >> 14;
         }
         break;
     case 5:
         if (o->f58 == 0) {
-            b5.vx = q->fC[0];
-            b5.vy = q->fC[1];
-            b5.vz = q->fC[2];
+            b5.vx = q->firstWaypointOrDepthThreshold[0];
+            b5.vy = q->firstWaypointOrDepthThreshold[1];
+            b5.vz = q->firstWaypointOrDepthThreshold[2];
         } else if (o->f58 == 1) {
-            b5.vx = q->f18[0];
-            b5.vy = q->f18[1];
-            b5.vz = q->f18[2];
+            b5.vx = q->secondWaypoint[0];
+            b5.vy = q->secondWaypoint[1];
+            b5.vz = q->secondWaypoint[2];
         }
-        if (computeWaypointDirectionAndDistance(&o->position, &b5, &out5) < q->f8) {
+        if (computeWaypointDirectionAndDistance(&o->position, &b5, &out5) < q->speed) {
             if (o->f58 == 0) {
                 o->f58 = 1;
             } else {
                 o->f58 = 0;
             }
         }
-        o->velocity.vx = (q->f8 * out5.vx) >> 14;
-        o->velocity.vy = (q->f8 * out5.vy) >> 14;
-        o->velocity.vz = (q->f8 * out5.vz) >> 14;
+        o->velocity.vx = (q->speed * out5.vx) >> 14;
+        o->velocity.vy = (q->speed * out5.vy) >> 14;
+        o->velocity.vz = (q->speed * out5.vz) >> 14;
         break;
     case 6:
         o->f5 |= 4;
         if (o->f58 == 0) {
             o->velocity.vx = 0;
-            o->velocity.vy = q->f4;
+            o->velocity.vy = q->verticalVelocity;
             o->velocity.vz = 0;
-            if (o->position.vy - q->fC[1] >= -0x100000) {
+            if (o->position.vy - q->firstWaypointOrDepthThreshold[1] >= -0x100000) {
                 o->f6 = 0x3000;
             }
-            if (o->position.vy >= q->fC[1]) {
-                o->position.vy = q->fC[1];
+            if (o->position.vy >= q->firstWaypointOrDepthThreshold[1]) {
+                o->position.vy = q->firstWaypointOrDepthThreshold[1];
                 o->f6 = 0x1000;
                 o->f58 = 1;
                 o->f60 = 0;
@@ -2045,20 +2045,20 @@ s32 updateSecondaryMovement(s32 arg0)
             }
             o->f60++;
         } else if (o->f58 == 2) {
-            if (q->fC[1] < o->position.vy) {
-                o->position.vy = q->fC[1];
+            if (q->firstWaypointOrDepthThreshold[1] < o->position.vy) {
+                o->position.vy = q->firstWaypointOrDepthThreshold[1];
             }
-            b6.vx = q->fC[0];
-            b6.vy = q->fC[1];
-            b6.vz = q->fC[2];
+            b6.vx = q->firstWaypointOrDepthThreshold[0];
+            b6.vy = q->firstWaypointOrDepthThreshold[1];
+            b6.vz = q->firstWaypointOrDepthThreshold[2];
             r = computeWaypointDirectionAndDistance(&o->position, &b6, &out6);
             if ((~missionPhaseState->eventFlags & 0x40) && r == 0) {
                 runMissionScript(missionScriptState->eventScripts[0]);
                 missionPhaseState->eventFlags |= 0x40;
             }
-            o->velocity.vx = (q->f8 * out6.vx) >> 14;
-            o->velocity.vy = (q->f8 * out6.vy) >> 14;
-            o->velocity.vz = (q->f8 * out6.vz) >> 14;
+            o->velocity.vx = (q->speed * out6.vx) >> 14;
+            o->velocity.vy = (q->speed * out6.vy) >> 14;
+            o->velocity.vz = (q->speed * out6.vz) >> 14;
             if ((s16)o->f6 == 0x4000) {
                 o->f68 = -0x200;
             } else if ((s16)o->f6 == 0x2000) {
@@ -2078,7 +2078,7 @@ s32 updateSecondaryMovement(s32 arg0)
         }
         break;
     case 8:
-        if (o->position.vz - sceneObjectSlots[0]->position.vz < q->fC[0]) {
+        if (o->position.vz - sceneObjectSlots[0]->position.vz < q->firstWaypointOrDepthThreshold[0]) {
             if (~o->f5 & 4) {
                 objectSlotFlags[arg0 + 0x20] |= 0x20000;
             }
@@ -2482,7 +2482,7 @@ void resetWaypointEventFlags(void)
 
 void initMissionScriptState(void)
 {
-    missionParameters = (MissionParameters *)((char *)missionBlock + missionBlock->f10);
+    missionParameters = (MissionParameters *)((char *)missionBlock + missionBlock->missionParametersOffset);
     missionPhaseState = allocResidentBytes(0x40);
     missionPhaseState->eventFlags = 0;
     missionPhaseState->points = 0;
@@ -2549,7 +2549,7 @@ void resolveMissionScripts(void)
     s32 j;
     u8 k;
     u8 *ptr;
-    missionOffsets = (MissionOffsets *)((char *)missionBlock + missionBlock->fC);
+    missionOffsets = (MissionOffsets *)((char *)missionBlock + missionBlock->scriptDirectoryOffset);
     p = allocResidentBytes(0x258);
     b = missionOffsets;
     missionScriptState = p;
@@ -3506,7 +3506,7 @@ s32 readMissionScriptS32(u8 *p)
 void initRadioCueQueue(void)
 {
     s32 i;
-    s32 *q = (s32 *)((char *)missionBlock + missionBlock->f14);
+    s32 *q = (s32 *)((char *)missionBlock + missionBlock->radioCuesOffset);
     radioCueCount = *q;
     radioCueDirectory = (RadioCueEntry *)(q + 1);
     radioCueSteps = (RadioCueStep *)(radioCueDirectory + radioCueCount);
@@ -3661,7 +3661,7 @@ void setRadioScript(s32 arg0)
     radioScriptState->sampleId = radioScriptState->voiceSlot = 0xFF;
     radioScriptState->firstSpriteCode = radioScriptState->secondSpriteCode = 0;
     radioCueState = RADIO_SCRIPT;
-    radioScriptState->fC = 0;
+    radioScriptState->portraitCode = 0;
     setInputSpriteLayout(0, 0, 0);
 }
 
@@ -3692,7 +3692,7 @@ s32 updateRadioScript(void)
                 } else {
                     setPanelPortrait(inputPortraitCode, 0x10C, 0x1E);
                 }
-                radioScriptState->fC = r->operand;
+                radioScriptState->portraitCode = r->operand;
             }
             r++;
             radioScriptState->nextStep = r;

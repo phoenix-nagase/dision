@@ -423,8 +423,8 @@ struct SpuReverbState {
     int mode;
     short left;
     short right;
-    int f8;
-    int fC;
+    int delay;
+    int feedback;
 };
 
 /* One voice's registers in the SPU (16 bytes each from 0x1F801C00, libspu's

@@ -99,11 +99,11 @@ typedef struct {
 
 /* Scene drawing scratch at 0x1F800000. The packet writers also use a PartDraw view. */
 typedef struct {
-    u_long *f0;
-    u_long *f4;
-    s32 f8;
-    void *fC;
-    void *f10;
+    u_long *orderingTable;
+    u_long *outputCursor;
+    s32 polygonList;
+    void *lodShift;
+    void *blendScratchStart;
     VECTOR f14;
     char pad24[0x3D0];
     s16 sceneTicksLow;
@@ -132,7 +132,7 @@ typedef struct Track {
 /* Resident menu streams. Overlay 3 always selects record 30. */
 typedef struct {
     s16 streamId;
-    s16 f2, f4;
+    s16 inputMode, inputSpriteStreamId;
     char pad6[2];
 } MenuStreamRecord;
 
@@ -222,7 +222,7 @@ typedef struct {
 
 /* One decoded controller slot, including the actuator bytes bound to the SDK. */
 typedef struct {
-    u8 f0, motors, output[6];
+    u8 setupDevice, motors, output[6];
     u16 f8, mode;
     u8 device, status;
     u16 held, pressed;
@@ -267,9 +267,9 @@ typedef struct {
     s16 height;
     s16 offsetX;
     s16 offsetY;
-    s32 f34;
+    s32 streamId;
     s32 rgb24;
-    u_long *f3C;
+    u_long *vramBackup;
     s32 timeout;
 } MovieRequest;
 
@@ -453,8 +453,8 @@ typedef struct {
 } DrawTables;
 
 typedef struct {
-    u8 f0;
-    u16 f2;
+    u8 modelFlags;
+    u16 modelFrameQ12;
     DrawModel **slot;
     s32 lod;
     void *mesh;
@@ -476,8 +476,8 @@ typedef struct {
 } DrawParts;
 
 typedef struct {
-    u8 f0;
-    u16 f2;
+    u8 modelFlags;
+    u16 modelFrameQ12;
     DrawModel **slot;
     s16 x, y, z;
     DrawModel *model;

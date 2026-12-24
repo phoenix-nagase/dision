@@ -56,7 +56,7 @@ typedef struct {
 /* A draw-mode record: 12 bytes. */
 typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
 
-typedef struct { s16 f0; s16 f2; s16 f4; s16 f6; s32 f8; } Unk800DD9D0_7C;
+typedef struct { s16 resourceId; s16 fadeEnabled; s16 fadeTicks; s16 sectorSkip; s32 nextTrack; } Unk800DD9D0_7C;
 
 typedef struct {
     s16 x, y, w, h;
@@ -236,22 +236,22 @@ typedef struct {
 
 
 typedef struct {
-    SPRT *f0[2];    
+    SPRT *spriteBuffers[2];
     SPRT *sprite;
-    DR_MODE *fC[2]; 
+    DR_MODE *drawModeBuffers[2];
     DR_MODE *drawMode;
     s32 f18;
     s32 f1C;
-    s32 f20;
+    s32 animationFrame;
 } MenuFontState;
 
-typedef struct { void *f0[2]; POLY_FT4 *f8; } MenuTileBuffers;
+typedef struct { void *glyphQuadBuffers[2]; POLY_FT4 *glyphQuadCursor; } MenuTileBuffers;
 
 typedef struct {
     RECT rect;
     u8 r, g, b, semi;
-    s16 fC; 
-    s16 fE;
+    s16 conditionIndex;
+    s16 conditionValue;
     char pad10[4];
 } MenuRectCommand;
 
@@ -293,7 +293,7 @@ typedef struct {
     char pad10[0x3E];
     u16 pageStep;
     char pad50[0x84];
-    s32 fD4;
+    s32 discPromptOffset;
 } UnkLocal800DD9D0;
 
 typedef struct {
@@ -317,8 +317,8 @@ typedef struct {
     s16 cy;
     s16 u, v; /* the pixel in the page, as an unwrapped coordinate */
     s16 w, h;
-    s16 fC;
-    s16 fE;
+    s16 conditionIndex;
+    s16 conditionValue;
     char pad18[4];
 } UnkDB024;
 
@@ -396,6 +396,6 @@ typedef struct {
     u8 f12;
 } Local800BCE48;
 
-typedef struct { char pad0[0x12C]; s32 pressed; char pad1[0x824]; s16 f954; char pad2[0x12]; s32 f968; } UnkBCE60F;
+typedef struct { char pad0[0x12C]; s32 pressed; char pad1[0x824]; s16 f954; char pad2[0x12]; s32 saveId; } UnkBCE60F;
 
 #endif /* OVL1_STRUCTS_H */

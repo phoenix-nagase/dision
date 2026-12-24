@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     int flags;
     int frame;
-    u_long *f8;
+    u_long *sceneOrderingTableSlot;
     u_long *ot;
     char pad10[0x10];
     int vsyncTick;
@@ -38,7 +38,7 @@ typedef struct {
     int pressed;
     int pressedOrRepeat;
     char pad134[0x26C];
-    int f3A0;
+    int returnSceneIndex;
 } Ovl4Context;
 
 #endif /* OVL4_STRUCTS_H */

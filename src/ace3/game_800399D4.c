@@ -25,7 +25,7 @@ RadarTransform *radarTransform;
 ApproachVoiceState approachWarningVoice;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ApproachVoiceState) == 8, "voice slot extent");
-_Static_assert(__builtin_offsetof(ApproachVoiceState, f3) == 3, "voice index");
+_Static_assert(__builtin_offsetof(ApproachVoiceState, voiceIndex) == 3, "voice index");
 #endif
 extern ParticlePools *particlePools;
 
@@ -291,14 +291,14 @@ void updatePlayerTargeting(Unk8003A23C *arg0)
 
     updatePlayerTargetSelection();
     updateApproachWarning();
-    arg0->f10 = updateCameraTargetSlot();
-    arg0->f14 = getLockedTargetSlot();
+    arg0->cameraTargetSlot = updateCameraTargetSlot();
+    arg0->lockedTargetSlot = getLockedTargetSlot();
     q = &objectViewState;
-    q->targetAngleLimit = arg0->f4;
+    q->targetAngleLimit = arg0->targetHalfAngle;
     if (shouldUseAlternateWeapon() == 0)
-        q->targetRangeLimit = arg0->f8;
+        q->targetRangeLimit = arg0->primaryTargetRange;
     else
-        q->targetRangeLimit = arg0->fC;
+        q->targetRangeLimit = arg0->alternateTargetRange;
 }
 
 s32 projectTargetMarkers(void);
@@ -582,9 +582,9 @@ void updateApproachWarning(void)
             e = (char *)sceneObjectSlots[0];
             updateSoundDirection(&objectAudio, (s32 *)stageScene->activeCamera + 1, (VECTOR *)s2);
             updateApproachSound(&objectAudio, &approachWarningVoice);
-            if (approachWarningVoice.f3 != 0xFF) {
-                restoreGameVoice(approachWarningVoice.f3);
-                panGameVoiceByDirection(approachWarningVoice.f3, &objectAudio);
+            if (approachWarningVoice.voiceIndex != 0xFF) {
+                restoreGameVoice(approachWarningVoice.voiceIndex);
+                panGameVoiceByDirection(approachWarningVoice.voiceIndex, &objectAudio);
             }
             d = worldDistance(s2, e + 8);
             if (d < 0x2000) {
@@ -873,10 +873,10 @@ void setHudDigitSprite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, SPRT *arg4, s32 a
     } else {
         arg4->x0 = arg1;
         arg4->y0 = arg2;
-        arg4->w = t->f4;
-        arg4->h = t->f3;
-        arg4->u0 = t->f0 + arg0 * t->f4;
-        arg4->v0 = t->f1;
+        arg4->w = t->digitWidth;
+        arg4->h = t->digitHeight;
+        arg4->u0 = t->baseU + arg0 * t->digitWidth;
+        arg4->v0 = t->baseV;
     }
 }
 
@@ -928,7 +928,7 @@ void initSmallRadarPackets(void);
     ((p)->x0 = (_x0), (p)->y0 = (_y0), (p)->x1 = (_x1), (p)->y1 = (_y1), (p)->x2 = (_x2), (p)->y2 = (_y2))
 #define setRGB0(p, _r0, _g0, _b0) ((p)->r0 = (_r0), (p)->g0 = (_g0), (p)->b0 = (_b0))
 
-typedef struct { int buf[2]; int f8, fC, f10, f14, f18; } Unk800BCFA8_0;
+typedef struct { int buf[2]; int blipSpriteCount, mapMarkerTileCount, smallLineCount, smallPolylineCount, specialPointFlags; } Unk800BCFA8_0;
 void initRadarPackets(void)
 {
     RECT r;
@@ -1252,27 +1252,27 @@ void linkRadarPackets(void)
     LINE_F3 *l;
     s32 i;
 
-    if (HUD->f18 & 2) {
+    if (HUD->specialPointFlags & 2) {
         for (i = 0; i < 3; i++) {
             addPrim(ot, &PKT->specialPointTriangles[i]);
         }
     }
-    for (i = 0; i < HUD->f10; i++) {
+    for (i = 0; i < HUD->smallLineCount; i++) {
         addPrim(ot, &PKT->smallLines[i]);
     }
     addPrim(ot, &PKT->smallOverlaySprites[0]);
     addPrim(ot, &PKT->smallOverlaySprites[1]);
     addPrim(ot, &PKT->smallDrawAreas[1]);
     ADD_MODE(ot, &PKT->smallMaskModes[4]);
-    if (HUD->f18 & 1) {
+    if (HUD->specialPointFlags & 1) {
         for (i = 0; i < 2; i++) {
             addPrim(ot, &PKT->specialPointWingLines[i]);
         }
     }
-    for (i = 0, l = PKT->smallPolylines; i < HUD->f14; i++, l++) {
+    for (i = 0, l = PKT->smallPolylines; i < HUD->smallPolylineCount; i++, l++) {
         addPrim(ot, l);
     }
-    for (i = 0; i < HUD->f8; i++) {
+    for (i = 0; i < HUD->blipSpriteCount; i++) {
         addPrim(ot, &PKT->blipSprites[i]);
     }
     ADD_MODE(ot, &PKT->smallMaskModes[3]);
@@ -1298,7 +1298,7 @@ void linkRadarMapPackets(void)
         addPrim(ot, &PKT->mapPlayerSprite);
     }
     addPrim(ot, &PKT->mapTexturePages[3]);
-    for (i = 0; i < HUD->fC; i++) {
+    for (i = 0; i < HUD->mapMarkerTileCount; i++) {
         addPrim(ot, &PKT->mapMarkerTiles[i]);
     }
     addPrim(ot, &PKT->mapTexturePages[2]);
@@ -1767,7 +1767,7 @@ void drawRadarMap(void)
         f->y3 = cy + c2;
     }
     /* Emit flagged targets before the translucent side markers. */
-    t = &PKT->mapMarkerTiles[HUD->fC];
+    t = &PKT->mapMarkerTiles[HUD->mapMarkerTileCount];
     for (i = 2; i < 0x40; i++) {
         o = sceneObjectSlots[i];
         if (~objectSlotFlags[i] & 0x100) {
@@ -1795,7 +1795,7 @@ void drawRadarMap(void)
         t->code &= ~2;
         t->x0--;
         t->y0--;
-        HUD->fC++;
+        HUD->mapMarkerTileCount++;
         t++;
     }
     for (i = 2; i < 0x40; i++) {
@@ -1837,7 +1837,7 @@ void drawRadarMap(void)
             t->h = 2;
         }
         t->code |= 2;
-        HUD->fC++;
+        HUD->mapMarkerTileCount++;
         t++;
     }
 }
@@ -3007,19 +3007,19 @@ void layoutPanelFrame(s32 arg0)
     s32 t;
 
     r = (Unk800BCFAC_C0C *)panelPacketBase;
-    r->f4 = sharedHudState.dimRed;
-    r->f5 = sharedHudState.dimGreen;
+    r->r0 = sharedHudState.dimRed;
+    r->g0 = sharedHudState.dimGreen;
     b = 0x140 - arg0;
-    r->f6 = sharedHudState.dimBlue;
-    r->f8 = 0x10F - arg0;
-    r->fA = 0xE;
-    r->fC = (arg0 != 0) ? 0x78 : 0xAA;
+    r->b0 = sharedHudState.dimBlue;
+    r->x0 = 0x10F - arg0;
+    r->y0 = 0xE;
+    r->u0 = (arg0 != 0) ? 0x78 : 0xAA;
     r = (Unk800BCFAC_C0C *)(panelPacketBase + 0x14);
-    r->f4 = sharedHudState.dimRed;
-    r->f5 = sharedHudState.dimGreen;
-    r->f6 = sharedHudState.dimBlue;
-    r->f8 = b;
-    r->fA = 0xE;
+    r->r0 = sharedHudState.dimRed;
+    r->g0 = sharedHudState.dimGreen;
+    r->b0 = sharedHudState.dimBlue;
+    r->x0 = b;
+    r->y0 = 0xE;
     t = 0;
     if (arg0 >= 0xF)
         t = arg0 - 0xE;
@@ -3136,13 +3136,13 @@ s32 updatePanelPortrait(void)
 /* The portrait window's packets, from +0x1E8 of what panelPacketBase points to. */
 typedef struct {
     char pad0[0x1E8];
-    POLY_FT4 f1E8;
-    POLY_FT4 f210;
-    TILE f238;
-    TILE f248;
-    TILE f258;
-    DR_TPAGE f268;
-    DR_TPAGE f270;
+    POLY_FT4 portraitQuad;
+    POLY_FT4 windowQuad;
+    TILE insetTile;
+    TILE scanline4x;
+    TILE scanline5x;
+    DR_TPAGE scanlineDrawPage;
+    DR_TPAGE insetDrawPage;
 } Unk800BCFC8_1E8;
 
 s32 drawPanelPortrait(void)
@@ -3170,12 +3170,12 @@ s32 drawPanelPortrait(void)
         w = 1;
     if (h <= 0)
         h = 1;
-    p = &((Unk800BCFC8_1E8 *)panelPacketBase)->f210;
+    p = &((Unk800BCFC8_1E8 *)panelPacketBase)->windowQuad;
     p->r0 = sharedHudState.dimRed;
     p->g0 = sharedHudState.dimGreen;
     p->b0 = sharedHudState.dimBlue;
     setXYWH(p, x, y, c->windowWidth, c->windowHeight);
-    p = &((Unk800BCFC8_1E8 *)panelPacketBase)->f1E8;
+    p = &((Unk800BCFC8_1E8 *)panelPacketBase)->portraitQuad;
     p->clut = (c->portraitIndex << 6) + getClut(0x160, 0xC8);
     setXYWH(p, x6, y3, w - 1, h - 1);
     setUVWH(p, (c->portraitIndex & 7) << 5, (c->portraitIndex >> 3) * 36 + 0x80, 0x1F, 0x23);
@@ -3186,28 +3186,28 @@ s32 drawPanelPortrait(void)
     if (h <= 0)
         h = 1;
     b = (Unk800BCFC8_1E8 *)panelPacketBase;
-    t = &b->f238;
+    t = &b->insetTile;
     t->x0 = x + 7;
     t->y0 = y + 4;
     t->w = w;
     t->h = h;
-    t = &b->f248;
+    t = &b->scanline4x;
     t->x0 = x + 7;
     t->y0 = y3 + stageScene->sceneTicks * 4 % h;
     t->w = w;
     t->h = 1;
-    t = &b->f258;
+    t = &b->scanline5x;
     t->x0 = x + 7;
     t->y0 = y3 + stageScene->sceneTicks * 5 % h;
     t->w = w;
     t->h = 1;
-    addPrim(stageScene->activeOrderingTable, &b->f210);
-    addPrim(stageScene->activeOrderingTable, &b->f1E8);
-    addPrim(stageScene->activeOrderingTable, &b->f248);
+    addPrim(stageScene->activeOrderingTable, &b->windowQuad);
+    addPrim(stageScene->activeOrderingTable, &b->portraitQuad);
+    addPrim(stageScene->activeOrderingTable, &b->scanline4x);
     addPrim(stageScene->activeOrderingTable, t);
-    addPrim(stageScene->activeOrderingTable, &b->f268);
-    addPrim(stageScene->activeOrderingTable, &b->f238);
-    addPrim(stageScene->activeOrderingTable, &b->f270);
+    addPrim(stageScene->activeOrderingTable, &b->scanlineDrawPage);
+    addPrim(stageScene->activeOrderingTable, &b->insetTile);
+    addPrim(stageScene->activeOrderingTable, &b->insetDrawPage);
     return 0;
 }
 
@@ -3401,14 +3401,14 @@ void selectPanelMessagePair(s32 arg0)
     if (panelSelection.choiceIndex == -1 || arg0 < panelSelection.choiceIndex) {
         t = &panelChoices[arg0];
         panelSelection.choiceIndex = arg0;
-        p->ticksRemaining = t->f0;
+        p->ticksRemaining = t->durationTicks;
         p->firstMessage.active = 1;
-        v = t->f2;
+        v = t->firstLayoutIndex;
         q = &p->firstMessage;
         q->elapsedTicks = 0;
         q->layoutIndex = v;
         p->secondMessage.active = 1;
-        v2 = t->f3;
+        v2 = t->secondLayoutIndex;
         q = &p->secondMessage;
         q->elapsedTicks = 0;
         q->layoutIndex = v2;
@@ -3525,9 +3525,9 @@ void linkGuidancePackets(void)
     for (i = 0; i < guidancePacketLists[2]; i++)
         addPrim(ot, &((Unk800BCFE4 *)guidancePacketBase)[i]);
     for (i = 0; i < guidancePacketLists[3]; i++)
-        addPrim(ot, &((Unk800BCFE4_0C00 *)guidancePacketBase)->fC00[i]);
+        addPrim(ot, &((Unk800BCFE4_0C00 *)guidancePacketBase)->guidanceLines[i]);
     for (i = 0; i < guidancePacketLists[4]; i++)
-        addPrim(ot, &((Unk800BCFE4_1400s *)guidancePacketBase)->f1400[i]);
+        addPrim(ot, &((Unk800BCFE4_1400s *)guidancePacketBase)->arrowTriangles[i]);
 }
 
 void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -3946,7 +3946,7 @@ void drawRollAndPitchGuidance(Unk80063E4C *arg0)
         appendGuidanceArrow(3, 0xA0, 0xB4);
     }
     offset = (short)angleSinTable[(-angle) & 0x3FFF] >> 8;
-    line = &((Unk800BCFE4_0C00 *)guidancePacketBase)->fC00[guidancePacketLists[3]];
+    line = &((Unk800BCFE4_0C00 *)guidancePacketBase)->guidanceLines[guidancePacketLists[3]];
     if ((unsigned short)(pitchError + 0xE3) >= 0x1C7) {
         line->r0 = 0x80;
         line->g0 = 0;
@@ -3998,10 +3998,10 @@ void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
        their stores sink below the reload of the count. */
     s32 *q;
 
-    p->f4 = 0;
-    p->f6 = 0;
-    p->f5 = ((t + arg3) & 0xF) << 4;
-    q = p->f8;
+    p->r0 = 0;
+    p->b0 = 0;
+    p->g0 = ((t + arg3) & 0xF) << 4;
+    q = p->packedScreenPoints;
     *q++ = arg0;
     *q++ = arg1;
     *q = arg2;
@@ -4013,19 +4013,19 @@ void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     Unk800BCFE4 *p = &((Unk800BCFE4 *)guidancePacketBase)[guidancePacketLists[2]];
     s32 *q;
 
-    p->f4 = 0;
-    p->f5 = 0xFF;
-    p->f6 = 0;
-    q = p->f8;
+    p->r0 = 0;
+    p->g0 = 0xFF;
+    p->b0 = 0;
+    q = p->packedScreenPoints;
     *q++ = arg0;
     *q++ = arg1;
     *q = arg3;
     guidancePacketLists[2]++;
     p++;
-    p->f4 = 0;
-    p->f5 = 0xFF;
-    p->f6 = 0;
-    q = p->f8;
+    p->r0 = 0;
+    p->g0 = 0xFF;
+    p->b0 = 0;
+    q = p->packedScreenPoints;
     *q++ = arg0;
     *q++ = arg2;
     *q = arg3;
@@ -4038,12 +4038,12 @@ void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2)
     Unk800BCFE4_1400 *p = (Unk800BCFE4_1400 *)(guidancePacketBase + 0x1400 + guidancePacketLists[4] * 20);
     HudLineOrTile *q;
 
-    p->f8 = arg1;
-    p->fA = arg2;
-    p->fC = arg1 + t[0];
-    p->fE = arg2 + t[1];
-    p->f10 = arg1 + t[2];
-    p->f12 = arg2 + t[3];
+    p->x0 = arg1;
+    p->y0 = arg2;
+    p->x1 = arg1 + t[0];
+    p->y1 = arg2 + t[1];
+    p->x2 = arg1 + t[2];
+    p->y2 = arg2 + t[3];
     guidancePacketLists[4]++;
     q = (HudLineOrTile *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
     q->r0 = 0;
