@@ -4,7 +4,7 @@
 #include "ace3/functions.h"
 
 Unk800BCFB0 *D_800BCFB0;
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 
 void func_8003DCF0(void)
 {
@@ -21,9 +21,9 @@ void func_8003DCF0(void)
     for (; i < 0x20; i++) {
         q = &D_800C68E0[i];
         q->flags = 0;
-        flags = ~D_800BD080->f1548;
+        flags = ~particlePools->f1548;
         if (!(flags & (1 << i))) {
-            e = (Unk800BD080_C8 *)((char *)D_800BD080 + 0xC8) + i;
+            e = (Unk800BD080_C8 *)((char *)particlePools + 0xC8) + i;
             dx = (e->f1C >> 12) - D_800BCFB0->f0;
             dz = D_800BCFB0->f4 - (e->f24 >> 12);
             x = (((dx * D_800BCFB0->fC + dz * D_800BCFB0->f8) >> 12) << 5) / d;

@@ -56,7 +56,7 @@ extern void writeSaveSlotAccount(void);
 extern void writeSaveSlotRecord(void);
 extern int handleSaveSlotWriteErrorInput(void);
 
-/* menuPageBanks selects the page, then DF8->f1 selects a step.
+/* menuPageBanks selects the page, then SAVE_MENU->step selects a step.
  * The dispatcher ignores results. Keep each callback's declared type. */
 typedef void (*MenuStep)(void);
 typedef int (*MenuResultStep)(void);

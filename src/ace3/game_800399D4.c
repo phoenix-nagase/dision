@@ -27,7 +27,7 @@ Unk800BCFA0 D_800BCFA0;
 _Static_assert(sizeof(Unk800BCFA0) == 8, "voice slot extent");
 _Static_assert(__builtin_offsetof(Unk800BCFA0, f3) == 3, "voice index");
 #endif
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 
 /* Shared with other units, which define them the same way. */
 Unk800BCEF8 *D_800BCEF8;
@@ -561,7 +561,7 @@ void updateApproachWarning(void)
     Unk800BCEB4 *b = D_800BCEB4;
     Unk800C6EA0 *q;
     Unk800C6D60 *c;
-    Unk800BD080 *r;
+    ParticlePools *r;
     void *s2;
     char *e;
     VECTOR v;
@@ -576,7 +576,7 @@ void updateApproachWarning(void)
     if (!(~stageScene->f4 & 4)) {
         if (*(s32 *)&stageScene->fC == 0)
             initApproachSound((u8 *)&D_800BCFA0, 3, 3, 0x400, 0x10);
-        r = D_800BD080;
+        r = particlePools;
         if (r->f0 & 1) {
             s2 = (void *)&r->fC8[r->slots[0]].f1C;
             e = (char *)sceneObjectSlots[0];

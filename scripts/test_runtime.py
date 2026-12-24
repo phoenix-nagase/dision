@@ -97,7 +97,7 @@ void setMissionTransitionCameraMode(void) { event('P'); }
 void selectStageMovie(int a, int b) { event('A'); assert(a == 9 && b == 3); }
 int selectStageStream(int a, int b) { event('B'); assert(a == 9 && b == 1); return 0; }
 void finishDebriefReplay(void) { event('F'); }
-int func_8003048C(void) {
+int resetFlightSounds(void) {
     event('R');
     if (change_route) mission.route = 0;
     return 0;

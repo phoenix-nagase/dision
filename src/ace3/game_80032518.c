@@ -12,10 +12,10 @@ FadeState *D_800BCBE0;
 _Static_assert(sizeof(FadeState) == 0x3C, "stage fade fields");
 _Static_assert(__builtin_offsetof(FadeState, f34) == 0x34, "fade scale");
 #endif
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 int D_800BCF5C;
 u8 *D_800BCF58;
-Unk800BCE50 *D_800BCE50;
+DisplayScene *displayScene;
 extern Unk800BD098 *D_800BD098;
 extern Unk800BD094 *D_800BD094;
 extern ChaseView *D_800BD0A0;
@@ -159,7 +159,7 @@ typedef struct {
     s16 f54;
 } Unk80032754_Head;
 
-/* The 0x44-byte stage block D_800BCE50 holds at +0x18 and stageScene at +0x244. */
+/* The 0x44-byte stage block displayScene holds at +0x18 and stageScene at +0x244. */
 typedef struct {
     Unk80032754_Head *f0;
     char pad4[8];
@@ -212,7 +212,7 @@ typedef struct {
 } Unk80032754_54;
 
 #define CAM ((Unk80032754_54 *)stageScene)
-#define SYS ((Unk80032754_50 *)D_800BCE50)
+#define SYS ((Unk80032754_50 *)displayScene)
 
 int func_80032754(void)
 {
@@ -420,7 +420,7 @@ int func_80032754(void)
 
 void requestSceneChange(s32 arg0, s32 arg1)
 {
-    Unk800BCE50 *p = D_800BCE50;
+    DisplayScene *p = displayScene;
     StageScene *q = stageScene;
 
     p->f70 = arg0;
@@ -881,8 +881,8 @@ int updateSceneTransition(void)
             s32 previous = q->f4;
             s32 argument = q->f8;
             q->f0 = q->f0 & 0xDFFFFFFF;
-            q->f4 = D_800BCE50->f70;
-            q->f8 = D_800BCE50->f74;
+            q->f4 = displayScene->f70;
+            q->f8 = displayScene->f74;
             q->fC = 0;
             return handleMissionSceneChange(previous, argument);
         }
@@ -938,7 +938,7 @@ int func_80034040(void)
     if (gameDisplayState->f3A5 != 0) {
         stageScene->f14 = drawTitleRule(gameDisplayState->fC, stageScene->f14, 0x1000);
         if (stageScene->f0 & 0x10000000) {
-            func_8003048C();
+            resetFlightSounds();
             requestStreamReset(0, 0);
             if (gameDisplayState->f3A5 == 1 ||
                 (gameDisplayState->input.buttons & 0x10)) {
@@ -1529,10 +1529,10 @@ int loadFirstStageFile(void)
     stage = gameDisplayState->f38C;
     gameDisplayState->f958 = 0;
     gameDisplayState->f3AC = 0;
-    D_800BCE50->f60 = firstStageFiles[stage];
-    t = allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
+    displayScene->f60 = firstStageFiles[stage];
+    t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
     D_800BCBE0->f8 = 1;
-    enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, clearStageReadPending);
+    enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     D_800BCE48->f4 = 0;
     D_800BCE48->f14 = 0;
     D_800BCE48->f0 |= 1;
@@ -1548,7 +1548,7 @@ int loadFirstStageFile(void)
 
 s32 unpackStageBlock(void)
 {
-    Unk800BCE50 *sys = D_800BCE50;
+    DisplayScene *sys = displayScene;
     s32 **st;
     s32 **h;
     s32 **dst;
@@ -1651,17 +1651,17 @@ int loadSecondStageFile(void)
 {
     void *t;
 
-    D_800BCE50->f60 = secondStageFiles[gameDisplayState->f38E];
-    t = allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
+    displayScene->f60 = secondStageFiles[gameDisplayState->f38E];
+    t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
     D_800BCBE0->f8 = 1;
-    enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, clearStageReadPending);
+    enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
 }
 
 int unpackSecondaryStageBlock(void)
 {
-    Unk800BCE50 *state = D_800BCE50;
+    DisplayScene *state = displayScene;
     s32 **block;
     s32 **copy;
     s32 *end;
@@ -1696,7 +1696,7 @@ int unpackSecondaryStageBlock(void)
     gameDisplayState->secondaryRecordCount = *block[0];
     tables->effects = (Unk800BCE50_C *)block[1];
     setResidentArenaCursor((u32)block[2]);
-    D_800BCE50->secondaryEnd = peekResidentArena(0);
+    displayScene->secondaryEnd = peekResidentArena(0);
     stepStageLoading();
     D_800BCE48->f4 = 0;
     D_800BCE48->f14 = 0;
@@ -1721,10 +1721,10 @@ int loadStageEntry(void)
 {
     void *t;
 
-    D_800BCE50->f60 = stageEntries[gameDisplayState->f3A6].file;
-    t = allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
+    displayScene->f60 = stageEntries[gameDisplayState->f3A6].file;
+    t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
     D_800BCBE0->f8 = 1;
-    enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, clearStageReadPending);
+    enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
 }
@@ -1734,7 +1734,7 @@ void bindReplayRing(s32 **);
 int startStageEntryReplay(void)
 {
     stepStageLoading();
-    bindReplayRing(relocateOffsetList(*relocateOffsetList((void *)D_800BCE50->f60)));
+    bindReplayRing(relocateOffsetList(*relocateOffsetList((void *)displayScene->f60)));
     stageScene->f4 = 0x80;
     stageScene->f8 = 0;
     return handleMissionSceneChange(0, 0);
@@ -2184,7 +2184,7 @@ void updateMissionEvents(void);
 void setZeroGravityFlightControl(void);
 void setZeroGravityTransitionControl(void);
 void func_800762F0(int arg);
-int func_800304CC(void);
+int resetTrackedSounds(void);
 void resetPanelSelection(void);
 void func_8004596C(void);
 void queueRadioCue(s32 arg0, s32 arg1);
@@ -2343,9 +2343,9 @@ s32 updateMissionScene(void)
             }
             if (stageScene->fC >= D_800BCED0 && D_800BCEDC == 1 && getRadioCueState() == 0 && D_800BCEB4->f30 == 0) {
                 if (D_800BCEB4->route == 0) {
-                    func_800304CC();
+                    resetTrackedSounds();
                 } else {
-                    func_8003048C();
+                    resetFlightSounds();
                 }
                 cancelRadioCues();
                 resetPanelSelection();
@@ -2379,9 +2379,9 @@ s32 updateMissionScene(void)
             }
             if (stageScene->fC >= D_800BCED0 && getRadioCueState() == 0 && D_800BCEB4->f30 == 0) {
                 if (D_800BCEB4->route == 0) {
-                    func_800304CC();
+                    resetTrackedSounds();
                 } else {
-                    func_8003048C();
+                    resetFlightSounds();
                     resetEffectPools();
                     func_8004596C();
                 }
@@ -2429,7 +2429,7 @@ s32 updateMissionScene(void)
             }
             func_800762F0(0);
             setPlayerCameraMode(gameDisplayState->f39F);
-            func_80030464();
+            initFlightSounds();
         }
         if (stageScene->fC == 0x1E) {
             queueRadioCue(D_800BCEB4->f3E, 0);
@@ -2446,7 +2446,7 @@ s32 updateMissionScene(void)
         }
         if (D_800BCEDD == 2 && D_800BCEB4->f30 == 0) {
             dispatchNextMissionScene();
-            func_8003048C();
+            resetFlightSounds();
         }
     }
     return ret;
@@ -2506,12 +2506,12 @@ void dispatchNextMissionScene(void)
             selectStageStream(gameDisplayState->f38C, p->f26);
             argument = 0;
             finishDebriefReplay();
-            func_8003048C();
+            resetFlightSounds();
         } else if (route == 5) {
             next = 0x2000000;
             finishDebriefReplay();
             gameDisplayState->f38C = gameDisplayState->replay.f5;
-            func_8003048C();
+            resetFlightSounds();
             argument = 0;
             if (D_800BCEB4->route == route && gameDisplayState->f38C == 0x36) {
                 gameDisplayState->f38E = 0x19;
@@ -2523,7 +2523,7 @@ void dispatchNextMissionScene(void)
             next = 0x800000;
             argument = 0;
             finishDebriefReplay();
-            func_8003048C();
+            resetFlightSounds();
         }
     }
     requestSceneChange(next, argument);
@@ -2649,7 +2649,7 @@ void applyPrimaryObjectMotion(void)
             continue;
         }
         if (o->f54 & 0x800000) {
-            func_80030F64(&o->rotation, &o->f30);
+            applyOrientationDelta(&o->rotation, &o->f30);
         }
         if (o->f54 & 0x400000) {
             rotateVectorByAngles(&o->f20, &o->f30, &o->velocity);
@@ -2851,7 +2851,7 @@ void initMissionPhaseState(void)
     resetMissionPhaseClock();
     func_8004DB40();
     func_8004E620();
-    func_80030464();
+    initFlightSounds();
     *(u32 *)gameDisplayState |= 0x10000000;
 }
 
@@ -2920,7 +2920,7 @@ void restoreSceneAfterMovie(int arg0)
 
 void clearActiveEffectMask(void)
 {
-    D_800BD080->f1548 = 0;
+    particlePools->f1548 = 0;
 }
 
 void clearObjectDrawFlags(void) {

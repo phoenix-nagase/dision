@@ -15,21 +15,21 @@ _Static_assert(__builtin_offsetof(Ovl2Snd, capture) == 0x18, "capture offset");
 _Static_assert(sizeof(MovieDecoderInit) == 0x48, "movie initializer");
 _Static_assert(__builtin_offsetof(MovieDecoderInit, output) == 0x18, "movie outputs");
 _Static_assert(__builtin_offsetof(MovieDecoderInit, phase) == 0x40, "movie phase origins");
-_Static_assert(sizeof(Unk80112E18) == 0x1106C, "movie decoder allocation");
-_Static_assert(__builtin_offsetof(Unk80112E18, timeout) == 0x11068, "decoder timeout");
+_Static_assert(sizeof(MenuMovieDecoder) == 0x1106C, "movie decoder allocation");
+_Static_assert(__builtin_offsetof(MenuMovieDecoder, timeout) == 0x11068, "decoder timeout");
 #endif
 
 /* Used by this file alone; defined in another. */
-extern long *D_80112E10;
-extern Unk80112E18 *D_80112E18;
+extern long *menuPicker;
+extern MenuMovieDecoder *menuMovieDecoder;
 extern Ovl2Cam *stageScene;
 extern MovieRequest *D_800BD044;
 extern char drawBundleB[];
 extern int (*groundLoadingScreenSteps[])(void);
 extern short groundBundleIds[60];
 extern int groundCueIds[4];
-int expandPictureMovieFrameVlc(Unk80112E18 *p);
-int syncPictureMovieFrameOutput(Unk80112E18 *a0, int a1);
+int expandPictureMovieFrameVlc(MenuMovieDecoder *p);
+int syncPictureMovieFrameOutput(MenuMovieDecoder *a0, int a1);
 extern void (*menuLoadSteps[14])(int);
 typedef struct {
     int w[6];
@@ -41,7 +41,7 @@ extern char D_800CD688[];
 extern int syncStreamQueue(int);
 extern void requestStreamMode(int);
 extern void requestStreamFadeOut(int);
-extern Unk8002B9EC *D_80112E14;
+extern Unk8002B9EC *menuStreamHeader;
 extern void commitStatPanelLoadout(void);
 extern void func_800F7C24(int);
 extern void func_800F8C0C(void);
@@ -57,8 +57,8 @@ extern int emitMenuDrawScripts(int);
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Gs, groundBundle) == 0x20, "ground bundle offset");
 #endif
-#define OVL2_MN ((Ovl2Menu *)D_80112E10)
-#define OVL2_SN D_80112E0C
+#define OVL2_MN ((Ovl2Menu *)menuPicker)
+#define OVL2_SN menuSoundState
 
 extern void markStageOptions(unsigned int);
 /* The per-mission tallies in the context gameDisplayState points to. */
@@ -156,7 +156,7 @@ void tallyMissionResults(void)
 }
 
 /* The two eight-row lists start at +0x110 in the debrief allocation. */
-#define DEBRIEF_ROWS ((UnkBig *)D_80112E04)
+#define DEBRIEF_ROWS ((UnkBig *)menuLists)
 
 void resetDebriefEventLists(void)
 {
@@ -215,7 +215,7 @@ extern char drawBundleA[];
 extern u32 menuStreamRequests[36][3];
 extern u8 menuStageRemap[60];
 #define CXB(off) (*(u8 *)(gameDisplayState + (off)))
-/* The head of the block D_80112E04 points to, as this function clears it. */
+/* The head of the block menuLists points to, as this function clears it. */
 typedef struct {
     char f0, f1;
     short f2;
@@ -223,7 +223,7 @@ typedef struct {
     char padC[0x3D4 - 0xC];
     short f3D4;
 } Ovl2BigHead;
-#define BGH ((Ovl2BigHead *)D_80112E04)
+#define BGH ((Ovl2BigHead *)menuLists)
 
 int initOverlay2Scene(void)
 {
@@ -338,7 +338,7 @@ int initOverlay2Scene(void)
         break;
     }
     tallyMissionResults();
-    D_80112E04 = (u8 *)allocResidentBytes(0x3D8);
+    menuLists = (u8 *)allocResidentBytes(0x3D8);
     BGH->f0 = 0;
     BGH->f2 = 0;
     BGH->f1 = 0;
@@ -668,7 +668,7 @@ void initMenuSoundState(void)
 {
     Ovl2Snd *p;
 
-    D_80112E0C = p = (Ovl2Snd *)allocResidentBytes(0x101C); /* FAKE(expr): the global is stored first, then the fields through p */
+    menuSoundState = p = (Ovl2Snd *)allocResidentBytes(0x101C); /* FAKE(expr): the global is stored first, then the fields through p */
     p->fC = 0x3FFF;
     p->f4 = 0;
     p->f8 = 0;
@@ -767,7 +767,7 @@ int measureMenuCdLevel(void)
 }
 
 int func_800F787C(void) {
-    int *p = (int *)D_80112E0C;
+    int *p = (int *)menuSoundState;
     short *tbl = *(short **)((char *)p + 0x1018);
     return tbl[p[1] * 6];
 }
@@ -1069,7 +1069,7 @@ typedef struct {
     u8 f119;
     u8 countA, countB;
 } Ovl2Pick;
-#define PICK ((Ovl2Pick *)D_80112E10)
+#define PICK ((Ovl2Pick *)menuPicker)
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Pick, spritesA) == 0x18, "first sprite bank");
@@ -1335,7 +1335,7 @@ void commitStatPanelLoadout(void)
 {
     int r;
 
-    r = getStageOptionId(*(short *)(gameDisplayState + 0x38C), *(short *)(gameDisplayState + 0x38E), 0, ((u8 *)D_80112E10)[0x14]);
+    r = getStageOptionId(*(short *)(gameDisplayState + 0x38C), *(short *)(gameDisplayState + 0x38E), 0, ((u8 *)menuPicker)[0x14]);
     switch (r) {
     case 0:
         gameDisplayState[0x3A9] = 1;
@@ -1356,7 +1356,7 @@ void commitStatPanelLoadout(void)
         gameDisplayState[0x3A9] = 6;
         break;
     }
-    r = getStageOptionId(*(short *)(gameDisplayState + 0x38C), *(short *)(gameDisplayState + 0x38E), 1, ((u8 *)D_80112E10)[0x15]);
+    r = getStageOptionId(*(short *)(gameDisplayState + 0x38C), *(short *)(gameDisplayState + 0x38E), 1, ((u8 *)menuPicker)[0x15]);
     switch (r) {
     case 0:
         gameDisplayState[0x3AA] = 0;
@@ -1498,7 +1498,7 @@ void drawStatPanelLines(void)
 
 void beginStatPanelBrowsing(void)
 {
-    long *p = (long *)D_80112E10;
+    long *p = (long *)menuPicker;
     *(short *)((char *)p + 2) = 0;
     *(short *)((char *)p + 0) = 1;
     setDrawSelectionByte(4, 0);
@@ -1589,8 +1589,8 @@ void handleStatPanelBrowseInput(void)
         if ((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F)) {
             playGameSample(0x5B);
             playGameSample(0x3C);
-            ((short *)D_80112E10)[1] = 1;
-            ((short *)D_80112E10)[0] = 2;
+            ((short *)menuPicker)[1] = 1;
+            ((short *)menuPicker)[0] = 2;
         }
     } else {
         if (*(short *)((char *)menuGraphics + 0x1C6) != 3)
@@ -1604,8 +1604,8 @@ void handleStatPanelBrowseInput(void)
                 setMenuRamp(8, 3, -1, -1);
                 playGameSample(0x5B);
                 playGameSample(0x3C);
-                ((short *)D_80112E10)[1] = 1;
-                ((short *)D_80112E10)[0] = 2;
+                ((short *)menuPicker)[1] = 1;
+                ((short *)menuPicker)[0] = 2;
             }
         }
     }
@@ -1621,8 +1621,8 @@ void handleStatPanelBrowseInput(void)
         playGameSample(0x5B);
         playGameSample(0x3B);
         retractMenuPathSprites();
-        ((short *)D_80112E10)[1] = 2;
-        ((short *)D_80112E10)[0] = 2;
+        ((short *)menuPicker)[1] = 2;
+        ((short *)menuPicker)[0] = 2;
     }
 }
 
@@ -1680,7 +1680,7 @@ void finishStatPanelBrowseTransition(void)
             OVL2_GS->f86 = 0;
             setMenuRamp(1, 1, 0, 0x28);
             OVL2_MN->f10 = 0;
-            setResidentArenaCursor((int)D_80112E10);
+            setResidentArenaCursor((int)menuPicker);
             stageScene->f20[1] = 0;
             stageScene->f20[0] = 0;
         }
@@ -1719,7 +1719,7 @@ void handleLoadoutConfirmation(void)
             setMenuRamp(7, 3, -1, -1);
             playGameSample(0x5B);
             playGameSample(0x3C);
-            p = (short *)D_80112E10;
+            p = (short *)menuPicker;
             p[0] = 5;
             p[1] = 1;
         }
@@ -1729,7 +1729,7 @@ void handleLoadoutConfirmation(void)
             setMenuRamp(8, 3, -1, -1);
             playGameSample(0x5B);
             playGameSample(0x3B);
-            p = (short *)D_80112E10;
+            p = (short *)menuPicker;
             p[0] = 5;
             p[1] = 2;
         }
@@ -1750,7 +1750,7 @@ void finishLoadoutTransition(void)
             OVL2_GS->f84 = 3;
             OVL2_GS->f86 = 0;
             commitStatPanelLoadout();
-            setResidentArenaCursor((int)D_80112E10);
+            setResidentArenaCursor((int)menuPicker);
             updateMenuStream(3, 0);
             playGameSample(0x5A);
         }
@@ -1802,7 +1802,7 @@ void initStatPanel(void)
     mask = func_800F78B0();
     OVL2_GS->unlockMask = mask;
     requestStreamReset(0, 0);
-    D_80112E10 = (long *)allocResidentBytes(0x13C);
+    menuPicker = (long *)allocResidentBytes(0x13C);
     OVL2_MN->f4 = (int)allocResidentBytes(0x4000);
     OVL2_MN->f0 = 0;
     OVL2_MN->f2 = 0;
@@ -1851,7 +1851,7 @@ void initStatPanel(void)
     initOverlaySceneCamera();
     OVL2_MN->fC = (int)&initialPanelStats;
     OVL2_MN->f8 = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
-    *((u8 *)D_80112E10 + 0x118) = 0;
+    *((u8 *)menuPicker + 0x118) = 0;
     if (~OVL2_CX->f96C & 0x10)
         setMenuStreamRequestTable(statPanelRequest);
     requestGameVoiceKeyOff(OVL2_GS->f130);
@@ -1900,20 +1900,20 @@ void initStatPanel(void)
 void runStatPanel(void)
 {
     if (~OVL2_CX->f96C & 0x10) {
-        if (*(short *)D_80112E10 != 5)
+        if (*(short *)menuPicker != 5)
             updateMenuStream(1, 0);
     }
-    if (*D_80112E10 != 0x20002) {
+    if (*menuPicker != 0x20002) {
         ClearOTagR((unsigned long *)stageScene->f10, 0x40);
         setaddr(stageScene->f10, getaddr(OVL2_GS->f8 + 0xC)), setaddr(OVL2_GS->f8 + 0xC, stageScene->f10 + 0xFC);
         func_800F7BE8();
     }
-    if ((unsigned)(*(unsigned short *)D_80112E10 - 3) < 3) {
+    if ((unsigned)(*(unsigned short *)menuPicker - 3) < 3) {
         func_800F8C0C();
         OVL2_GS->f274 = drawPickCards(OVL2_GS->f274, OVL2_GS->f8);
     }
     OVL2_GS->f274 = drawStatChart(OVL2_GS->f274);
-    statPanelSteps[*(short *)D_80112E10]();
+    statPanelSteps[*(short *)menuPicker]();
     updateMenuStream(0, 0);
 }
 
@@ -2002,12 +2002,12 @@ int queueGroundLoadingScreenRead(void)
     int r;
     int one; /* FAKE(var): the constant 1 is a variable kept in a saved register across the call */
 
-    D_800BCE50->f60 = 0x71;
-    r = streamReadListSize(&D_800BCE50->f60, 1);
+    displayScene->f60 = 0x71;
+    r = streamReadListSize(&displayScene->f60, 1);
     r = (int)allocResidentBytes(r);
     one = 1;
     OVL2_CX->assetReadPending = one;
-    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C8 = one;
     OVL2_GS->f1CC = 0;
     return 1;
@@ -2021,7 +2021,7 @@ int initGroundLoadingScreen(void)
 {
     int *p;
 
-    p = (int *)relocateOffsetList((void *)D_800BCE50->f60);
+    p = (int *)relocateOffsetList((void *)displayScene->f60);
     uploadMenuTimBundle(p[0]);
     if (OVL2_GS->f80 == 0)
         uploadMenuTimBundle(p[2]);
@@ -2043,14 +2043,14 @@ int queueGroundBundleRead(void)
 {
     int r, size;
 
-    D_800BCE50->f60 = groundBundleIds[OVL2_CX->f38C];
-    size = streamReadListSize(&D_800BCE50->f60, 1);
+    displayScene->f60 = groundBundleIds[OVL2_CX->f38C];
+    size = streamReadListSize(&displayScene->f60, 1);
     OVL2_GS->f1C8 += size;
     r = (int)allocResidentBytes(size);
     OVL2_GS->f1D0 = r;
     OVL2_GS->f1CC = 0;
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2078,7 +2078,7 @@ int installGroundBundle(void)
     int t;
     int *q;
 
-    v = (int *)relocateOffsetList((void *)D_800BCE50->f60);
+    v = (int *)relocateOffsetList((void *)displayScene->f60);
     OVL2_GS->groundBundle = v;
     OVL2_GS->viewCommands = (GroundCommand *)v[2];
     q = OVL2_GS->groundBundle;
@@ -2100,12 +2100,12 @@ int queueSharedMenuBundleRead(void)
 {
     int r;
 
-    D_800BCE50->f60 = 0x72;
-    r = streamReadListSize(&D_800BCE50->f60, 1);
+    displayScene->f60 = 0x72;
+    r = streamReadListSize(&displayScene->f60, 1);
     r = (int)allocResidentBytes(r);
     OVL2_GS->f1D0 = r;
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2134,7 +2134,7 @@ int installSharedMenuBundle(void)
     int a;
     s32 **scripts;
 
-    v = relocateOffsetList((void *)D_800BCE50->f60);
+    v = relocateOffsetList((void *)displayScene->f60);
     menuGraphics[6] = (int)v;
     loadSampleBank(v[8]);
     uploadMenuTimBundle(*(int *)(menuGraphics[6] + 0x1C));
@@ -2401,19 +2401,19 @@ void initOverlaySceneCamera(void)
 void resetPictureMovieDecoder(void) {
     DecDCTReset(0);
     DecDCToutCallback(uploadPictureMovieSlice);
-    DecDCTvlcBuild(D_80112E18->vlcTable);
-    D_80112E18->f4 = 0;
-    D_80112E18->f3 = 1;
+    DecDCTvlcBuild(menuMovieDecoder->vlcTable);
+    menuMovieDecoder->f4 = 0;
+    menuMovieDecoder->f3 = 1;
 }
 
 void configurePictureMovieBuffers(MovieDecoderInit *a)
 {
-    Unk80112E18 *p, *q;
+    MenuMovieDecoder *p, *q;
     int i;
     char *dst;
     u16 t;
 
-    p = D_80112E18;
+    p = menuMovieDecoder;
     p->f11058 = a->stream;
     p->f1105C = a->size;
     p->f11060 = (int)a->buffer;
@@ -2425,39 +2425,39 @@ void configurePictureMovieBuffers(MovieDecoderInit *a)
         *(u_int **)(dst + 0x10) = (u_int *)a->output[i];
         dst += sizeof(p->output[0]);
     }
-    D_80112E18->f5 = a->mode;
-    D_80112E18->f38[0].a = a->phase[0].x;
-    D_80112E18->f38[0].b = a->phase[0].y;
-    D_80112E18->f38[1].a = a->phase[1].x;
+    menuMovieDecoder->f5 = a->mode;
+    menuMovieDecoder->f38[0].a = a->phase[0].x;
+    menuMovieDecoder->f38[0].b = a->phase[0].y;
+    menuMovieDecoder->f38[1].a = a->phase[1].x;
     t = a->phase[1].y;
-    D_80112E18->f38[0].c = 0;
-    D_80112E18->f38[0].d = 0;
-    D_80112E18->f38[1].c = 0;
-    D_80112E18->f38[1].d = 0;
-    D_80112E18->f38[1].b = t;
-    D_80112E18->f48 = a->phase[0].x;
-    D_80112E18->f4A = a->phase[0].y;
+    menuMovieDecoder->f38[0].c = 0;
+    menuMovieDecoder->f38[0].d = 0;
+    menuMovieDecoder->f38[1].c = 0;
+    menuMovieDecoder->f38[1].d = 0;
+    menuMovieDecoder->f38[1].b = t;
+    menuMovieDecoder->f48 = a->phase[0].x;
+    menuMovieDecoder->f4A = a->phase[0].y;
     if (a->mode == 0)
-        D_80112E18->f4C = 0x10;
+        menuMovieDecoder->f4C = 0x10;
     else
-        D_80112E18->f4C = 0x18;
-    q = D_80112E18; /* FAKE(var): separate reset pointer keeps the reload before the f4E store. */
+        menuMovieDecoder->f4C = 0x18;
+    q = menuMovieDecoder; /* FAKE(var): separate reset pointer keeps the reload before the f4E store. */
     q->f1 = 0;
     q->f0 = 0;
     q->f4E = 0;
-    D_80112E18->f11052 = 0;
-    D_80112E18->f11050 = 0;
-    D_80112E18->f11056 = 0;
-    D_80112E18->f2 = 0;
-    D_80112E18->f3 = 0;
-    D_80112E18->f4 = 0;
-    D_80112E18->f11064 = 0;
-    D_80112E18->timeout = 0x12C;
+    menuMovieDecoder->f11052 = 0;
+    menuMovieDecoder->f11050 = 0;
+    menuMovieDecoder->f11056 = 0;
+    menuMovieDecoder->f2 = 0;
+    menuMovieDecoder->f3 = 0;
+    menuMovieDecoder->f4 = 0;
+    menuMovieDecoder->f11064 = 0;
+    menuMovieDecoder->timeout = 0x12C;
 }
 
 void markPictureMovieStreamEnded(s32 result)
 {
-    D_80112E18->f4 = 1;
+    menuMovieDecoder->f4 = 1;
 }
 
 char *initPictureMovieDecoderArena(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
@@ -2466,8 +2466,8 @@ char *initPictureMovieDecoderArena(int a0, int a1, char *buf, unsigned a3, unsig
     MovieDecoderInit s;
     int i;
 
-    D_80112E18 = (Unk80112E18 *)buf;
-    buf += sizeof(*D_80112E18);
+    menuMovieDecoder = (MenuMovieDecoder *)buf;
+    buf += sizeof(*menuMovieDecoder);
     a3 = ((a3 + 3) >> 2) << 2;
     s.buffer = buf;
     buf = buf + a3;
@@ -2496,8 +2496,8 @@ char *initPictureMovieDecoderArena(int a0, int a1, char *buf, unsigned a3, unsig
 
 void queuePictureMoviePlayback(void)
 {
-    enqueueStreamPlayback(D_80112E18->f11058, D_80112E18->f11060,
-                  D_80112E18->f1105C, 0x1000, markPictureMovieStreamEnded);
+    enqueueStreamPlayback(menuMovieDecoder->f11058, menuMovieDecoder->f11060,
+                  menuMovieDecoder->f1105C, 0x1000, markPictureMovieStreamEnded);
 }
 
 int primePictureMovieFrame(int nonblocking)
@@ -2505,18 +2505,18 @@ int primePictureMovieFrame(int nonblocking)
     volatile int cnt;
 
     if (nonblocking != 0) {
-        if (expandPictureMovieFrameVlc(D_80112E18))
+        if (expandPictureMovieFrameVlc(menuMovieDecoder))
             return 1;
-        if (--D_80112E18->timeout < 0)
-            D_80112E18->f4 = 1;
+        if (--menuMovieDecoder->timeout < 0)
+            menuMovieDecoder->f4 = 1;
         return 0;
     }
     cnt = 120;
-    while (!expandPictureMovieFrameVlc(D_80112E18)) {
+    while (!expandPictureMovieFrameVlc(menuMovieDecoder)) {
         pumpStreamQueue();
         VSync(0);
         if (--cnt < 0) {
-            D_80112E18->f4 = 1;
+            menuMovieDecoder->f4 = 1;
             break;
         }
     }
@@ -2525,23 +2525,23 @@ int primePictureMovieFrame(int nonblocking)
 
 int decodeAvailablePictureMovieFrame(int arg)
 {
-    if (D_80112E18->f4)
+    if (menuMovieDecoder->f4)
         return 1;
-    if (expandPictureMovieFrameVlc(D_80112E18)) {
-        D_80112E18->f3 = 0;
-        DecDCTin(D_80112E18->input[D_80112E18->f0], D_80112E18->f5 | 2);
-        DecDCTout(D_80112E18->output[D_80112E18->f1], D_80112E18->f11056);
-        syncPictureMovieFrameOutput(D_80112E18, arg);
-        D_80112E18->timeout = 300;
-    } else if (D_80112E18->timeout > 0) {
-        D_80112E18->timeout--;
+    if (expandPictureMovieFrameVlc(menuMovieDecoder)) {
+        menuMovieDecoder->f3 = 0;
+        DecDCTin(menuMovieDecoder->input[menuMovieDecoder->f0], menuMovieDecoder->f5 | 2);
+        DecDCTout(menuMovieDecoder->output[menuMovieDecoder->f1], menuMovieDecoder->f11056);
+        syncPictureMovieFrameOutput(menuMovieDecoder, arg);
+        menuMovieDecoder->timeout = 300;
+    } else if (menuMovieDecoder->timeout > 0) {
+        menuMovieDecoder->timeout--;
     } else {
-        D_80112E18->f4 = 1;
+        menuMovieDecoder->f4 = 1;
     }
     return 0;
 }
 
-int syncPictureMovieFrameOutput(Unk80112E18 *a0, int a1)
+int syncPictureMovieFrameOutput(MenuMovieDecoder *a0, int a1)
 {
     volatile int cnt;
     volatile int t;
@@ -2552,7 +2552,7 @@ int syncPictureMovieFrameOutput(Unk80112E18 *a0, int a1)
         r = a0->f3;
     } else {
         while ((r = a0->f3) == 0) {
-            t = D_80112E18->f4;
+            t = menuMovieDecoder->f4;
             cnt = cnt - 1;
             if (cnt <= 0 || t != 0) {
                 a0->f3 = 1;
@@ -2567,37 +2567,37 @@ int syncPictureMovieFrameOutput(Unk80112E18 *a0, int a1)
 
 void uploadPictureMovieSlice(void)
 {
-    LoadImage((RECT *)&D_80112E18->f48, (u_long *)D_80112E18->output[D_80112E18->f1]);
-    if (D_80112E18->f1 < 9)
-        D_80112E18->f1 = D_80112E18->f1 + 1;
+    LoadImage((RECT *)&menuMovieDecoder->f48, (u_long *)menuMovieDecoder->output[menuMovieDecoder->f1]);
+    if (menuMovieDecoder->f1 < 9)
+        menuMovieDecoder->f1 = menuMovieDecoder->f1 + 1;
     else
-        D_80112E18->f1 = 0;
-    D_80112E18->f48 = D_80112E18->f48 + D_80112E18->f4C;
-    if ((short)D_80112E18->f48 <
-        D_80112E18->f38[D_80112E18->f2].a + D_80112E18->f38[D_80112E18->f2].c) {
-        DecDCTout(D_80112E18->output[D_80112E18->f1], D_80112E18->f11056);
+        menuMovieDecoder->f1 = 0;
+    menuMovieDecoder->f48 = menuMovieDecoder->f48 + menuMovieDecoder->f4C;
+    if ((short)menuMovieDecoder->f48 <
+        menuMovieDecoder->f38[menuMovieDecoder->f2].a + menuMovieDecoder->f38[menuMovieDecoder->f2].c) {
+        DecDCTout(menuMovieDecoder->output[menuMovieDecoder->f1], menuMovieDecoder->f11056);
     } else {
-        D_80112E18->f3 = 1;
-        D_80112E18->f2 = D_80112E18->f2 ^ 1;
-        D_80112E18->f48 = D_80112E18->f38[D_80112E18->f2].a;
-        D_80112E18->f4A = D_80112E18->f38[D_80112E18->f2].b;
+        menuMovieDecoder->f3 = 1;
+        menuMovieDecoder->f2 = menuMovieDecoder->f2 ^ 1;
+        menuMovieDecoder->f48 = menuMovieDecoder->f38[menuMovieDecoder->f2].a;
+        menuMovieDecoder->f4A = menuMovieDecoder->f38[menuMovieDecoder->f2].b;
     }
 }
 
-int expandPictureMovieFrameVlc(Unk80112E18 *p)
+int expandPictureMovieFrameVlc(MenuMovieDecoder *p)
 {
     u_int *t;
     int v;
     int a;
 
     if (OVL2_GS->f118 == 1) {
-        if (acquireStreamChunk(&t, &D_80112E14) != 0)
+        if (acquireStreamChunk(&t, &menuStreamHeader) != 0)
             return 0;
         OVL2_GS->f118 = 0;
-        if (D_80112E14->f6 == 0)
+        if (menuStreamHeader->f6 == 0)
             p->f4 = 1;
-        p->f11054 = D_80112E14->f6;
-        a = D_80112E14->fA;
+        p->f11054 = menuStreamHeader->f6;
+        a = menuStreamHeader->fA;
         if (p->f11052 != a) {
             p->f11052 = a;
             p->f11056 = (a * p->f4C) >> 1;
@@ -2605,8 +2605,8 @@ int expandPictureMovieFrameVlc(Unk80112E18 *p)
             p->f38[1].d = a;
             p->f38[0].d = a;
         }
-        if (p->f11050 != D_80112E14->f8) {
-            v = D_80112E14->f8;
+        if (p->f11050 != menuStreamHeader->f8) {
+            v = menuStreamHeader->f8;
             p->f11050 = v;
             if (p->f5)
                 v = v * 3 >> 1;
@@ -2618,14 +2618,14 @@ int expandPictureMovieFrameVlc(Unk80112E18 *p)
         if (DecDCTvlc2(t, p->input[p->f0], p->vlcTable) == 1)
             return 0;
         OVL2_GS->f118 = 1;
-        releaseStreamChunk(D_80112E14);
+        releaseStreamChunk(menuStreamHeader);
         return 1;
     }
     if (OVL2_GS->f118 != 0)
         return 1;
     if (DecDCTvlc2(0, 0, p->vlcTable) != 1) {
         OVL2_GS->f118 = 1;
-        releaseStreamChunk(D_80112E14);
+        releaseStreamChunk(menuStreamHeader);
         return 1;
     }
     return 0;
@@ -2691,5 +2691,5 @@ void finishPictureMovie(void) {
     s.y = 0x180;
     ClearImage(&s, 0, 0, 0);
     menuGraphics[0x4A] = 1;
-    setResidentArenaCursor((int)D_80112E18);
+    setResidentArenaCursor((int)menuMovieDecoder);
 }

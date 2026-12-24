@@ -9,7 +9,7 @@ extern void finishLoadoutTransition(void);
 extern void initStatPanel(void);
 extern void runStatPanel(void);
 
-/* The panel's own state is the first halfword at D_80112E10. */
+/* The panel's own state is the first halfword at menuPicker. */
 void (*statPanelSteps[6])(void) = {
     beginStatPanelBrowsing, handleStatPanelBrowseInput, finishStatPanelBrowseTransition,
     waitForLoadoutCards, handleLoadoutConfirmation, finishLoadoutTransition

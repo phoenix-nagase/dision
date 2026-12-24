@@ -139,7 +139,7 @@ int D_800BCF64, D_800BCF6C, movieSkipRequested;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
 extern void setMovieCameraMode(void);
-extern int func_800304F4(void);
+extern int initMovieSounds(void);
 extern void resetEffectPools(void);
 
 void func_80039430(void) {
@@ -163,7 +163,7 @@ void func_80039430(void) {
     D_800BCF78 = 0;
     enqueueStreamPlayback(movieStreamIds[k],
                   (int)p, 0x48C0, 0x3000, func_80039420);
-    func_800304F4();
+    initMovieSounds();
     resetEffectPools();
     resetMessageChannels();
     resetParticlePools();
@@ -204,7 +204,7 @@ void func_800395D4(void)
     clearObjectDrawFlags();
     func_800393B8((void *)D_800BCF60);
     setInputSpriteLayout(0xFF, 0, 0);
-    func_80030750();
+    stopMovieSounds();
     p = gameDisplayState;
     p->f0 &= ~0x10000000;
     switch (p->stageIndex) {

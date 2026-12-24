@@ -175,7 +175,7 @@ typedef struct {
     u32 f33D0[4];
     u32 f33E0;
     Unk800BD080_33E4 f33E4[32];
-} Unk800BD080;
+} ParticlePools;
 
 
 /* sceneObjectSlots points to 64 pointers. Only entries 32..63 (extendedSceneObjects)
@@ -1215,7 +1215,7 @@ typedef struct {
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
 
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
-typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCE94;
+typedef struct { u8 f0; u8 f1; u8 f2; } InputSpriteCodes;
 
 /* Kind zero selects a stream. All other kinds index the script steps. */
 typedef struct { u8 kind; u8 streamIndex; s16 firstStepIndex; } Unk800BD034;
@@ -1306,7 +1306,7 @@ typedef struct {
     short f8;
     u16 sampleNote, adsr1, adsr2;
     u32 address;
-} Unk800C5A10;
+} GameSampleDescriptor;
 
 typedef struct { char pad0[0x10]; unsigned short *f10; } Unk80064400Arg;
 /* The two kinds of record behind D_800BCFE4: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
@@ -1427,7 +1427,7 @@ typedef struct {
 typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
 typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; char pad28[4]; s32 f2C; char pad30[0x10]; u16 f40; u16 f42; u16 f44; char pad46[2]; s32 f48; } Unk8007599C_B;
 
-/* The 0x20-byte records D_800BD0B8 holds from +0x818 (one per object), and sceneObjectSlots[i] points to the same shape. */
+/* The 0x20-byte records replayRing holds from +0x818 (one per object), and sceneObjectSlots[i] points to the same shape. */
 typedef struct {
     u32 f0;
     union {
@@ -1442,7 +1442,7 @@ _Static_assert(sizeof(Unk800BD0B8_818) == 0x20, "replay entry stride");
 _Static_assert(__builtin_offsetof(Unk800BD0B8_818, f8) == 8, "replay position");
 #endif
 
-/* What D_800BD0B8 points to. */
+/* What replayRing points to. */
 typedef struct {
     int f0;
     int *f4, *f8, *fC, *f10;
@@ -1458,21 +1458,21 @@ typedef struct {
     int f184C;
     int saved[64][8];
     u32 bytes;
-} Unk800BD0B8;
+} ReplayRing;
 
 /* A message queued on a Unk800BD0B0_Chan: the words appendNarrowChannelMessage copies (fC and f1C are left alone). */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } Unk800BD0B0_Msg;
 
-/* One 0x508-byte channel of Unk800BD0B0: a ring of 32 messages with a head and tail count. */
+/* One 0x508-byte channel of MessageChannels: a ring of 32 messages with a head and tail count. */
 typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg f108[32]; } Unk800BD0B0_Chan;
 
 /* The 0x40-byte messages of a Unk800BD0B0_Chan2 (appendWideChannelMessage copies twelve of the sixteen words). */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; } Unk800BD0B0_Msg2;
 
-/* One 0x908-byte channel of the first kind in Unk800BD0B0: the same ring as Unk800BD0B0_Chan, with 0x40-byte messages. */
+/* One 0x908-byte channel of the first kind in MessageChannels: the same ring as Unk800BD0B0_Chan, with 0x40-byte messages. */
 typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg2 f108[32]; } Unk800BD0B0_Chan2;
 
-/* What D_800BD0B0 points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
+/* What messageChannels points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
 typedef struct {
     u32 f0;
     Unk800BD0B0_Chan2 f4[32];
@@ -1480,19 +1480,19 @@ typedef struct {
     u32 f12124;
     Unk800BD0B0_Chan f12128[32];
     s8 narrowSlots[32];
-} Unk800BD0B0;
+} MessageChannels;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BD0B8, readCursor) == 0x101C, "replay readCursor");
-_Static_assert(__builtin_offsetof(Unk800BD0B8, playback) == 0x1020, "replay playback");
-_Static_assert(__builtin_offsetof(Unk800BD0B8, playerDelta) == 0x1820, "replay playerDelta");
-_Static_assert(__builtin_offsetof(Unk800BD0B8, targetDelta) == 0x1830, "replay targetDelta");
-_Static_assert(__builtin_offsetof(Unk800BD0B8, requestedTarget) == 0x1840, "replay requestedTarget");
-_Static_assert(__builtin_offsetof(Unk800BD0B8, activeTarget) == 0x1844, "replay activeTarget");
-_Static_assert(__builtin_offsetof(Unk800BD0B8, targetDelay) == 0x1848, "replay targetDelay");
-_Static_assert(__builtin_offsetof(Unk800BD0B0, wideSlots) == 0x12104, "wide channel slots");
-_Static_assert(__builtin_offsetof(Unk800BD0B0, narrowSlots) == 0x1C228, "narrow channel slots");
-_Static_assert(sizeof(Unk800BD0B0) == 0x1C248, "channel allocation");
+_Static_assert(__builtin_offsetof(ReplayRing, readCursor) == 0x101C, "replay readCursor");
+_Static_assert(__builtin_offsetof(ReplayRing, playback) == 0x1020, "replay playback");
+_Static_assert(__builtin_offsetof(ReplayRing, playerDelta) == 0x1820, "replay playerDelta");
+_Static_assert(__builtin_offsetof(ReplayRing, targetDelta) == 0x1830, "replay targetDelta");
+_Static_assert(__builtin_offsetof(ReplayRing, requestedTarget) == 0x1840, "replay requestedTarget");
+_Static_assert(__builtin_offsetof(ReplayRing, activeTarget) == 0x1844, "replay activeTarget");
+_Static_assert(__builtin_offsetof(ReplayRing, targetDelay) == 0x1848, "replay targetDelay");
+_Static_assert(__builtin_offsetof(MessageChannels, wideSlots) == 0x12104, "wide channel slots");
+_Static_assert(__builtin_offsetof(MessageChannels, narrowSlots) == 0x1C228, "narrow channel slots");
+_Static_assert(sizeof(MessageChannels) == 0x1C248, "channel allocation");
 #endif
 
 /* The second argument of panGameVoiceByDirection: a radius-like word and an angle in halfword units. */
@@ -1528,7 +1528,7 @@ typedef struct {
     s32 f10, f14;
     s16 f18, f1A;
     s16 f1C, f1E;
-} Unk800BCE88;
+} InputSpriteState;
 
 /* The second argument of updateApproachSound (D_800BCFA0): a voice slot with its state byte and counters. */
 typedef struct {
@@ -1599,11 +1599,11 @@ _Static_assert(sizeof(ParticleRequest) == 16, "particle request stride");
 _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect slot stride");
 _Static_assert(__builtin_offsetof(Unk800BD080_C8, f1C) == 0x1C, "effect position");
 _Static_assert(__builtin_offsetof(Unk800BD080_C8, fA0) == 0xA0, "delay divisor");
-_Static_assert(__builtin_offsetof(Unk800BD080, f33E4) == 0x33E4, "delayed effects");
-_Static_assert(__builtin_offsetof(Unk800BD080, requestCount) == 0x154C, "request count");
-_Static_assert(__builtin_offsetof(Unk800BD080, requests) == 0x1550, "launch queue");
-_Static_assert(__builtin_offsetof(Unk800BD080, f15D0) == 0x15D0, "particle pool");
-_Static_assert(sizeof(Unk800BD080) == 0x3564, "effects allocation");
+_Static_assert(__builtin_offsetof(ParticlePools, f33E4) == 0x33E4, "delayed effects");
+_Static_assert(__builtin_offsetof(ParticlePools, requestCount) == 0x154C, "request count");
+_Static_assert(__builtin_offsetof(ParticlePools, requests) == 0x1550, "launch queue");
+_Static_assert(__builtin_offsetof(ParticlePools, f15D0) == 0x15D0, "particle pool");
+_Static_assert(sizeof(ParticlePools) == 0x3564, "effects allocation");
 _Static_assert(sizeof(Unk800BCF90_36C4) == 20, "callback slot");
 _Static_assert(sizeof(ChannelMap) == 16, "channel map");
 _Static_assert(sizeof(TrackedSlot) == 0x5C, "tracked slot stride");

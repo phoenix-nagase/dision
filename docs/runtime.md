@@ -1882,7 +1882,7 @@ only gives 2 and outside allowed gives 0. A yaw error can change 1 to 2.
 ### Overlay resource requests
 
 Overlays 1 and 2 and the resident loader share a 32-bit slot at +0x60 of the
-object pointed to by D_800BCE50. The overlay writes a file ID. 8002C63C
+object pointed to by displayScene. The overlay writes a file ID. 8002C63C
 sums the sizes without changing the IDs. 8002C82C replaces each ID with
 the destination address before queuing its read. Only the last read gets
 the completion callback. The routine always submits a final read, so the
@@ -5624,3 +5624,54 @@ The resident scene and the overlay preview both use a 64-entry object pointer ta
 | 0x38 | `VECTOR velocity` in the resident object | World displacement per update. Both primary and extended motion passes add the three components to position when movement is requested. The preview has no confirmed use of this vector. |
 
 In `StageScene` and `Ovl2Cam`, `activeCamera` at 0x28 points to the camera used for view updates. Both initializers set it to the embedded `camera` at 0xB8. The two fields remain separate, and consumers read the pointer.
+
+## Overlay 2 picture commands and briefing pages
+
+`runDuePictureCommands` consumes a four-byte header for each command whose
+time has arrived. The handler advances past its own arguments. Command 0
+runs before dispatch stops. Command 8 moves and resizes a panel from its
+previous target rectangle. Command 9 closes it toward a centered 1 × 2
+rectangle. Command 10 defines one texture frame. Command 11 starts cycling
+frames at the previous target rectangle and resets both counters.
+
+Command 12 passes five arguments to `initViewerTextResource`, leaving the
+rectangle count unset. The layout path supplies the count and saves the
+returned number of script steps. Category 0 uses completed steps to draw
+the text progress bar.
+
+Briefing pages queue eleven sprite rows using the current page before
+checking ramp 5. When the ramp is idle, category 8 advances through the last
+page and category 11 stops one page earlier. The arrow selections use the
+page index after this check. If both arrow ramps start together, the second
+arrow takes precedence.
+
+## Flight sounds and camera angles
+
+Flight and movie playback each initialize two tracked sound slots. When the nearest objects trade places, each keeps its slot and volume history. Movie playback uses the same assignment order and supplies a starting distance before the mixer computes the change in distance. A missing channel skips the whole slot and leaves pending changes for a later update.
+
+The first flight audio update tries to start three engine voices. Later updates adjust their notes and stereo levels from the sample defaults. Stopping the engine voices clears their handles but leaves the start flag set. The next start requires another initialization. Movie shutdown stops all game voices before it resets the tracked slots.
+
+The camera can compose a rotation into a separate result or update the original angles in place. Both paths amplify small pitch and yaw steps near vertical. Target angles include the camera's roll. The camera caller clears the third output angle after the calculation. Replay aiming converts a Q12 displacement directly to pitch and yaw with zero roll.
+
+## Display scene and save-menu storage
+
+The resident display initializer stores the address of its embedded
+scene at +0x32CC in the pointer slot at 0x800BCE50. Both menu overlays
+read the same pointer. Their stream operations reuse the word at +0x60
+as a request and then as the result.
+
+The save menu has a 0x1C-byte state allocation and two separate
+0x2000-byte packet buffers. The page and step select the callback.
+Exit request 1 closes the card event handles, switches to bank 7 and
+restores the arena cursor. Request 2 closes the handles and changes the
+draw mask. The current cursor returns to the panel or the parent menu
+after drawing.
+
+## Input sprites and sound queue
+
+The packed word supplies three seven-bit input codes, a six-bit portrait
+code and a three-bit value in bits 2 through 4. The portrait code is
+one-based, with zero suppressing the extra sprite. The bytes at 0x800BCE8C,
+0x800BCE8E and 0x800BCE8F have independent stores. The intervening byte
+has no established role. The sound queue uses separate byte indices at
+0x800BCE98 and 0x800BCE99, both advancing modulo 32.

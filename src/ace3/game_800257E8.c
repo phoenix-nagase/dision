@@ -24,7 +24,7 @@ typedef struct {
     GameFrame frames[2];
     GameDisplayState state;
     u8 pad3278[0x54];
-    Unk800BCE50 scene;
+    DisplayScene scene;
     u8 pad3344[4];
 } GameDisplay;
 
@@ -52,7 +52,7 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
 extern char ace3_VRAM;
 extern void *D_800CBFB8; /* The initial heap starts at the pad patch record. */
 Unk800BCE48 *D_800BCE48;
-Unk800BCE50 *D_800BCE50;
+DisplayScene *displayScene;
 void resetResidentArena(s32 address);
 
 void func_800257E8(void)
@@ -63,7 +63,7 @@ void func_800257E8(void)
 
     D_800BCE48 = &d->control;
     gameDisplayState = &d->state;
-    D_800BCE50 = &d->scene;
+    displayScene = &d->scene;
     SetDefDrawEnv(&d->draw[0], 0, 0, 320, 240);
     SetDefDispEnv(&d->display[0], 0, 256, 320, 240);
     SetDefDrawEnv(&d->draw[1], 0, 256, 320, 240);
@@ -162,8 +162,8 @@ void func_800257E8(void)
     gameDisplayState->f1048[1] = 0;
     gameDisplayState->f1048[11] = 0;
     gameDisplayState->f1048[10] = 0;
-    D_800BCE50->f70 = 1;
-    D_800BCE50->f74 = 0;
+    displayScene->f70 = 1;
+    displayScene->f74 = 0;
     resetResidentArena(gameDisplayState->heapStart);
 }
 

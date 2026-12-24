@@ -27,7 +27,7 @@ typedef struct {
     char pad_[0x10];
     int f10;
     void *f14;
-} Unk80112DB0;
+} PictureViewer;
 
 typedef struct {
     short unk0;
@@ -99,7 +99,7 @@ typedef struct {
     char pad9D9[3];
     GroundMarker *f9DC[32];
     u8 *sel[8];
-} Unk80112DAC;
+} GroundView;
 
 typedef struct {
     char pad0[0x38];
@@ -187,7 +187,7 @@ _Static_assert(__builtin_offsetof(Unk80112DF0, pollEventResult[1]) == 0x34F, "ca
 _Static_assert(__builtin_offsetof(Unk80112DF0, pollingPort) == 0x354, "card polling port");
 _Static_assert(sizeof(Unk80112DF0) == 0x360, "card allocation");
 #endif
-/* 0x18-byte record the command stream at Unk80112DB0.f14 steps over. */
+/* 0x18-byte record the command stream at PictureViewer.f14 steps over. */
 typedef struct {
     s16 f0, f2;
     u16 f4, f6;
@@ -335,12 +335,12 @@ typedef struct {
     short drawX, drawY, centerX, centerY;
 } Ovl2Cam;
 
-/* Two-halfword-pair entry of the block D_80112E18 points to. */
+/* Two-halfword-pair entry of the block menuMovieDecoder points to. */
 typedef struct {
     short a, b, c, d;
 } Unk80112E18_38;
 
-/* The block D_80112E18 points to (two inputs, ten output buffers, two phases at f38). */
+/* The block menuMovieDecoder points to (two inputs, ten output buffers, two phases at f38). */
 typedef struct {
     u8 f0;
     u8 f1;
@@ -366,7 +366,7 @@ typedef struct {
     int f11060;
     int f11064;
     int timeout;
-} Unk80112E18;
+} MenuMovieDecoder;
 
 typedef struct {
     u8 countA, countB, defaultA, defaultB;
@@ -601,7 +601,7 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, packetBuffers) == 0x278, "packetBuffer
 _Static_assert(__builtin_offsetof(Ovl2Gs, f86) == 0x86, "overlay menu step");
 #endif
 
-/* The record D_80112E10 points to (menu state: mode and step halfwords, flags at 0x10, a 0x18-byte block copy at 0x124). */
+/* The record menuPicker points to (menu state: mode and step halfwords, flags at 0x10, a 0x18-byte block copy at 0x124). */
 typedef struct {
     short f0;
     short f2;
@@ -614,7 +614,7 @@ typedef struct {
     int f124[6];
 } Ovl2Menu;
 
-/* The record D_80112E0C points to (sound/BGM request state: flags, current and requested index, table at 0x1018). */
+/* The record menuSoundState points to (sound/BGM request state: flags, current and requested index, table at 0x1018). */
 typedef struct {
     int f0;
     int f4;
@@ -626,7 +626,7 @@ typedef struct {
     int f1018;
 } Ovl2Snd;
 
-/* Record D_80112DD0 points to (a menu list: index bytes at 2 and 3, a count byte at 4, the primitive buffer at 0x200, a byte table at 0x204, counts at 0x254). */
+/* Record detailPageState points to (a menu list: index bytes at 2 and 3, a count byte at 4, the primitive buffer at 0x200, a byte table at 0x204, counts at 0x254). */
 typedef struct {
     u8 f0, f1, f2, f3, f4;
     char pad5[0x200 - 5];
@@ -635,7 +635,7 @@ typedef struct {
     int f254;
     int f258;
     int f25C;
-} Ovl2Dd0;
+} DetailPageState;
 
 /* Page-specific bytes indexed by the draw commands. */
 typedef struct {
@@ -667,12 +667,12 @@ typedef struct {
     int scrollTick;
 } MenuGridPrefix;
 
-/* Record D_80112DB8 points to (a page selector: two index bytes at 2 and 3, a byte table at 4, a count at 0xB8). */
+/* Record pictureMenuState points to (a page selector: two index bytes at 2 and 3, a byte table at 4, a count at 0xB8). */
 typedef struct {
     u8 f0, f1, f2, f3;
     u8 f4[0xB4];
     int fB8;
-} Ovl2Db8;
+} PictureMenuState;
 
 /* Source rectangle of a textured quad: texture page position, then size. */
 typedef struct {
@@ -722,7 +722,7 @@ _Static_assert(__builtin_offsetof(Ovl2Dd, options) == 0x13A, "options input");
 _Static_assert(__builtin_offsetof(Ovl2Dd, f140) == 0x140, "mode tail");
 #endif
 
-/* The scratch record D_80112DB4 points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */
+/* The scratch record drawScriptCursor points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */
 typedef struct { short f0, f2, f4, f6; } Ovl2Cur;
 typedef struct { int w0, w4; } Ovl2CurW;
 
@@ -745,7 +745,7 @@ typedef struct {
     int f18;
 } Ovl2SprSrcG;
 
-/* Record D_80112DBC points to (a list of entry bytes, then a count at 0x3C, two tallies and the index of the last entry at 0x3F). */
+/* Record resultsList points to (a list of entry bytes, then a count at 0x3C, two tallies and the index of the last entry at 0x3F). */
 typedef struct {
     u8 f0[0x3C];
     u8 f3C, f3D, f3E, f3F;
@@ -842,12 +842,18 @@ typedef struct {
     struct { short x, y; } phase[2];
 } MovieDecoderInit;
 
-/* The record D_80112DF8 points to: page and item bytes, state flags and the packet cursor. */
+/* The record saveMenuState points to: page and item bytes, state flags and the packet cursor. */
 typedef struct {
-    u8 f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, fA, padB;
-    int fC;
+    u8 page, step, exitRequest, pendingChoice, port, f5, slot, f7, hidePortSelection, hideRotatingQuads, fA, padB;
+    int packetCursor;
     int packetBuffers[2];
     short f18, f1A;
-} Ovl2Df8;
+} SaveMenuState;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(SaveMenuState) == 0x1C, "save menu allocation");
+_Static_assert(__builtin_offsetof(SaveMenuState, packetCursor) == 0xC, "save menu cursor");
+_Static_assert(__builtin_offsetof(SaveMenuState, packetBuffers) == 0x10, "save menu buffers");
+#endif
 
 #endif

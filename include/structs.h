@@ -424,13 +424,13 @@ typedef struct {
     s32 f60;
     char pad64[0xC];
     s32 f70, f74;
-} Unk800BCE50;
+} DisplayScene;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0x1040, "secondary count");
-_Static_assert(__builtin_offsetof(Unk800BCE50, secondary.records) == 8, "secondary records");
-_Static_assert(__builtin_offsetof(Unk800BCE50, secondaryEnd) == 0x5C, "secondary end");
-_Static_assert(__builtin_offsetof(Unk800BCE50, stageTables) == 0x18, "stage tables");
-_Static_assert(__builtin_offsetof(Unk800BCE50, f60) == 0x60, "stream request slot");
+_Static_assert(__builtin_offsetof(DisplayScene, secondary.records) == 8, "secondary records");
+_Static_assert(__builtin_offsetof(DisplayScene, secondaryEnd) == 0x5C, "secondary end");
+_Static_assert(__builtin_offsetof(DisplayScene, stageTables) == 0x18, "stage tables");
+_Static_assert(__builtin_offsetof(DisplayScene, f60) == 0x60, "stream request slot");
 #endif
 
 typedef struct {

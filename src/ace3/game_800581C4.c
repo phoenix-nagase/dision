@@ -20,7 +20,7 @@ _Static_assert(__builtin_offsetof(Unk80063E4C, dim) == 0x28, "HUD dim count");
 _Static_assert(sizeof(Unk8005E178) == 0x424, "HUD packet buffer");
 _Static_assert(sizeof(DrawParts) == 0xA0, "draw parts stride");
 _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect stride");
-_Static_assert(__builtin_offsetof(Unk800BD080, f1548) == 0x1548, "active effects");
+_Static_assert(__builtin_offsetof(ParticlePools, f1548) == 0x1548, "active effects");
 #endif
 
 void *D_800BD050;
@@ -1443,7 +1443,7 @@ void func_8005B654(void)
         enterWeaponInhibitedFlight();
     }
     gameDisplayState->f0 |= 0x10000000;
-    func_80030464();
+    initFlightSounds();
     setInputSpriteLayout(0, 0, 0);
     if (flags & 0x300) {
         entry = &targetSites[flags & 0xFF];
@@ -1546,7 +1546,7 @@ void func_8005BC64(void)
 }
 
 s32 setGameVoiceLevelTarget(u32, s32, s32);
-s32 func_800304EC(void);
+s32 missionSoundTransitionNoOp(void);
 s32 func_8004E060(void);
 void setMissionTransitionCameraMode(void);
 
@@ -1602,9 +1602,9 @@ void func_8005BE0C(void)
         if ((state & 0x200) && stageScene->fC > end && !getRadioCueState() && !D_800BCEB4->f30) {
             func_8004E060();
             if (!D_800BCEB4->route)
-                func_800304EC();
+                missionSoundTransitionNoOp();
             else
-                func_8003048C();
+                resetFlightSounds();
             dispatchNextMissionScene();
         }
     } else if (stageScene->f8 & 0x20) {
@@ -1624,9 +1624,9 @@ void func_8005BE0C(void)
         if (stageScene->fC >= 120 && !getRadioCueState() && !D_800BCEB4->f30) {
             func_8004E060();
             if (!D_800BCEB4->route)
-                func_800304EC();
+                missionSoundTransitionNoOp();
             else
-                func_8003048C();
+                resetFlightSounds();
             dispatchNextMissionScene();
         }
     } else if (stageScene->f8) {
@@ -1643,7 +1643,7 @@ void func_8005BE0C(void)
             cancelRadioCues();
         if (stageScene->fC >= 120) {
             func_8004E060();
-            func_8003048C();
+            resetFlightSounds();
             cancelRadioCues();
             D_800BCEB4->f25 = D_800BCEB4->f28;
             requestSceneChange(0x1000, D_800BCEB4->f28);
@@ -1652,9 +1652,9 @@ void func_8005BE0C(void)
     } else if (stageScene->fC >= 150 && !getRadioCueState()) {
         func_8004E060();
         if (!D_800BCEB4->route)
-            func_800304EC();
+            missionSoundTransitionNoOp();
         else
-            func_8003048C();
+            resetFlightSounds();
         dispatchNextMissionScene();
     }
     if (!stageScene->fC && id != 0xFF)

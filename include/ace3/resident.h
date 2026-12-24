@@ -10,7 +10,7 @@ void uploadTimList(void *images, s32 count);
 void *allocResidentBytes(s32 bytes);
 u32 setResidentArenaCursor(u32 address);
 s32 ignoreMenuBundleEntry(int unused);
-void func_80030F64(SVECTOR *rot, SVECTOR *delta);
+void applyOrientationDelta(SVECTOR *rot, SVECTOR *delta);
 
 s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header);
 int releaseStreamChunk(Unk8002B9EC *header);

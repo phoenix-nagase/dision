@@ -131,7 +131,7 @@ extern int uploadMenuTimBundle(int);
 extern int uploadMenuTimBundleWithScratchSize(int arg, int a1);
 int getStageEntryResourceIndex(unsigned int, unsigned int, int);
 void drawMenuLine(int, int, int, int);
-int func_800EE9E4(void);
+int drawPictureFrame(void);
 extern void setOverlayTextPosition(int, int);
 extern void setOverlayTextColor(int, int, int);
 extern void setOverlayTextBlend(short);
