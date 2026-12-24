@@ -95,7 +95,7 @@ u32 cellColourRows[16][2] = {
 
 /* Rotate the light direction into the player frame and interpolate the
    selected colour. Cases 0 and 1 share both colour and attenuation. */
-void func_80090210(int arg0, unsigned arg1, char *arg2)
+void applyGunFlashLighting(int arg0, unsigned arg1, char *arg2)
 {
     MATRIX *m;
     MATRIX *save;
@@ -159,21 +159,7 @@ void func_80090210(int arg0, unsigned arg1, char *arg2)
 
 #undef SET_LIGHT_IR
 
-/* The record func_8009044C draws. */
-typedef struct Unk8009044C {
-    s32 f0;
-    s16 f4;
-    char pad6[2];
-    u16 f8;
-    u16 fA;
-    u16 fC;
-    u16 fE;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-} Unk8009044C;
-
-/* The scratchpad from 0x1F80001C as func_8009044C lays it out. */
+/* The scratchpad from 0x1F80001C as drawGunFlash lays it out. */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -195,7 +181,7 @@ typedef struct {
 #define PKT_H(p, n) (((s16 *)(p))[n])
 #define PKT_UH(p, n) (((u16 *)(p))[n])
 
-void func_8009044C(Unk8009044C *arg0)
+void drawGunFlash(GunEffect *arg0)
 {
     Unk8009044C_r *r;
     Unk1F800000_962B8 *sp;
@@ -208,14 +194,14 @@ void func_8009044C(Unk8009044C *arg0)
     s32 kind;
 
     r = (Unk8009044C_r *)0x1F80001C;
-    a = arg0->f4;
-    b = arg0->f0 - 2;
+    a = arg0->command.parts.kind;
+    b = arg0->tick - 2;
     r->f0 = a;
     r->f4 = b;
     sp = (Unk1F800000_962B8 *)0x1F800000;
     if (stageScene->activeCamera->f50 != 1)
     {
-        func_80090210(b, a, (char *)0x1F80001C);
+        applyGunFlashLighting(b, a, (char *)0x1F80001C);
     }
     if (a >= 5 || b < 0)
     {
@@ -243,11 +229,11 @@ void func_8009044C(Unk8009044C *arg0)
         }
         prim[0] = sp->f0[2] | 0x09000000;
         sp->f0[2] = (u_long)prim << 8 >> 8;
-        PKT_UH(r, 12) = arg0->f8;
-        PKT_UH(r, 13) = arg0->fA;
-        PKT_UH(r, 14) = arg0->fC;
+        PKT_UH(r, 12) = arg0->params.draw.streakX0;
+        PKT_UH(r, 13) = arg0->params.draw.streakY0;
+        PKT_UH(r, 14) = arg0->params.draw.streakX1;
         q = (POLY_FT4 *)prim;
-        PKT_UH(r, 15) = arg0->fE;
+        PKT_UH(r, 15) = arg0->params.draw.streakY1;
         prim += 10;
         switch (r->f0)
         {
@@ -332,8 +318,8 @@ void func_8009044C(Unk8009044C *arg0)
             p[5] = (b + 0x1F) | 0x00386000;
             PKT_H(p, 14) = b | 0x9F00;
             PKT_H(p, 18) = (b + 0x1F) | 0x9F00;
-            a = arg0->f10;
-            b = arg0->f14;
+            a = arg0->params.draw.flashStartXY;
+            b = arg0->params.draw.flashEndXY;
             r->f18[0] = a;
             r->f18[1] = b;
             gte_swc2o(p, 22, 4);
@@ -370,7 +356,7 @@ void func_8009044C(Unk8009044C *arg0)
                 gte_mtc2(0x2E332313, 6);
             }
             p = prim;
-            c = arg0->f18;
+            c = arg0->params.draw.flashCenterXY;
             gte_dpcs_b();
             a = 100 - ((r->fC >> 7) & 7);
             b = 90 - ((r->fC >> 7) & 7);
@@ -427,7 +413,7 @@ end:
     sp->f4 = prim;
 }
 
-u_long *func_80090A74(Unk80090A74 *a0, u_long *ot, u_long *prim)
+u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
 {
     int s;
     int lim;
@@ -500,7 +486,7 @@ u_long *func_80090A74(Unk80090A74 *a0, u_long *ot, u_long *prim)
 
 #define SPH(i) ((s16)((u16 *)sp)[i])
 
-u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
 {
     s32 *sp;
     int s;
@@ -602,7 +588,7 @@ u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     return (u_long *)prim;
 }
 
-u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
 {
     s32 *sp;
     int s;
@@ -705,7 +691,7 @@ u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     return (u_long *)prim;
 }
 
-u_long *func_800911B0(Unk80090A74 *a0, u_long *ot, u_long *a2)
+u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
 {
     POLY_FT4 *prim;
     int s;
@@ -782,7 +768,7 @@ u_long *func_800911B0(Unk80090A74 *a0, u_long *ot, u_long *a2)
     return (u_long *)prim;
 }
 
-u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
 {
     s32 *sp;
     int s;
@@ -885,7 +871,7 @@ u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     return (u_long *)prim;
 }
 
-void func_80091654(u16 *a0)
+void ageLineEffectMasks(u16 *a0)
 {
     u32 a;
     u32 b;
@@ -925,7 +911,7 @@ void func_80091654(u16 *a0)
     prim += 9; \
     p[0] = ((u_long)prim << 8 >> 8) | 0x08000000
 
-u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
+u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
 {
     int x;
     int y;
@@ -1061,7 +1047,7 @@ u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     return prim;
 }
 
-u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
+u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
 {
     int x;
     int y;
@@ -1180,7 +1166,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     "lhu $8, %0\n\tnop\n\tmtc2 $8, $1\n\tmtc2 $8, $3\n\tmtc2 $8, $5\n\tctc2 $0, $7" \
     : : "m"(m0) : "$8")
 
-void func_80091CE8(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk80091A70 *a3)
+void drawRoundedLineEffect(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk80091A70 *a3)
 {
     int x;
     int y;
@@ -1203,21 +1189,21 @@ void func_80091CE8(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk80091A70 *a3
     {
         if (x >= 0)
         {
-            prim = func_80091A70(prim, a3, a1);
+            prim = emitLineEffectDisc(prim, a3, a1);
         }
         else
         {
-            prim = func_80091A70(prim, a3, a2);
+            prim = emitLineEffectDisc(prim, a3, a2);
         }
     }
     else
     {
         y = angleAsin((x << 14) / len);
         a3->f24 = (y >> 2) + 0x400;
-        prim = func_800916A8(prim, a3, a1);
+        prim = emitLineEffectCap(prim, a3, a1);
         a3->f24 = 0x400 - (y >> 2);
         a3->f20 += 0x800;
-        prim = func_800916A8(prim, a3, a2);
+        prim = emitLineEffectCap(prim, a3, a2);
         len = a1->f8[0].f0 & a2->f8[0].f0;
         if (!(len & a1->f8[1].f0 & a2->f8[2].f0))
         {
@@ -1265,7 +1251,7 @@ void func_80091CE8(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk80091A70 *a3
     gte_ctc2z(6);
 }
 
-int func_80092014(VECTOR *a0, VECTOR *a1)
+int signedDistanceToOriginPlane(VECTOR *a0, VECTOR *a1)
 {
     int x;
     int y;
@@ -1310,7 +1296,7 @@ int func_80092014(VECTOR *a0, VECTOR *a1)
     return bx / x;
 }
 
-void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3)
+void interpolateEffectVectorQ12(VECTOR *a0, s32 *a1, VECTOR *a2, int a3)
 {
     gte_lddp(a3);
     gte_ldlvl(a0);
@@ -1319,7 +1305,7 @@ void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3)
     gte_stlvnl(a2);
 }
 
-int func_80092168(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
+int clipLineEffectToFrustum(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
 {
     int z0;
     int z1;
@@ -1342,11 +1328,11 @@ int func_80092168(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
         t = ((near - z0) << 12) / (z1 - z0);
         if (z0 < z1)
         {
-            func_8009211C(a0, (s32 *)a1, a0, t);
+            interpolateEffectVectorQ12(a0, (s32 *)a1, a0, t);
         }
         else
         {
-            func_8009211C(a0, (s32 *)a1, a1, t);
+            interpolateEffectVectorQ12(a0, (s32 *)a1, a1, t);
         }
     }
     gte_cfc2(z0, 26);
@@ -1365,8 +1351,8 @@ int func_80092168(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
     for (i = 0; i < 4; i++)
     {
         OuterProduct0(&work[i], &work[(i + 1) & 3], &work[4]);
-        z0 = func_80092014(&work[4], a0);
-        z1 = func_80092014(&work[4], a1);
+        z0 = signedDistanceToOriginPlane(&work[4], a0);
+        z1 = signedDistanceToOriginPlane(&work[4], a1);
         if (z0 < 0)
         {
             if (z1 >= 0)
@@ -1381,18 +1367,18 @@ int func_80092168(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
             t = (z0 << 12) / (z0 - z1);
             if (z0 < z1)
             {
-                func_8009211C(a0, (s32 *)a1, a0, t);
+                interpolateEffectVectorQ12(a0, (s32 *)a1, a0, t);
             }
             else
             {
-                func_8009211C(a0, (s32 *)a1, a1, t);
+                interpolateEffectVectorQ12(a0, (s32 *)a1, a1, t);
             }
         }
     }
     return 1;
 }
 
-/* The scratchpad from 0x1F80001C as func_8009236C lays it out. */
+/* The scratchpad from 0x1F80001C as drawLineEffectSlot lays it out. */
 typedef struct {
     u_long *f0;
     VECTOR f4;
@@ -1410,7 +1396,7 @@ typedef struct {
 #define EFFECT_WORK ((Unk8009236C_w *)work)
 #define EFFECT_SLOT ((LineEffect *)slot)
 
-void func_8009236C(void *view, void *work, void *slot)
+void drawLineEffectSlot(void *view, void *work, void *slot)
 {
     s32 kind;
     s32 ang;
@@ -1477,7 +1463,7 @@ void func_8009236C(void *view, void *work, void *slot)
     gte_swc2o(work, 25, 20);
     gte_swc2o(work, 26, 24);
     gte_swc2o(work, 27, 28);
-    if (func_80092168(&EFFECT_WORK->f4, &EFFECT_WORK->f14, n, &EFFECT_WORK->f24) == 0)
+    if (clipLineEffectToFrustum(&EFFECT_WORK->f4, &EFFECT_WORK->f14, n, &EFFECT_WORK->f24) == 0)
     {
         return;
     }
@@ -1577,11 +1563,11 @@ void func_8009236C(void *view, void *work, void *slot)
     gte_mfc2(m, 20);
     gte_mfc2(y, 21);
     EFFECT_WORK->f74.f4 = EFFECT_WORK->f94.f4 = m;
-    func_80091CE8(EFFECT_WORK->f0, &EFFECT_WORK->f74, &EFFECT_WORK->f94, &EFFECT_WORK->fB4);
+    drawRoundedLineEffect(EFFECT_WORK->f0, &EFFECT_WORK->f74, &EFFECT_WORK->f94, &EFFECT_WORK->fB4);
     EFFECT_WORK->f74.f4 = EFFECT_WORK->f94.f4 = y;
     EFFECT_WORK->f74.f0 = z >> 1;
     EFFECT_WORK->f94.f0 = n >> 1;
-    func_80091CE8(EFFECT_WORK->f0, &EFFECT_WORK->f74, &EFFECT_WORK->f94, &EFFECT_WORK->fB4);
+    drawRoundedLineEffect(EFFECT_WORK->f0, &EFFECT_WORK->f74, &EFFECT_WORK->f94, &EFFECT_WORK->fB4);
 }
 
 #undef EFFECT_SLOT
@@ -1606,7 +1592,7 @@ void drawActiveLineEffects(u16 *a0)
         {
             if (m & 1)
             {
-                func_8009236C(sp, q, p);
+                drawLineEffectSlot(sp, q, p);
             }
             m >>= 1;
             p++;

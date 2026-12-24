@@ -46,7 +46,7 @@ int func_8011BD94(void)
         D_800BD054->f4 = D_800BD054->f4 + 1;
         break;
     case 2:
-        if (gameDisplayState->input.fC & 0x40)
+        if (gameDisplayState->input.pressed & 0x40)
             D_800BD054->fA0 = 1;
         if (drawMovieFrame(0))
             ovl3Display->state = 3;

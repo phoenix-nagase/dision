@@ -133,7 +133,7 @@ s32 func_800582F8(void)
         D_800BD054->f4++;
         break;
     case 2:
-        if (gameDisplayState->input.fC & 0x40)
+        if (gameDisplayState->input.pressed & 0x40)
             D_800BD054->fA0 = 1;
         if (tickStreamDisplay(0)) {
             streamDisplay->state = 3;
@@ -1685,7 +1685,7 @@ void func_8005C270(void)
             ((mode == 0 || mode == 1 || mode == 5 || mode == 6 || mode == 4) &&
              stageScene->fC < 300)) {
             if (~state & 0x40) {
-                if (gameDisplayState->input.fC & 0x40) {
+                if (gameDisplayState->input.pressed & 0x40) {
                     func_80073A30();
                     startHudCueMessage(9);
                     func_8002937C();
@@ -2498,7 +2498,7 @@ int func_8005E460(int a0, int a1, int a2)
     if (a2) {
         *p = a2 | (s0 & 0xFE00);
         if (g->f0 & 2) {
-            func_8007EB30(a0, a1, a2, s0 & 0x1FF);
+            recordReplayTerrainCellChange(a0, a1, a2, s0 & 0x1FF);
         }
     }
     return s0 & 0x1FF;

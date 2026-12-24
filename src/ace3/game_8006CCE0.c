@@ -202,7 +202,7 @@ void updatePlayerFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFi
     z = 0;
     y = 0;
     x = 0;
-    buttons = in->buttons;
+    buttons = in->held;
     if (in->analog & 1) {
         x += in->axis[0];
         maxX = AXIS_ABS(x);
@@ -280,7 +280,7 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
     s32 scaled;
     Unk800BCE4C *player = sceneObjectSlots[0];
 
-    if (in->buttons < 0 && (gameDisplayState->f4 || AXIS_ABS(player->rotation.vz) >= 0x223)) {
+    if (in->held < 0 && (gameDisplayState->f4 || AXIS_ABS(player->rotation.vz) >= 0x223)) {
         if (D_800BD094->f4 == 0x1000000)
             func_80073B18(player, p, out, f, 0);
         else
@@ -294,7 +294,7 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
     z = 0;
     y = 0;
     x = 0;
-    buttons = in->buttons;
+    buttons = in->held;
     if (in->analog & 1) {
         x += in->axis[0];
         maxX = AXIS_ABS(x);
@@ -396,7 +396,7 @@ void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, 
     x = 0;
     rawX = 0;
     rawZ = 0;
-    buttons = in->buttons;
+    buttons = in->held;
     if (in->analog & 2) {
         rawZ += in->axis[1];
     } else {
@@ -2226,10 +2226,10 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
         if (D_800BD094->f56)
             D_800BD094->f56--;
         D_800BD094->f10 &= ~0x2000;
-        if (gameDisplayState->input.buttons & 0x800)
+        if (gameDisplayState->input.held & 0x800)
             firePlayerGun(gun);
         D_800BD094->f10 &= ~0x4000;
-        if (gameDisplayState->input.fC & 0x1000)
+        if (gameDisplayState->input.pressed & 0x1000)
             firePlayerWeapon(weapon, (char *)timers);
     }
     D_800BD098->f20 = D_800BD098->f4 - countFreeAndArmFirstWeaponSlot((char *)timers, D_800BD098->f4, 0);
@@ -2295,7 +2295,7 @@ void selectWingedFlightControls(Unk800BCE4C *player, s32 *rates)
 {
     GameDisplayState *p = gameDisplayState;
 
-    if (p->input.buttons < 0) {
+    if (p->input.held < 0) {
         func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
     } else if (p->input.flags & 4) {
         updateBankAssistedFlightAxes(&p->input, D_800BD088, D_800BD08C, D_800BD090, player, rates, D_800BD094);

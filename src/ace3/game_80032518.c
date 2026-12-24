@@ -214,7 +214,7 @@ typedef struct {
 #define CAM ((Unk80032754_54 *)stageScene)
 #define SYS ((Unk80032754_50 *)displayScene)
 
-int func_80032754(void)
+int initStageScene(void)
 {
     SVECTOR v;
     SVECTOR ang;
@@ -429,9 +429,9 @@ void requestSceneChange(s32 arg0, s32 arg1)
 }
 
 void recordReplayTarget(int);
-void func_8007F0F8(void);
+void recordReplayFrame(void);
 
-void func_80032F3C(void)
+void updateMissionFlightFrame(void)
 {
     Unk8003A23C buf;
     Unk800BCE54_28 *p;
@@ -445,7 +445,7 @@ void func_80032F3C(void)
     updateSecondaryObjects();
     func_8004658C();
     func_8006C5B4();
-    func_8007DAC8();
+    updateMessageChannels();
     updateStageEffects();
     buf.f0 = D_800BD098->f1C;
     buf.f4 = D_800BD098->f8;
@@ -459,29 +459,29 @@ void func_80032F3C(void)
     p->fBC = buf.f10;
     D_800BD098->f18 = buf.f14;
     if (stageScene->f0 & 2)
-        func_8007F0F8();
+        recordReplayFrame();
 }
 
-void func_8003307C(void)
+void updateMovieCommandFrame(void)
 {
     func_800396E8();
 
     if (0x20000000 & ~*(u32 *)gameDisplayState)
     {
         func_8006CB10();
-        func_8007DAC8();
+        updateMessageChannels();
     }
 }
 
-void func_800330CC(void)
+void updateMissionReplayFrame(void)
 {
-    func_8007F8E4();
+    updateReplayScene();
     func_8006CB10();
-    func_8007DAC8();
+    updateMessageChannels();
     updateStageEffects();
 }
 
-void func_80033104(void)
+void updateMissionGuidanceFrame(void)
 {
     int buf[6];
     Unk800BCE54_28 *s;
@@ -498,7 +498,7 @@ void func_80033104(void)
             updateSecondaryObjects();
             func_8004658C();
             func_8006C5B4();
-            func_8007DAC8();
+            updateMessageChannels();
             updateStageEffects();
             buf[0] = D_800BD098->f1C;
             updatePlayerTargeting((Unk8003A23C *)(&buf[0]));
@@ -510,7 +510,7 @@ void func_80033104(void)
     }
 }
 
-void func_800331E0(void)
+void updateMissionRadioFrame(void)
 {
     Unk800BCE54_28 *p;
     int buf[6];
@@ -523,7 +523,7 @@ void func_800331E0(void)
         updateSecondaryObjects();
         func_8004658C();
         func_8006C5B4();
-        func_8007DAC8();
+        updateMessageChannels();
         updateStageEffects();
         buf[0] = D_800BD098->f1C;
         updatePlayerTargeting((Unk8003A23C *)buf);
@@ -532,26 +532,26 @@ void func_800331E0(void)
     }
 }
 
-void func_8003329C(void) {
+void skipMissionConfirmUpdate(void) {
 }
 
-void func_800332A4(void) {
+void updateStageMoviePlayback(void) {
     stepStageMovieScene();
 }
 
-void func_800332C4(void)
+void updateStageStreamPlayback(void)
 {
     func_8005B124();
 }
 
-void func_800332E4(SVECTOR *arg0, MATRIX *arg1, MATRIX *arg2) {
+void buildStageCameraMatrices(SVECTOR *arg0, MATRIX *arg1, MATRIX *arg2) {
     buildYxzRotationQ12((SVECTOR *)((char *)arg0 + 0x14), arg1);
     TransposeMatrix(arg1, arg2);
 }
 
-extern u_long *func_8007DB00(u_long *, u_long *);
+extern u_long *drawMessageChannelTrails(u_long *, u_long *);
 
-void func_80033324(void)
+void drawStageTrailsAndEffects(void)
 {
     SetRotMatrix(&stageScene->f4C);
     SetTransMatrix(&stageScene->f4C);
@@ -559,7 +559,7 @@ void func_80033324(void)
                  stageScene->fB0,
                  stageScene->fB4);
     SetColorMatrix(&stageScene->f8C);
-    stageScene->f14 = func_8007DB00(stageScene->f10 + 1, stageScene->f14);
+    stageScene->f14 = drawMessageChannelTrails(stageScene->f10 + 1, stageScene->f14);
     SetRotMatrix(&stageScene->f4C);
     SetTransMatrix(&stageScene->f4C);
     stageScene->f14 = drawStageEffects(stageScene->f10 + 1, stageScene->f14);
@@ -568,7 +568,7 @@ void func_80033324(void)
 extern MATRIX stageIdentityMatrix;
 extern u_long *func_8006C5EC(u_long *, u_long *);
 
-void func_800333D8(void)
+void drawStageParticles(void)
 {
     SetRotMatrix(&stageScene->f4C);
     SetTransMatrix(&stageIdentityMatrix);
@@ -577,7 +577,7 @@ void func_800333D8(void)
 
 extern u_long *func_80068334(s32, u_long *, u_long *, s32 *);
 
-void func_8003342C(void)
+void drawStageObjectModels(void)
 {
     s32 work[130];
     StageScene *p;
@@ -664,12 +664,12 @@ void drawStageEnvironment(void)
     }
 }
 
-void func_800337BC(void)
+void updateAndDrawStageMessages(void)
 {
     func_8004C998();
 }
 
-void func_800337DC(void)
+void updateAndDrawStageInputSprites(void)
 {
     stageScene->f14 = updateAndDrawInputSprites(stageScene->f10, stageScene->f14);
 }
@@ -752,7 +752,7 @@ void submitStageHud(void)
 
 typedef void (*StageSetup)(void);
 
-void func_800339E0(StageSetup setup)
+void renderStageFrame(StageSetup setup)
 {
     extern void updateCameraPose(Unk800BCE54_28 *arg0);
     DRAWENV *env;
@@ -774,7 +774,7 @@ void func_800339E0(StageSetup setup)
     stageScene->f292 = 0;
     setup();
     updateCameraPose(stageScene->activeCamera);
-    func_800332E4((SVECTOR *)stageScene->activeCamera, &stageScene->f2C, &stageScene->f4C);
+    buildStageCameraMatrices((SVECTOR *)stageScene->activeCamera, &stageScene->f2C, &stageScene->f4C);
     {
         GameFrame *f = &gameFrames[gameDisplayState->f4]; /* FAKE(var): the frame pointer is its own value */
 
@@ -834,9 +834,9 @@ void func_800339E0(StageSetup setup)
         s->f14 = p + 6;
     }
     SetGeomOffset(0, 0);
-    func_80033324();
-    func_800333D8();
-    func_8003342C();
+    drawStageTrailsAndEffects();
+    drawStageParticles();
+    drawStageObjectModels();
     drawStageEnvironment();
     {
         StageScene *s = stageScene;
@@ -850,8 +850,8 @@ void func_800339E0(StageSetup setup)
     }
     SetGeomOffset(0xA0, 0x78);
     updateFrameBlend();
-    func_800337BC();
-    func_800337DC();
+    updateAndDrawStageMessages();
+    updateAndDrawStageInputSprites();
     if (~stageScene->f0 & 1) {
         submitStageHud();
     }
@@ -893,7 +893,7 @@ int updateSceneTransition(void)
 int stepMissionFlightScene(void)
 {
     stageScene->f0 |= 2;
-    func_800339E0(func_80032F3C);
+    renderStageFrame(updateMissionFlightFrame);
 
     if (*(u32 *)gameDisplayState & 0x20000000) {
         updatePauseMenuInput();
@@ -920,20 +920,20 @@ int stepMissionFlightScene(void)
     return updateSceneTransition();
 }
 
-int func_80034000(void)
+int stepMovieCommandScene(void)
 {
     stageScene->f0 &= -3;
-    func_800339E0(func_8003307C);
+    renderStageFrame(updateMovieCommandFrame);
     return updateSceneTransition();
 }
 
 extern u_long *drawTitleRule(u_long *, u_long *, int);
 extern u_long *drawExitPrompt(u_long *, u_long *);
 
-int func_80034040(void)
+int stepMissionReplayScene(void)
 {
     stageScene->f0 &= ~2;
-    func_800339E0(func_800330CC);
+    renderStageFrame(updateMissionReplayFrame);
 
     if (gameDisplayState->f3A5 != 0) {
         stageScene->f14 = drawTitleRule(gameDisplayState->fC, stageScene->f14, 0x1000);
@@ -941,7 +941,7 @@ int func_80034040(void)
             resetFlightSounds();
             requestStreamReset(0, 0);
             if (gameDisplayState->f3A5 == 1 ||
-                (gameDisplayState->input.buttons & 0x10)) {
+                (gameDisplayState->input.held & 0x10)) {
                 gameDisplayState->f3A5 = 0;
                 return 0x60000000 | gameDisplayState->f3A0;
             }
@@ -955,13 +955,13 @@ int func_80034040(void)
     return updateSceneTransition();
 }
 
-int func_80034160(void)
+int stepMissionGuidanceScene(void)
 {
     StageScene *p;
     u_long *tmp;
 
     stageScene->f0 &= ~2;
-    func_800339E0(func_80033104);
+    renderStageFrame(updateMissionGuidanceFrame);
 
     if (stageScene->f4 & 0x1000)
     {
@@ -984,24 +984,24 @@ int func_80034160(void)
     return updateSceneTransition();
 }
 
-int func_8003423C(void)
+int stepMissionVideoScene(void)
 {
     stageScene->f0 &= -3;
-    func_800332A4();
+    updateStageMoviePlayback();
     return updateSceneTransition();
 }
 
 int stepStageStreamScene(void)
 {
     stageScene->f0 &= -3;
-    func_800332C4();
+    updateStageStreamPlayback();
     return updateSceneTransition();
 }
 
 int stepMissionRadioScene(void)
 {
     stageScene->f0 &= ~2;
-    func_800339E0(func_800331E0);
+    renderStageFrame(updateMissionRadioFrame);
     return updateSceneTransition();
 }
 
@@ -1015,7 +1015,7 @@ int stepMissionConfirmScene(void)
     *(int *)p |= 0x2000000;
     q->f0 &= -3;
     updateMissionConfirmInput(p, q);
-    func_800339E0(func_8003329C);
+    renderStageFrame(skipMissionConfirmUpdate);
     stageScene->f14 = drawMissionConfirmPrompt(*(int *)((char *)gameDisplayState + 0xC), stageScene->f14);
     return updateSceneTransition();
 }
@@ -1301,7 +1301,7 @@ void updateMissionConfirmInput(void *arg0, void *arg1)
     if (p->f2 >= 2) {
         p->f2 = 0;
     }
-    if (gameDisplayState->input.fC & 0x10) {
+    if (gameDisplayState->input.pressed & 0x10) {
         switch (p->f2) {
         case 0:
             stageScene->f0 |= 0x40000000;

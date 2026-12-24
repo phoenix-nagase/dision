@@ -236,8 +236,8 @@ _Static_assert(__builtin_offsetof(PadSample, axes) == 0x12, "input axes");
 #endif
 
 typedef struct {
-    s32 flags, f4, buttons;
-    s32 fC, f10, f14;
+    s32 flags, deviceKind, held;
+    s32 pressed, pressedOrRepeat, released;
     u32 analog;
     s32 axis[6]; /* Flight axes, then camera pitch and yaw. */
     u8 motors[2];

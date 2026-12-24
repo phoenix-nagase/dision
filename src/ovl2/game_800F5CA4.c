@@ -461,7 +461,7 @@ int runDebriefFrame(void)
     setOverlayTextPosition(0x8B, 0x157);
     printOverlayQuadText(D_800CD230.rating);
     stepDebriefMode();
-    if (OVL2_CX->f12C != 0 && (OVL2_CX->f128 & 0xF) == 0 && OVL2_GS->f1C6 == 7) {
+    if (OVL2_CX->pressed != 0 && (OVL2_CX->held & 0xF) == 0 && OVL2_GS->f1C6 == 7) {
         setActiveDrawSlotMask(2, 0);
         setMenuRamp(1, 0, 0, 0);
         requestStreamReset(0, 0);
@@ -709,7 +709,7 @@ void updateMenuStream(int a, int b)
         break;
     }
     if (OVL2_SN->f4 != OVL2_SN->f8 || (r == 0 && (OVL2_SN->f0 & 1))) {
-        if (r < 2 && !(OVL2_CX->f128 & 0xC) && a == 0) {
+        if (r < 2 && !(OVL2_CX->held & 0xC) && a == 0) {
             requestStreamFadeOut(0);
             enqueueStreamTrackList((u8 *)OVL2_SN->f1018 + (OVL2_SN->f8 * 3 << 2), 1, 0);
             OVL2_SN->f4 = OVL2_SN->f8;
@@ -1139,7 +1139,7 @@ void func_800F8C0C(void)
     if (b != 0) {
         return;
     }
-    if (OVL2_CX->f12C & 3) {
+    if (OVL2_CX->pressed & 3) {
         PICK->side = 1 - PICK->side;
     }
     setDrawSelectionByte(9, 0);
@@ -1147,7 +1147,7 @@ void func_800F8C0C(void)
     setDrawSelectionByte(0xB, 0);
     setDrawSelectionByte(0xA, 0);
     if (PICK->f0 != 5) {
-        if (OVL2_CX->f130 & 8) {
+        if (OVL2_CX->pressedOrRepeat & 8) {
             if (PICK->side == 0 && PICK->shownA < PICK->countA - 1) {
                 PICK->wantA = PICK->shownA + 1;
                 setMenuRamp(9, 3, 10, 10);
@@ -1160,7 +1160,7 @@ void func_800F8C0C(void)
                 setDrawSelectionByte(0xB, 1);
                 playGameSample(0x3D);
             }
-        } else if (OVL2_CX->f130 & 4) {
+        } else if (OVL2_CX->pressedOrRepeat & 4) {
             if (PICK->side == 0 && PICK->shownA != 0) {
                 PICK->wantA = PICK->shownA - 1;
                 setMenuRamp(9, 1, 0, 10);
@@ -1515,8 +1515,8 @@ void handleStatPanelBrowseInput(void)
     int r;
 
     if ((OVL2_CX->f96C & 0x10) && *(short *)((char *)menuGraphics + 0x1C6) != 3) {
-        OVL2_CX->f130 &= ~0x3C;
-        OVL2_CX->f12C &= ~0x3C;
+        OVL2_CX->pressedOrRepeat &= ~0x3C;
+        OVL2_CX->pressed &= ~0x3C;
     }
     setDrawSelectionByte(1, 0);
     if (OVL2_CX->f96C & 0x10) {
@@ -1524,11 +1524,11 @@ void handleStatPanelBrowseInput(void)
             setDrawSelectionByte(3, 2);
             setDrawSelectionByte(2, 2);
         } else {
-            if (OVL2_CX->f128 & 4)
+            if (OVL2_CX->held & 4)
                 setDrawSelectionByte(2, 1);
             else
                 setDrawSelectionByte(2, 0);
-            if (OVL2_CX->f128 & 8)
+            if (OVL2_CX->held & 8)
                 setDrawSelectionByte(3, 1);
             else
                 setDrawSelectionByte(3, 0);
@@ -1536,13 +1536,13 @@ void handleStatPanelBrowseInput(void)
     } else {
         if (OVL2_GS->fC0 == 0)
             setDrawSelectionByte(2, 2);
-        else if (OVL2_CX->f128 & 4)
+        else if (OVL2_CX->held & 4)
             setDrawSelectionByte(2, 1);
         else
             setDrawSelectionByte(2, 0);
         if (OVL2_GS->fC0 == GSW(0xE4) - 1)
             setDrawSelectionByte(3, 2);
-        else if (OVL2_CX->f128 & 8)
+        else if (OVL2_CX->held & 8)
             setDrawSelectionByte(3, 1);
         else
             setDrawSelectionByte(3, 0);
@@ -1552,7 +1552,7 @@ void handleStatPanelBrowseInput(void)
     else
         setDrawSelectionByte(4, 0);
     if (OVL2_CX->f38C != 0x2A) {
-        if (OVL2_CX->f130 & 8) {
+        if (OVL2_CX->pressedOrRepeat & 8) {
             if (OVL2_CX->f96C & 0x10) {
                 getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
                 if (OVL2_GS->fC0 < OVL2_GS->pageCount - 1)
@@ -1565,7 +1565,7 @@ void handleStatPanelBrowseInput(void)
                 OVL2_GS->fC0++;
                 SND_F9EC8();
             }
-        } else if (OVL2_CX->f130 & 4) {
+        } else if (OVL2_CX->pressedOrRepeat & 4) {
             if (OVL2_CX->f96C & 0x10) {
                 getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
                 if (OVL2_GS->fC0 > 0)
@@ -1586,7 +1586,7 @@ void handleStatPanelBrowseInput(void)
         func_800F7994(1);
     ok = 1;
     if (OVL2_CX->f96C & 0x10) {
-        if ((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F)) {
+        if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
             playGameSample(0x5B);
             playGameSample(0x3C);
             ((short *)menuPicker)[1] = 1;
@@ -1595,7 +1595,7 @@ void handleStatPanelBrowseInput(void)
     } else {
         if (*(short *)((char *)menuGraphics + 0x1C6) != 3)
             ok = 0;
-        if ((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F)) {
+        if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
             r = getMenuRampState(2);
             if (r == 2 && ok) {
                 setMenuRamp(5, 3, -1, -1);
@@ -1609,7 +1609,7 @@ void handleStatPanelBrowseInput(void)
             }
         }
     }
-    if ((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) {
+    if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F)) {
         setMenuRamp(2, 3, -1, -1);
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(3, 3, -1, -1);
@@ -1710,8 +1710,8 @@ void handleLoadoutConfirmation(void)
 
     if (OVL2_CX->f96C & 0x10)
         drawStatPanelLines();
-    if (OVL2_CX->f12C & 0x10) {
-        if ((OVL2_CX->f128 & 0x2F) == 0) {
+    if (OVL2_CX->pressed & 0x10) {
+        if ((OVL2_CX->held & 0x2F) == 0) {
             setMenuRamp(8, 3, -1, -1);
             setMenuRamp(2, 3, -1, -1);
             setMenuRamp(8, 3, -1, -1);
@@ -1724,8 +1724,8 @@ void handleLoadoutConfirmation(void)
             p[1] = 1;
         }
     }
-    if (OVL2_CX->f12C & 0x20) {
-        if ((OVL2_CX->f128 & 0x5F) == 0) {
+    if (OVL2_CX->pressed & 0x20) {
+        if ((OVL2_CX->held & 0x5F) == 0) {
             setMenuRamp(8, 3, -1, -1);
             playGameSample(0x5B);
             playGameSample(0x3B);
@@ -2230,8 +2230,8 @@ int showGroundLoadNotices(void)
         setOverlayTextPosition(0xE9, 0x91);
         printOverlayQuadText(D_800CD688);
     }
-    if (OVL2_CX->f12C & 0x10) {
-        if ((OVL2_CX->f128 & 0x2F) == 0)
+    if (OVL2_CX->pressed & 0x10) {
+        if ((OVL2_CX->held & 0x2F) == 0)
             return 0x4000000;
     }
     if (OVL2_GS->f50 > 0) {

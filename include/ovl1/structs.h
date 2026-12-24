@@ -274,7 +274,7 @@ typedef struct {
 
 typedef struct {
     char pad0[0x12C];
-    s32 f12C;
+    s32 pressed;
 } UnkLocalBCE60;
 
 typedef struct {
@@ -395,6 +395,6 @@ typedef struct {
     u8 f12;
 } Local800BCE48;
 
-typedef struct { char pad0[0x12C]; s32 f12C; char pad1[0x824]; s16 f954; char pad2[0x12]; s32 f968; } UnkBCE60F;
+typedef struct { char pad0[0x12C]; s32 pressed; char pad1[0x824]; s16 f954; char pad2[0x12]; s32 f968; } UnkBCE60F;
 
 #endif /* OVL1_STRUCTS_H */

@@ -3003,7 +3003,7 @@ void updateMapScreen(void)
         SetDrawArea((DR_AREA *)d, (RECT *)&view);
         addPrim(ot, d);
     }
-    if ((MAP_CONTEXT->f12C & 0x20) && !(MAP_CONTEXT->f128 & 0x5F)) {
+    if ((MAP_CONTEXT->pressed & 0x20) && !(MAP_CONTEXT->held & 0x5F)) {
         setInputSpriteLayout(0xFF, 0, 0);
         if (OVL2_GS->records[0][5].fA != 2) {
             startMenuPathSprites();
@@ -3573,7 +3573,7 @@ int uploadScenePalette(int index)
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Gs, fFC) == 0xFC, "view depth");
 _Static_assert(__builtin_offsetof(Ovl2Gs, f100) == 0x100, "view angles");
-_Static_assert(__builtin_offsetof(GameDisplayState, input.buttons) == 0x128, "held buttons");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.held) == 0x128, "held buttons");
 #endif
 
 void updatePreviewZoomAndRotation(short a0, int a1)
@@ -3582,23 +3582,23 @@ void updatePreviewZoomAndRotation(short a0, int a1)
     int t;
 
     memset(&v, 0, sizeof(v));
-    if (((GameDisplayState *)gameDisplayState)->input.buttons & 0x200) {
+    if (((GameDisplayState *)gameDisplayState)->input.held & 0x200) {
         t = OVL2_GS->fFC;
         if (t > -0x200000)
             OVL2_GS->fFC = t - 0x1000;
     }
-    if (((GameDisplayState *)gameDisplayState)->input.buttons & 0x100) {
+    if (((GameDisplayState *)gameDisplayState)->input.held & 0x100) {
         t = OVL2_GS->fFC;
         if (t < -0x80000)
             OVL2_GS->fFC = t + 0x1000;
     }
-    if (((GameDisplayState *)gameDisplayState)->input.buttons & 8)
+    if (((GameDisplayState *)gameDisplayState)->input.held & 8)
         v.vy = 0x80;
-    if (((GameDisplayState *)gameDisplayState)->input.buttons & 4)
+    if (((GameDisplayState *)gameDisplayState)->input.held & 4)
         v.vy = -0x80;
-    if (((GameDisplayState *)gameDisplayState)->input.buttons & 1)
+    if (((GameDisplayState *)gameDisplayState)->input.held & 1)
         v.vx = -0x80;
-    if (((GameDisplayState *)gameDisplayState)->input.buttons & 2)
+    if (((GameDisplayState *)gameDisplayState)->input.held & 2)
         v.vx = 0x80;
     applyOrientationDelta(&OVL2_GS->f100, &v);
 }

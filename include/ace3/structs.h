@@ -619,6 +619,21 @@ typedef struct {
 
 typedef struct { u8 data[20]; } EffectParams;
 
+typedef struct GunEffect {
+    s32 tick;
+    union {
+        s32 packed;
+        struct { s16 kind, duration; } parts;
+    } command;
+    union {
+        EffectParams bytes;
+        struct {
+            u16 streakX0, streakY0, streakX1, streakY1;
+            s32 flashStartXY, flashEndXY, flashCenterXY;
+        } draw;
+    } params;
+} GunEffect;
+
 /* A slot of the pool at 0x3968 of StageEffects (allocateEffectSlot hands one out). */
 typedef struct {
     s16 f0;
@@ -690,8 +705,7 @@ typedef struct {
     Unk800BCF90_33C0 bursts[32];
     s32 f36C4;
     Unk800BCF90_36C4 callbacks[32];
-    s32 f3948[2];
-    EffectParams params;
+    GunEffect gun;
     s32 lineMasks;
     LineEffect lineEffects[16];
     TerrainStrike strike;
@@ -856,7 +870,7 @@ typedef struct {
     s32 fC;
 } Unk8009757C;
 
-/* A line func_80090A74 draws: two screen points, two depths and a state
+/* A line drawGun1TracerLines draws: two screen points, two depths and a state
    (0 unused, negative ends the list). */
 typedef struct {
     s32 f0;
@@ -1391,10 +1405,10 @@ typedef struct {
 
 typedef struct { u8 d[12]; } S12;
 
-/* The second argument of func_80091A70 and func_800916A8: the rotation matrix saved in f0, two angles, and scratch screen points with their clip codes. */
+/* The second argument of emitLineEffectDisc and emitLineEffectCap: the rotation matrix saved in f0, two angles, and scratch screen points with their clip codes. */
 typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; s32 f44; } Unk80091A70;
 
-/* One end of what func_80091CE8 draws: three packed screen points, each after its clip code (func_800965D4). */
+/* One end of what drawRoundedLineEffect draws: three packed screen points, each after its clip code (func_800965D4). */
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
 

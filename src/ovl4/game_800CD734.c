@@ -66,8 +66,8 @@ void updateSamplePlayer(void)
     int volume, att, mono, status, time;
     Transfer *tr;
 
-    if (gameDisplayState->repeat & 4) PLAYER->selected--;
-    if (gameDisplayState->repeat & 8) PLAYER->selected++;
+    if (gameDisplayState->pressedOrRepeat & 4) PLAYER->selected--;
+    if (gameDisplayState->pressedOrRepeat & 8) PLAYER->selected++;
     volume = PLAYER->volume;
     if (gameDisplayState->held & 1) volume += 128;
     if (gameDisplayState->held & 2) volume -= 128;
