@@ -24,7 +24,7 @@ typedef struct {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ObjectLinkDef) == 0x14, "object link stride");
-_Static_assert(sizeof(Unk800BCF48) == 0x20, "object step parameters");
+_Static_assert(sizeof(MissionObjectStep) == 0x20, "object step parameters");
 _Static_assert(__builtin_offsetof(PrimaryObjectBinding, stepIndex) == 0x24, "object step cursor");
 _Static_assert(__builtin_offsetof(PrimaryObjectBinding, activeStep) == 0x30, "current step record");
 _Static_assert(__builtin_offsetof(PrimaryObjectBinding, stepIds) == 0x28, "object step indices");
@@ -37,7 +37,7 @@ static DisplayMessageState *displayMessageState;
 ObjectController *objectControllers;
 u8 objectGroupCount;
 GroupState *objectGroupStates;
-s32 *D_800BCF18;
+s32 *missionObjectLinkFlags;
 ObjectLinkDef *objectLinkDefs;
 u8 *D_800BCF1C;
 Unk800BCEE0 *D_800BCEE0;
@@ -54,7 +54,7 @@ Unk800BCF24 *D_800BCF24;
 Unk800BCF44 *D_800BCF44;
 Unk800BCF38 *D_800BCF38;
 Unk800BCF40 *D_800BCF40;
-Unk800BCF48 *D_800BCF48;
+MissionObjectStep *missionObjectSteps;
 SecondaryObjectDef *secondaryObjectDefs;
 Unk800BCE4C **extendedSceneObjects;
 Unk800BCF2C *D_800BCF2C;
@@ -614,8 +614,8 @@ s32 updatePrimaryGun(s32 i)
 
 Unk800BD080_C8 *spawnPresetMissile(s32, void *, void *, s32, s32);
 Unk800BD080_C8 *spawnBallisticAreaProjectile(s32, void *, void *, s32);
-Unk800BD080_C8 *func_80068BA8(s32, void *, void *, s32);
-Unk800BD080_C8 *func_80068C0C(s32, void *, void *, s32);
+Unk800BD080_C8 *spawnUnguidedProjectile(s32, void *, void *, s32);
+Unk800BD080_C8 *spawnQuickLaunchMissile(s32, void *, void *, s32);
 s32 spawnTerrainGuidedMissile(s32, void *, void *, s32);
 
 /* The caller ignores v0. Some paths leave it unspecified. */
@@ -706,13 +706,13 @@ s32 updatePrimaryLauncher(s32 i)
             spawnPresetMissile(obj->flags, &obj->position, &obj->velocity, target->flags, flags);
             break;
         case 2:
-            func_80068C0C(obj->flags, &obj->position, &obj->velocity, target->flags);
+            spawnQuickLaunchMissile(obj->flags, &obj->position, &obj->velocity, target->flags);
             break;
         case 3:
             spawnTerrainGuidedMissile(obj->flags, &obj->position, &obj->velocity, target->flags);
             break;
         case 8:
-            func_80068BA8(obj->flags, &obj->position, &obj->velocity, target->flags);
+            spawnUnguidedProjectile(obj->flags, &obj->position, &obj->velocity, target->flags);
             break;
         case 9:
             spawnBallisticAreaProjectile(obj->flags, &obj->position, &obj->velocity, target->flags);
@@ -2449,7 +2449,7 @@ void markActiveMissionLinks(void)
     s32 i;
 
     for (i = 0; i < objectLinkCount; i++) {
-        if (D_800BCF18[i] & 1) {
+        if (missionObjectLinkFlags[i] & 1) {
             p = &objectLinkDefs[i];
             objectSlotFlags[p->f2] |= 0x200000;
             objectSlotFlags[p->f3] |= 0x400000;
@@ -2465,7 +2465,7 @@ void enableMissionObjectLink(s32 arg0)
     s32 *t = objectSlotFlags;
     /* FAKE(expr): both addresses are summed as integers, index first; as
        pointer arithmetic the sums come out base first. */
-    s32 *q = (s32 *)(arg0 * 4 + (s32)D_800BCF18);
+    s32 *q = (s32 *)(arg0 * 4 + (s32)missionObjectLinkFlags);
 
     *q |= 1;
     p = (ObjectLinkDef *)(arg0 * 0x14 + (s32)objectLinkDefs);
@@ -2477,7 +2477,7 @@ void disableMissionObjectLink(s32 arg0)
 {
     /* FAKE(expr): both addresses are summed as integers, index first, as
        in enableMissionObjectLink. */
-    s32 *q = (s32 *)(arg0 * 4 + (s32)D_800BCF18);
+    s32 *q = (s32 *)(arg0 * 4 + (s32)missionObjectLinkFlags);
 
     if (*q & 1) {
         ObjectLinkDef *p;
@@ -2499,7 +2499,7 @@ void propagateLinkedObjectDestruction(void)
     s32 b;
 
     for (i = 0; i < objectLinkCount; i++) {
-        if (D_800BCF18[i] & 1) {
+        if (missionObjectLinkFlags[i] & 1) {
             a = objectLinkDefs[i].f2;
             b = objectLinkDefs[i].f3;
             ea = sceneObjectSlots[a];
@@ -2539,7 +2539,7 @@ void copyLinkedTargetRanges(void)
     s32 b;
 
     for (i = 0; i < objectLinkCount; i++) {
-        if (D_800BCF18[i] & 1) {
+        if (missionObjectLinkFlags[i] & 1) {
             b = objectLinkDefs[i].f3;
             a = objectLinkDefs[i].f2;
             dst = objectSlotState[b];
@@ -2848,7 +2848,7 @@ void initMissionObjects(void)
     objectLinkDefs = (ObjectLinkDef *)(p + hdr->links);
     primaryObjectDefs = (PrimaryObjectDef *)(p + hdr->f18);
     D_800BCF2C = (Unk800BCF2C *)(p + hdr->f1C);
-    D_800BCF48 = (Unk800BCF48 *)(p + hdr->f20);
+    missionObjectSteps = (MissionObjectStep *)(p + hdr->f20);
     D_800BCF44 = (Unk800BCF44 *)(p + hdr->f24);
     D_800BCF38 = (Unk800BCF38 *)(p + hdr->f28);
     D_800BCF40 = (Unk800BCF40 *)(p + hdr->f2C);
@@ -2885,12 +2885,12 @@ void initMissionObjects(void)
         objectGroupStates[i].f8 = 0;
     }
 
-    D_800BCF18 = (s32 *)allocResidentBytes(objectLinkCount * sizeof(s32));
+    missionObjectLinkFlags = (s32 *)allocResidentBytes(objectLinkCount * sizeof(s32));
     for (i = 0; i < objectLinkCount; i++) {
         if (objectLinkDefs[i].f0 == 4) {
-            D_800BCF18[i] = 0;
+            missionObjectLinkFlags[i] = 0;
         } else {
-            D_800BCF18[i] |= 1;
+            missionObjectLinkFlags[i] |= 1;
         }
     }
 
@@ -2938,7 +2938,7 @@ void initPrimaryObjectBindings(void)
         primaryObjectBindings[i].f3C = 0;
         primaryObjectBindings[i].f38 = 0;
         primaryObjectBindings[i].f34 = 0;
-        primaryObjectBindings[i].activeStep = &D_800BCF48[primaryObjectBindings[i].stepIds[0]];
+        primaryObjectBindings[i].activeStep = &missionObjectSteps[primaryObjectBindings[i].stepIds[0]];
     }
 }
 
@@ -3005,7 +3005,7 @@ void initPrimaryObjectSlots(void)
     Unk800BCE4C *obj;
     Unk800BCF00_x *rec;
     Unk800BCF2C *kind;
-    Unk800BCF48 *init;
+    MissionObjectStep *init;
     ObjectController *c;
     s32 i;
 

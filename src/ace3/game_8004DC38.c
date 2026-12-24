@@ -2392,13 +2392,13 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
                 spawnPresetMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags, flags);
                 break;
             case 0x12:
-                func_80068C0C(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
+                spawnQuickLaunchMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
                 break;
             case 0x13:
                 spawnTerrainGuidedMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
                 break;
             case 0x18:
-                func_80068BA8(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
+                spawnUnguidedProjectile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
                 break;
             case 0x19:
                 spawnBallisticAreaProjectile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);

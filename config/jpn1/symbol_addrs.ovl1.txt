@@ -370,3 +370,4 @@ menuPage18NoOp = 0x800DC6B4; // type:func
 menuPage19NoOp = 0x800DC6BC; // type:func
 menuDrawContext = 0x800DD9DC;
 menuTextState = 0x800DDA58;
+formatTextBuffer = 0x8002877C; // type:func absolute:True

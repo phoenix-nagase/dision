@@ -58,3 +58,4 @@ getCdRecoveryPhase = 0x8002B528;
 gameDisplayState = 0x800BCE60;
 displayScene = 0x800BCE50;
 displayControl = 0x800BCE48;
+formatTextBuffer = 0x8002877C;

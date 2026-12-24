@@ -1,9 +1,7 @@
 #include "common.h"
 #include "psyq/stdio.h"
 
-static const char D_80024AE4[] = "VSync: timeout\n";
-const char intrRevision[] =
-    "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $";
+static const char vsyncTimeoutText[] = "VSync: timeout\n";
 
 void ChangeClearPAD(int a);
 void ChangeClearRCnt(int a, int b);
@@ -52,7 +50,7 @@ static void func_800A2210(int count, int timeout) {
     t = timeout << 15;
     while (D_800B6174 < count) {
         if (--t == -1) {
-            puts(D_80024AE4);
+            puts(vsyncTimeoutText);
             ChangeClearPAD(0);
             ChangeClearRCnt(3, 0);
             return;

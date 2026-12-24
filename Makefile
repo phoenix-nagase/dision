@@ -133,7 +133,7 @@ split: $(CONFIG)
 
 # The units built with a non-zero small-data threshold. In jpn1 the boot
 # program's game unit reaches its small data (0x80194F40-0x80194F88) through
-# $gp, so it is not -G0 as USA's was measured: func_80124030 matches at -G4
+# $gp, so it is not -G0 as USA's was measured: advanceBootStripeState matches at -G4
 # or -G8, and -G8 is taken, as in the game program (the 8-byte object at
 # 0x80194F88, first in the cleared data, fits a -G8 .sbss). Its SDK units
 # are -G0. In the game program and the overlays the game's own code
@@ -278,10 +278,6 @@ $(BUILD)/src/libcd_bios.c.o $(BUILD)/src/ace3/libcd_bios.c.o: GAS_TEXT_ALIGN := 
 # on a 16-byte boundary. Keep the following eight data bytes separate.
 $(BUILD)/src/libc2_putchar.c.o $(BUILD)/src/ace3/libc2_putchar.c.o: GAS_CFLAGS += -no-pad-sections
 
-# The next string pool follows the 0x44 bytes in VSYNC.OBJ immediately.
-# Leave the native .rdata output unpadded in both links.
-$(BUILD)/src/libetc_vsync.c.o $(BUILD)/src/ace3/libetc_vsync.c.o: GAS_CFLAGS += -no-pad-sections
-
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.
 EXPAND_DIV :=
@@ -329,7 +325,7 @@ $(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx
 	@# No tools/ungpopt.py: GCC 2.7.2 under a non-zero -G appends every
 	@# function body to the end of its output, but this GCC 2.8.1 writes each
 	@# in place, between the assembly stubs, with its literals before it and
-	@# its jump table inside it (ace3's func_80026694 and setResidentArenaCursor).
+	@# its jump table inside it (ace3's mapPadIdToDevice and setResidentArenaCursor).
 	@# Retail's -G8 objects were not written so: an object's jump tables come
 	@# after all its literals (12 of ace3's constants precede the table of
 	@# an earlier function of their unit; none does in the -G0 overlays), as

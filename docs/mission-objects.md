@@ -144,7 +144,7 @@ velocity to target position and action 4 uses position alone.
 ## Step parameters
 
 `8004D84C` and `advanceObjectStep` copy these fields from the 32-byte
-`Unk800BCF48` step into `ObjectController`. The table index stays in the step.
+`MissionObjectStep` step into `ObjectController`. The table index stays in the step.
 
 | Offset | Field | Controller offset and use |
 | --- | --- | --- |

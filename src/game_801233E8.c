@@ -130,7 +130,7 @@ void drawBootBar(BootState *);
 void runBootUpdates(void);
 void runBootDraws(void);
 void shutdownBootDevices(BootState *);
-u16 func_80124030(void);
+u16 advanceBootStripeState(void);
 extern s16 SsUtKeyOnV(short, short, short, short, short, short, short, short);
 extern int SsUtKeyOffV(s16);
 
@@ -242,10 +242,10 @@ int main(void)
         s->ot = s->current->ot;
         s->nextPacket = s->current->packets;
         s->items[0].stripeLimit = 100;
-        s->items[0].stripe23 = (func_80124030() * s->items[0].stripeLimit / 32767);
+        s->items[0].stripe23 = (advanceBootStripeState() * s->items[0].stripeLimit / 32767);
         if (s->items[0].stripe23 < -100) s->items[0].stripe23 = -100;
         if (s->items[0].stripe23 > 100) s->items[0].stripe23 = 100;
-        s->items[0].stripe01 = -(func_80124030() * s->items[0].stripeLimit / 32767);
+        s->items[0].stripe01 = -(advanceBootStripeState() * s->items[0].stripeLimit / 32767);
         if (s->items[0].stripe01 < -100) s->items[0].stripe01 = -100;
         if (s->items[0].stripe01 > 100) s->items[0].stripe01 = 100;
 
@@ -393,7 +393,7 @@ void initBootDisplayAndAudio(BootBuffer *buffers, BootState *state)
     audio->fA = 64;
 }
 
-u16 func_80124030(void)
+u16 advanceBootStripeState(void)
 {
     u16 v = bootStripeState;
     u16 bit = v & 1;

@@ -7,7 +7,7 @@
 #include "psyq/libapi.h"
 #include "psyq/libgpu.h"
 
-Unk800BCB84 *D_800BCB84;
+GamePadState *gamePadState;
 
 /* Contiguous BSS. Separate .lcomm objects would insert 12 bytes of padding.
  * The formatter writes backwards from the next object's start at 800C1350. */
@@ -16,9 +16,9 @@ static struct {
     char digits[0x44];
 } textQueueStorage;
 
-/* func_800265F0 compares the entire mode list including the terminator. */
-short D_800BCB88[3] = {4, 7, 0};
-short D_800BCB90[3] = {4, 0x300, 0};
+/* comparePadModeLists compares the entire mode list including the terminator. */
+short padDevice8Modes[3] = {4, 7, 0};
+short padDevice9Modes[3] = {4, 0x300, 0};
 
 TextQueue *textQueue = &textQueueStorage.queue;
 
@@ -31,7 +31,7 @@ static u32 textCursor;
 
 int printf(const char *fmt, ...);
 
-s32 func_80026694(s32 arg0)
+s32 mapPadIdToDevice(s32 arg0)
 {
     s32 r = -1;
 
@@ -61,42 +61,42 @@ s32 func_80026694(s32 arg0)
     return r;
 }
 
-s32 func_80026700(s32 arg0)
+s32 lookupPadMainMode(s32 arg0)
 {
     s32 i;
 
-    for (i = 0; i < D_800BCB84->fC4; i++) {
-        if (D_800BCB84->fC8[i].f0 == arg0)
-            return D_800BCB84->fC8[i].f1;
+    for (i = 0; i < gamePadState->modeMapCount; i++) {
+        if (gamePadState->modeMap[i].device == arg0)
+            return gamePadState->modeMap[i].mainMode;
     }
     return 0;
 }
 
-s32 func_80026754(s32 arg0)
+s32 lookupPadModeLock(s32 arg0)
 {
     s32 i;
 
-    for (i = 0; i < D_800BCB84->fC4; i++) {
-        if (D_800BCB84->fC8[i].f0 == arg0)
-            return D_800BCB84->fC8[i].f2;
+    for (i = 0; i < gamePadState->modeMapCount; i++) {
+        if (gamePadState->modeMap[i].device == arg0)
+            return gamePadState->modeMap[i].lock;
     }
     return 0;
 }
 
-int func_800267A8(unsigned char *a0, unsigned char *a1)
+int padActuatorTriplesDiffer(unsigned char *a0, unsigned char *a1)
 {
     if (a0[0] == a1[0] && a0[1] == a1[1] && a0[2] == a1[2])
         return 0;
     return 1;
 }
 
-s32 func_800267F0(u8 *arg0)
+s32 lookupPadMotorBit(u8 *arg0)
 {
     u32 i;
     PadMotorRecord *p;
 
     for (i = 0, p = padMotorRecords; i < 3; i++, p++) {
-        if (func_800267A8(arg0, p->actuator) == 0)
+        if (padActuatorTriplesDiffer(arg0, p->actuator) == 0)
             return p->motorBit;
     }
     return 0;
@@ -106,7 +106,7 @@ s32 func_800267F0(u8 *arg0)
 _Static_assert(__builtin_offsetof(GamePadSlot, retry) == 14, "pad retry flag");
 #endif
 
-int func_8002685C(GamePadSlot *slot)
+int stepPadSlotSetup(GamePadSlot *slot)
 {
     int port;
     int device;
@@ -141,8 +141,8 @@ int func_8002685C(GamePadSlot *slot)
     switch (slot->state) {
     case 0:
         if (state == 2) {
-            slot->input->f0 = func_80026694(modeId);
-            slot->input->motors = *(u8 *)&D_800BCB84->mode & 1;
+            slot->input->f0 = mapPadIdToDevice(modeId);
+            slot->input->motors = *(u8 *)&gamePadState->mode & 1;
             PadSetAct(port, slot->input->output, 2);
             result = modeId;
             slot->input->mode = extendedId;
@@ -156,9 +156,9 @@ int func_8002685C(GamePadSlot *slot)
             for (i = 0; i < numModes && i < 7; i++) {
                 modes[i] = PadInfoMode(port, 4, i);
             }
-            device = func_80026628(modes);
-            mainMode = func_80026700(device);
-            value = func_80026754(device);
+            device = findDeviceByPadModes(modes);
+            mainMode = lookupPadMainMode(device);
+            value = lookupPadModeLock(device);
             slot->input->f0 = device;
             PadSetMainMode(port, mainMode, value);
             slot->input->motors = 0;
@@ -179,7 +179,7 @@ int func_8002685C(GamePadSlot *slot)
                 actuator[0] = PadInfoAct(port, i, 1);
                 actuator[1] = PadInfoAct(port, i, 2);
                 actuator[2] = PadInfoAct(port, i, 3);
-                value = func_800267F0(actuator);
+                value = lookupPadMotorBit(actuator);
                 if (value) {
                     slot->actuatorMap[alignCount++] = i;
                 }
@@ -225,12 +225,12 @@ void decodePadPacket(u16 *packet, GamePadSlot *slot)
     packet++;
     sample->status = 0;
     if (sample->device == 0 && (~header & 0xFF) == 0xFF) {
-        if (!func_8002685C(slot)) {
+        if (!stepPadSlotSetup(slot)) {
             header = 0;
             sample->status = 2;
         }
     } else if (slot->retry != 0) {
-        if (!func_8002685C(slot))
+        if (!stepPadSlotSetup(slot))
             sample->status = 2;
         else
             slot->retry = 0;
@@ -333,44 +333,44 @@ void pollGamePads(void)
         return;
     i = 0;
 
-    packet = (u16 *)D_800BCB84->raw[0];
+    packet = (u16 *)gamePadState->raw[0];
     header = *packet;
     if ((~header & 0xFF) == 0xFF && (header >> 8) == 0x80) {
         packet++;
         while (i < 4) {
-            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            decodePadPacket(packet, &gamePadState->slots[i++]);
             packet += 4;
         }
     } else {
-        decodePadPacket(packet, &D_800BCB84->slots[i++]);
+        decodePadPacket(packet, &gamePadState->slots[i++]);
         packet += 4;
         while (i < 4) {
             *packet = 0xFFFF;
-            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            decodePadPacket(packet, &gamePadState->slots[i++]);
             packet += 4;
         }
     }
 
-    packet = (u16 *)D_800BCB84->raw[1];
+    packet = (u16 *)gamePadState->raw[1];
     header = *packet;
     if ((~header & 0xFF) == 0xFF && (header >> 8) == 0x80) {
         packet++;
         while (i < 8) {
-            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            decodePadPacket(packet, &gamePadState->slots[i++]);
             packet += 4;
         }
     } else {
-        decodePadPacket(packet, &D_800BCB84->slots[i++]);
+        decodePadPacket(packet, &gamePadState->slots[i++]);
         packet += 4;
         while (i < 8) {
             *packet = 0xFFFF;
-            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            decodePadPacket(packet, &gamePadState->slots[i++]);
             packet += 4;
         }
     }
 }
 
-void func_80027064(void)
+void stopGamePadCommunication(void)
 {
     PadStopCom();
 }
@@ -735,7 +735,7 @@ int queueTextAtf(int x, int initialY, char *fmt, ...)
     y = initialY;
     initialX = x;
     ap = (char *)&fmt + 4;
-    count = func_8002877C(buf, fmt, ap);
+    count = formatTextBuffer(buf, fmt, ap);
     i = 0;
     start = i;
     for (; i < count; i++) {
@@ -773,7 +773,7 @@ int queueTextf(char *fmt, ...)
     ap = (char *)&fmt + 4;
     x = textCursor & 0xFFFF;
     y = textCursor >> 16;
-    len = func_8002877C(buf, fmt, ap);
+    len = formatTextBuffer(buf, fmt, ap);
     start = 0;
     for (i = 0; i < len; i++) {
         c = buf[i];
@@ -798,7 +798,7 @@ int queueTextf(char *fmt, ...)
     return textCursor;
 }
 
-s32 func_80027C24(s32 c, u8 **pp)
+s32 appendFormatByte(s32 c, u8 **pp)
 {
     *(*pp)++ = c;
     return c;
@@ -866,7 +866,7 @@ char *formatInteger(unsigned long long value, int flags, int precision, int base
     return p;
 }
 
-s32 func_80027E80(void *out, char *digits, s32 flags, s32 sign, s32 width, s32 precision, s32 length)
+s32 writeFormatField(void *out, char *digits, s32 flags, s32 sign, s32 width, s32 precision, s32 length)
 {
     int contentWidth;
     int fieldWidth;
@@ -884,35 +884,35 @@ s32 func_80027E80(void *out, char *digits, s32 flags, s32 sign, s32 width, s32 p
 
     if (!(flags & 0x60)) {
         for (index = fieldWidth; index < width; index++)
-            func_80027C24(' ', out);
+            appendFormatByte(' ', out);
     }
 
     if (sign != 0) {
-        func_80027C24(sign, out);
+        appendFormatByte(sign, out);
     } else if (flags & 0x380) {
-        func_80027C24('0', out);
+        appendFormatByte('0', out);
         if (flags & 0x80)
-            func_80027C24('x', out);
+            appendFormatByte('x', out);
         else if (flags & 0x100)
-            func_80027C24('X', out);
+            appendFormatByte('X', out);
         else if (flags & 0x400)
-            func_80027C24('b', out);
+            appendFormatByte('b', out);
     }
 
     if ((flags & 0x60) == 0x40) {
         for (index = fieldWidth; index < width; index++)
-            func_80027C24('0', out);
+            appendFormatByte('0', out);
     }
 
     for (index = contentWidth; index < precision; index++)
-        func_80027C24('0', out);
+        appendFormatByte('0', out);
 
     for (index = length; index-- > 0;)
-        func_80027C24((u8)*digits++, out);
+        appendFormatByte((u8)*digits++, out);
 
     if (flags & 0x20) {
         for (index = fieldWidth; index < width; index++)
-            func_80027C24(' ', out);
+            appendFormatByte(' ', out);
     }
 
     return fieldWidth >= width ? fieldWidth : width;
@@ -924,7 +924,7 @@ unsigned char *memchr(unsigned char *, int, int);
 #define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])
 #define ISDIGIT(c) (asciiFlags[c] & ASCII_DIGIT)
 
-s32 func_80028074(const char *fmt0, void *ap, void *st)
+s32 appendFormattedText(const char *fmt0, void *ap, void *st)
 {
     const u8 *fmt = (const u8 *)fmt0;
     s32 len;
@@ -945,7 +945,7 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
 
     for (;;) {
         while ((c = *fmt++) != 0 && c != '%') {
-            func_80027C24(c, st);
+            appendFormatByte(c, st);
             count++;
         }
         fmt--;
@@ -1043,7 +1043,7 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x100;
             str = formatInteger(uv, flags, prec, 16, &len, "0123456789ABCDEF");
-            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            count += writeFormatField(st, str, flags, 0, width, prec, len);
             break;
         case 'p':
             if (prec == -1)
@@ -1058,7 +1058,7 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x80;
             str = formatInteger(uv, flags, prec, 16, &len, "0123456789abcdef");
-            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            count += writeFormatField(st, str, flags, 0, width, prec, len);
             break;
         case 'o':
             if (flags & 4)
@@ -1070,7 +1070,7 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x200;
             str = formatInteger(uv, flags, prec, 8, &len, "0123456789abcdef");
-            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            count += writeFormatField(st, str, flags, 0, width, prec, len);
             break;
         case 'b':
             if (flags & 4)
@@ -1082,11 +1082,11 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x400;
             str = formatInteger(uv, flags, prec, 2, &len, "0123456789abcdef");
-            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            count += writeFormatField(st, str, flags, 0, width, prec, len);
             break;
         case 'c':
             buf = ARG(s32);
-            count += func_80027E80(st, &buf, flags, 0, width, prec, 1);
+            count += writeFormatField(st, &buf, flags, 0, width, prec, 1);
             break;
         case 'U':
         case 'Z':
@@ -1099,7 +1099,7 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
             else
                 uv = ARG(u32);
             str = formatInteger(uv, flags, prec, 10, &len, "0123456789abcdef");
-            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            count += writeFormatField(st, str, flags, 0, width, prec, len);
             break;
         case 'D':
         case 'I':
@@ -1117,7 +1117,7 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
                 sign = '-';
             }
             str = formatInteger(sv, flags, prec, 10, &len, "0123456789abcdef");
-            count += func_80027E80(st, str, flags, sign, width, prec, len);
+            count += writeFormatField(st, str, flags, sign, width, prec, len);
             break;
         case 's':
             str = ARG(char *);
@@ -1132,10 +1132,10 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
                     m = q - str;
                 len = m;
             }
-            count += func_80027E80(st, str, flags, 0, width, len, len);
+            count += writeFormatField(st, str, flags, 0, width, len, len);
             break;
         default:
-            func_80027C24(*fmt, st);
+            appendFormatByte(*fmt, st);
             count++;
             break;
         }
@@ -1143,19 +1143,19 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
     }
 }
 
-s32 func_8002877C(char *buf, const char *fmt, void *ap)
+s32 formatTextBuffer(char *buf, const char *fmt, void *ap)
 {
     char *st[2];
     s32 n;
 
     st[1] = buf;
     st[0] = buf;
-    n = func_80028074(fmt, ap, st);
+    n = appendFormattedText(fmt, ap, st);
     buf[n] = 0;
     return n;
 }
 
-void func_800287BC(short *dst, short *src)
+void copyPadButtonMap(short *dst, short *src)
 {
     int i;
 
@@ -1165,7 +1165,7 @@ void func_800287BC(short *dst, short *src)
     }
 }
 
-void func_800287E4(Unk800287E4 *dst, Unk800287E4 *src)
+void copyPadAxisOptions(Unk800287E4 *dst, Unk800287E4 *src)
 {
     *dst = *src;
 }

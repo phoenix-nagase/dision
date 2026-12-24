@@ -101,6 +101,11 @@ IntrEnv *startIntr(void)
     return &intrEnv;
 }
 
+const char intrRevision[] =
+    "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $";
+const char unexpectedInterruptFormat[] = "unexpected interrupt(%04x)\n";
+const char interruptTimeoutFormat[] = "intr timeout(%04x:%04x)\n";
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CBB4);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CD84);

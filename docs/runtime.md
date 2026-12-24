@@ -6479,3 +6479,95 @@ For animated parts, the first two vertex lists pass through unchanged.
 The last three use the filtered Z and X axes together, brake, and signed Y,
 respectively. Centering both Z and X gives the base shape even though the
 two directional shapes are first blended at equal weight.
+
+## Mission entry and exit scripts
+
+`handleMissionSceneChange` indexes entry scripts with the new scene
+argument and exit scripts with the previous one. Guidance runs its entry
+script before initializing guidance. Stage movie entry resets the camera
+before running its script. The stage movie and picture stream paths
+share the exit script table at mission script state offset `0x228`.
+
+After either playback path, `initStageDrawBuffersAndReplay` rewinds the
+arena and allocates a `0x4000`-byte ordering table followed by a
+`0x1B800`-byte packet buffer for each frame. It sets bit `0x2000` on
+slots carrying `0x4000` before initializing the replay ring. Stage entry
+with a prerecorded replay allocates the buffers alone.
+
+## Resident startup and pad mode selection
+
+`initResidentRuntime` starts the stream queue before loading entry zero.
+`loadResidentStartupResources` waits for that read, loads the sample bank
+and uploads the textures. It waits for drawing to finish before initializing
+the text queue.
+
+Pad setup uses the device returned by `findDeviceByPadModes` to look up
+two arguments for `PadSetMainMode`. Device 8 selects mode 1 and lock 2.
+Device 9 selects mode 0 and lock 3. An unrecognized device still reaches
+the call with both arguments zero.
+
+## Resident pad setup, profiles and text formatting
+
+`stepPadSlotSetup` returns the SDK pad ID when it binds the output
+buffer. The device code it saves comes from a separate lookup. For pad
+state 2, `mapPadIdToDevice` translates a single ID. For state 6, the
+terminated list of up to seven modes selects a device. The first matching configuration
+row supplies both the main mode and the lock argument. Two actuators
+with the same recognized triple occupy two alignment slots but share
+one motor bit, so they add only one byte to the output length.
+
+`initPadProfile` uses `copyPadButtonMap` for all 32 button masks.
+Modes 2 and 4 share that map but use different dead zones.
+`copyPadAxisOptions` copies the four calibration records, option flags
+and six axis selectors together.
+
+`formatTextBuffer` takes an explicit argument pointer. It calls
+`appendFormattedText`, writes a terminator at the returned count and
+returns that count. The text queue and both menu overlays use this
+entry point. An explicit integer precision of zero suppresses even
+nonzero digits. For strings, precision limits the bytes read.
+An unknown conversion emits its conversion byte, and a trailing
+percent sign emits nothing.
+
+## Splitting missile timing
+
+`spawnSplittingMissile` sets the split threshold from the initial target
+distance `d`. Slots 0–31 use `(d * 972) >> 10` and slots 32–63 use
+`(d >> 2) + (d >> 1)`. Each guidance update compares the new distance
+to the predicted aim point with this threshold. Equality skips the split.
+
+Below the threshold the parent attempts four launches and sets its own
+lifetime to zero even if the pool fills. Each successful child allocation
+draws a launch delay and then a roll offset. Phase dispatch uses the
+original active mask, so the children skip that dispatch. The frame
+finisher reads the mask again and counts down their lifetimes immediately.
+
+## Object removal during scene changes
+
+During flight, `processObjectRemovalsHitsAndLinks` ticks removal timers
+before applying hits and propagating destruction across mission links.
+A countdown started by that propagation keeps its full value through
+the rest of this pass.
+
+On the scene change path that resets flight sounds and effects,
+`flushPendingObjectRemovals` first starts countdowns for dying objects
+in slots 2–31. It then clears all pending countdowns and the corresponding
+presence bits in slots 2–63. A dying object in slot 32 or above needs
+an existing pending removal for this cleanup to clear its presence bit.
+
+## Boot stripe offsets
+
+The boot loop calls `advanceBootStripeState` twice per frame, even outside
+the stripe animation. Each call shifts the signed halfword right by one.
+If the old low bit was set, the routine sets bit 14 and toggles bit 3.
+The loop scales the first result for rows 2 and 3 of each four-row group,
+then scales and negates the second for rows 0 and 1. All five items share
+the same pair.
+
+## Interrupt string ownership
+
+The boot and resident images use the same string layout. The 16-byte
+VSync timeout string ends just before the interrupt module revision.
+That revision, the unexpected interrupt message and the timeout message
+occupy one 112-byte read-only section after normal SDK alignment. The DMA
+interrupt strings follow at 801232A8 and 80024B64 respectively.

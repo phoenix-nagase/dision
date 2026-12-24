@@ -1212,7 +1212,7 @@ void restoreStreamScreen(void)
 
     requestStreamReset(0, 0);
     setResidentArenaCursor(stageScene->f2B8);
-    func_800323F8(stageScene->f2B8);
+    initStageDrawBuffersAndReplay(stageScene->f2B8);
     rect.x = 0;
     rect.y = 0;
     rect.w = 0x140;

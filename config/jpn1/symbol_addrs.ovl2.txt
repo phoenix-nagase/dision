@@ -1202,3 +1202,4 @@ resolveFarModelFrames = 0x80066C80; // type:func absolute:True
 resolvePlainModelFrames = 0x80066DCC; // type:func absolute:True
 blendFilteredPartVertices = 0x80067088; // type:func absolute:True
 drawSceneObjects = 0x80068334; // type:func absolute:True
+formatTextBuffer = 0x8002877C; // type:func absolute:True
