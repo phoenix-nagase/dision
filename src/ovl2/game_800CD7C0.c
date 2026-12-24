@@ -17,7 +17,6 @@ extern int (*D_8010BA98[])(void);
 extern PictureRecord menuIconEntries[176];
 extern const char fontCostFormat[];
 
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
 
 int func_800CD7C0(void)
@@ -294,9 +293,9 @@ void func_800CE4D0(void)
 
     func_80027538(*OVL2_GS->f24);
     D_800BCE50->f60 = 0x73;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
 }
 
 void func_800CE554(int mode)
@@ -311,7 +310,7 @@ void func_800CE554(int mode)
     }
     if (mode == 0) {
         D_800BCE50->f60 = menuResourceIds[idx];
-        r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+        r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
         OVL2_GS->f108 = r;
         }
     if (mode == 1) {
@@ -319,14 +318,14 @@ void func_800CE554(int mode)
         r = OVL2_GS->f108;
     }
     OVL2_GS->fE4 = func_800FE764(OVL2_CX->f38C, idx);
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
 void func_800CE6B0(int mode)
 {
-    if (*(int *)(D_800BCE60 + 0x44) == 0) {
+    if (OVL2_CX->assetReadPending == 0) {
         *(unsigned short *)((char *)D_80112DC4 + 0x1C6) += 1;
     }
 }
@@ -350,10 +349,10 @@ void func_800CE75C(int mode)
     int r;
 
     D_800BCE50->f60 = 0x79;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
     OVL2_GS->f108 = r;
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
@@ -362,7 +361,7 @@ void func_800CE7EC(int mode)
     int *p;
     int t;
 
-    if (*(int *)(D_800BCE60 + 0x44) != 1) {
+    if (OVL2_CX->assetReadPending != 1) {
         t = D_800BCE50->f60;
         D_80112DC4[0xA] = t;
         p = (int *)relocateOffsetList((void *)t);
@@ -379,10 +378,10 @@ void func_800CE894(int mode)
     int r;
 
     D_800BCE50->f60 = 0x7A;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
     OVL2_GS->f108 = r;
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
@@ -391,7 +390,7 @@ void func_800CE924(int mode)
     int *p;
     int t;
 
-    if (OVL2_CX->f44 != 1) {
+    if (OVL2_CX->assetReadPending != 1) {
         t = D_800BCE50->f60;
         OVL2_GS->f28 = t;
         p = (int *)relocateOffsetList((void *)t);
@@ -409,9 +408,9 @@ void func_800CE9E4(int mode)
     int r;
 
     D_800BCE50->f60 = 0x7B;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
@@ -420,7 +419,7 @@ void func_800CEA6C(int mode)
     int *p;
     int t;
 
-    if (OVL2_CX->f44 != 1) {
+    if (OVL2_CX->assetReadPending != 1) {
         t = D_800BCE50->f60;
         OVL2_GS->f28 = t;
         p = (int *)relocateOffsetList((void *)t);
@@ -436,9 +435,9 @@ void func_800CEAFC(int mode)
 
     D_80112DDC = (unsigned char *)func_80027410(0x144);
     D_800BCE50->f60 = 0x73;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
@@ -446,7 +445,7 @@ void func_800CEB94(int mode)
 {
     int *p;
 
-    if (OVL2_CX->f44 != 1) {
+    if (OVL2_CX->assetReadPending != 1) {
         if (OVL2_CX->f95F == 0) {
             OVL2_GS->f1C6 = 3;
         } else {
@@ -468,15 +467,15 @@ void func_800CEC70(int mode)
 
     D_80112DDC = (unsigned char *)func_80027410(0x144);
     D_800BCE50->f60 = 0x7D;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
 void func_800CED08(int mode)
 {
-    if (OVL2_CX->f44 != 1) {
+    if (OVL2_CX->assetReadPending != 1) {
         OVL2_GS->f1C6 = 3;
     }
 }
@@ -817,9 +816,9 @@ void func_800CF9A8(void)
         D_80112DD0->f0 = 2;
         D_80112DD0->f1 = 0;
         D_800BCE50->f60 = detailResourceIds[D_80112DD0->f204[D_80112DD0->f3 + (D_80112DD0->f2 << 2)]];
-        r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
-        OVL2_CX->f44 = 1;
-        func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+        r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+        OVL2_CX->assetReadPending = 1;
+        enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     }
     if ((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) {
         func_8002DB4C(0x3B);
@@ -866,7 +865,7 @@ void func_800D0034(void)
     seen[p->f204[p->f2 * 4 + p->f3]] = 2;
     func_800DEF94(0x31, 0);
     D_80112DD0->f25C = 0;
-    if (OVL2_CX->f44 == 0) {
+    if (OVL2_CX->assetReadPending == 0) {
         q = (int *)relocateOffsetList((void *)D_800BCE50->f60);
         func_800ECDA8(q[0]);
         func_80027538(q[0]);
@@ -1216,15 +1215,15 @@ void func_800D1418(void)
     int r;
 
     D_800BCE50->f60 = 0x7C;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
 void func_800D14A0(void)
 {
-    if (*(int *)((char *)D_800BCE60 + 0x44) != 1)
+    if (OVL2_CX->assetReadPending != 1)
     {
         *(short *)((char *)D_80112DC4 + 0x1C6) = 0;
     }
@@ -1235,15 +1234,15 @@ void func_800D14D0(void)
     int r;
 
     D_800BCE50->f60 = 0x7D;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
 }
 
 void func_800D1558(void)
 {
-    if (*(int *)(D_800BCE60 + 0x44) != 1)
+    if (OVL2_CX->assetReadPending != 1)
     {
         *(short *)((char *)D_80112DC4 + 0x1C6) = 0;
     }

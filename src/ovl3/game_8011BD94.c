@@ -180,7 +180,6 @@ int func_8011C2D8(void) {
 }
 
 extern int func_8011C39C(struct S_800BD054 *);
-extern void func_8002C4DC(void);
 
 /* Try the stream step once, or up to 121 frames; flag a timeout in fA0. */
 int func_8011C2F0(int once)
@@ -195,7 +194,7 @@ int func_8011C2F0(int once)
         while (1) {
             if (func_8011C39C(D_800BD054) != 0)
                 break;
-            func_8002C4DC();
+            pumpStreamQueue();
             VSync(0);
             tries--;
             if (tries < 0) {

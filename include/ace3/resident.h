@@ -15,12 +15,14 @@ void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 s32 func_8002B9EC(u_int **data, Unk8002B9EC **header);
 int func_8002BBE0(Unk8002B9EC *header);
 
-int func_8002C63C(int *ids, int count);
-void func_8002C82C(int *ids, int count, int address, void (*done)(s32));
+void pumpStreamQueue(void);
+void clearAssetReadPending(s32 result);
+int streamReadListSize(int *ids, int count);
+void enqueueStreamReadList(int *ids, int count, int address, void (*done)(s32));
 
 int func_80027380(int add, int *arr, int n);
 s32 func_8002877C(char *buf, const char *fmt, void *ap);
-s32 func_8002CA2C(u32 *position);
+s32 getStreamReadProgress(u32 *position);
 u_long *func_8002D3F4(u_long *ot, u_long *cursor);
 void func_800626E0(void *arg0, Unk1F800000 *arg1);
 void func_80062BD4(void *arg0, Unk1F800000 *arg1);

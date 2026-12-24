@@ -30,7 +30,6 @@ extern void (**D_8010B30C[])(void);
 extern void func_800E4858(void);
 extern POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim);
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 
 void func_800EBD48(void)
 {
@@ -1829,10 +1828,10 @@ int func_800F07F4(void)
         return 0;
     }
     D_800BCE50->f60 = pictureRecords[**(short **)(p + 0x189C)].fileId;
-    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
     one = 1;
-    OVL2_CX->f44 = one;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    OVL2_CX->assetReadPending = one;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2147,7 +2146,7 @@ int func_800F1430(void)
     int count;
 
     func_800EE9E4();
-    if (*(int *)(D_800BCE60 + 0x44) != 0) {
+    if (OVL2_CX->assetReadPending != 0) {
         return 0;
     }
     /* From here retail leaves the result unset: there is no other return. */

@@ -38,7 +38,7 @@ typedef struct {
 #define CARD_TRIES(n) (CARD->tries[n])
 #define CARD_TIMER (CARD->timer)
 
-void func_800D5F6C(void)
+void updateCardPortPolling(void)
 {
     s32 n = D_800DDA48->f354;
 
@@ -53,7 +53,7 @@ void func_800D5F6C(void)
         CARD_TIMER = 300;
         break;
     case 2:
-        CARD_EVENT(n) = func_800D3EA8(n, 3);
+        CARD_EVENT(n) = pollCardEvent(n, 3);
         if (CARD_TIMER < 0) {
             CARD_STEP(n) = 1;
         } else {
@@ -133,7 +133,7 @@ void func_800D5F6C(void)
         CARD_STEP(n) = 6;
         break;
     case 6:
-        CARD_EVENT(n) = func_800D3EA8(n, 7);
+        CARD_EVENT(n) = pollCardEvent(n, 7);
         break;
     case 7:
         D_800DDA48->f30[n] = CARD_EVENT(n);
@@ -178,7 +178,7 @@ s32 func_800D64C4(s32 arg0)
     struct DIRENTRY ent;
     s32 n;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return -1;
     }
     n = 0;
@@ -204,7 +204,7 @@ s32 func_800D6604(s32 arg0, s32 arg1)
     s32 *p;
     s32 i;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     if (D_800DDA48->f35A == 0) {
@@ -227,7 +227,7 @@ s32 func_800D6604(s32 arg0, s32 arg1)
         read(D_800DDA48->f3C, D_800DDA48->f2E8, 0x80);
         D_800DDA48->f336 = 1;
     }
-    r = func_800D3EA8(arg0, 0);
+    r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
@@ -268,11 +268,11 @@ s32 func_800D6814(s32 arg0, s32 arg1)
     s32 *p;
     s32 i;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     if ((*(u8 *)&D_800DDA48->f2E8[2] >> D_800DDA48->f50) & 1) {
-        if (func_800D3D60() == 0) {
+        if (requestCardPollingStop() == 0) {
             return 0;
         }
         if (D_800DDA48->f35A == 0) {
@@ -296,7 +296,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
             read(D_800DDA48->f3C, D_800DDA48->f2EC[D_800DDA48->f50], 0x480);
             D_800DDA48->f336 = 1;
         }
-        r = func_800D3EA8(arg0, 0);
+        r = pollCardEvent(arg0, 0);
         if (r == -1) {
             return 0;
         }
@@ -344,11 +344,11 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
     s32 *p;
     s32 i;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     if (((s16)((Unk800DDA48_Slot *)D_800DDA48->f2EC[arg1])->f16 >> D_800DDA48->f50) & 1) {
-        if (func_800D3D60() == 0) {
+        if (requestCardPollingStop() == 0) {
             return 0;
         }
         if (D_800DDA48->f35A == 0) {
@@ -372,7 +372,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
             read(D_800DDA48->f3C, D_800DDA48->f2FC[D_800DDA48->f50], 0x180);
             D_800DDA48->f336 = 1;
         }
-        r = func_800D3EA8(arg0, 0);
+        r = pollCardEvent(arg0, 0);
         if (r == -1) {
             return 0;
         }
@@ -418,7 +418,7 @@ s32 func_800D6D78(s32 arg0, s32 arg1)
     s32 fd;
     s32 r;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     if (D_800DDA48->f35A == 0) {
@@ -440,7 +440,7 @@ s32 func_800D6D78(s32 arg0, s32 arg1)
         write(fd, cardHeader, 0x280);
         D_800DDA48->f336 = 1;
     }
-    r = func_800D3EA8(arg0, 0);
+    r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
@@ -461,7 +461,9 @@ s32 func_800D6D78(s32 arg0, s32 arg1)
     return 1;
 }
 
-s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
+/* The index and account writes share the retry count across success.
+ * Both return 0 while waiting or retrying, 1 on success and -1 on exhaustion. */
+s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
 {
     s32 fd;
     s32 r;
@@ -469,7 +471,7 @@ s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
     s32 *p;
     s32 i;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     if (D_800DDA48->f35A == 0) {
@@ -505,7 +507,7 @@ s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
         write(D_800DDA48->f3C, D_800DDA48->f2E8, 0x80);
         D_800DDA48->f336 = 1;
     }
-    r = func_800D3EA8(arg0, 0);
+    r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
@@ -526,7 +528,7 @@ s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
+s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
 {
     s32 fd;
     s32 r;
@@ -534,7 +536,7 @@ s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
     s32 *p;
     s32 i;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     if (D_800DDA48->f35A == 0) {
@@ -571,7 +573,7 @@ s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         write(D_800DDA48->f3C, D_800DDA48->f2F8, 0x480);
         D_800DDA48->f336 = 1;
     }
-    r = func_800D3EA8(arg0, 0);
+    r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
@@ -600,7 +602,7 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     s32 *p;
     s32 i;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     if (D_800DDA48->f35A == 0) {
@@ -629,7 +631,7 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
         write(D_800DDA48->f3C, D_800DDA48->f314, 0x180);
         D_800DDA48->f336 = 1;
     }
-    r = func_800D3EA8(arg0, 0);
+    r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
@@ -654,20 +656,21 @@ void func_800D75B4(char *arg) {
     strcpy(D_800DDA48->f2F8 + 8, arg);
 }
 
-void func_800D75E4(void)
+void beginMenuExit(void)
 {
     Unk800DD9D0 *p = D_800DD9D0;
     p->f48 = 0;
     p->f10 = 0;
-    p->fE = 1;
+    p->groupStep = 1;
 }
 
-void func_800D7600(void)
+void waitForMenuCardIdle(void)
 {
-    if (func_800D3D60()) {
+    if (requestCardPollingStop()) {
         int *p;
-        func_800D58B0();
+        closeMenuCardEvents();
         p = (int *)D_800DD9D0;
+        /* Stop the per-frame card update and signal the scene exit. */
         p[6] = 0;
         *(unsigned char *)((char *)p + 0x58) = 1;
     }
@@ -1727,7 +1730,7 @@ s16 func_800DA800(int idx)
     return d->f20[idx].fA;
 }
 
-void func_800DA828(s32 arg0) {
+void setMenuPageMask(s32 arg0) {
     D_800DD9DC->f1C = arg0;
 }
 
@@ -1774,7 +1777,7 @@ void func_800DA8E0(void)
     }
 }
 
-void func_800DA9A8(s32 index, s32 value)
+void setMenuScriptCondition(s32 index, s32 value)
 {
     if ((u32)index < 0x40)
     {
@@ -2194,13 +2197,13 @@ void func_800DC028(s32 mode)
 
 /* Draw the three entries of the card list, greyed "empty" where the mask
  * has no bit; arg1 == 1 hides the selected one. */
-void func_800DC098(s32 arg0, s32 arg1)
+void drawAccountList(s32 arg0, s32 arg1)
 {
     s32 mask;
 
     mask = occupiedAccountMask();
     if (arg1 == 1) {
-        mask &= ~(1 << D_800DD9D0->f5D);
+        mask &= ~(1 << D_800DD9D0->accountSlot);
     }
     if (D_800DD9DC->f54 & 2) {
         if (arg0 == 0) {
@@ -2246,11 +2249,11 @@ void func_800DC098(s32 arg0, s32 arg1)
             arg0 = mask & 1;
             if (arg0) {
                 func_800D7C60(0x80, 0x80, 0x80);
-                func_800DA9A8(2, 0);
+                setMenuScriptCondition(2, 0);
                 func_800D8AA0(func_800D5970(1));
             } else {
                 func_800D7C60(0x40, 0x40, 0x40);
-                func_800DA9A8(2, 1);
+                setMenuScriptCondition(2, 1);
                 func_800D8AA0("empty");
             }
             if (D_800DD9DC->f54 & 8) {
@@ -2274,11 +2277,11 @@ void func_800DC098(s32 arg0, s32 arg1)
             arg0 = (mask >> 2) & 1;
             if (arg0) {
                 func_800D7C60(0x80, 0x80, 0x80);
-                func_800DA9A8(4, 0);
+                setMenuScriptCondition(4, 0);
                 func_800D8AA0(func_800D5970(3));
             } else {
                 func_800D7C60(0x40, 0x40, 0x40);
-                func_800DA9A8(4, 1);
+                setMenuScriptCondition(4, 1);
                 func_800D8AA0("empty");
             }
         }
@@ -2297,10 +2300,10 @@ void func_800DC434(void)
     s32 a;
 
     a = 1;
-    if (func_800D3D90(0) == 5) {
+    if (getCardPortStatus(0) == 5) {
         goto set; /* FAKE(goto): keeps the 5 in a register and the two tests as branches, not a setcc */
     }
-    if (func_800D3D90(1) != 5) {
+    if (getCardPortStatus(1) != 5) {
         a = 0;
         goto done;
     }
@@ -2453,4 +2456,4 @@ void func_800DCAA4(void)
     func_800DA8E0();
 }
 
-Ovl1Handler menuGroup6Steps[] = {func_800D75E4, func_800D7600};
+Ovl1Handler menuGroup6Steps[] = {beginMenuExit, waitForMenuCardIdle};

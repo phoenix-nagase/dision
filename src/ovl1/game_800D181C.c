@@ -13,7 +13,7 @@ extern const char *saveMissionNames[];
 extern const char *saveControlNames[];
 
 
-void func_800D181C(void)
+void dispatchMenuPage(void)
 {
     int v;
     int k;
@@ -22,7 +22,7 @@ void func_800D181C(void)
         *(s32 *)((char *)D_800BCE60 + 0x12C) = 0;
         *(s32 *)((char *)D_800BCE60 + 0x128) = 0;
     }
-    k = (s16)(D_800DD9D0->f4C - 1);
+    k = (s16)(D_800DD9D0->page - 1);
     switch (k) {
     case 0:
     case 2:
@@ -45,20 +45,20 @@ void func_800D181C(void)
     default:
         break;
     }
-    menuPages[D_800DD9D0->f4C][D_800DD9D0->f4E]();
+    menuPages[D_800DD9D0->page][D_800DD9D0->pageStep]();
     func_800DBFE4();
-    func_800DC098(1, *((u8 *)D_800DD9D0 + 0xD2));
-    func_800DA9A8(0x11, D_800DD9D0->fD0);
+    drawAccountList(1, *((u8 *)D_800DD9D0 + 0xD2));
+    setMenuScriptCondition(0x11, D_800DD9D0->fD0);
     if (D_800DD9D0->fD1 == 1) {
-        func_800DA9A8(0x10, 2);
+        setMenuScriptCondition(0x10, 2);
     } else {
-        func_800DA9A8(0x10, D_800DD9D0->f5A);
+        setMenuScriptCondition(0x10, D_800DD9D0->cardPort);
     }
-    func_800DA9A8(3, D_800BCE60->difficulty);
+    setMenuScriptCondition(3, D_800BCE60->difficulty);
     if (*(s32 *)((char *)D_800BCE60 + 0x124) & 0x10) {
-        func_800DA9A8(5, 1);
+        setMenuScriptCondition(5, 1);
     } else {
-        func_800DA9A8(5, 0);
+        setMenuScriptCondition(5, 0);
     }
     if (func_8002C580(1) == 0) {
         func_8002C8D8(&D_800DD9D0->f7C, 1, 0);
@@ -74,8 +74,8 @@ void func_800D1A5C(void)
     func_800DA838(9, 1, 0, 0x3C);
     p = (unsigned short *)((char *)D_800DD9D0 + 0x4E);
     *p = *p + 1;
-    func_800DA9A8(1, 7);
-    func_800DA9A8(4, 5);
+    setMenuScriptCondition(1, 7);
+    setMenuScriptCondition(4, 5);
 }
 
 void func_800D1ADC(void)
@@ -84,8 +84,8 @@ void func_800D1ADC(void)
     int b;
     short *p;
 
-    a = func_800D3D90(0);
-    b = func_800D3D90(1);
+    a = getCardPortStatus(0);
+    b = getCardPortStatus(1);
     if (a != 0 && b != 0)
     {
         p = (short *)D_800DD9D0;
@@ -99,22 +99,22 @@ void func_800D1B2C(void)
     s32 a;
     s32 b;
 
-    a = func_800D3D90(0);
-    b = func_800D3D90(1);
+    a = getCardPortStatus(0);
+    b = getCardPortStatus(1);
     if ((a == 2 || a == 6) && (b == 2 || b == 6)) {
         func_800DA77C(8);
-        func_800DA828(0x13E);
+        setMenuPageMask(0x13E);
         func_800DA838(4, 1, 0, 0x3C);
-        *(u16 *)&D_800DD9D0->f4E += 1;
-        func_800DA9A8(1, 2);
-        func_800DA9A8(6, 2);
-        func_800DA9A8(7, 2);
+        *(u16 *)&D_800DD9D0->pageStep += 1;
+        setMenuScriptCondition(1, 2);
+        setMenuScriptCondition(6, 2);
+        setMenuScriptCondition(7, 2);
         func_800DA49C(3);
         D_800DD9D0->fD0 = 1;
-        func_800DA9A8(4, 5);
+        setMenuScriptCondition(4, 5);
     } else {
-        D_800DD9D0->f4C = 2;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 2;
+        D_800DD9D0->pageStep = 0;
     }
 }
 
@@ -124,19 +124,19 @@ void func_800D1C18(void)
     s32 a;
     s32 b;
 
-    a = func_800D3D90(0);
-    b = func_800D3D90(1);
+    a = getCardPortStatus(0);
+    b = getCardPortStatus(1);
     if (!((a == 2 || a == 6) && (b == 2 || b == 6))) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         D_800DD9D0->fD0 = 0;
-        func_800DA9A8(1, 7);
-        func_800DA9A8(4, 5);
+        setMenuScriptCondition(1, 7);
+        setMenuScriptCondition(4, 5);
     } else {
         if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
-            D_800DD9D0->fC = 2;
-            D_800DD9D0->fE = 0;
-            func_800DA828(0x9E);
+            D_800DD9D0->group = 2;
+            D_800DD9D0->groupStep = 0;
+            setMenuPageMask(0x9E);
             func_8002DB4C(0x59);
             D_800DD9D0->fD0 = 0;
         }
@@ -149,22 +149,22 @@ void func_800D1CF0(void)
     s32 a;
     s32 b;
 
-    a = func_800D3D90(0);
-    b = func_800D3D90(1);
-    *(u16 *)&D_800DD9D0->f4E += 1;
+    a = getCardPortStatus(0);
+    b = getCardPortStatus(1);
+    *(u16 *)&D_800DD9D0->pageStep += 1;
     func_800DA77C(8);
-    func_800DA828(0x13E);
+    setMenuPageMask(0x13E);
     func_800DA838(4, 1, 0, 0x3C);
-    func_800DA9A8(1, 3);
-    func_800DA9A8(4, 2);
+    setMenuScriptCondition(1, 3);
+    setMenuScriptCondition(4, 2);
     func_800DA49C(4);
     D_800DD9D0->fD1 = 0;
     if (a == 5) {
         if (b != 5) {
-            D_800DD9D0->f5A = 0;
+            D_800DD9D0->cardPort = 0;
         }
     } else if (b == 5) {
-        D_800DD9D0->f5A = 1;
+        D_800DD9D0->cardPort = 1;
     }
 }
 
@@ -175,54 +175,54 @@ void func_800D1DCC(void) {
     s32 old;
     s32 fl;
 
-    a = func_800D3D90(0);
-    b = func_800D3D90(1);
+    a = getCardPortStatus(0);
+    b = getCardPortStatus(1);
     if ((a == 2 || a == 6) && (b == 2 || b == 6)) {
         s32 one = 1;
-        D_800DD9D0->f4C = one;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = one;
+        D_800DD9D0->pageStep = 0;
         func_800DA838(2, 1, 0, 0x14);
         func_800DA838(1, 3, -1, -1);
         D_800DD9D0->fD1 = 1;
         return;
     }
-    old = D_800DD9D0->f5A;
+    old = D_800DD9D0->cardPort;
     if (*(s32 *)((char *)D_800BCE60 + 0x130) & 3) {
-        D_800DD9D0->f5A = old ^ 1;
+        D_800DD9D0->cardPort = old ^ 1;
     }
     if (a == 0 || a == 2 || a == 6) {
-        D_800DD9D0->f5A = 1;
+        D_800DD9D0->cardPort = 1;
     }
     if (b == 0 || b == 2 || b == 6) {
-        D_800DD9D0->f5A = 0;
+        D_800DD9D0->cardPort = 0;
     }
-    if (D_800DD9D0->f5A != old) {
+    if (D_800DD9D0->cardPort != old) {
         func_8002DB4C(0x3D);
     }
-    if (D_800DD9D0->f5A == 0) {
-        func_800DA9A8(6, 0);
-        func_800DA9A8(7, 1);
+    if (D_800DD9D0->cardPort == 0) {
+        setMenuScriptCondition(6, 0);
+        setMenuScriptCondition(7, 1);
     }
-    if (D_800DD9D0->f5A == 1) {
-        func_800DA9A8(6, 1);
-        func_800DA9A8(7, 0);
+    if (D_800DD9D0->cardPort == 1) {
+        setMenuScriptCondition(6, 1);
+        setMenuScriptCondition(7, 0);
     }
     if (a == 0 || a == 2 || a == 6) {
-        func_800DA9A8(6, 2);
+        setMenuScriptCondition(6, 2);
     }
     if (b == 0 || b == 2 || b == 6) {
-        func_800DA9A8(7, 2);
+        setMenuScriptCondition(7, 2);
     }
     fl = *(s32 *)((char *)D_800BCE60 + 0x12C);
     if (fl & 0x10) {
-        D_800DD9D0->f4C = 3;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 3;
+        D_800DD9D0->pageStep = 0;
         func_8002DB4C(0x59);
-        func_800DA9A8(4, 5);
+        setMenuScriptCondition(4, 5);
     } else if (fl & 0x20) {
-        D_800DD9D0->fC = 2;
-        D_800DD9D0->fE = 0;
-        func_800DA828(0xBE);
+        D_800DD9D0->group = 2;
+        D_800DD9D0->groupStep = 0;
+        setMenuPageMask(0xBE);
         func_8002DB4C(0x3B);
     }
 }
@@ -232,16 +232,16 @@ void func_800D202C(void)
     s32 r;
     Unk800DD9D0 *p;
 
-    r = func_800D3D90(D_800DD9D0->f5A);
-    func_800DA9A8(1, 7);
+    r = getCardPortStatus(D_800DD9D0->cardPort);
+    setMenuScriptCondition(1, 7);
     if (r == 1) {
         p = D_800DD9D0;
-        p->f4E = p->f4E + 1;
-        func_800DA9A8(1, 4);
+        p->pageStep = p->pageStep + 1;
+        setMenuScriptCondition(1, 4);
         func_800DA49C(6);
         D_800DD9D0->fD0 = r;
     } else {
-        D_800DD9D0->f4C = 4;
+        D_800DD9D0->page = 4;
     }
 }
 
@@ -249,14 +249,14 @@ void func_800D20BC(void)
 {
     int r;
 
-    r = func_800D3D90(D_800DD9D0->f5A);
+    r = getCardPortStatus(D_800DD9D0->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         D_800DD9D0->fD0 = 0;
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         func_8002DB4C(0x59);
         D_800DD9D0->fD0 = 0;
     }
@@ -264,16 +264,16 @@ void func_800D20BC(void)
 
 void func_800D2154(void)
 {
-    if (func_800D3D90(D_800DD9D0->f5A) == 3)
+    if (getCardPortStatus(D_800DD9D0->cardPort) == 3)
     {
-        D_800DD9D0->f4E = D_800DD9D0->f4E + 1;
-        func_800DA9A8(1, 5);
+        D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
+        setMenuScriptCondition(1, 5);
         func_800DA49C(7);
         D_800DD9D0->fD0 = 1;
     }
     else
     {
-        D_800DD9D0->f4C = 5;
+        D_800DD9D0->page = 5;
     }
 }
 
@@ -281,14 +281,14 @@ void func_800D21D0(void)
 {
     s32 r;
 
-    r = func_800D3D90(D_800DD9D0->f5A);
+    r = getCardPortStatus(D_800DD9D0->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         D_800DD9D0->fD0 = 0;
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         func_8002DB4C(0x59);
         D_800DD9D0->fD0 = 0;
     }
@@ -297,13 +297,13 @@ void func_800D21D0(void)
 
 void func_800D2268(void)
 {
-    if (func_800D3D90(D_800DD9D0->f5A) == 4) {
-        D_800DD9D0->f4E = D_800DD9D0->f4E + 1;
-        func_800DA9A8(1, 6);
+    if (getCardPortStatus(D_800DD9D0->cardPort) == 4) {
+        D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
+        setMenuScriptCondition(1, 6);
         func_800DA49C(8);
         D_800DD9D0->fD0 = 1;
     } else {
-        D_800DD9D0->f4C = 6;
+        D_800DD9D0->page = 6;
     }
 }
 
@@ -311,14 +311,14 @@ void func_800D22E4(void)
 {
     s32 r;
 
-    r = func_800D3D90(D_800DD9D0->f5A);
+    r = getCardPortStatus(D_800DD9D0->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         D_800DD9D0->fD0 = 0;
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
-        D_800DD9D0->f4C = 2;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 2;
+        D_800DD9D0->pageStep = 0;
         func_8002DB4C(0x59);
         D_800DD9D0->fD0 = 0;
     }
@@ -327,8 +327,8 @@ void func_800D22E4(void)
 
 void func_800D237C(void)
 {
-    D_800DD9D0->f4E = D_800DD9D0->f4E + 1;
-    func_800DA9A8(1, 7);
+    D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
+    setMenuScriptCondition(1, 7);
     initializeCardIndex();
     initializeCardSlots();
     func_800D5548();
@@ -338,19 +338,19 @@ void func_800D23CC(void)
 {
     s32 r;
 
-    r = func_800D6604(D_800DD9D0->f5A, 1);
+    r = func_800D6604(D_800DD9D0->cardPort, 1);
     if (r == -1) {
-        *(u16 *)&D_800DD9D0->f4E += 2;
-        func_800DA9A8(1, 14);
+        *(u16 *)&D_800DD9D0->pageStep += 2;
+        setMenuScriptCondition(1, 14);
         func_800DA49C(6);
     }
     if (r == 2) {
-        *(u16 *)&D_800DD9D0->f4E += 2;
-        func_800DA9A8(1, 8);
+        *(u16 *)&D_800DD9D0->pageStep += 2;
+        setMenuScriptCondition(1, 8);
         func_800DA49C(6);
     }
     if (r == 1) {
-        *(u16 *)&D_800DD9D0->f4E += 1;
+        *(u16 *)&D_800DD9D0->pageStep += 1;
     }
 }
 
@@ -359,22 +359,22 @@ void func_800D248C(void)
 {
     s32 r;
 
-    r = func_800D6814(D_800DD9D0->f5A, 1);
+    r = func_800D6814(D_800DD9D0->cardPort, 1);
     if (r == -1) {
-        *(u16 *)&D_800DD9D0->f4E += 1;
-        func_800DA9A8(1, 14);
+        *(u16 *)&D_800DD9D0->pageStep += 1;
+        setMenuScriptCondition(1, 14);
         func_800DA49C(6);
         D_800DD9D0->fD0 = 1;
     }
     if (r == 2) {
-        *(u16 *)&D_800DD9D0->f4E += 1;
-        func_800DA9A8(1, 8);
+        *(u16 *)&D_800DD9D0->pageStep += 1;
+        setMenuScriptCondition(1, 8);
         func_800DA49C(6);
         D_800DD9D0->fD0 = 1;
     }
     if (r == 1) {
-        D_800DD9D0->f4C = 7;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 7;
+        D_800DD9D0->pageStep = 0;
     }
 }
 
@@ -382,16 +382,16 @@ void func_800D248C(void)
 void func_800D255C(void) {
     int ret;
 
-    ret = func_800D3D90(*(unsigned char *)((char *)D_800DD9D0 + 0x5A));
+    ret = getCardPortStatus(D_800DD9D0->cardPort);
     *(unsigned char *)((char *)D_800DD9D0 + 0xD0) = 1;
     if (ret == 2 || ret == 6) {
-        *(short *)((char *)D_800DD9D0 + 0x4C) = 0;
-        *(short *)((char *)D_800DD9D0 + 0x4E) = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         *(unsigned char *)((char *)D_800DD9D0 + 0xD0) = 0;
     } else {
         if (*(int *)((char *)D_800BCE60 + 0x12C) & 0x20) {
-            *(short *)((char *)D_800DD9D0 + 0x4C) = 2;
-            *(short *)((char *)D_800DD9D0 + 0x4E) = 0;
+            D_800DD9D0->page = 2;
+            D_800DD9D0->pageStep = 0;
             func_8002DB4C(0x59);
             *(unsigned char *)((char *)D_800DD9D0 + 0xD0) = 0;
         }
@@ -404,8 +404,8 @@ void func_800D2600(void)
 
     p->f48 = 0;
     p->fD3 = 0;
-    p->f4E = p->f4E + 1;
-    func_800DA828(0xBE);
+    p->pageStep = p->pageStep + 1;
+    setMenuPageMask(0xBE);
     func_800DA838(1, 1, 0, 0x14);
     func_800DA838(2, 3, -1, -1);
     func_800DA838(4, 3, -1, -1);
@@ -414,8 +414,8 @@ void func_800D2600(void)
     func_800DA838(5, 1, 0, 0x3C);
     func_800DA838(0xA, 1, 0, 0x3C);
     func_800DC028(1);
-    func_800DA9A8(1, 9);
-    func_800DA9A8(4, 3);
+    setMenuScriptCondition(1, 9);
+    setMenuScriptCondition(4, 3);
     func_800DA49C(9);
 }
 
@@ -425,58 +425,58 @@ void updateAccountSelection(void)
     s32 m;
     s32 f;
 
-    r = func_800D3D90(D_800DD9D0->f5A);
+    r = getCardPortStatus(D_800DD9D0->cardPort);
     m = occupiedAccountMask();
     if (r == 2 || r == 6) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         func_800DC028(0);
         return;
     }
     if (D_800BCE60->input.f10 & 2) {
-        if (D_800DD9D0->f5D < 2) {
-            D_800DD9D0->f5D = D_800DD9D0->f5D + 1;
+        if (D_800DD9D0->accountSlot < 2) {
+            D_800DD9D0->accountSlot = D_800DD9D0->accountSlot + 1;
         } else {
-            D_800DD9D0->f5D = 0;
+            D_800DD9D0->accountSlot = 0;
         }
         func_8002DB4C(0x3D);
     }
     if (D_800BCE60->input.f10 & 1) {
-        if (D_800DD9D0->f5D == 0) {
-            D_800DD9D0->f5D = 2;
+        if (D_800DD9D0->accountSlot == 0) {
+            D_800DD9D0->accountSlot = 2;
         } else {
-            D_800DD9D0->f5D = D_800DD9D0->f5D - 1;
+            D_800DD9D0->accountSlot = D_800DD9D0->accountSlot - 1;
         }
         func_8002DB4C(0x3D);
     }
-    if (D_800DD9D0->f5D == 0) {
-        func_800DA9A8(6, 0);
+    if (D_800DD9D0->accountSlot == 0) {
+        setMenuScriptCondition(6, 0);
     } else {
-        func_800DA9A8(6, 1);
+        setMenuScriptCondition(6, 1);
     }
-    if (D_800DD9D0->f5D == 1) {
-        func_800DA9A8(7, 0);
+    if (D_800DD9D0->accountSlot == 1) {
+        setMenuScriptCondition(7, 0);
     } else {
-        func_800DA9A8(7, 1);
+        setMenuScriptCondition(7, 1);
     }
-    if (D_800DD9D0->f5D == 2) {
-        func_800DA9A8(8, 0);
+    if (D_800DD9D0->accountSlot == 2) {
+        setMenuScriptCondition(8, 0);
     } else {
-        func_800DA9A8(8, 1);
+        setMenuScriptCondition(8, 1);
     }
     f = D_800BCE60->input.fC;
     if (f & 0x10) {
-        if ((m >> D_800DD9D0->f5D) & 1) {
-            D_800DD9D0->f4C = 8;
-            D_800DD9D0->f4E = 0;
+        if ((m >> D_800DD9D0->accountSlot) & 1) {
+            D_800DD9D0->page = 8;
+            D_800DD9D0->pageStep = 0;
             func_8002DB4C(0x59);
-            func_800DA9A8(4, 5);
+            setMenuScriptCondition(4, 5);
         } else {
             func_8002DB4C(0x30);
         }
     } else if (f & 0x20) {
-        D_800DD9D0->f4C = 2;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 2;
+        D_800DD9D0->pageStep = 0;
         func_800DA838(2, 1, 0, 0x14);
         func_800DA838(1, 3, -1, -1);
         func_800DC028(0);
@@ -489,16 +489,16 @@ void func_800D2954(void)
     u16 *p = (u16 *)((char *)D_800DD9D0 + 0x4E);
 
     *p = *p + 1;
-    func_800DA9A8(1, 12);
+    setMenuScriptCondition(1, 12);
     func_800DA49C(12);
 }
 
 void func_800D2994(void)
 {
-    func_800D47B8(D_800DD9D0->f5D);
+    func_800D47B8(D_800DD9D0->accountSlot);
     func_800D4808(&D_800DD9D0->f5F);
     D_800BCE60->f95C.f8 &= ~1;
-    *(u16 *)&D_800DD9D0->f4E += 1;
+    *(u16 *)&D_800DD9D0->pageStep += 1;
 }
 
 
@@ -506,23 +506,23 @@ void func_800D29FC(void)
 {
     s32 r;
 
-    r = func_800D6AB4(D_800DD9D0->f5A, D_800DD9D0->f5D, 1);
+    r = func_800D6AB4(D_800DD9D0->cardPort, D_800DD9D0->accountSlot, 1);
     if (r == -1) {
-        *(u16 *)&D_800DD9D0->f4E += 1;
-        func_800DA9A8(1, 14);
+        *(u16 *)&D_800DD9D0->pageStep += 1;
+        setMenuScriptCondition(1, 14);
         func_800DA49C(13);
         D_800DD9D0->fD0 = 1;
         func_800DC028(0);
     }
     if (r == 2) {
-        *(u16 *)&D_800DD9D0->f4E += 1;
-        func_800DA9A8(1, 8);
+        *(u16 *)&D_800DD9D0->pageStep += 1;
+        setMenuScriptCondition(1, 8);
         func_800DA49C(6);
         D_800DD9D0->fD0 = 1;
     }
     if (r == 1) {
-        D_800DD9D0->f4C = 9;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 9;
+        D_800DD9D0->pageStep = 0;
         func_800DA49C(10);
         func_800DC028(0);
     }
@@ -532,18 +532,18 @@ void func_800D29FC(void)
 void func_800D2AE8(void) {
     int r;
 
-    r = func_800D3D90(*(u8 *)((char *)D_800DD9D0 + 0x5A));
+    r = getCardPortStatus(D_800DD9D0->cardPort);
     *(u8 *)((char *)D_800DD9D0 + 0xD0) = 1;
     if (*(int *)((char *)D_800BCE60 + 0x12C) & 0x20) {
-        *(short *)((char *)D_800DD9D0 + 0x4C) = 2;
-        *(short *)((char *)D_800DD9D0 + 0x4E) = 0;
+        D_800DD9D0->page = 2;
+        D_800DD9D0->pageStep = 0;
         func_8002DB4C(0x59);
         *(u8 *)((char *)D_800DD9D0 + 0xD0) = 0;
         func_800DC028(0);
     }
     if (r == 2 || r == 6) {
-        *(short *)((char *)D_800DD9D0 + 0xC) = 2;
-        *(short *)((char *)D_800DD9D0 + 0xE) = 0;
+        D_800DD9D0->group = 2;
+        D_800DD9D0->groupStep = 0;
         *(u8 *)((char *)D_800DD9D0 + 0xD0) = 0;
         func_800DC028(0);
     }
@@ -605,18 +605,18 @@ void func_800D2E74(void)
 {
     s32 i;
 
-    func_800DA828(0x21E);
+    setMenuPageMask(0x21E);
     func_800DA77C(9);
     func_800DA838(1, 1, 0, 0x14);
     func_800DA838(0xF, 1, 0, 0x14);
-    func_800DA9A8(1, 0xA);
-    D_800DD9D0->f4E++;
+    setMenuScriptCondition(1, 0xA);
+    D_800DD9D0->pageStep++;
     D_800DD9D0->fD3 = 1;
     for (i = 0; i < 8; i++) {
         if (D_800DD9D0->f5F == i) {
-            func_800DA9A8(i + 6, 1);
+            setMenuScriptCondition(i + 6, 1);
         } else {
-            func_800DA9A8(i + 6, 0);
+            setMenuScriptCondition(i + 6, 0);
         }
     }
     /* FAKE(var): the loop counter takes the call's result; with a variable of
@@ -625,13 +625,13 @@ void func_800D2E74(void)
     if (i) {
         D_800BCE60->f95C.f10 |= 0x10;
         if (D_800DD9D0->f5F != 6) {
-            func_800DA9A8(0xC, 2);
+            setMenuScriptCondition(0xC, 2);
         } else {
-            func_800DA9A8(0xD, 2);
+            setMenuScriptCondition(0xD, 2);
         }
     } else {
         D_800BCE60->f95C.f10 &= ~0x10;
-        func_800DA9A8(0xD, 2);
+        setMenuScriptCondition(0xD, 2);
     }
 }
 
@@ -649,12 +649,12 @@ void func_800D2FB8(void)
 
     state = func_800DA898(1);
     mask = func_800D5CA0();
-    r = func_800D3D90(D_800DD9D0->f5A);
+    r = getCardPortStatus(D_800DD9D0->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->f4C = 0;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0;
+        D_800DD9D0->pageStep = 0;
         D_800DD9D0->fD3 = 0;
-        func_800DA828(0x13E);
+        setMenuPageMask(0x13E);
         return;
     }
     if ((D_800BCE60->input.f10 & 8) && state == 2) {
@@ -715,21 +715,21 @@ void func_800D2FB8(void)
     }
     for (i = 0; i < 8; i++) {
         if (D_800DD9D0->f5F == i) {
-            func_800DA9A8(i + 6, 1);
+            setMenuScriptCondition(i + 6, 1);
         } else {
-            func_800DA9A8(i + 6, 0);
+            setMenuScriptCondition(i + 6, 0);
         }
     }
     if (D_800BCE60->f95C.f10 & 0x10) {
         if (D_800DD9D0->f5F != 6) {
-            func_800DA9A8(0xC, 2);
+            setMenuScriptCondition(0xC, 2);
         } else {
-            func_800DA9A8(0xD, 2);
+            setMenuScriptCondition(0xD, 2);
         }
     } else {
-        func_800DA9A8(0xD, 2);
+        setMenuScriptCondition(0xD, 2);
     }
-    func_800D2C84(D_800DD9D0->f5D, D_800DD9D0->f5F);
+    func_800D2C84(D_800DD9D0->accountSlot, D_800DD9D0->f5F);
     if ((D_800BCE60->input.fC & 0x30) == 0x10 || state == 0) {
         if ((D_800DD9D0->f5F >= 6 && D_800DD9D0->f5F < 8) || ((mask >> D_800DD9D0->f5F) & 1)) {
             if (state != 0 && state != 3) {
@@ -740,19 +740,19 @@ void func_800D2FB8(void)
                 if (D_800DD9D0->f5F < 6) {
                     func_800DA838(1, 0, 0, 0);
                     func_800D4DF4(D_800DD9D0->f5F);
-                    D_800DD9D0->f4C = 0xB;
-                    D_800DD9D0->f4E = 0;
+                    D_800DD9D0->page = 0xB;
+                    D_800DD9D0->pageStep = 0;
                     D_800BCE60->f954 = 2;
                     D_800BCE60->f95C.f10 &= ~0x10;
                 }
                 if (D_800DD9D0->f5F == 6) {
-                    D_800DD9D0->f4C = 0xA;
-                    D_800DD9D0->f4E = 0;
+                    D_800DD9D0->page = 0xA;
+                    D_800DD9D0->pageStep = 0;
                     D_800BCE60->f95C.f10 &= ~0x10;
                 }
                 if (D_800DD9D0->f5F == 7) {
-                    D_800DD9D0->fC = 6;
-                    D_800DD9D0->fE = 0;
+                    D_800DD9D0->group = 6;
+                    D_800DD9D0->groupStep = 0;
                 }
                 D_800BCE60->f95C.f1 = D_800DD9D0->f5F;
             }
@@ -767,8 +767,8 @@ void func_800D2FB8(void)
             func_8002DB4C(0x3B);
         } else if (D_800DD9D0->f60 == 2) {
             func_800DA838(1, 0, 0, 0);
-            D_800DD9D0->f4C = 7;
-            D_800DD9D0->f4E = 0;
+            D_800DD9D0->page = 7;
+            D_800DD9D0->pageStep = 0;
             func_800DBF6C(0x40, 0x1E, 0, 0);
         }
     }
@@ -782,13 +782,13 @@ void func_800D34FC(void)
     v = v + 1;
     *(unsigned short *)((char *)D_800DD9D0 + 0x4E) = v;
 
-    func_800DA828(0x43E);
+    setMenuPageMask(0x43E);
     func_800DA838(0xF, 1, 0, 0x3C);
-    func_800DA9A8(1, 0xB);
-    func_800DA9A8(4, 6);
+    setMenuScriptCondition(1, 0xB);
+    setMenuScriptCondition(4, 6);
     func_800DBF6C(0x40, 0x32, 1, 0);
     func_800DA49C(0xB);
-    func_800DA9A8(4, 6);
+    setMenuScriptCondition(4, 6);
 }
 
 extern short newFileDifficulty;
@@ -803,7 +803,7 @@ void func_800D3584(void)
     s32 i;
     s32 j;
 
-    r = func_800D3D90(D_800DD9D0->f5A);
+    r = getCardPortStatus(D_800DD9D0->cardPort);
     func_800D7D08(4);
     func_800D7C60(0x80, 0x80, 0x80);
     func_800D7C88(2);
@@ -835,26 +835,26 @@ void func_800D3584(void)
             D_800BCE60->f95C.f4F0[j] = 0;
             D_800BCE60->f95C.f5E0[j] = 0;
         }
-        D_800DD9D0->f4C = 0xB;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 0xB;
+        D_800DD9D0->pageStep = 0;
         func_8002DB4C(0x59);
         D_800BCE60->f954 = 2;
         D_800BCE60->f38C = 1;
     } else if (D_800BCE60->input.fC & 0x20) {
-        D_800DD9D0->f4C = 9;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 9;
+        D_800DD9D0->pageStep = 0;
         func_8002DB4C(0x3B);
     }
     for (i = 0; i < 3; i++) {
         if (i == newFileDifficulty) {
-            func_800DA9A8(i + 6, 0);
+            setMenuScriptCondition(i + 6, 0);
         } else {
-            func_800DA9A8(i + 6, 1);
+            setMenuScriptCondition(i + 6, 1);
         }
     }
     if (r == 2 || r == 6) {
-        D_800DD9D0->f4C = 2;
-        D_800DD9D0->f4E = 0;
+        D_800DD9D0->page = 2;
+        D_800DD9D0->pageStep = 0;
         func_800DBF6C(0x6F, 0x94, 0, 0);
     }
 }
@@ -933,9 +933,9 @@ void func_800D37FC(void)
 {
     s16 t;
 
-    t = D_800DD9D0->f4E;
+    t = D_800DD9D0->pageStep;
     D_800DD9D0->fD4 = 0;
-    D_800DD9D0->f4E = t + 1;
+    D_800DD9D0->pageStep = t + 1;
     func_800DBF6C(0x6F, 0x96, 0, 0);
 }
 
@@ -945,71 +945,71 @@ void func_800D3840(void)
     s32 c;
 
     if (r == 0) {
-        func_800DA9A8(1, 0x49);
+        setMenuScriptCondition(1, 0x49);
         return;
     }
     c = D_800DD8D4[D_800BCE60->f38C];
     if (c == 3 || r == 3) {
-        D_800DD9D0->fC = 6;
-        D_800DD9D0->fE = 0;
+        D_800DD9D0->group = 6;
+        D_800DD9D0->groupStep = 0;
         return;
     }
     if (r == 4 || r == -1) {
         if (c == 1) {
-            func_800DA9A8(1, D_800DD9D0->fD4 + 0x46);
+            setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x46);
         }
         if (D_800DD8D4[D_800BCE60->f38C] == 2) {
-            func_800DA9A8(1, D_800DD9D0->fD4 + 0x47);
+            setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
         }
         func_8002B428();
         func_800DA49C(0x25);
-        D_800DD9D0->f4E++;
+        D_800DD9D0->pageStep++;
         return;
     }
     if (r == 1) {
         if (c == 1) {
-            D_800DD9D0->fC = 6;
-            D_800DD9D0->fE = 0;
+            D_800DD9D0->group = 6;
+            D_800DD9D0->groupStep = 0;
             return;
         }
-        func_800DA9A8(1, D_800DD9D0->fD4 + 0x47);
+        setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
         func_8002B428();
         func_800DA49C(0x25);
-        D_800DD9D0->f4E++;
+        D_800DD9D0->pageStep++;
     }
     if (r == 2) {
         if (D_800DD8D4[D_800BCE60->f38C] == 2) {
-            D_800DD9D0->fC = 6;
-            D_800DD9D0->fE = 0;
+            D_800DD9D0->group = 6;
+            D_800DD9D0->groupStep = 0;
             return;
         }
-        func_800DA9A8(1, D_800DD9D0->fD4 + 0x46);
+        setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x46);
         func_8002B428();
         func_800DA49C(0x25);
-        D_800DD9D0->f4E++;
+        D_800DD9D0->pageStep++;
     }
 }
 
 void func_800D3A24(void)
 {
-    func_800DA828(0x400036);
-    func_800DA9A8(4, 4);
+    setMenuPageMask(0x400036);
+    setMenuScriptCondition(4, 4);
     D_800DD9D0->fD3 = 0;
     if (func_8002B528() == 3) {
-        *(u16 *)&D_800DD9D0->f4E += 1;
+        *(u16 *)&D_800DD9D0->pageStep += 1;
     }
 }
 
 
 void func_800D3A8C(void) {
     if (func_8002B528() == 1) {
-        func_800DA9A8(1, 0x49);
+        setMenuScriptCondition(1, 0x49);
         func_800DA49C(0x26);
         {
             Unk800DD9D0 *a = D_800DD9D0;
-            unsigned short t = a->f4E;
+            unsigned short t = a->pageStep;
             a->fD4 = 0x1F;
-            a->f4E = t - 2;
+            a->pageStep = t - 2;
         }
     }
 }
@@ -1033,20 +1033,20 @@ void func_800D3B3C(void)
     } else if (D_800DD9D0->fD3 == 0) {
         D_800DD9D0->f8 = func_800D9A08(0x46, 0x19A, (D_800BCE60->f20 % 64) << 6, D_800DD9D0->f8);
     }
-    secondaryMenuPages[D_800DD9D0->f4C][D_800DD9D0->f4E]();
+    secondaryMenuPages[D_800DD9D0->page][D_800DD9D0->pageStep]();
     func_800DBFE4();
-    func_800DC098(0, 0);
-    func_800DA9A8(0x11, D_800DD9D0->fD0);
+    drawAccountList(0, 0);
+    setMenuScriptCondition(0x11, D_800DD9D0->fD0);
     if (D_800DD9D0->fD1 == 1) {
-        func_800DA9A8(0x10, 2);
+        setMenuScriptCondition(0x10, 2);
     } else {
-        func_800DA9A8(0x10, D_800DD9D0->f5A);
+        setMenuScriptCondition(0x10, D_800DD9D0->cardPort);
     }
-    func_800DA9A8(3, D_800BCE60->difficulty);
+    setMenuScriptCondition(3, D_800BCE60->difficulty);
     if (D_800BCE60->input.f4 & 0x10) {
-        func_800DA9A8(5, 1);
+        setMenuScriptCondition(5, 1);
     } else {
-        func_800DA9A8(5, 0);
+        setMenuScriptCondition(5, 0);
     }
     if (func_8002C580(1) == 0) {
         func_8002C8D8(&D_800DD9D0->f7C, 1, 0);
@@ -1070,7 +1070,7 @@ int resetCardPorts(void)
     return 1;
 }
 
-s32 func_800D3D60(void)
+s32 requestCardPollingStop(void)
 {
     Unk800DDA48 *p = D_800DDA48;
 
@@ -1081,7 +1081,7 @@ s32 func_800D3D60(void)
     return *(u8 *)((char *)p + 0x34D) == 0;
 }
 
-s32 func_800D3D90(s32 i)
+s32 getCardPortStatus(s32 i)
 {
     if (D_800DDA48->f348[i] == 0) {
         if (D_800DDA48->f2C[i] != 2) {
@@ -1117,7 +1117,7 @@ s32 func_800D3D90(s32 i)
     return -1;
 }
 
-s32 func_800D3EA8(s32 arg0, s32 arg1)
+s32 pollCardEvent(s32 arg0, s32 arg1)
 {
     if (TestEvent(D_800DDA48->events[0]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
@@ -1232,7 +1232,7 @@ typedef struct {
 #define CTX ((Ovl1Context *)D_800BCE60)
 
 /* Pack the game context into the working memory-card slot. */
-void func_800D41C8(void)
+void packWorkingAccount(void)
 {
     Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->f2F8;
     Unk800BCE60 *ctx = D_800BCE60;
@@ -1739,7 +1739,7 @@ void func_800D5880(void)
     func_800D5550();
 }
 
-void func_800D58B0(void) {
+void closeMenuCardEvents(void) {
     Unk800DDA48 *v;
 
     EnterCriticalSection();
@@ -1796,7 +1796,7 @@ int func_800D5A20(void)
 }
 
 
-int func_800D5A38(int a0)
+int getAccountSlotBit(int a0)
 {
     u8 *p;
 
@@ -1935,7 +1935,7 @@ s32 func_800D5DB4(void)
 
 int func_800D5E74(int a0) {
     int s;
-    if (func_800D3D60() == 0) return 0;
+    if (requestCardPollingStop() == 0) return 0;
     s = func_800AD808(a0 << 4);
     resetCardPorts();
     if (s == 1) return 1;
@@ -1946,7 +1946,7 @@ s32 func_800D5EC4(s32 arg0)
 {
     s32 fd;
 
-    if (func_800D3D60() == 0) {
+    if (requestCardPollingStop() == 0) {
         return 0;
     }
     fd = open(D_800DDA48->f2B4[arg0], 0x20200);

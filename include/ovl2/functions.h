@@ -29,7 +29,6 @@ extern void func_8002B428(void);
 extern int func_8002B504(void);
 extern int func_8002B528(void);
 extern int func_8002B59C(void);
-extern void D_8009B904(s32 result);
 extern int func_8002CAE4(int);
 extern int func_8002CB58(int);
 extern int func_8002CBA4(s32 id);

@@ -3725,7 +3725,7 @@ s32 func_8005697C(s32 arg0)
         func_8002C71C(0);
         return 0xFF;
     }
-    if ((missionTrackLists[arg0]->id & 0x7FF) != (func_8002CAD0() & 0x7FF)) {
+    if ((missionTrackLists[arg0]->id & 0x7FF) != (getActiveStreamId() & 0x7FF)) {
         func_8002C71C(0);
         func_8002C8D8(missionTrackLists[arg0], 0, 0);
     }

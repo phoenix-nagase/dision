@@ -298,7 +298,7 @@ typedef struct {
     s32 loadedOverlay;
     s32 loadAddress;
     s32 heapStart;
-    s32 f44;
+    s32 assetReadPending; /* shared by overlays 1 and 2 */
     u32 beforeDrawSync;
     u32 afterDrawSync;
     PadSample padInput[8];
@@ -351,6 +351,7 @@ _Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks
 _Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
 _Static_assert(sizeof(PadProfile) == 0x5C, "controller profile");
+_Static_assert(__builtin_offsetof(Unk800BCE60, assetReadPending) == 0x44, "asset read");
 _Static_assert(__builtin_offsetof(Unk800BCE60, stageIndex) == 0x1038, "stage index");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f1048) == 0x1048, "startup words");
 _Static_assert(__builtin_offsetof(Unk800BCE60, profiles) == 0x15C, "controller profiles");

@@ -1486,14 +1486,14 @@ int func_800357C0(void)
     FadeState *t;
     int z;
 
-    r = func_8002CAD0();
+    r = getActiveStreamId();
     p = D_800BCE60;
     if (r == firstStageFiles[p->f38C]) {
         D_800BCBE0->f6 = 1;
-        D_800BCBE0->f2 = func_8002CA2C(0);
+        D_800BCBE0->f2 = getStreamReadProgress(0);
     } else if (r == secondStageFiles[p->f38E]) {
         D_800BCBE0->f6 = 2;
-        D_800BCBE0->f2 = func_8002CA2C(0);
+        D_800BCBE0->f2 = getStreamReadProgress(0);
     }
     if (D_800BCBE0->f0 <= 0) {
         func_80037070();
@@ -1530,9 +1530,9 @@ int loadFirstStageFile(void)
     D_800BCE60->f958 = 0;
     D_800BCE60->f3AC = 0;
     D_800BCE50->f60 = firstStageFiles[stage];
-    t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    t = func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, (int)t, func_800357B4);
+    enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     D_800BCE48->f4 = 0;
     D_800BCE48->f14 = 0;
     D_800BCE48->f0 |= 1;
@@ -1652,9 +1652,9 @@ int loadSecondStageFile(void)
     void *t;
 
     D_800BCE50->f60 = secondStageFiles[D_800BCE60->f38E];
-    t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    t = func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, (int)t, func_800357B4);
+    enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     func_800357C0();
     return 0x4000000;
 }
@@ -1722,9 +1722,9 @@ int loadStageEntry(void)
     void *t;
 
     D_800BCE50->f60 = stageEntries[D_800BCE60->f3A6].file;
-    t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    t = func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, (int)t, func_800357B4);
+    enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     func_800357C0();
     return 0x4000000;
 }

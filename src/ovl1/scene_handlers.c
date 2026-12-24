@@ -3,11 +3,11 @@
 
 /* The resident scene descriptor at 0x800B0174 selects this table
    while overlay 1 occupies the shared slot. */
-extern int func_800CCE98(void);
-extern int func_800CD07C(void);
-extern int func_800CC5D8(void);
-extern int func_800CC764(void);
+extern int beginAccountMenuLoad(void);
+extern int pollAccountMenuLoad(void);
+extern int initMenuSceneState(void);
+extern int updateMenuScene(void);
 
 int (*overlay1SceneHandlers[4])(void) = {
-    func_800CCE98, func_800CD07C, func_800CC5D8, func_800CC764,
+    beginAccountMenuLoad, pollAccountMenuLoad, initMenuSceneState, updateMenuScene,
 };

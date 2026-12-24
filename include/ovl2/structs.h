@@ -419,7 +419,7 @@ typedef struct {
     int f18;
     int f1C;
     char pad20[0x44 - 0x20];
-    int f44;
+    int assetReadPending;
     int f48;
     int f4C;
     char pad50[0x62 - 0x50];
@@ -578,6 +578,7 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, f1CC) == 0x1CC &&
                __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0 &&
                __builtin_offsetof(Ovl2Gs, f130) == 0x130, "stream counters");
 _Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
+_Static_assert(__builtin_offsetof(Ovl2Ctx, assetReadPending) == 0x44, "asset read");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, pageOpen) == 0x974, "pageOpen");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "records");
 _Static_assert(__builtin_offsetof(Ovl2Gs, f1AC) == 0x1AC, "f1AC");

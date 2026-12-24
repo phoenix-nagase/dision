@@ -98,7 +98,7 @@ void func_800257E8(void)
     D_800BCE48->f12 = 0;
 
     D_800BCE60->f0 = 0;
-    D_800BCE60->f44 = 0;
+    D_800BCE60->assetReadPending = 0;
     D_800BCE60->f4 = 0;
     D_800BCE60->f20 = 0;
     D_800BCE60->overlay = -1;
@@ -312,7 +312,7 @@ void func_80025EA0(void)
     int *a;
     int b;
 
-    b = func_80027478(func_8002C5E0(0));
+    b = func_80027478(streamReadSize(0));
     enqueueStreamRead(0, (void *)b, 0);
     func_8002C580(0);
     a = (int *)relocateOffsetList((void *)b);
@@ -400,7 +400,7 @@ void presentGameFrame(void)
 
 void pollGamePads(void);
 void func_8002E1F4(void);
-int func_80026350(void);
+int dispatchSceneStep(void);
 u32 *emitTextSprites(u32 *, u32 *);
 
 int main(void)
@@ -417,8 +417,8 @@ int main(void)
         pollGamePads();
         mapPadInput(D_800BCE60->padInput, &D_800BCE60->input, D_800BCE60->profiles);
         func_8002E1F4();
-        func_80026350();
-        func_8002C4DC();
+        dispatchSceneStep();
+        pumpStreamQueue();
         D_800BCE60->f14 = (u_long *)emitTextSprites((u32 *)D_800BCE60->fC, (u32 *)D_800BCE60->f14);
         D_800BCE60->beforeDrawSync = GetRCnt(0xF2000001);
         DrawSync(0);
@@ -451,7 +451,7 @@ int main(void)
 
 extern int (*overlayLoadSteps[])(int, int);
 
-int func_80026350(void)
+int dispatchSceneStep(void)
 {
     int result;
 

@@ -1,3 +1,6 @@
+streamReadListSize = 0x8002C63C;
+enqueueStreamReadList = 0x8002C82C;
+clearAssetReadPending = 0x8009B904;
 relocateOffsetList = 0x80027338;
 uploadTim = 0x800271A0;
 uploadTimAt = 0x80027084;

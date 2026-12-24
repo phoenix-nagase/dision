@@ -1,3 +1,4 @@
+pumpStreamQueue = 0x8002C4DC;
 LoadImage = 0x800A8440;
 DrawSync = 0x800A8194;
 VSync = 0x800A2098;

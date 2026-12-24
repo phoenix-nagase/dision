@@ -28,7 +28,6 @@ extern char drawBundleB[];
 extern int (*D_80111730[])(void);
 extern short groundBundleIds[60];
 extern int groundCueIds[4];
-void func_8002C4DC(void);
 int func_800FCC7C(Unk80112E18 *p);
 int func_800FCA70(Unk80112E18 *a0, int a1);
 extern void (*menuLoadSteps[14])(int);
@@ -55,7 +54,6 @@ extern char *statPanelLines[37][3];
 extern int func_800E2494(int);
 
 /* Typed views of the two context globals; stores through members keep later loads of the globals liftable. */
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Gs, groundBundle) == 0x20, "ground bundle offset");
 #endif
@@ -2005,18 +2003,18 @@ int func_800FB4F0(void)
     int one; /* FAKE(var): the constant 1 is a variable kept in a saved register across the call */
 
     D_800BCE50->f60 = 0x71;
-    r = func_8002C63C(&D_800BCE50->f60, 1);
+    r = streamReadListSize(&D_800BCE50->f60, 1);
     r = (int)func_80027410(r);
     one = 1;
-    OVL2_CX->f44 = one;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    OVL2_CX->assetReadPending = one;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C8 = one;
     OVL2_GS->f1CC = 0;
     return 1;
 }
 
 int func_800FB574(void) {
-    return *(int *)(D_800BCE60 + 0x44) == 0;
+    return OVL2_CX->assetReadPending == 0;
 }
 
 int func_800FB58C(void)
@@ -2046,13 +2044,13 @@ int func_800FB6E8(void)
     int r, size;
 
     D_800BCE50->f60 = groundBundleIds[OVL2_CX->f38C];
-    size = func_8002C63C(&D_800BCE50->f60, 1);
+    size = streamReadListSize(&D_800BCE50->f60, 1);
     OVL2_GS->f1C8 += size;
     r = (int)func_80027410(size);
     OVL2_GS->f1D0 = r;
     OVL2_GS->f1CC = 0;
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2062,14 +2060,14 @@ int func_800FB7A4(void) {
     int cur;
     int old;
 
-    func_8002CA2C(&local);
+    getStreamReadProgress(&local);
     gs = OVL2_GS;
     cur = local;
     old = gs->f1D0;
     gs->f1D0 = cur;
     cur = cur - old;
     gs->f1CC = gs->f1CC + cur;
-    return OVL2_CX->f44 == 0;
+    return OVL2_CX->assetReadPending == 0;
 }
 
 extern u8 *D_80112DC8;
@@ -2103,11 +2101,11 @@ int func_800FB948(void)
     int r;
 
     D_800BCE50->f60 = 0x72;
-    r = func_8002C63C(&D_800BCE50->f60, 1);
+    r = streamReadListSize(&D_800BCE50->f60, 1);
     r = (int)func_80027410(r);
     OVL2_GS->f1D0 = r;
-    OVL2_CX->f44 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
+    OVL2_CX->assetReadPending = 1;
+    enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2117,12 +2115,12 @@ int func_800FB9C4(void)
     int old;
     Ovl2Gs *p;
 
-    func_8002CA2C(&t);
+    getStreamReadProgress(&t);
     p = OVL2_GS;
     old = p->f1D0;
     p->f1D0 = t;
     p->f1CC += (int)t - old;
-    if (OVL2_CX->f44 == 0)
+    if (OVL2_CX->assetReadPending == 0)
     {
         func_8002DDA8(p->f130);
         return 1;
@@ -2515,7 +2513,7 @@ int func_800FC89C(int nonblocking)
     }
     cnt = 120;
     while (!func_800FCC7C(D_80112E18)) {
-        func_8002C4DC();
+        pumpStreamQueue();
         VSync(0);
         if (--cnt < 0) {
             D_80112E18->f4 = 1;
