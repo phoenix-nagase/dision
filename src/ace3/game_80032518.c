@@ -1529,10 +1529,10 @@ int loadFirstStageFile(void)
     stage = gameDisplayState->missionSlot;
     gameDisplayState->f958 = 0;
     gameDisplayState->f3AC = 0;
-    displayScene->f60 = firstStageFiles[stage];
-    t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = firstStageFiles[stage];
+    t = allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     stageFadePtr->readPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, (int)t, clearStageReadPending);
     displayControl->displayMode = 0;
     displayControl->vsyncMode = 0;
     displayControl->requestFlags |= 1;
@@ -1557,7 +1557,7 @@ s32 unpackStageBlock(void)
     s32 wordDelta;
     s32 i;
 
-    h = relocateOffsetList((void *)sys->f60);
+    h = relocateOffsetList((void *)sys->streamReadSlot);
     loadSampleBank(h[16]);
     unpackAndUploadTimList((s32)h[15], h[16]);
     DrawSync(0);
@@ -1651,10 +1651,10 @@ int loadSecondStageFile(void)
 {
     void *t;
 
-    displayScene->f60 = secondStageFiles[gameDisplayState->stageEntryId];
-    t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = secondStageFiles[gameDisplayState->stageEntryId];
+    t = allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     stageFadePtr->readPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
 }
@@ -1671,7 +1671,7 @@ int unpackSecondaryStageBlock(void)
     SecondaryStageTables *tables;
     s32 **list;
 
-    block = relocateOffsetList((void *)state->f60);
+    block = relocateOffsetList((void *)state->streamReadSlot);
     loadSampleBank(block[3]);
     unpackAndUploadTimList((int)block[2], block[3]);
     DrawSync(0);
@@ -1721,10 +1721,10 @@ int loadStageEntry(void)
 {
     void *t;
 
-    displayScene->f60 = stageEntries[gameDisplayState->stageCycleIndex].file;
-    t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = stageEntries[gameDisplayState->stageCycleIndex].file;
+    t = allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     stageFadePtr->readPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
 }
@@ -1734,7 +1734,7 @@ void bindReplayRing(s32 **);
 int startStageEntryReplay(void)
 {
     stepStageLoading();
-    bindReplayRing(relocateOffsetList(*relocateOffsetList((void *)displayScene->f60)));
+    bindReplayRing(relocateOffsetList(*relocateOffsetList((void *)displayScene->streamReadSlot)));
     stageScene->sceneState = 0x80;
     stageScene->sceneArgument = 0;
     return handleMissionSceneChange(0, 0);
@@ -2884,7 +2884,7 @@ void restoreSceneAfterMovie(int arg0)
 
     p = stageScene->activeCamera;
     copyWordsForward((int *)p, (int *)movieSceneSnapshot, 0x63);
-    setCameraRange(p, p->depthCueNear, p->depthCueFar, p->projectionScale, stageScene->f288);
+    setCameraRange(p, p->depthCueNear, p->depthCueFar, p->projectionScale, stageScene->rangeThresholds);
 
     if (arg0 != 0) {
         i = 0;
@@ -2977,7 +2977,7 @@ void *readCameraCommand(void *command)
     if (changed == 1) {
         setCameraScale(view, scale);
     } else if (changed == 2) {
-        setCameraRange(view, lower, upper, scale, stageScene->f288);
+        setCameraRange(view, lower, upper, scale, stageScene->rangeThresholds);
     }
     flags = 0x2000;
     cmd.word = *(u32 *)command;

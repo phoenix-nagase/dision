@@ -18,9 +18,9 @@ struct G800BB966 {
 
 extern struct G800BB966 gpuDebugLevel;
 extern void (*gpuDebugPrint)();
-extern char D_80025154[];
-extern char D_80025160[];
-extern char D_80025174[];
+extern char gpuBadRectFormat[];
+extern char gpuRectCoordsFormat[];
+extern char gpuLabelPrefixFormat[];
 
 void func_800A81FC(char *name, RECT *r)
 {
@@ -36,13 +36,13 @@ void func_800A81FC(char *name, RECT *r)
         if (r->h <= 0) goto bad;
         return;
     bad:
-        gpuDebugPrint(D_80025154, name);
+        gpuDebugPrint(gpuBadRectFormat, name);
         break;
     case 2:
-        gpuDebugPrint(D_80025174, name);
+        gpuDebugPrint(gpuLabelPrefixFormat, name);
         break;
     default:
         return;
     }
-    gpuDebugPrint(D_80025160, r->x, r->y, r->w, r->h);
+    gpuDebugPrint(gpuRectCoordsFormat, r->x, r->y, r->w, r->h);
 }

@@ -14,13 +14,13 @@
 extern char D_800C9AF8[];
 extern int D_800B6264;
 extern int D_800B6574;
-extern char D_80024EB0[];
-extern char D_80024EDC[];
-extern char D_80024EE4[];
-extern char D_80024F14[];
-extern char D_80024F38[];
-extern char D_80024F58[];
-extern char D_80024F6C[];
+extern char cdDescriptorReadError[];
+extern char cdVolumeSignature[];
+extern char cdDescriptorFormatError[];
+extern char cdPathTableReadError[];
+extern char cdDirectorySearchTrace[];
+extern char cdDirectoryEntryFormat[];
+extern char cdDirectoryCountFormat[];
 extern int D_800C84F8[];
 extern int D_800C84FC[];
 extern int D_800C8500[];
@@ -45,23 +45,23 @@ int func_800A4F20(void)
     r = func_800A5524(1, 16, buf);
     if (r != 1) {
         if (D_800B6264 > 0)
-            printf(D_80024EB0);
+            printf(cdDescriptorReadError);
         return 0;
     }
-    if (strncmp(buf + 1, D_80024EDC, 5) != 0) {
+    if (strncmp(buf + 1, cdVolumeSignature, 5) != 0) {
         if (D_800B6264 > 0)
-            printf(D_80024EE4);
+            printf(cdDescriptorFormatError);
         return 0;
     }
     *(struct U *)&pt = *(struct U *)(buf + 0x8C);
     if (func_800A5524(1, pt, buf) != r) {
         if (D_800B6264 > 0)
-            printf(D_80024F14, pt);
+            printf(cdPathTableReadError, pt);
         return 0;
     }
     p = (unsigned char *)buf;
     if (D_800B6264 >= 2)
-        printf(D_80024F38);
+        printf(cdDirectorySearchTrace);
     end = p + 0x800;
     n = 0;
     while (p < end) {
@@ -77,7 +77,7 @@ int func_800A4F20(void)
         name[*p] = 0;
         p += *p + 8 + (*p & 1);
         if (D_800B6264 >= 2)
-            printf(D_80024F58, D_800C8500[n * 3], D_800C84F8[n * 3], D_800C84FC[n * 3], name);
+            printf(cdDirectoryEntryFormat, D_800C8500[n * 3], D_800C84F8[n * 3], D_800C84FC[n * 3], name);
         n = m;
         if (n >= 128)
             goto done;
@@ -87,6 +87,6 @@ int func_800A4F20(void)
 done:
     D_800B6574 = 0;
     if (D_800B6264 >= 2)
-        printf(D_80024F6C, n);
+        printf(cdDirectoryCountFormat, n);
     return 1;
 }

@@ -426,7 +426,7 @@ int stepViewerText(int a0, int *a1)
 }
 
 void restorePictureArenaCursor(void) {
-    setResidentArenaCursor(displayScene->f60);
+    setResidentArenaCursor(displayScene->streamReadSlot);
 }
 
 int copyOffsetListPointers(int **source, int **out)
@@ -1828,11 +1828,11 @@ int queueCurrentPictureRead(void)
     if (*(int *)(p + 0xC) == 0) {
         return 0;
     }
-    displayScene->f60 = pictureRecords[**(short **)(p + 0x189C)].fileId;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = pictureRecords[**(short **)(p + 0x189C)].fileId;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     one = 1;
     OVL2_CX->assetReadPending = one;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2151,7 +2151,7 @@ int prepareLoadedPicture(void)
         return 0;
     }
     /* From here retail leaves the result unset: there is no other return. */
-    size = displayScene->f60;
+    size = displayScene->streamReadSlot;
     file = (int *)relocateOffsetList((void *)size);
     *(int *)((char *)menuGraphics + 0x28) = size;
     if (*(int *)file[3] != 0) {

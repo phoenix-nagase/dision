@@ -12,8 +12,8 @@ u32 setResidentArenaCursor(u32 address);
 s32 ignoreMenuBundleEntry(int unused);
 void applyOrientationDelta(SVECTOR *rot, SVECTOR *delta);
 
-s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header);
-int releaseStreamChunk(Unk8002B9EC *header);
+s32 acquireStreamChunk(u_int **data, StreamSectorHeader **header);
+int releaseStreamChunk(StreamSectorHeader *header);
 
 void pumpStreamQueue(void);
 void clearAssetReadPending(s32 result);

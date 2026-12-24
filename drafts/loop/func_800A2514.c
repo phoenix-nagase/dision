@@ -19,7 +19,7 @@ extern unsigned short D_800B50DC;
 extern unsigned short D_800B50AE;
 extern volatile unsigned short *D_800B613C;
 extern volatile unsigned short *D_800B6138;
-extern int D_800B6144;
+extern int interruptTimeoutCount;
 extern char D_80024B28[];
 extern char D_80024B44[];
 
@@ -62,13 +62,13 @@ void func_800A2514(void)
     a = D_800B6138;
     b = D_800B613C;
     if (*a & *b) {
-        if (D_800B6144++ > 0x800) {
+        if (interruptTimeoutCount++ > 0x800) {
             printf(D_80024B44, *a, *b);
-            D_800B6144 = 0;
+            interruptTimeoutCount = 0;
             *D_800B6138 = 0;
         }
     } else {
-        D_800B6144 = 0;
+        interruptTimeoutCount = 0;
     }
     D_800B50AE = 0;
     ReturnFromException();

@@ -291,7 +291,7 @@ extern u_long *streamImageSources[];
 s32 processStreamPictureChunk(MovieStreamState *p)
 {
     u_int *data;
-    Unk8002B9EC *h;
+    StreamSectorHeader *h;
     u8 type, state, frame, index, last;
     s32 i, j, slot;
     s32 baseX, baseY, color, word;
@@ -299,12 +299,12 @@ s32 processStreamPictureChunk(MovieStreamState *p)
 
     if (acquireStreamChunk(&data, &h))
         return 0;
-    if (!h->f6)
+    if (!h->chunkKey)
         p->stopRequested = 1;
     type = h->fC & 15;
     state = h->fC >> 4;
     frame = h->fD;
-    index = h->fF;
+    index = h->imageBlockIndex;
     last = h->f13 & 15;
     if (index < 2) {
         palette = (s16 *)data;
@@ -387,10 +387,10 @@ s32 processStreamPictureChunk(MovieStreamState *p)
     if ((h->f10 & 15) == 1) {
         slot = h->f10 >> 4;
         p->entries[p->writeBank][slot].kind = h->f11 & 15;
-        p->entries[p->writeBank][slot].startTick = h->f14;
-        p->entries[p->writeBank][slot].endTick = h->f16;
+        p->entries[p->writeBank][slot].startTick = h->entryStartTick;
+        p->entries[p->writeBank][slot].endTick = h->entryEndTick;
         for (i = 0; i < 4; i++)
-            p->entries[p->writeBank][slot].params[i] = h->f18[i];
+            p->entries[p->writeBank][slot].params[i] = h->entryParams[i];
     }
     if (!type) {
         if (index >= 2) {
@@ -1127,7 +1127,7 @@ void beginStageStream(void)
 
     gameDisplayState->flags |= 0x10000000;
     displayControl->vsyncMode = 0;
-    setResidentArenaCursor(stageScene->f2B8);
+    setResidentArenaCursor(stageScene->savedArenaCursor);
     displayControl->displayMode = 1;
     displayControl->clearR = 0;
     displayControl->clearG = 0;
@@ -1211,8 +1211,8 @@ void restoreStreamScreen(void)
     RECT rect;
 
     requestStreamReset(0, 0);
-    setResidentArenaCursor(stageScene->f2B8);
-    initStageDrawBuffersAndReplay(stageScene->f2B8);
+    setResidentArenaCursor(stageScene->savedArenaCursor);
+    initStageDrawBuffersAndReplay(stageScene->savedArenaCursor);
     rect.x = 0;
     rect.y = 0;
     rect.w = 0x140;
@@ -2813,7 +2813,7 @@ u_long *queueAnimatedPaletteUpdates(u_long *ot, u_long *buf, char *rec, int n)
         i = (angleSinTable[i & 0x3FFF] >> 3) + 0x800;
         gte_mtc2(i, 8);
         gte_intpl();
-        slot = stageScene->f288;
+        slot = stageScene->rangeThresholds;
         i = 0;
         v = entry->index;
         /* Retail tests the shifted red byte here, so the mask bit is always clear. */
@@ -2860,7 +2860,7 @@ const DR_MOVE stripMovePacket = {
 u_long *queueStripMoves(u_long *ot, u_long *cursor)
 {
     DR_MOVE packet = stripMovePacket;
-    s16 *idx = stageScene->f288;
+    s16 *idx = stageScene->rangeThresholds;
     u_long command, source, destination, size;
     u_long *head = cursor;
     int i;

@@ -291,10 +291,10 @@ void queuePanelReadAtStageEntries(void)
     int r;
 
     setResidentArenaCursor(*OVL2_GS->f24);
-    displayScene->f60 = 0x73;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x73;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
 }
 
 void queueStageGroupRead(int mode)
@@ -308,17 +308,17 @@ void queueStageGroupRead(int mode)
         idx = getStageEntryGroup(OVL2_CX->missionSlot, 0);
     }
     if (mode == 0) {
-        displayScene->f60 = menuResourceIds[idx];
-        r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+        displayScene->streamReadSlot = menuResourceIds[idx];
+        r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
         OVL2_GS->f108 = r;
         }
     if (mode == 1) {
-        displayScene->f60 = menuResourceIds[idx];
+        displayScene->streamReadSlot = menuResourceIds[idx];
         r = OVL2_GS->f108;
     }
     OVL2_GS->fE4 = countStageEntries(OVL2_CX->missionSlot, idx);
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 
@@ -333,7 +333,7 @@ void relocateStageGroup(int mode)
 {
     int *t;
 
-    t = (int *)relocateOffsetList((void *)displayScene->f60);
+    t = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
     OVL2_GS->f24 = t;
     OVL2_GS->fB8 = *t;
     OVL2_GS->fF4 = (int)relocateOffsetList((void *)OVL2_GS->f24[1]);
@@ -347,11 +347,11 @@ void queueDetailMenuRead(int mode)
 {
     int r;
 
-    displayScene->f60 = 0x79;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x79;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_GS->f108 = r;
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 
@@ -361,7 +361,7 @@ void finishDetailMenuLoad(int mode)
     int t;
 
     if (OVL2_CX->assetReadPending != 1) {
-        t = displayScene->f60;
+        t = displayScene->streamReadSlot;
         menuGraphics[0xA] = t;
         p = (int *)relocateOffsetList((void *)t);
         uploadMenuTimBundle(p[2]);
@@ -376,11 +376,11 @@ void queuePictureMenuRead(int mode)
 {
     int r;
 
-    displayScene->f60 = 0x7A;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x7A;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_GS->f108 = r;
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 
@@ -390,7 +390,7 @@ void finishPictureMenuLoad(int mode)
     int t;
 
     if (OVL2_CX->assetReadPending != 1) {
-        t = displayScene->f60;
+        t = displayScene->streamReadSlot;
         OVL2_GS->f28 = t;
         p = (int *)relocateOffsetList((void *)t);
         uploadMenuTimBundle(p[3]);
@@ -406,10 +406,10 @@ void queueRecordPageRead(int mode)
 {
     int r;
 
-    displayScene->f60 = 0x7B;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x7B;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 
@@ -419,7 +419,7 @@ void finishRecordPageLoad(int mode)
     int t;
 
     if (OVL2_CX->assetReadPending != 1) {
-        t = displayScene->f60;
+        t = displayScene->streamReadSlot;
         OVL2_GS->f28 = t;
         p = (int *)relocateOffsetList((void *)t);
         OVL2_GS->f1D4 = (int *)relocateOffsetList((void *)p[0]);
@@ -433,10 +433,10 @@ void allocatePanelAndQueueRead(int mode)
     int r;
 
     panelMenuState = (unsigned char *)allocResidentBytes(0x144);
-    displayScene->f60 = 0x73;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x73;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 
@@ -448,7 +448,7 @@ void finishPanelMenuLoad(int mode)
         if (OVL2_CX->f95F == 0) {
             OVL2_GS->loadStep = 3;
         } else {
-            p = (int *)relocateOffsetList((void *)displayScene->f60);
+            p = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
             OVL2_GS->f1C = p;
             setDrawScriptBank(relocateOffsetList((void *)p[1]), 0x16, 2);
             OVL2_GS->f98 = OVL2_GS->f1C[2];
@@ -465,10 +465,10 @@ void allocatePanelAndQueueRecordConfirmRead(int mode)
     int r;
 
     panelMenuState = (unsigned char *)allocResidentBytes(0x144);
-    displayScene->f60 = 0x7D;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x7D;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 
@@ -814,10 +814,10 @@ void updateDetailListSelection(void)
         resetDetailPage();
         detailPageState->step = 2;
         detailPageState->listChoice = 0;
-        displayScene->f60 = detailResourceIds[detailPageState->detailIds[detailPageState->listRow + (detailPageState->listPage << 2)]];
-        r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+        displayScene->streamReadSlot = detailResourceIds[detailPageState->detailIds[detailPageState->listRow + (detailPageState->listPage << 2)]];
+        r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
         OVL2_CX->assetReadPending = 1;
-        enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+        enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     }
     if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F)) {
         playGameSample(0x3B);
@@ -865,7 +865,7 @@ void finishSelectedDetailLoad(void)
     setDrawSelectionByte(0x31, 0);
     detailPageState->scriptIndicator = 0;
     if (OVL2_CX->assetReadPending == 0) {
-        q = (int *)relocateOffsetList((void *)displayScene->f60);
+        q = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
         uploadMenuTimBundle(q[0]);
         setResidentArenaCursor(q[0]);
         detailPageState->f258 = 0;
@@ -1213,10 +1213,10 @@ void queueResultsListRead(void)
 {
     int r;
 
-    displayScene->f60 = 0x7C;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x7C;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 
@@ -1232,10 +1232,10 @@ void queueRecordConfirmRead(void)
 {
     int r;
 
-    displayScene->f60 = 0x7D;
-    r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x7D;
+    r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->loadStep++;
 }
 

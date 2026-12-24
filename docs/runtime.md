@@ -7398,3 +7398,39 @@ selects an account and then a file.
 The radar writer tests one bit per particle slot and projects positions
 into a bank of 32 blips. The renderer walks those records in 12-byte
 steps. The separate bank of 64 blips begins immediately after them.
+
+## Scene load and draw state
+
+`DisplayScene.streamReadSlot` at 0x60 holds a file ID until the loader queues a single read. The enqueue helper replaces the ID with the destination address before the read completes. Stage and menu loaders track completion separately.
+
+`StageScene.rangeThresholds` at 0x288 points to 16 signed halfword ordering table indices followed by 0xFFE. The stage builds them from the camera range. Strip moves, palette updates and range copies use the first 16 indices relative to `activeOrderingTable + 1`.
+
+`StageScene.savedArenaCursor` at 0x2B8 records the resident arena position before draw buffer allocation. Stage movie and stream setup reuse that space. On return, both paths restore the cursor and rebuild the draw buffers and replay ring.
+
+## Stream sector headers
+
+Each sector has a 32-byte `StreamSectorHeader` header. The writer groups sectors
+by `chunkKey` at +0x06 and checks their order with `sectorIndex`. When
+the last index plus one equals `sectorCount` at +0x02, the writer sets
+`sectorState` at +0x00 to 2 in every header of the chunk. Acquisition
+advances the read cursors. Release clears each ready state.
+
+The video decoders read `widthOrFrameCount` and `frameHeight` at +0x08
+and +0x0A as signed dimensions. Command playback uses only the low byte
+at +0x08 to count frames and subtracts the frame index from `chunkKey`
+to get the remaining count.
+
+Picture and credits uploads use `imageBlockIndex` at +0x0F to index
+the source pointer and rectangle tables. When the low nibble at +0x10
+is 1, the high nibble selects the entry that receives `entryStartTick`,
+`entryEndTick` and four `entryParams` from +0x14 through +0x1F.
+
+## Interrupt timeout and SPU transfer counts
+
+Both interrupt drivers compare the old timeout count with 0x801 and
+increment it before deciding to report a timeout. The driver clears
+the count on the quiet path and after reporting the timeout.
+
+The SPU transfer code keeps the main memory address and the number
+of 64-byte blocks in separate words. These are the saved transfer
+parameters. The DMA register pointers refer to hardware.

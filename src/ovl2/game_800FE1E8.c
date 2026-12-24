@@ -3514,11 +3514,11 @@ void queuePreviewFileRead(void)
 {
     int buffer;
 
-    displayScene->f60 = previewEntries[(u8)previewWorkBuffer[0x4000]].previewFile;
-    buffer = streamReadListSize(&displayScene->f60, 1);
+    displayScene->streamReadSlot = previewEntries[(u8)previewWorkBuffer[0x4000]].previewFile;
+    buffer = streamReadListSize(&displayScene->streamReadSlot, 1);
     buffer = (int)allocResidentBytes(buffer);
     /* FAKE(expr): setting the pending flag in the argument shares the constant with the loader. */
-    enqueueStreamReadList(&displayScene->f60, OVL2_CX->assetReadPending = 1, buffer, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, OVL2_CX->assetReadPending = 1, buffer, clearAssetReadPending);
     previewWorkBuffer[0x4001] = 1;
 }
 
@@ -3534,7 +3534,7 @@ int tryInstallPreviewModel(void)
         if (OVL2_CX->assetReadPending == 1)
             return 0;
         if (getMenuRampState(2) == 0) {
-            s1 = displayScene->f60;
+            s1 = displayScene->streamReadSlot;
             t = (int *)relocateOffsetList(*relocateOffsetList((void *)s1));
             uploadMenuTimsAndPreparePaletteFade(t[0]);
             func_800AFD08(t[1], (int)previewWorkBuffer);
@@ -3823,11 +3823,11 @@ void updatePreviewList(void)
     }
     if ((PAD_HIT & 0x10) && !(PAD_HELD & 0x2F)) {
         if (previewEntries[LIST_SEL].selectionFile != 0) {
-            displayScene->f60 = previewEntries[LIST_SEL].selectionFile;
-            r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+            displayScene->streamReadSlot = previewEntries[LIST_SEL].selectionFile;
+            r = (int)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
             /* FAKE(expr): the store of 1 to 0x44 is made while the arguments are
              * set up, sharing the constant with the second one */
-            enqueueStreamReadList(&displayScene->f60, OVL2_CX->assetReadPending = 1, r, clearAssetReadPending);
+            enqueueStreamReadList(&displayScene->streamReadSlot, OVL2_CX->assetReadPending = 1, r, clearAssetReadPending);
         }
         panelMenuState[1] = 3;
         setMenuRamp(2, 3, -1, -1);
@@ -3899,7 +3899,7 @@ void installPreviewSelection(void)
         return;
     }
     if (OVL2_CX->assetReadPending == 0) {
-        a = displayScene->f60;
+        a = displayScene->streamReadSlot;
         *(int *)(previewWorkBuffer + 0x4004) = a;
         rec = (int *)relocateOffsetList((void *)a);
         state = displayScene;

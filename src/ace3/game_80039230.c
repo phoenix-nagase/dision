@@ -232,7 +232,7 @@ extern void triggerMovieSparkGroup(int a0);
 /* The movie stream being played: its data, its header, the frames in the
  * current chunk, the frame within the chunk, and a wait counter. */
 u_int *movieChunkData;
-Unk8002B9EC *movieChunkHeader;
+StreamSectorHeader *movieChunkHeader;
 static s16 movieChunkFrames;
 static s16 movieChunkIndex;
 static s32 movieWaitTicks;
@@ -277,10 +277,10 @@ void stepMovieCommandPlayback(void)
                 requestSceneChange(0x40, stageScene->sceneArgument);
                 return;
             }
-            movieChunkFrames = (u8)movieChunkHeader->f8;
+            movieChunkFrames = (u8)movieChunkHeader->widthOrFrameCount;
         }
         movieFrameAddress = (u32)movieChunkData + movieChunkIndex * 0x23C;
-        movieFramesLeft = movieChunkHeader->f6 - movieChunkIndex;
+        movieFramesLeft = movieChunkHeader->chunkKey - movieChunkIndex;
         if (gameDisplayState->stageIndex == 0x26) {
             stepRedMoviePulse(movieLastFrame.value - movieFramesLeft + 2);
         } else if (gameDisplayState->stageIndex == 0x48) {

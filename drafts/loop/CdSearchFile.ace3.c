@@ -14,12 +14,12 @@ extern int D_800B6578;
 extern int D_800B6270;
 extern int D_800B6264;
 extern char D_800C7F00[];
-extern char D_80024E24[];
-extern char D_80024E40[];
-extern char D_80024E58[];
-extern char D_80024E74[];
-extern char D_80024E94[];
-extern char D_80024EA0[];
+extern char cdPathLevelError[];
+extern char cdDirectoryMissing[];
+extern char cdSearchDiscError[];
+extern char cdSearchTrace[];
+extern char cdSearchFound[];
+extern char cdSearchNotFound[];
 extern int func_800A4F20(void);
 extern int func_800A51E4(int, char *);
 extern int func_800A5288(int);
@@ -69,36 +69,36 @@ CdlFILE *CdSearchFile(CdlFILE *fp, char *name)
     } while (level < 8);
     if (level >= 8) {
         if (D_800B6264 > 0) {
-            printf(D_80024E24, name, level);
+            printf(cdPathLevelError, name, level);
             return 0;
         }
         return 0;
     }
     if (buf[0] == 0) {
         if (D_800B6264 > 0)
-            printf(D_80024E40, name);
+            printf(cdDirectoryMissing, name);
         return 0;
     }
     *p = 0;
     if (func_800A5288(0) == 0) {
         if (D_800B6264 > 0)
-            printf(D_80024E58);
+            printf(cdSearchDiscError);
         return 0;
     }
     if (D_800B6264 >= 2)
-        printf(D_80024E74, buf);
+        printf(cdSearchTrace, buf);
     e = D_800C7F00 - 8;
     for (i = 0, level = 0; level < 64; level++, i += 0x18, e += 0x18) {
         if (D_800C7F00[i] == 0)
             break;
         if (func_800A4F00(D_800C7F00 + i, buf)) {
             if (D_800B6264 >= 2)
-                printf(D_80024E94, buf);
+                printf(cdSearchFound, buf);
             *fp = *(CdlFILE *)e;
             return (CdlFILE *)e;
         }
     }
     if (D_800B6264 > 0)
-        printf(D_80024EA0, buf);
+        printf(cdSearchNotFound, buf);
     return 0;
 }

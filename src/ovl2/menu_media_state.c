@@ -10,6 +10,6 @@ Ovl2Snd *menuSoundState = 0;
 long *menuPicker = 0;
 
 /* The stream reader returns a header separately from the decoder workspace. */
-Unk8002B9EC *menuStreamHeader = 0;
+StreamSectorHeader *menuStreamHeader = 0;
 MenuMovieDecoder *menuMovieDecoder = 0;
 unsigned char *recordPageState = 0;

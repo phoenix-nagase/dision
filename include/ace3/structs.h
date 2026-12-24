@@ -328,14 +328,14 @@ typedef struct {
     Unk800BCE54_268 *f268;
     u32 *f26C;
     char pad270[0x18];
-    s16 *f288;
+    s16 *rangeThresholds;
     s16 f28C, f28E;
     s16 f290, f292;
     s16 f294, f296;
     s16 f298, f29A;
     char pad29C[4];
     WorldBounds bounds;
-    s32 f2B8;
+    s32 savedArenaCursor;
 } StageScene;
 
 #if defined(__clang__) && defined(__mips__)

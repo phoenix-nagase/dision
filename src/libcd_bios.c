@@ -147,11 +147,11 @@ static inline int cdReportTimeout(const char **caller, const char **commands,
 }
 
 /* Keep the diagnostics together before the assembly switches to text. */
-const char D_80122F3C[] = "CD_sync";
-const char D_80122F44[] = "CD_ready";
-const char D_80122F50[] = "%s...\n";
-const char D_80122F58[] = "%s: no param\n";
-const char D_80122F68[] = "CD_cw";
+const char cdSyncName[] = "CD_sync";
+const char cdReadyName[] = "CD_ready";
+const char cdCommandTraceFormat[] = "%s...\n";
+const char cdCommandMissingParam[] = "%s: no param\n";
+const char cdCwName[] = "CD_cw";
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_sync);
 
@@ -237,8 +237,8 @@ static inline int cdDataTimedOut(const char **caller, const char **commands,
     return 0;
 }
 
-const char D_80122FA8[] = "CD_init:";
-const char D_80122FB4[] = "addr=%08x\n";
+const char cdInitPrefix[] = "CD_init:";
+const char cdInitAddressFormat[] = "addr=%08x\n";
 
 /* The assigned name includes twelve trailing zero bytes. */
 static const char cdDataSyncName[24] = "CD_datasync";

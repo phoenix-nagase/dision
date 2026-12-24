@@ -41,7 +41,7 @@ extern char rebootLabel[];
 extern int syncStreamQueue(int);
 extern void requestStreamMode(int);
 extern void requestStreamFadeOut(int);
-extern Unk8002B9EC *menuStreamHeader;
+extern StreamSectorHeader *menuStreamHeader;
 extern void commitStatPanelLoadout(void);
 extern void emitScenePaletteFade(int);
 extern void updateLoadoutCardSelection(void);
@@ -2002,12 +2002,12 @@ int queueGroundLoadingScreenRead(void)
     int r;
     int one; /* FAKE(var): the constant 1 is a variable kept in a saved register across the call */
 
-    displayScene->f60 = 0x71;
-    r = streamReadListSize(&displayScene->f60, 1);
+    displayScene->streamReadSlot = 0x71;
+    r = streamReadListSize(&displayScene->streamReadSlot, 1);
     r = (int)allocResidentBytes(r);
     one = 1;
     OVL2_CX->assetReadPending = one;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     OVL2_GS->f1C8 = one;
     OVL2_GS->f1CC = 0;
     return 1;
@@ -2021,7 +2021,7 @@ int initGroundLoadingScreen(void)
 {
     int *p;
 
-    p = (int *)relocateOffsetList((void *)displayScene->f60);
+    p = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
     uploadMenuTimBundle(p[0]);
     if (OVL2_GS->f80 == 0)
         uploadMenuTimBundle(p[2]);
@@ -2043,14 +2043,14 @@ int queueGroundBundleRead(void)
 {
     int r, size;
 
-    displayScene->f60 = groundBundleIds[OVL2_CX->missionSlot];
-    size = streamReadListSize(&displayScene->f60, 1);
+    displayScene->streamReadSlot = groundBundleIds[OVL2_CX->missionSlot];
+    size = streamReadListSize(&displayScene->streamReadSlot, 1);
     OVL2_GS->f1C8 += size;
     r = (int)allocResidentBytes(size);
     OVL2_GS->f1D0 = r;
     OVL2_GS->f1CC = 0;
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2078,7 +2078,7 @@ int installGroundBundle(void)
     int t;
     int *q;
 
-    v = (int *)relocateOffsetList((void *)displayScene->f60);
+    v = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
     OVL2_GS->groundBundle = v;
     OVL2_GS->viewCommands = (GroundCommand *)v[2];
     q = OVL2_GS->groundBundle;
@@ -2100,12 +2100,12 @@ int queueSharedMenuBundleRead(void)
 {
     int r;
 
-    displayScene->f60 = 0x72;
-    r = streamReadListSize(&displayScene->f60, 1);
+    displayScene->streamReadSlot = 0x72;
+    r = streamReadListSize(&displayScene->streamReadSlot, 1);
     r = (int)allocResidentBytes(r);
     OVL2_GS->f1D0 = r;
     OVL2_CX->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     return 1;
 }
 
@@ -2134,7 +2134,7 @@ int installSharedMenuBundle(void)
     int a;
     s32 **scripts;
 
-    v = relocateOffsetList((void *)displayScene->f60);
+    v = relocateOffsetList((void *)displayScene->streamReadSlot);
     menuGraphics[6] = (int)v;
     loadSampleBank(v[8]);
     uploadMenuTimBundle(*(int *)(menuGraphics[6] + 0x1C));
@@ -2594,10 +2594,10 @@ int expandPictureMovieFrameVlc(MenuMovieDecoder *p)
         if (acquireStreamChunk(&t, &menuStreamHeader) != 0)
             return 0;
         OVL2_GS->f118 = 0;
-        if (menuStreamHeader->f6 == 0)
+        if (menuStreamHeader->chunkKey == 0)
             p->stopRequested = 1;
-        p->f11054 = menuStreamHeader->f6;
-        a = menuStreamHeader->fA;
+        p->f11054 = menuStreamHeader->chunkKey;
+        a = menuStreamHeader->frameHeight;
         if (p->frameHeight != a) {
             p->frameHeight = a;
             p->sliceWords = (a * p->sliceWidth) >> 1;
@@ -2605,8 +2605,8 @@ int expandPictureMovieFrameVlc(MenuMovieDecoder *p)
             p->pageRects[1].d = a;
             p->pageRects[0].d = a;
         }
-        if (p->frameWidth != menuStreamHeader->f8) {
-            v = menuStreamHeader->f8;
+        if (p->frameWidth != menuStreamHeader->widthOrFrameCount) {
+            v = menuStreamHeader->widthOrFrameCount;
             p->frameWidth = v;
             if (p->rgb24)
                 v = v * 3 >> 1;

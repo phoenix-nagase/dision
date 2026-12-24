@@ -237,17 +237,17 @@ void uploadMovieSlice(void)
 s32 expandMovieFrameVlc(MovieDecoder *arg0)
 {
     u_int *data;
-    Unk8002B9EC *h;
+    StreamSectorHeader *h;
     s32 hh;
     s32 w;
     if (acquireStreamChunk(&data, &h) != 0) {
         return 0;
     }
-    if (h->f6 == 0) {
+    if (h->chunkKey == 0) {
         arg0->stopRequested = 1;
     }
-    arg0->f11034 = h->f6;
-    hh = h->fA;
+    arg0->f11034 = h->chunkKey;
+    hh = h->frameHeight;
     if (arg0->frameHeight != hh) {
         arg0->frameHeight = hh;
         arg0->sliceWords = (hh * (s16)arg0->sliceRect[2]) >> 1;
@@ -255,8 +255,8 @@ s32 expandMovieFrameVlc(MovieDecoder *arg0)
         arg0->pageRects[1].h = hh;
         arg0->pageRects[0].h = hh;
     }
-    if (arg0->frameWidth != h->f8) {
-        w = h->f8;
+    if (arg0->frameWidth != h->widthOrFrameCount) {
+        w = h->widthOrFrameCount;
         arg0->frameWidth = w;
         if (arg0->rgb24 != 0) {
             w = (w * 3) >> 1;
@@ -284,7 +284,7 @@ void beginStageMovie(void)
     }
     gameDisplayState->flags |= 0x10000000;
     displayControl->vsyncMode = 0;
-    setResidentArenaCursor(stageScene->f2B8);
+    setResidentArenaCursor(stageScene->savedArenaCursor);
     movieRequest = allocResidentBytes(sizeof(MovieRequest));
     movieRequest->packets[0] = allocResidentBytes(0x400);
     movieRequest->packets[1] = allocResidentBytes(0x400);
@@ -332,8 +332,8 @@ void finishStageMovie(void)
     if (streamRequestPtr->f4 != 0) {
         setInputSpriteLayout(0xFF, 0, 0);
     }
-    setResidentArenaCursor(stageScene->f2B8);
-    initStageDrawBuffersAndReplay(stageScene->f2B8);
+    setResidentArenaCursor(stageScene->savedArenaCursor);
+    initStageDrawBuffersAndReplay(stageScene->savedArenaCursor);
     movieClearRect.x = 0;
     movieClearRect.y = 0;
     movieClearRect.w = 0x140;

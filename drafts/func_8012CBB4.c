@@ -25,7 +25,7 @@ extern void (**D_80194628)(void);
 extern volatile unsigned short *D_8019462C;
 extern volatile unsigned short *D_80194630;
 extern volatile unsigned int *D_80194634;
-extern int D_80194638;
+extern int interruptTimeoutCount;
 /* "unexpected interrupt(%04x)\n" and "intr timeout(%04x:%04x)\n". */
 extern char D_8012326C[];
 extern char D_80123288[];
@@ -51,13 +51,13 @@ void func_8012CBB4(void) {
         }
     }
     if (*D_8019462C & *D_80194630) {
-        if (D_80194638++ > 0x800) {
+        if (interruptTimeoutCount++ > 0x800) {
             printf(D_80123288, *D_8019462C, *D_80194630);
-            D_80194638 = 0;
+            interruptTimeoutCount = 0;
             *D_8019462C = 0;
         }
     } else {
-        D_80194638 = 0;
+        interruptTimeoutCount = 0;
     }
     D_801935A0.inInterrupt = 0;
     ReturnFromException();

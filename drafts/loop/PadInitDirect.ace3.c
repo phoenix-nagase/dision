@@ -7,7 +7,7 @@ extern void *padSerialResultHook;
 extern void *padPortResetHook;
 extern void *padTransmitByteHook;
 extern void *padPrepareDataHook;
-extern void *D_800B4694;
+extern void *padPortCodeHook;
 extern void *padPortLookupHook;
 extern void *padFinishReplyHook;
 extern char *padPorts;
@@ -42,7 +42,7 @@ void PadInitDirect(char *a0, char *a1)
     padPortResetHook = (void *)func_8009DF30;
     padTransmitByteHook = (void *)func_8009E09C;
     padPrepareDataHook = (void *)func_8009E158;
-    D_800B4694 = (void *)func_8009E3D4;
+    padPortCodeHook = (void *)func_8009E3D4;
     padPortLookupHook = (void *)func_8009E40C;
     padPorts = p;
     padFinishReplyHook = (void *)latchDirectPadCommand;

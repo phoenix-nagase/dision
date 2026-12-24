@@ -3171,7 +3171,7 @@ void initResultsList(void)
     int *r;
     MenuRecordBlock *records = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
 
-    r = (int *)relocateOffsetList((void *)(menuGraphics[10] = displayScene->f60));
+    r = (int *)relocateOffsetList((void *)(menuGraphics[10] = displayScene->streamReadSlot));
     uploadMenuTimBundle(r[1]);
     uploadMenuTimBundle(*(int *)(menuGraphics[6] + 0x18));
     setResidentArenaCursor(r[1]);
@@ -3705,7 +3705,7 @@ void finishRecordConfirmSetup(unsigned char *context)
     pp = &menuGraphics;
     if (OVL2_CX->assetReadPending == 1)
         return;
-    t = displayScene->f60;
+    t = displayScene->streamReadSlot;
     (*pp)[10] = t;
     s0 = (int *)relocateOffsetList((void *)t);
     uploadMenuTimBundle(s0[2]);
@@ -3788,7 +3788,7 @@ int initPanelMenu(void)
         OVL2_GS->f50 = 0;
         OVL2_GS->menuPhase = 1;
         OVL2_GS->loadStep = 0;
-        p = (int *)relocateOffsetList((void *)displayScene->f60);
+        p = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
         OVL2_GS->f1C = p;
         setDrawScriptBank(relocateOffsetList((void *)p[1]), 0x16, 2);
         OVL2_GS->f98 = OVL2_GS->f1C[2];

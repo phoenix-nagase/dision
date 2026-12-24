@@ -19,7 +19,7 @@ extern volatile unsigned int *D_800BBA6C;
 extern int D_800BBA8C;
 extern int D_800BBA90;
 extern int D_800BBA9C;
-extern char D_80025244[];
+extern char gpuTimeoutFormat[];
 extern int printf(const char *, ...);
 extern int SetIntrMask(int);
 
@@ -29,7 +29,7 @@ int func_800AA6FC(void)
     int *p;
 
     if (D_800BBAA0 < VSync(-1) || (c = D_800BBAA4++, c > 0xF0000)) {
-        printf(D_80025244, (D_800BBA8C - D_800BBA90) & 0x3F, *D_800BBA6C, *D_800BBA78, *D_800BBA70);
+        printf(gpuTimeoutFormat, (D_800BBA8C - D_800BBA90) & 0x3F, *D_800BBA6C, *D_800BBA78, *D_800BBA70);
         D_800BBA9C = SetIntrMask(0);
         D_800BBA90 = 0;
         D_800BBA8C = D_800BBA90;
