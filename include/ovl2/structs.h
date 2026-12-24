@@ -189,13 +189,13 @@ _Static_assert(sizeof(MenuCardState) == 0x360, "card allocation");
 #endif
 /* 0x18-byte record the command stream at PictureViewer.f14 steps over. */
 typedef struct {
-    s16 f0, f2;
-    u16 f4, f6;
-    s16 f8;
-    u16 fA, fC, fE;
-    s16 f10;
+    s16 panelIndex, abr;
+    u16 textureX, textureY;
+    s16 textureWidth;
+    u16 textureHeight, clutX, clutY;
+    s16 frameIndex;
     s16 pad12;
-    u8 f14, f15, f16, f17;
+    u8 red, green, blue, textureMode;
 } Unk80112DB0_R18;
 
 typedef struct {
@@ -603,15 +603,15 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, menuStep) == 0x86, "overlay menu step"
 
 /* The record menuPicker points to (menu state: mode and step halfwords, flags at 0x10, a 0x18-byte block copy at 0x124). */
 typedef struct {
-    short f0;
-    short f2;
-    int f4;
-    int f8;
-    int fC;
-    int f10;
+    short panelStep;
+    short transitionChoice;
+    int previewBuffer;
+    int shownStats;
+    int previousStats;
+    int chartFlags;
     char pad14[0x120 - 0x14];
-    int f120;
-    int f124[6];
+    int statsCopyPendingUse;
+    int statsCopy[6];
 } Ovl2Menu;
 
 /* The record menuSoundState points to (sound/BGM request state: flags, current and requested index, table at 0x1018). */
@@ -670,9 +670,9 @@ typedef struct {
 
 /* Record pictureMenuState points to (a page selector: two index bytes at 2 and 3, a byte table at 4, a count at 0xB8). */
 typedef struct {
-    u8 f0, f1, f2, f3;
-    u8 f4[0xB4];
-    int fB8;
+    u8 f0, f1, pageIndex, selectedRow;
+    u8 pictureIds[0xB4];
+    int pictureCount;
 } PictureMenuState;
 
 /* Source rectangle of a textured quad: texture page position, then size. */
@@ -688,15 +688,15 @@ typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;
 typedef struct {
     u8 f0, optionsDone;
     char pad2[6];
-    void *f8;
-    short fC;
+    void *packetCursor;
+    short controlPage;
     char padE[2];
-    int f10;
+    int bindingEditorActive;
     char pad14[0xB8 - 0x14];
     Ovl2GLine3 *lines[4];
     u8 *order[4];
     char padD8[0xE4 - 0xD8];
-    int fE4;
+    int pageReloadPending;
     char padE8[4];
     u8 axisHigh[4], axisLow[4];
     char padF4[8];
@@ -705,7 +705,7 @@ typedef struct {
     Ovl2PolySrcG4 gradient;
     char pad12A[0x13A - 0x12A];
     u8 options[6];
-    int f140;
+    int optionMenuStep;
 } Ovl2Dd;
 
 #if defined(__clang__) && defined(__mips__)
@@ -720,7 +720,7 @@ _Static_assert(__builtin_offsetof(Ovl2PolySrcG3, r0) == 0x10, "triangle colours"
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient) == 0x10A, "ramp origin");
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient.abe) == 0x11D, "ramp blending");
 _Static_assert(__builtin_offsetof(Ovl2Dd, options) == 0x13A, "options input");
-_Static_assert(__builtin_offsetof(Ovl2Dd, f140) == 0x140, "mode tail");
+_Static_assert(__builtin_offsetof(Ovl2Dd, optionMenuStep) == 0x140, "mode tail");
 #endif
 
 /* The scratch record drawScriptCursor points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */

@@ -248,7 +248,7 @@ void updateHudWarningColors(Unk80063E4C *arg0)
 {
     SharedHudState *p = &sharedHudState;
 
-    if (arg0->f0 & 7)
+    if (arg0->damageAndAuthorityFlags & 7)
         p->warningTicks = 0xF;
     if (objectViewState.f2C & 2) {
         p->warningState = 1;
@@ -1340,16 +1340,16 @@ void prepareRadarView(Unk80063E4C *arg0)
 
     p = *(s32 **)((char *)arg0 + 4);
     out = (RadarTransform *)0x1F800100;
-    out->f0 = p[0] >> 12;
+    out->worldX = p[0] >> 12;
 
     p = *(s32 **)((char *)arg0 + 4);
-    out->f4 = p[2] >> 12;
+    out->worldZ = p[2] >> 12;
 
     q = *(u16 **)((char *)arg0 + 8);
-    out->f8 = ((s16)angleSinTable[q[1] & 0x3FFF]) >> 2;
+    out->sinHeading = ((s16)angleSinTable[q[1] & 0x3FFF]) >> 2;
 
     q = *(u16 **)((char *)arg0 + 8);
-    out->fC = ((s16)angleSinTable[(q[1] & 0x3FFF) + 0x1000]) >> 2;
+    out->cosHeading = ((s16)angleSinTable[(q[1] & 0x3FFF) + 0x1000]) >> 2;
 
     q = *(u16 **)((char *)arg0 + 8);
     out->heading = *(s16 *)(q + 1);
@@ -1373,8 +1373,8 @@ void updateRadarDistances(void)
         } else if (e->flags & 0x40) {
             p->dist = m;
         } else {
-            dx = (e->position.vx >> 12) - radarTransform->f0;
-            dz = radarTransform->f4 - (e->position.vz >> 12);
+            dx = (e->position.vx >> 12) - radarTransform->worldX;
+            dz = radarTransform->worldZ - (e->position.vz >> 12);
             if (((dx < 0) ? -dx : dx) < 0x4000 && ((dz < 0) ? -dz : dz) < 0x4000) {
                 p->dist = SquareRoot0(dx * dx + dz * dz);
             } else {
@@ -1444,10 +1444,10 @@ void mapRadarQuad(Unk80063E4C *arg0)
     s32 x0, y0, x1, y1, x2, y2, x3, y3;
     POLY_FT4 *p;
 
-    left = ((radarTransform->f0 - range) >> 12) << 12;
-    right = (((radarTransform->f0 + range) >> 12) << 12) + 0x1000;
-    top = (((radarTransform->f4 + range) >> 12) << 12) + 0x1000;
-    bottom = ((radarTransform->f4 - range) >> 12) << 12;
+    left = ((radarTransform->worldX - range) >> 12) << 12;
+    right = (((radarTransform->worldX + range) >> 12) << 12) + 0x1000;
+    top = (((radarTransform->worldZ + range) >> 12) << 12) + 0x1000;
+    bottom = ((radarTransform->worldZ - range) >> 12) << 12;
     if (left > 0x3FFFF) left = 0x3FFFF;
     if (left < -0x40000) left = -0x40000;
     if (right > 0x3FFFF) right = 0x3FFFF;
@@ -1457,18 +1457,18 @@ void mapRadarQuad(Unk80063E4C *arg0)
     if (bottom > 0x40000) bottom = 0x40000;
     if (bottom <= -0x40000) bottom = -0x3FFFF;
 
-    left -= radarTransform->f0;
-    right -= radarTransform->f0;
-    top = radarTransform->f4 - top;
-    bottom = radarTransform->f4 - bottom;
-    x0 = (((left * radarTransform->fC + top * radarTransform->f8) >> 12) << 5) / range;
-    y0 = (((-left * radarTransform->f8 + top * radarTransform->fC) >> 12) << 5) / range;
-    x1 = (((right * radarTransform->fC + top * radarTransform->f8) >> 12) << 5) / range;
-    y1 = (((-right * radarTransform->f8 + top * radarTransform->fC) >> 12) << 5) / range;
-    x2 = (((left * radarTransform->fC + bottom * radarTransform->f8) >> 12) << 5) / range;
-    y2 = (((-left * radarTransform->f8 + bottom * radarTransform->fC) >> 12) << 5) / range;
-    x3 = (((right * radarTransform->fC + bottom * radarTransform->f8) >> 12) << 5) / range;
-    y3 = (((-right * radarTransform->f8 + bottom * radarTransform->fC) >> 12) << 5) / range;
+    left -= radarTransform->worldX;
+    right -= radarTransform->worldX;
+    top = radarTransform->worldZ - top;
+    bottom = radarTransform->worldZ - bottom;
+    x0 = (((left * radarTransform->cosHeading + top * radarTransform->sinHeading) >> 12) << 5) / range;
+    y0 = (((-left * radarTransform->sinHeading + top * radarTransform->cosHeading) >> 12) << 5) / range;
+    x1 = (((right * radarTransform->cosHeading + top * radarTransform->sinHeading) >> 12) << 5) / range;
+    y1 = (((-right * radarTransform->sinHeading + top * radarTransform->cosHeading) >> 12) << 5) / range;
+    x2 = (((left * radarTransform->cosHeading + bottom * radarTransform->sinHeading) >> 12) << 5) / range;
+    y2 = (((-left * radarTransform->sinHeading + bottom * radarTransform->cosHeading) >> 12) << 5) / range;
+    x3 = (((right * radarTransform->cosHeading + bottom * radarTransform->sinHeading) >> 12) << 5) / range;
+    y3 = (((-right * radarTransform->sinHeading + bottom * radarTransform->cosHeading) >> 12) << 5) / range;
 
     p = &PKT->smallMapQuad;
     p->x0 = x0 + 44;
@@ -1479,10 +1479,10 @@ void mapRadarQuad(Unk80063E4C *arg0)
     p->y2 = y2 + 46;
     p->x3 = x3 + 44;
     p->y3 = y3 + 46;
-    p->u0 = p->u2 = ((left + radarTransform->f0) >> 12) + 64;
-    p->u1 = p->u3 = ((right + radarTransform->f0) >> 12) + 64;
-    p->v0 = p->v1 = ((top - radarTransform->f4) >> 12) + 64;
-    p->v2 = p->v3 = ((bottom - radarTransform->f4) >> 12) + 64;
+    p->u0 = p->u2 = ((left + radarTransform->worldX) >> 12) + 64;
+    p->u1 = p->u3 = ((right + radarTransform->worldX) >> 12) + 64;
+    p->v0 = p->v1 = ((top - radarTransform->worldZ) >> 12) + 64;
+    p->v2 = p->v3 = ((bottom - radarTransform->worldZ) >> 12) + 64;
 }
 
 void projectRadarBlips(void)
@@ -1519,10 +1519,10 @@ void projectObjectRadarBlips(void)
         if (range < p->dist) {
             continue;
         }
-        dx = (e->position.vx >> 12) - radarTransform->f0;
-        dz = radarTransform->f4 - (e->position.vz >> 12);
-        x = (((dx * radarTransform->fC + dz * radarTransform->f8) >> 12) << 5) / range;
-        y = (((-dx * radarTransform->f8 + dz * radarTransform->fC) >> 12) << 5) / range;
+        dx = (e->position.vx >> 12) - radarTransform->worldX;
+        dz = radarTransform->worldZ - (e->position.vz >> 12);
+        x = (((dx * radarTransform->cosHeading + dz * radarTransform->sinHeading) >> 12) << 5) / range;
+        y = (((-dx * radarTransform->sinHeading + dz * radarTransform->cosHeading) >> 12) << 5) / range;
         if ((u32)(x + 0x1F) < 0x3F) {
             if ((u32)(y + 0x1F) < 0x3F) {
                 u8 f;
@@ -1965,13 +1965,13 @@ void linkTargetHudPackets(void)
     s32 i;
 
     for (i = 0; i < targetPacketLists[2]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->f8[i]);
+        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->linesF2[i]);
     for (i = 0; i < targetPacketLists[3]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->f408[i]);
+        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->linesF3[i]);
     for (i = 0; i < targetPacketLists[4]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->f1008[i]);
+        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->labelAndIconSprites[i]);
     for (i = 0; i < targetPacketLists[5]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->f1508[i]);
+        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->distanceDigits[i]);
     addPrim(ot, targetPacketBase);
 }
 
@@ -1982,8 +1982,8 @@ void resetTargetMarkers(void)
     for (i = 0; i < 0x40; i++) {
         TargetMarkerSlot *p = targetMarkerSlots[i];
         if (p != 0) {
-            p->f0 = 0;
-            p->f1 = 0;
+            p->markerState = 0;
+            p->reticleRequestStatus = 0;
             p->markerSize = 0;
             p->projectedX = 0;
             p->projectedY = 0;
@@ -2010,22 +2010,22 @@ void updateTargetMarkerStates(void)
         e = objectSlotState[i];
         if (o == 0)
             continue;
-        o->f0 = 0;
+        o->markerState = 0;
         if (e == 0)
             continue;
         if (~*(s32 *)sceneObjectSlots[i] & 0x4000)
             continue;
         if (!(objectSlotFlags[i] & 0x1000))
             continue;
-        if (o->f2 == 0)
+        if (o->markerStyleFlags == 0)
             continue;
         if (~e->projectionFlags & 0x20000)
             continue;
         if (~*(s32 *)e & 1)
             continue;
-        o->f0 = 1;
+        o->markerState = 1;
         if (c->targetSlot == i) {
-            o->f0 = 2;
+            o->markerState = 2;
             if (!(~*(s32 *)sceneObjectSlots[i] & 0x40))
                 continue;
             if (!(*(s32 *)e & 8))
@@ -2036,17 +2036,17 @@ void updateTargetMarkerStates(void)
                 continue;
             if (d->f10 != 0)
                 continue;
-            if (o->f1 == 0 || reticle.slot != i) {
-                o->f1 = tryStartLockReticle(i);
+            if (o->reticleRequestStatus == 0 || reticle.slot != i) {
+                o->reticleRequestStatus = tryStartLockReticle(i);
             } else if (u[-1] == 2) {
-                o->f0 = 3;
+                o->markerState = 3;
                 d->f12 = i;
             } else if (u[-1] == 0) {
-                o->f1 = 0;
+                o->reticleRequestStatus = 0;
             }
         } else {
-            if (o->f1 != 0 && reticle.slot == i)
-                o->f1 = cancelLockReticle(o->f1);
+            if (o->reticleRequestStatus != 0 && reticle.slot == i)
+                o->reticleRequestStatus = cancelLockReticle(o->reticleRequestStatus);
         }
     }
 }
@@ -2079,20 +2079,20 @@ void drawTargetMarkers(void)
         if (m == 0) {
             continue;
         }
-        if (m->f0 == 0) {
+        if (m->markerState == 0) {
             continue;
         }
-        if (m->f0 == 1) {
+        if (m->markerState == 1) {
             colour = 0xFF00;
-        } else if (m->f0 == 2) {
+        } else if (m->markerState == 2) {
             colour = 0;
             if (sharedHudState.timerFrames & 2) {
                 colour = 0x40FF40;
             }
-        } else if (m->f0 == 3) {
+        } else if (m->markerState == 3) {
             colour = 0xFF;
         }
-        if ((objectSlotFlags[i] & 0x40000) && m->f5 != 1) {
+        if ((objectSlotFlags[i] & 0x40000) && m->iconKind != 1) {
             x0 = m->projectedX - m->markerSize;
             x1 = m->projectedX + m->markerSize;
             y0 = m->projectedY - 4;
@@ -2103,7 +2103,7 @@ void drawTargetMarkers(void)
             y0 = m->projectedY - m->markerSize - 4;
             y1 = m->projectedY + m->markerSize;
         }
-        if (m->f0 != 1) {
+        if (m->markerState != 1) {
             d = objectSlotState[i];
             if (d == 0) {
                 continue;
@@ -2112,7 +2112,7 @@ void drawTargetMarkers(void)
                 drawHeadingArrow(i);
             }
             dist = d->playerDistance >> 2;
-            spr = &((Unk800BCFBC *)targetPacketBase)->f1508[targetPacketLists[5]];
+            spr = &((Unk800BCFBC *)targetPacketBase)->distanceDigits[targetPacketLists[5]];
             setHudDigitSprite(dist / 1000, x1 + 2, y1, 2, spr, 0);
             targetPacketLists[5]++;
             spr++;
@@ -2126,28 +2126,28 @@ void drawTargetMarkers(void)
             spr++;
             setHudDigitSprite(dist % 10, x1 + 0x11, y1, 2, spr, 0);
             targetPacketLists[5]++;
-            drawTargetLabel(m->f3, x0, y0);
+            drawTargetLabel(m->labelIndex, x0, y0);
         }
-        if (m->f4 != 0xFF) {
-            drawSmallTargetLabel(m->f4, x1, y0);
+        if (m->smallLabelIndex != 0xFF) {
+            drawSmallTargetLabel(m->smallLabelIndex, x1, y0);
         }
-        if (m->f5 == 1) {
-            drawTargetIcon(m->f5, x0, y1);
-        } else if (m->f5 == 2) {
-            drawTargetIcon(m->f5, x0, y1);
-        } else if (m->f5 == 3) {
+        if (m->iconKind == 1) {
+            drawTargetIcon(m->iconKind, x0, y1);
+        } else if (m->iconKind == 2) {
+            drawTargetIcon(m->iconKind, x0, y1);
+        } else if (m->iconKind == 3) {
             colour = 0xFF4000;
-            drawTargetLabel(m->f3, x0, y0);
-            drawTargetIcon(m->f5, x0, y1);
+            drawTargetLabel(m->labelIndex, x0, y0);
+            drawTargetIcon(m->iconKind, x0, y1);
         }
-        if ((objectSlotFlags[i] & 0x40000) && m->f0 == 1) {
-            drawTargetLabel(m->f3, x0, y0);
+        if ((objectSlotFlags[i] & 0x40000) && m->markerState == 1) {
+            drawTargetLabel(m->labelIndex, x0, y0);
             continue;
         }
         if (missionPhaseState->eventFlags & 4) {
             drawDiagonalMarker(i, colour);
         } else {
-            switch (m->f2 & 0xF) {
+            switch (m->markerStyleFlags & 0xF) {
             case 1:
                 drawBoxMarker(i, colour);
                 break;
@@ -2186,7 +2186,7 @@ s32 drawBoxMarker(s32 idx, u32 colour)
     if (o->trackingFlags & 0x100) {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[counts[3]];
+        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = p->x1 = v[0];
         p->x2 = v[1];
@@ -2203,7 +2203,7 @@ s32 drawBoxMarker(s32 idx, u32 colour)
     } else {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[counts[3]];
+        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = (p->x1 = p->x2 = v[0]) + d;
         p->y0 = p->y1 = p->y2 = v[2];
@@ -2258,7 +2258,7 @@ s32 drawHexMarker(s32 idx, u32 colour)
     if (o->trackingFlags & 0x100) {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[counts[3]];
+        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = v[0];
         p->x1 = v[1];
@@ -2286,7 +2286,7 @@ s32 drawHexMarker(s32 idx, u32 colour)
     } else {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[counts[3]];
+        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = (p->x1 = p->x2 = v[1]) - d;
         p->x2 += d;
@@ -2307,7 +2307,7 @@ s32 drawHexMarker(s32 idx, u32 colour)
         p->y0 = (p->y1 = p->y2 = v[6]) - f;
         p->y2 += e;
         counts[3]++;
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[counts[3]];
+        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = (p->x1 = p->x2 = v[1]) - d;
         p->x2 += d;
@@ -2352,7 +2352,7 @@ s32 drawDiagonalMarker(s32 idx, u32 colour)
     v[2] = box->projectedY - box->markerSize;
     v[3] = box->projectedY + box->markerSize;
     counts = targetPacketLists;
-    p = &((Unk800BCFBC *)targetPacketBase)->f8[counts[2]];
+    p = &((Unk800BCFBC *)targetPacketBase)->linesF2[counts[2]];
     *(u_long *)&p->r0 = colour;
     p->x0 = v[0];
     p->x1 = v[0] + d;
@@ -2456,7 +2456,7 @@ s32 drawHeadingArrow(s32 slot)
         q[i * 2] = o->projectedX + ((c * x - s * y) >> 14) + dx;
         q[i * 2 + 1] = o->projectedY + ((s * x + c * y) >> 14) + dy;
     }
-    p = &((Unk800BCFBC *)targetPacketBase)->f8[targetPacketLists[2]];
+    p = &((Unk800BCFBC *)targetPacketBase)->linesF2[targetPacketLists[2]];
     p->r0 = 0;
     p->g0 = 0xFF;
     p->b0 = 0;
@@ -2489,28 +2489,28 @@ void drawTargetIcon(s32 kind, s32 x, s32 y)
         t = &hudIconRects[icon];
         counts = targetPacketLists;
         b = (Unk800BCFBC *)targetPacketBase;
-        p = &b->f1008[counts[4]];
-        p->f8 = x - t->f2 - 2;
-        p->fA = y;
-        p->fC = t->f0;
-        p->fD = t->f1;
-        p->f10 = t->f2;
-        p->f12 = t->f3;
+        p = &b->labelAndIconSprites[counts[4]];
+        p->x0 = x - t->width - 2;
+        p->y0 = y;
+        p->u0 = t->u;
+        p->v0 = t->v;
+        p->w = t->width;
+        p->h = t->height;
         switch (icon) {
         case 1:
-            p->f4 = 0x83;
-            p->f5 = 0;
-            p->f6 = 0;
+            p->r0 = 0x83;
+            p->g0 = 0;
+            p->b0 = 0;
             break;
         case 2:
-            p->f4 = 0x83;
-            p->f5 = 0x83;
-            p->f6 = 0;
+            p->r0 = 0x83;
+            p->g0 = 0x83;
+            p->b0 = 0;
             break;
         case 3:
-            p->f4 = 0;
-            p->f5 = 0x23;
-            p->f6 = 0x83;
+            p->r0 = 0;
+            p->g0 = 0x23;
+            p->b0 = 0x83;
             break;
         }
         targetPacketLists[4]++;
@@ -2522,17 +2522,17 @@ void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
     Unk800B10CC *t = &hudLabelRects[arg0];
     Unk800BCFBC_1008 *p;
 
-    if (t->f2 != 0) {
-        p = &((Unk800BCFBC *)targetPacketBase)->f1008[targetPacketLists[4]];
-        p->f4 = 0;
-        p->f5 = 0x83;
-        p->f6 = 0;
-        p->f8 = arg1 - t->f2 - 2;
-        p->fA = arg2;
-        p->fC = t->f0;
-        p->fD = t->f1;
-        p->f10 = t->f2;
-        p->f12 = t->f3;
+    if (t->width != 0) {
+        p = &((Unk800BCFBC *)targetPacketBase)->labelAndIconSprites[targetPacketLists[4]];
+        p->r0 = 0;
+        p->g0 = 0x83;
+        p->b0 = 0;
+        p->x0 = arg1 - t->width - 2;
+        p->y0 = arg2;
+        p->u0 = t->u;
+        p->v0 = t->v;
+        p->w = t->width;
+        p->h = t->height;
         targetPacketLists[4]++;
     }
 }
@@ -2542,17 +2542,17 @@ void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
     Unk800B10CC *t = &hudSmallLabelRects[arg0];
     Unk800BCFBC_1008 *p;
 
-    if (t->f2 != 0) {
-        p = &((Unk800BCFBC *)targetPacketBase)->f1008[targetPacketLists[4]];
-        p->f4 = 0;
-        p->f5 = 0x83;
-        p->f6 = 0;
-        p->f8 = arg1 + 2;
-        p->fA = arg2;
-        p->fC = t->f0;
-        p->fD = t->f1;
-        p->f10 = t->f2;
-        p->f12 = t->f3;
+    if (t->width != 0) {
+        p = &((Unk800BCFBC *)targetPacketBase)->labelAndIconSprites[targetPacketLists[4]];
+        p->r0 = 0;
+        p->g0 = 0x83;
+        p->b0 = 0;
+        p->x0 = arg1 + 2;
+        p->y0 = arg2;
+        p->u0 = t->u;
+        p->v0 = t->v;
+        p->w = t->width;
+        p->h = t->height;
         targetPacketLists[4]++;
     }
 }
@@ -2597,7 +2597,7 @@ s32 updateLockReticle(void)
         return 0;
     if (!reticle.state)
         return 0;
-    if (!target->f0) {
+    if (!target->markerState) {
         cancelLockReticle(0);
         return 0;
     }
@@ -2692,7 +2692,7 @@ s32 drawLockReticle(void)
         LINE_F3 *t;
 
         s += w >> 3;
-        t = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->f408[targetPacketLists[3]];
+        t = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[targetPacketLists[3]];
         t->r0 = 0xFF;
         t->g0 = 0;
         t->b0 = 0;
@@ -2718,7 +2718,7 @@ s32 drawLockReticle(void)
         LINE_F2 *p;
         s32 q = w >> 2;
 
-        p = &((Unk800BCFBC *)targetPacketBase)->f8[targetPacketLists[2]];
+        p = &((Unk800BCFBC *)targetPacketBase)->linesF2[targetPacketLists[2]];
         p->r0 = 0xFF;
         p->g0 = 0;
         p->b0 = 0;
@@ -3052,10 +3052,10 @@ void layoutPanelFrame(s32 arg0)
 
 void resetPanelPortrait(void)
 {
-    panelState.f3 = 0xFF;
+    panelState.portraitIndex = 0xFF;
     panelState.f4 = 0xFF;
-    panelState.f2 = 0;
-    panelState.f0 = 0;
+    panelState.phase = 0;
+    panelState.openingTick = 0;
 }
 
 s32 setPanelPortrait(s32 arg0, s32 arg1, s32 arg2)
@@ -3067,12 +3067,12 @@ s32 setPanelPortrait(s32 arg0, s32 arg1, s32 arg2)
     } else {
         p = &panelState;
         arg0--;
-        if (p->f3 != arg0) {
-            p->f2 = 1;
-            panelState.f0 = 0;
-            p->f8 = arg1;
-            p->fA = arg2;
-            p->f3 = arg0;
+        if (p->portraitIndex != arg0) {
+            p->phase = 1;
+            panelState.openingTick = 0;
+            p->baseX = arg1;
+            p->baseY = arg2;
+            p->portraitIndex = arg0;
         }
     }
 }
@@ -3080,15 +3080,15 @@ s32 setPanelPortrait(s32 arg0, s32 arg1, s32 arg2)
 void hidePanelPortrait(s32 arg0)
 {
     Unk800C7170 *p = &panelState;
-    s32 v = p->f2;
+    s32 v = p->phase;
 
-    panelState.f0 = 0;
+    panelState.openingTick = 0;
     if (v != 0) {
         if (arg0 == 1)
-            p->f2 = 3;
+            p->phase = 3;
         else
-            p->f2 = 0;
-        panelState.f3 = 0xFF;
+            p->phase = 0;
+        panelState.portraitIndex = 0xFF;
     }
 }
 
@@ -3100,34 +3100,34 @@ s32 updatePanelPortrait(void)
     if (gameDisplayState->flags & 0x20000000)
         return 0;
     p = &panelState;
-    switch (p->f2) {
+    switch (p->phase) {
     case 0:
         return 0;
     case 1:
-        v = p->f0;
+        v = p->openingTick;
         if (v == 0) {
-            p->f6 = 0x2B;
-            p->f7 = 6;
+            p->windowWidth = 0x2B;
+            p->windowHeight = 6;
         } else if (v == 1) {
-            p->f6 = 0xC;
-            p->f7 = 0x29;
+            p->windowWidth = 0xC;
+            p->windowHeight = 0x29;
         } else if (v == 2) {
-            p->f6 = 0x15;
-            p->f7 = 0x14;
+            p->windowWidth = 0x15;
+            p->windowHeight = 0x14;
         } else if (v == 3) {
-            p->f6 = 0x2B;
-            p->f7 = 0x29;
-            p->f2 = 2;
+            p->windowWidth = 0x2B;
+            p->windowHeight = 0x29;
+            p->phase = 2;
         }
-        panelState.f0++;
+        panelState.openingTick++;
         break;
     case 2:
         break;
     case 3:
-        p->f6 = 0x2B;
-        p->f7 >>= 2;
-        if (p->f7 == 0)
-            p->f2 = 0;
+        p->windowWidth = 0x2B;
+        p->windowHeight >>= 2;
+        if (p->windowHeight == 0)
+            p->phase = 0;
         break;
     }
     return 0;
@@ -3158,12 +3158,12 @@ s32 drawPanelPortrait(void)
     s16 x6;
     s16 y3;
 
-    if (c->f2 == 0)
+    if (c->phase == 0)
         return 0;
-    w = c->f6 - 0xB;
-    h = c->f7 - 5;
-    x = c->f8 + (0x2B - c->f6) / 2;
-    y = c->fA + (0x29 - c->f7) / 2;
+    w = c->windowWidth - 0xB;
+    h = c->windowHeight - 5;
+    x = c->baseX + (0x2B - c->windowWidth) / 2;
+    y = c->baseY + (0x29 - c->windowHeight) / 2;
     x6 = x + 6;
     y3 = y + 3;
     if (w <= 0)
@@ -3174,11 +3174,11 @@ s32 drawPanelPortrait(void)
     p->r0 = sharedHudState.dimRed;
     p->g0 = sharedHudState.dimGreen;
     p->b0 = sharedHudState.dimBlue;
-    setXYWH(p, x, y, c->f6, c->f7);
+    setXYWH(p, x, y, c->windowWidth, c->windowHeight);
     p = &((Unk800BCFC8_1E8 *)panelPacketBase)->f1E8;
-    p->clut = (c->f3 << 6) + getClut(0x160, 0xC8);
+    p->clut = (c->portraitIndex << 6) + getClut(0x160, 0xC8);
     setXYWH(p, x6, y3, w - 1, h - 1);
-    setUVWH(p, (c->f3 & 7) << 5, (c->f3 >> 3) * 36 + 0x80, 0x1F, 0x23);
+    setUVWH(p, (c->portraitIndex & 7) << 5, (c->portraitIndex >> 3) * 36 + 0x80, 0x1F, 0x23);
     w -= 2;
     if (w <= 0)
         w = 1;
@@ -3223,23 +3223,23 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
     s32 low;
     u8 *t;
 
-    if (arg0->f0 == 0)
+    if (arg0->active == 0)
         return 0;
-    if (arg0->f1 == 0xFF)
+    if (arg0->layoutIndex == 0xFF)
         return 0;
-    r = &hudMessageLayouts[arg0->f1];
+    r = &hudMessageLayouts[arg0->layoutIndex];
     if (~gameDisplayState->flags & 0x20000000) {
-        if (arg0->f2 == r->cueTick) {
+        if (arg0->elapsedTicks == r->cueTick) {
             if (getDisplayMessageId() == 0xFF)
                 playGameSample(r->cue);
         }
-        arg0->f2++;
-        if (arg0->f2 >= r->duration)
-            arg0->f0 = 0;
+        arg0->elapsedTicks++;
+        if (arg0->elapsedTicks >= r->duration)
+            arg0->active = 0;
     }
     kind = r->style & 0xF0;
     low = r->style & 0xF;
-    if (!(low == 1 ? arg0->f2 & 6 : low == 2 ? arg0->f2 & 2 : 1))
+    if (!(low == 1 ? arg0->elapsedTicks & 6 : low == 2 ? arg0->elapsedTicks & 2 : 1))
         goto end; /* FAKE(goto): the blink phase skips the drawing but still returns the live flag; an early return duplicates the load */
     p = (SPRT *)(panelPacketBase + 0x68 + panelPacketLists[2] * 20);
     t = hudMessageRects[r->first];
@@ -3321,15 +3321,15 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
     addPrim(ot, dm);
     panelPacketLists[3]++;
 end:
-    return arg0->f0;
+    return arg0->active;
 }
 
 void resetPanelSelection(void)
 {
-    panelSelection.f0 = -1;
-    panelSelection.f4 = 0;
-    panelSelection.f8.f0 = 0;
-    panelSelection.fC.f0 = 0;
+    panelSelection.choiceIndex = -1;
+    panelSelection.ticksRemaining = 0;
+    panelSelection.firstMessage.active = 0;
+    panelSelection.secondMessage.active = 0;
 }
 
 void selectPanelMessagePair(s32);
@@ -3345,18 +3345,18 @@ void updatePanelSelection(Unk80063E4C *state)
         selectPanelMessagePair(1);
     else if (objectViewState.f2C & 1)
         selectPanelMessagePair(2);
-    else if (state->f0 & 7) {
+    else if (state->damageAndAuthorityFlags & 7) {
         selectPanelMessagePair(0);
-        if (state->f0 & 2)
+        if (state->damageAndAuthorityFlags & 2)
             requestPanelCue(1, 60, 0);
-        if (state->f0 & 4)
+        if (state->damageAndAuthorityFlags & 4)
             requestPanelCue(2, 60, 0);
     } else if (checkMissionBoundary(0) == 1 && gameDisplayState->missionSlot != 32 &&
                gameDisplayState->missionSlot != 47 && gameDisplayState->missionSlot != 53) {
         selectPanelMessagePair(3);
     } else if (player->position.vy < missionParameters->panel4YThreshold) {
         selectPanelMessagePair(4);
-    } else if (state->f0 & 0x18) {
+    } else if (state->damageAndAuthorityFlags & 0x18) {
         selectPanelMessagePair(5);
     } else if (state->groundClearance < -missionParameters->panel6YThreshold ||
                ((gameDisplayState->missionSlot == 42 || gameDisplayState->missionSlot == 58) &&
@@ -3381,13 +3381,13 @@ void updatePanelSelection(Unk80063E4C *state)
         missionPhaseState->eventFlags |= 0x20;
     else
         missionPhaseState->eventFlags &= ~0x20;
-    if (panelSelection.f0 != -1) {
-        a = stepAndDrawHudMessage(&panelSelection.f8);
-        b = stepAndDrawHudMessage(&panelSelection.fC);
+    if (panelSelection.choiceIndex != -1) {
+        a = stepAndDrawHudMessage(&panelSelection.firstMessage);
+        b = stepAndDrawHudMessage(&panelSelection.secondMessage);
         if (~gameDisplayState->flags & 0x20000000)
-            panelSelection.f4--;
-        if (!a && !b && !panelSelection.f4)
-            panelSelection.f0 = -1;
+            panelSelection.ticksRemaining--;
+        if (!a && !b && !panelSelection.ticksRemaining)
+            panelSelection.choiceIndex = -1;
     }
 }
 
@@ -3398,26 +3398,26 @@ void selectPanelMessagePair(s32 arg0)
     Unk800B149C *t;
     s32 v, v2;
 
-    if (panelSelection.f0 == -1 || arg0 < panelSelection.f0) {
+    if (panelSelection.choiceIndex == -1 || arg0 < panelSelection.choiceIndex) {
         t = &panelChoices[arg0];
-        panelSelection.f0 = arg0;
-        p->f4 = t->f0;
-        p->f8.f0 = 1;
+        panelSelection.choiceIndex = arg0;
+        p->ticksRemaining = t->f0;
+        p->firstMessage.active = 1;
         v = t->f2;
-        q = &p->f8;
-        q->f2 = 0;
-        q->f1 = v;
-        p->fC.f0 = 1;
+        q = &p->firstMessage;
+        q->elapsedTicks = 0;
+        q->layoutIndex = v;
+        p->secondMessage.active = 1;
         v2 = t->f3;
-        q = &p->fC;
-        q->f2 = 0;
-        q->f1 = v2;
+        q = &p->secondMessage;
+        q->elapsedTicks = 0;
+        q->layoutIndex = v2;
     }
 }
 
 void clearHudCueMessage(void)
 {
-    hudCueMessage.cue.f0 = 0;
+    hudCueMessage.cue.active = 0;
 }
 
 void drawHudCueMessage(void)
@@ -3429,10 +3429,10 @@ void startHudCueMessage(s32 arg0)
 {
     PanelIndicator *p;
 
-    hudCueMessage.cue.f0 = 1;
+    hudCueMessage.cue.active = 1;
     p = &hudCueMessage.cue;
-    p->f1 = arg0 + 12;
-    p->f2 = 0;
+    p->layoutIndex = arg0 + 12;
+    p->elapsedTicks = 0;
 }
 
 typedef struct {

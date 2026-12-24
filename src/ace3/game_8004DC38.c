@@ -188,7 +188,7 @@ void prepareMissionGuidanceActors(void)
         }
         case 5:
         case 6:
-            *(ObjectPose *)&o->position = *(ObjectPose *)&primaryObjectDefs[id].f4;
+            *(ObjectPose *)&o->position = *(ObjectPose *)&primaryObjectDefs[id].position;
             q->requestedActionId = 0x14;
             break;
         case 7: {
@@ -242,13 +242,13 @@ void activatePrimaryObject(s32 arg0)
     ObjectKindProfile *c = primaryObjectBindings[arg0].kindParams;
     s32 *f = &objectSlotFlags[arg0];
     *f |= 1;
-    if (q->f1C & 1) {
+    if (q->activationFlags & 1) {
         *f |= 0x100;
     }
-    if (q->f1C & 2) {
+    if (q->activationFlags & 2) {
         *f |= 0x200;
     }
-    if (q->f1C & 4) {
+    if (q->activationFlags & 4) {
         *f |= 0x80000;
     }
     if (c->markerEnabled != 0) {
@@ -317,26 +317,26 @@ void initSecondaryObjectSlots(void)
         targetMarkerSlots[i + 0x20] = allocResidentBytes(0xC);
         objectSlotState[i + 0x20] = allocResidentBytes(0x28);
         resetObjectSlotState(i + 0x20);
-        if (q->f0 == 0) {
+        if (q->targetGroup == 0) {
             o->flags |= 0x40;
-        } else if (q->f0 == 1) {
+        } else if (q->targetGroup == 1) {
             o->flags |= 0x80;
-        } else if (q->f0 == 2) {
+        } else if (q->targetGroup == 2) {
             o->flags |= 0x100;
         }
         o->motionAndHitFlags = 0;
         o->f5 = 0;
-        *(ObjectPose *)&o->position = *(ObjectPose *)&q->f4; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
-        if (q->f2 == 0xFF) {
+        *(ObjectPose *)&o->position = *(ObjectPose *)&q->position; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
+        if (q->modelIndex == 0xFF) {
             o->f4 = 0;
         } else {
-            o->f4 = q->f2;
+            o->f4 = q->modelIndex;
         }
-        if (q->f1F == 1) {
+        if (q->usePlainDrawList == 1) {
             o->f5 |= 2;
         }
         o->f6 = 0;
-        o->f48 = q->f1;
+        o->f48 = q->objectTypeId;
         o->hitPoints = c->initialHitPoints;
         o->localVelocity.vx = 0;
         o->localVelocity.vy = 0;
@@ -370,10 +370,10 @@ void applySecondaryObjectEvents(void)
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
         if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
             SecondaryObjectDef *q = secondaryObjectBindings[i].definition;
-            if (q->f1D == m || q->f1D == h) {
+            if (q->modelEnableEvent == m || q->modelEnableEvent == h) {
                 enableSecondaryObjectModel(i);
             }
-            if (q->f1E == m || q->f1E == h) {
+            if (q->activationEvent == m || q->activationEvent == h) {
                 activateSecondaryObject(i);
             }
         }
@@ -404,7 +404,7 @@ s32 enableGuidanceSecondaryModels(void)
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
         if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
-            s32 c = secondaryObjectBindings[i].definition->f1D;
+            s32 c = secondaryObjectBindings[i].definition->modelEnableEvent;
             if (c != 0x11) {
                 if (c != t) {
                     continue;
@@ -419,7 +419,7 @@ void enableSecondaryObjectModel(s32 arg0)
 {
     SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
     Unk800BCE4C *p = sceneObjectSlots[arg0 + 0x20];
-    if (q->f2 != 0xFF) {
+    if (q->modelIndex != 0xFF) {
         p->flags |= 0x10000;
     }
 }
@@ -431,10 +431,10 @@ void activateSecondaryObject(s32 arg0)
     SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
     ObjectKindProfile *c = secondaryObjectBindings[arg0].kindParams;
     *f |= 1;
-    if (q->f1C & 1) {
+    if (q->activationFlags & 1) {
         *f |= 0x100;
     }
-    if (q->f1C & 2) {
+    if (q->activationFlags & 2) {
         *f |= 0x200;
     }
     if (c->markerEnabled != 0) {
@@ -491,29 +491,29 @@ s32 configureTargetMarker(s32 arg0, ObjectKindProfile *arg1)
     }
     o = sceneObjectSlots[arg0];
     if (arg1->markerEnabled == 0) {
-        q->f2 = 0;
+        q->markerStyleFlags = 0;
     } else if ((~arg1->targetingFlags & 2) == 0) {
         if (arg1->radarStyle == 0) {
-            q->f2 = 1;
+            q->markerStyleFlags = 1;
         } else if (arg1->radarStyle == 1) {
-            q->f2 = 2;
+            q->markerStyleFlags = 2;
         }
     } else {
-        q->f2 = 3;
+        q->markerStyleFlags = 3;
     }
     if (arg1->useRadarLockBrightness == 1) {
-        q->f2 |= 0x80;
+        q->markerStyleFlags |= 0x80;
     }
-    q->f4 = arg1->panelCueSelector;
-    q->f3 = o->f48;
+    q->smallLabelIndex = arg1->panelCueSelector;
+    q->labelIndex = o->f48;
     if (objectSlotFlags[arg0] & 0x100) {
-        q->f5 = 1;
+        q->iconKind = 1;
     } else if (o->flags & 0x40) {
-        q->f5 = 3;
+        q->iconKind = 3;
     } else if (o->flags & 0x100) {
-        q->f5 = 2;
+        q->iconKind = 2;
     } else {
-        q->f5 = 0;
+        q->iconKind = 0;
     }
 }
 
@@ -2127,7 +2127,7 @@ s32 updateSecondaryMovement(s32 arg0)
             }
         }
         o->f5 |= 4;
-        o->f4 = secondaryObjectBindings[arg0].definition->f2 + (3 - (formationCounters[selectedFormation] >> 12)) * 2;
+        o->f4 = secondaryObjectBindings[arg0].definition->modelIndex + (3 - (formationCounters[selectedFormation] >> 12)) * 2;
         o->f6 = formationCounters[selectedFormation] & 0xFFF;
         o->position.vx = actorFormationCenters[selectedFormation].vx + ((arg0 & 1) << 24) - 0x800000;
         o->position.vy = actorFormationCenters[selectedFormation].vy;
@@ -3084,12 +3084,12 @@ u8 *runMissionScript(u8 *p)
                 objectSlotFlags[(u8)a] |= 0x100;
                 sceneObjectSlots[(u8)a]->flags &= ~0x1C0;
                 sceneObjectSlots[(u8)a]->flags |= 0x80;
-                targetMarkerSlots[(u8)a]->f5 = 1;
+                targetMarkerSlots[(u8)a]->iconKind = 1;
                 radarBlips[(u8)a].color = 1;
                 objectSlotFlags[(u8)a] &= ~0x200;
             } else if (*p == 0) {
                 objectSlotFlags[(u8)a] &= ~0x100;
-                targetMarkerSlots[(u8)a]->f5 = 0;
+                targetMarkerSlots[(u8)a]->iconKind = 0;
                 radarBlips[(u8)a].color = 0;
             }
             p++;
@@ -3100,7 +3100,7 @@ u8 *runMissionScript(u8 *p)
                 objectSlotFlags[(u8)a] |= 0x200;
                 sceneObjectSlots[(u8)a]->flags &= ~0x1C0;
                 sceneObjectSlots[(u8)a]->flags |= 0x40;
-                targetMarkerSlots[(u8)a]->f5 = 3;
+                targetMarkerSlots[(u8)a]->iconKind = 3;
                 radarBlips[(u8)a].color = 2;
                 objectSlotFlags[(u8)a] &= ~0x100;
                 if ((u8)a == sharedHudState.targetSlot) {
@@ -3108,7 +3108,7 @@ u8 *runMissionScript(u8 *p)
                 }
             } else if (*p == 0) {
                 objectSlotFlags[(u8)a] &= ~0x200;
-                targetMarkerSlots[(u8)a]->f5 = 0;
+                targetMarkerSlots[(u8)a]->iconKind = 0;
                 radarBlips[(u8)a].color = 0;
             }
             p++;
@@ -3154,7 +3154,7 @@ u8 *runMissionScript(u8 *p)
             } else if (*p == 2) {
                 primaryObjectBindings[a].flightParams = &scriptActorPreset2;
             } else {
-                primaryObjectBindings[(u8)a].flightParams = &primaryFlightProfiles[primaryObjectDefs[(u8)a].f3];
+                primaryObjectBindings[(u8)a].flightParams = &primaryFlightProfiles[primaryObjectDefs[(u8)a].flightProfileIndex];
             }
             p++;
             break;

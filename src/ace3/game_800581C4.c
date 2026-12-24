@@ -59,7 +59,7 @@ int tickRgb24Movie(void)
         }
         return gameDisplayState->f3A0 | 0x60000000;
     }
-    if (streamRequestPtr->f4 != 0) {
+    if (streamRequestPtr->showInput != 0) {
         movieRequest->cursor = updateAndDrawInputSprites(movieRequest->activeOt, movieRequest->cursor);
     }
     DrawOTag(&movieRequest->activeOt[1]);
@@ -1447,23 +1447,23 @@ void initMissionGuidance(void)
     setInputSpriteLayout(0, 0, 0);
     if (flags & 0x300) {
         entry = &targetSites[flags & 0xFF];
-        pose.position.vx = entry->f0.vx;
-        pose.position.vy = entry->f0.vy - 0x1000000;
-        pose.position.vz = entry->f0.vz;
+        pose.position.vx = entry->position.vx;
+        pose.position.vy = entry->position.vy - 0x1000000;
+        pose.position.vz = entry->position.vz;
         pose.rotation.vx = 0;
-        pose.rotation.vy = entry->f10.vy;
+        pose.rotation.vy = entry->rotation.vy;
         pose.rotation.vz = 0;
         radius = 0x6000;
         if (gameDisplayState->missionSlot == 33)
             radius = 0x9000;
         if (gameDisplayState->difficulty == 0) {
-            angle = entry->f10.vy + 0x2000;
+            angle = entry->rotation.vy + 0x2000;
         } else if (gameDisplayState->difficulty == 1) {
             angle = (rand() & 0x3FF) + 0x1E00;
-            angle = entry->f10.vy + angle;
+            angle = entry->rotation.vy + angle;
         } else if (gameDisplayState->difficulty >= 2) {
             offset = (rand() & 0xFFF) + 0x1800;
-            angle = entry->f10.vy + offset;
+            angle = entry->rotation.vy + offset;
             pose.rotation.vy = angle - 0x2000;
         }
         x = radius * angleSinTable[angle & 0x3FFF];
@@ -2396,38 +2396,38 @@ void drawHudUpperLeftFrame(HudState *arg0, u_long *arg1, void *arg2)
 void initHudInstrumentPackets(void *arg)
 {
     Unk8005E178 *p = arg;
-    initHudPackets(&p->f8);
+    initHudPackets(&p->speed);
     initAltitudePackets(&p->altitude);
-    initHudTimerPackets(p->f1B8);
-    initHudDamagePackets(p->f30C);
-    initHudAmmoPackets(p->f244);
-    initHudLowerRightFrame(&p->f384);
-    initHudUpperLeftFrame(&p->f3DC);
+    initHudTimerPackets(p->timer);
+    initHudDamagePackets(p->damage);
+    initHudAmmoPackets(p->ammo);
+    initHudLowerRightFrame(&p->lowerRightFrame);
+    initHudUpperLeftFrame(&p->upperLeftFrame);
     SetDrawTPage(&p->page, 0, 1, 0x36);
 }
 
 void drawHudInstruments(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
 {
     if (arg0->flags & 1) {
-        drawHudSpeed(arg0, arg1, &arg2->f8);
+        drawHudSpeed(arg0, arg1, &arg2->speed);
     }
     if (arg0->flags & 2) {
         drawHudAltitude(arg0, arg1, &arg2->altitude);
     }
     if (arg0->flags & 4) {
-        drawHudTimer(arg0, arg1, arg2->f1B8);
+        drawHudTimer(arg0, arg1, arg2->timer);
     }
     if (arg0->flags & 0x10) {
-        drawHudDamage(arg0, arg1, arg2->f30C);
+        drawHudDamage(arg0, arg1, arg2->damage);
     }
     if (arg0->flags & 8) {
-        drawHudAmmo(arg0, arg1, arg2->f244);
+        drawHudAmmo(arg0, arg1, arg2->ammo);
     }
     if (arg0->flags & 0x40) {
-        drawHudLowerRightFrame(arg0, arg1, &arg2->f384);
+        drawHudLowerRightFrame(arg0, arg1, &arg2->lowerRightFrame);
     }
     if (arg0->flags & 0x80) {
-        drawHudUpperLeftFrame(arg0, arg1, &arg2->f3DC);
+        drawHudUpperLeftFrame(arg0, arg1, &arg2->upperLeftFrame);
     }
     addPrim(arg1, &arg2->page);
 }
@@ -2456,8 +2456,8 @@ void drawFlightHud(Unk80063E4C *p)
 
     h.flags = 0x7F;
     h.altitude = p->position->vy + missionParameters->altitudeOffset + 0x42000;
-    h.f8 = p->f14;
-    h.gauge = p->f18;
+    h.f8 = p->speed;
+    h.gauge = p->healthRatio;
     h.count = p->count;
     h.marks = p->marks;
     h.dim = p->dim;
