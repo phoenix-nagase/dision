@@ -95,7 +95,7 @@ AircraftSpec *aircraftSpecForId(int a0)
     return aircraftSpecs[i];
 }
 
-void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
+void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 
 void initPlayerAircraft(Unk800BCE4C *p)
 {
@@ -112,7 +112,7 @@ void initPlayerAircraft(Unk800BCE4C *p)
     player->f30.vx = 0;
     player->f30.vy = 0;
     player->f30.vz = 0;
-    func_80030EF8(&player->f20, &player->f18, &player->f38);
+    rotateVectorByAngles(&player->f20, &player->f18, &player->f38);
     i = 0;
     player->f54 = 0x80000000;
 
@@ -702,8 +702,8 @@ void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
     SVECTOR v;
 
     v = targetForward[0];
-    func_800308F0((SVECTOR *)&a0->f18, &m1);
-    func_80030778((SVECTOR *)&a1->f40, &m2);
+    buildTransposedYxzRotationQ12((SVECTOR *)&a0->f18, &m1);
+    buildYxzRotationQ12((SVECTOR *)&a1->f40, &m2);
     MulMatrix(&m1, &m2);
     gte_SetRotMatrix(&m1);
     gte_ldv0(&v);
@@ -808,7 +808,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     rot = &player->f18;
     aim = (SVECTOR *)&st->f38;
     memset(&acc, 0, sizeof(acc));
-    func_800308F0(rot, &m);
+    buildTransposedYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
     v.vx = -player->f38.vx >> 5;
     v.vy = -player->f38.vy >> 5;
@@ -900,7 +900,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
             lift = top;
         }
     }
-    func_80030778(rot, &m2);
+    buildYxzRotationQ12(rot, &m2);
     gte_SetRotMatrix(&m2);
     if (g < 0x1000) {
         grav = grav * g / 4096;
@@ -940,7 +940,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     sv2.vx = 0;
     sv2.vy = 0;
     sv2.vz = rot->vz;
-    func_80030778(&sv2, &m2);
+    buildYxzRotationQ12(&sv2, &m2);
     gte_SetRotMatrix(&m2);
     gte_ldv0(aim);
     gte_rtv0();
@@ -1132,7 +1132,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     w.s.vx = 0;
     w.s.vy = 0;
     w.s.vz = t;
-    func_80030778(rot, &b.m);
+    buildYxzRotationQ12(rot, &b.m);
     gte_SetRotMatrix(&b.m);
     gte_ldv0(&w.s);
     gte_rtv0();
@@ -1149,7 +1149,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     w.v.vx = -player->f38.vx * drag / 4096;
     w.v.vy = -player->f38.vy * drag / 4096;
     w.v.vz = -player->f38.vz * drag / 4096;
-    func_80030778(rot, &m4);
+    buildYxzRotationQ12(rot, &m4);
     gte_SetRotMatrix(&m4);
     b.r.in.vz = func_80083F40(w.v.vx >> 1, w.v.vy >> 1, w.v.vz >> 1);
     b.r.in.vx = 0;
@@ -1293,7 +1293,7 @@ void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightS
     body->turn.vz = sv.vz;
     func_80030F64(&body->rot, &body->turn);
     speed = func_80083F40(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
-    func_800308F0(rot, &m);
+    buildTransposedYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
     v.vx = body->velocity.vx >> 6;
     v.vy = body->velocity.vy >> 6;
@@ -1313,7 +1313,7 @@ void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightS
     sv2.vx = 0;
     sv2.vy = 0;
     sv2.vz = thrust;
-    func_80030778(rot, &m2);
+    buildYxzRotationQ12(rot, &m2);
     gte_SetRotMatrix(&m2);
     gte_ldv0(&sv2);
     gte_rtv0();
@@ -1384,15 +1384,15 @@ void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
         }
     }
     if (obj->f54 & 0x20000) {
-        func_80030EF8(&obj->f20, &obj->f18, &obj->f38);
+        rotateVectorByAngles(&obj->f20, &obj->f18, &obj->f38);
     }
     if (obj->f54 & 0x10000) {
-        func_80030EF8(&obj->f20, &ref->f40, &obj->f38);
+        rotateVectorByAngles(&obj->f20, &ref->f40, &obj->f38);
     }
     if (obj->f54 & 0xF80000) {
         v = targetForward[0];
-        func_800308F0(&obj->f18, &m1);
-        func_80030778(&ref->f40, &m2);
+        buildTransposedYxzRotationQ12(&obj->f18, &m1);
+        buildYxzRotationQ12(&ref->f40, &m2);
         MulMatrix(&m1, &m2);
         gte_SetRotMatrix(&m1);
         gte_ldv0(&v);
@@ -1681,7 +1681,7 @@ void queuePlayerGunParticle(s32 arg0)
     Unk800BCE4C *obj = D_800BCE5C[0];
     SVECTOR *v = &D_800BCE50->secondary.effects->f90;
 
-    func_80030778(&obj->f18, &m);
+    buildYxzRotationQ12(&obj->f18, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(v);
     gte_rtv0();
@@ -1794,7 +1794,7 @@ void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, Unk80071770 *arg1)
     MATRIX m;
     SVECTOR *v = &D_800BCE50->secondary.effects->f98[D_800BD098->f1C & 1];
 
-    func_80030778(&arg0->f18, &m);
+    buildYxzRotationQ12(&arg0->f18, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(v);
     gte_rtv0();
@@ -2275,7 +2275,7 @@ void func_80072780(Unk80071770 *pose)
     forward.vx = 0;
     forward.vy = 0;
     forward.vz = 0x1080;
-    func_80030778(&player->f18, &m);
+    buildYxzRotationQ12(&player->f18, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&forward);
     gte_rtv0();
@@ -2664,7 +2664,7 @@ void func_800729DC(void)
         u16 ua;
 
         pos = &player->f8;
-        func_80030778(&t->f10, &m);
+        buildYxzRotationQ12(&t->f10, &m);
         d.vx = (pos->vx - t->f0.vx) >> 12;
         d.vy = (pos->vy - t->f0.vy) >> 12;
         d.vz = (pos->vz - t->f0.vz) >> 12;

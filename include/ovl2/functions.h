@@ -40,7 +40,7 @@ extern short func_8002DE68(int);
 extern int func_8002DF40(unsigned, int, int);
 extern void func_800A6748(MATRIX *, MATRIX *, MATRIX *);
 extern void func_800A6ED8(MATRIX *, VECTOR *);
-extern void func_80030778(SVECTOR *, MATRIX *);
+extern void buildYxzRotationQ12(SVECTOR *, MATRIX *);
 extern int func_800ADD48(void);
 extern void func_800CF564(int);
 extern void func_800CF640(int);

@@ -3149,7 +3149,7 @@ four:
     return r;
 }
 
-extern void func_800308F0(SVECTOR *, MATRIX *);
+extern void buildTransposedYxzRotationQ12(SVECTOR *, MATRIX *);
 
 /* The overlay's copy of ace3's func_80067494 without the far objects: sorts
    the object list (16-byte entries ended by a 0xFF model) into the plain
@@ -3380,7 +3380,7 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
             if (abs(y) > halfh + z) {
                 continue;
             }
-            func_80030778((SVECTOR *)((char *)EN->f8 + 0x10), &m);
+            buildYxzRotationQ12((SVECTOR *)((char *)EN->f8 + 0x10), &m);
             if (EN->fC != 0) {
                 int n = MK->count;
 
@@ -3418,7 +3418,7 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
                     ang.vx = bx - ax;
                     ang.vy = cam->fB6 - ay;
                     ang.vz = cam->fB8 - az;
-                    func_800308F0(&ang, &O2->m);
+                    buildTransposedYxzRotationQ12(&ang, &O2->m);
                     O2->m.t[0] = -cam->f2C >> (-lod + 6);
                     O2->m.t[1] = -cam->f2E >> (-lod + 6);
                     O2->m.t[2] = -cam->f30 >> (-lod + 6);

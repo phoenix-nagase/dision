@@ -1,4 +1,4 @@
-# Explosion effects in jpn1
+# Effects and particles in jpn1
 
 ## Ground explosion selection and random draws
 
@@ -49,3 +49,51 @@ Each successful flash costs two draws and up to three sparks cost one
 each, for at most 25 draws across the five calls. Flag 2 then requests
 sound 24 at the original position. Only a successful voice selection
 adds the pitch draw. Age 91 releases the slot before dispatch.
+
+## Effect slots and impact particles
+
+`reserveEffectPoolSlot` (0x8007FDB4) sets the lowest free bit in the
+first available mask word. Slots follow the entire mask array. The
+stride counts 32-bit words, seven for flashes and particles, six for
+bursts and five for callbacks. Reservation leaves old slot contents
+intact. All 96 flash slots can consume random draws and age, although
+the second pass at 0x800854B8 can submit only slots 0–63.
+
+`emitShotImpact` (0x8007FE28) accepts types 0–5. Each successful flash
+or regular particle costs one draw. Type 2 requests five particles,
+the others two. Style 0x1604 goes to the final regular particle only
+if the whole group fits. Types 3–5 also try to start a particle at
+age 1, spending two draws if it fits.
+
+`emitProjectileImpact` (0x80080534) and `emitOrientedProjectileImpact`
+(0x800807A4) each request a fixed flash, a burst and eight particles.
+Only the burst and particles cost a draw apiece. The first path shifts
+velocity right by nine. The oriented path stores two angles in the
+kind 1 burst and negates velocity before shifting right by eleven.
+`emitScrapeSpark` (0x80082A3C) adds the full velocity to the supplied
+position before jitter and subtracts 0x90 from the shifted Y velocity.
+
+## Aircraft explosion selection and trail timing
+
+`recordAndEmitAircraftExplosion` (0x80081298) writes the low byte of the
+flag to header byte 2 of packed selector 1. The live call tests the
+full flag. Immediate destruction of kind 0x2C requests flag 1. Stage
+flag 0x100 forces it for all four destruction modes. Only flag 1 sends
+`emitAircraftExplosion` (0x80080F70) to `emitMovingFlashExplosion`
+(0x80089504), also coordinate index 18. This replaces five stationary
+flashes, one burst and 16 particles with six moving flashes, one burst
+and 24 particles. Each successful allocation costs one draw, up to
+22 and 31 respectively. A full pool leaves the later pools active.
+
+`emitTimedVelocityEffect` (0x80081C30) tests the tick before recording
+packed selector 2. Modes 0 and 2 require a multiple of four, modes 1
+and 3 an even tick. Mode 2 then rejects odd draws and mode 3 rejects
+draws divisible by four. Playback dispatches the recorded mode directly.
+
+For modes 0 and 1, stage flag 0x100 substitutes mode 1 and tick zero
+on every call, bypassing the interval check.
+Mode 0 calls `emitDestructionSmoke` (0x8008136C), which spends four
+draws before allocation. Mode 1 calls `emitVelocityTrailFlash`
+(0x8008158C), which spends one. Both spend one more draw only if
+the optional particle gets a slot. The trail can run on the same
+tick as the explosion and takes its slots first.

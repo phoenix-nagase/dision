@@ -630,7 +630,7 @@ typedef struct {
     s32 f18;
 } Unk800BCF90_3968;
 
-/* A slot of the pool at 0x1098 of Unk800BCF90 (func_8007FDB4 hands one out). */
+/* A slot of the pool at 0x1098 of Unk800BCF90 (reserveEffectPoolSlot hands one out). */
 typedef struct {
     s16 f0;
     s16 f2;
@@ -645,7 +645,7 @@ typedef struct {
     s16 f1A;
 } Unk800BCF90_1098;
 
-/* A slot of the pool at 0x33C0 of Unk800BCF90 (func_8007FDB4 hands one out). */
+/* A slot of the pool at 0x33C0 of Unk800BCF90 (reserveEffectPoolSlot hands one out). */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -656,7 +656,7 @@ typedef struct {
     s16 f16;
 } Unk800BCF90_33C0;
 
-/* A slot of the pool at 0x36C4 of Unk800BCF90 (func_8007FDB4 hands one out). */
+/* A slot of the pool at 0x36C4 of Unk800BCF90 (reserveEffectPoolSlot hands one out). */
 typedef struct EffectCallbackSlot {
     s16 f0;
     s16 f2;

@@ -34,7 +34,7 @@ static AviPackets *aviPackets;
 extern AxisFilter *D_800BD090;
 extern Unk800BD080 *D_800BD080;
 
-int func_8005F124(VECTOR *points, int count)
+int findMaxXIndex(VECTOR *points, int count)
 {
     int right = 0;
     int i;
@@ -46,7 +46,7 @@ int func_8005F124(VECTOR *points, int count)
     return right;
 }
 
-int func_8005F174(VECTOR *points, int count)
+int findMinXIndex(VECTOR *points, int count)
 {
     int left = 0;
     int i;
@@ -58,7 +58,7 @@ int func_8005F174(VECTOR *points, int count)
     return left;
 }
 
-s32 func_8005F1C4(VECTOR *v, s32 count)
+s32 testTerrainOriginSides(VECTOR *v, s32 count)
 {
     DVECTOR buf[3];
     DVECTOR *xy = buf;
@@ -92,7 +92,7 @@ s32 func_8005F1C4(VECTOR *v, s32 count)
         else if ((p)->vy > bottom) (code) |= 8;       \
     }
 
-s32 func_8005F2B4(s32 *first, s32 *second, int width, int height)
+s32 clipCenteredScreenSegment(s32 *first, s32 *second, int width, int height)
 {
     DVECTOR *a = (DVECTOR *)first;
     DVECTOR *b = (DVECTOR *)second;
@@ -130,7 +130,7 @@ s32 func_8005F2B4(s32 *first, s32 *second, int width, int height)
 
 #undef GRID_OUTCODE
 
-s32 func_8005F510(VECTOR *origin, VECTOR *ray, s32 planeY, VECTOR *out)
+s32 intersectTerrainRayWithPlane(VECTOR *origin, VECTOR *ray, s32 planeY, VECTOR *out)
 {
     s32 clamp, extent;
     s32 dy = planeY - origin->vy;
@@ -169,7 +169,7 @@ s32 func_8005F510(VECTOR *origin, VECTOR *ray, s32 planeY, VECTOR *out)
     return out->vy != ray->vy;
 }
 
-VECTOR *func_8005F734(SVECTOR *v, VECTOR *out, VECTOR *unused, int d) {
+VECTOR *unprojectTerrainEndpoint(SVECTOR *v, VECTOR *out, VECTOR *unused, int d) {
     VECTOR t;
     t.vx = v->vx * v->vz / d;
     t.vy = v->vy * v->vz / d;
@@ -207,7 +207,7 @@ extern MATRIX initialProjection;
 
 /* Project the view onto the two horizontal planes and order the footprint
  * vertices. The caller uses the minima to place the grid in world space. */
-void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid *grid)
+void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid *grid)
 {
     struct {
         VECTOR v[24], candidates[4];
@@ -279,12 +279,12 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
     RotTrans(&p->corners[3], &p->v[3], &flag);
     p->projection = initialProjection;
     p->indices[0] = -1;
-    p->indices[2] = func_8005F174(p->v, 4);
-    p->indices[5] = func_8005F124(p->v, 4);
+    p->indices[2] = findMinXIndex(p->v, 4);
+    p->indices[5] = findMaxXIndex(p->v, 4);
     for (; i < 4; i++) {
-        if (func_8005F510(origin, &p->v[i], 0, &p->v[i + 8]))
+        if (intersectTerrainRayWithPlane(origin, &p->v[i], 0, &p->v[i + 8]))
             mask |= 0x100 << i;
-        if (func_8005F510(origin, &p->v[i], -3000, &p->v[i + 12]))
+        if (intersectTerrainRayWithPlane(origin, &p->v[i], -3000, &p->v[i + 12]))
             mask |= 0x1000 << i;
     }
 
@@ -349,19 +349,19 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
     RotTransPers(&p->corners[2], (int *)&p->clip[2], &depth, &flag);
     RotTransPers(&p->corners[3], (int *)&p->clip[3], &depth, &flag);
     SetRotMatrix(&p->rot);
-    if (func_8005F2B4((s32 *)&p->clip[0], (s32 *)&p->clip[1], view->w >> 1, view->h >> 1)) {
+    if (clipCenteredScreenSegment((s32 *)&p->clip[0], (s32 *)&p->clip[1], view->w >> 1, view->h >> 1)) {
         p->clip[1].vz = p->clip[0].vz = 32767;
-        func_8005F734(&p->clip[0], &p->v[4], origin, distance);
-        func_8005F734(&p->clip[1], &p->v[5], origin, distance);
+        unprojectTerrainEndpoint(&p->clip[0], &p->v[4], origin, distance);
+        unprojectTerrainEndpoint(&p->clip[1], &p->v[5], origin, distance);
         mask |= 0x30;
         selected |= 0x18;
         p->indices[3] = 4;
         p->indices[4] = 5;
     }
-    if (func_8005F2B4((s32 *)&p->clip[2], (s32 *)&p->clip[3], view->w >> 1, view->h >> 1)) {
+    if (clipCenteredScreenSegment((s32 *)&p->clip[2], (s32 *)&p->clip[3], view->w >> 1, view->h >> 1)) {
         p->clip[3].vz = p->clip[2].vz = 32767;
-        func_8005F734(&p->clip[2], &p->v[6], origin, distance);
-        func_8005F734(&p->clip[3], &p->v[7], origin, distance);
+        unprojectTerrainEndpoint(&p->clip[2], &p->v[6], origin, distance);
+        unprojectTerrainEndpoint(&p->clip[3], &p->v[7], origin, distance);
         mask |= 0xC0;
         if ((~selected & 8) || ((selected & 8) && p->v[6].vx < p->v[4].vx)) {
             p->indices[3] = 6;
@@ -407,15 +407,15 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
                 p->indices[0] = scratch.ids[0];
                 break;
             case 2:
-                right = func_8005F124(&p->candidates[0], 2);
-                left = func_8005F174(&p->candidates[0], 2);
+                right = findMaxXIndex(&p->candidates[0], 2);
+                left = findMinXIndex(&p->candidates[0], 2);
                 p->indices[1] = scratch.ids[left];
                 p->indices[6] = scratch.ids[right];
                 selected |= 0x42;
                 break;
             case 3: {
-                right = func_8005F124(&p->candidates[0], 3);
-                left = func_8005F174(&p->candidates[0], 3);
+                right = findMaxXIndex(&p->candidates[0], 3);
+                left = findMinXIndex(&p->candidates[0], 3);
                 p->indices[1] = scratch.ids[left];
                 p->indices[6] = scratch.ids[right];
                 selected |= 0x42;
@@ -444,8 +444,8 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
              * set of four hits takes the complete-plane path above. */
             case 4: {
                 s32 diff;
-                right = func_8005F124(&p->candidates[0], 4);
-                left = func_8005F174(&p->candidates[0], 4);
+                right = findMaxXIndex(&p->candidates[0], 4);
+                left = findMinXIndex(&p->candidates[0], 4);
                 n = 0;
                 available = 15 & ~(1 << right);
                 available &= ~(1 << left);
@@ -505,8 +505,8 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
             }
             if (n >= 3) {
                 s32 left;
-                left = func_8005F174(active, n);
-                right = func_8005F124(active, n);
+                left = findMinXIndex(active, n);
+                right = findMaxXIndex(active, n);
                 p->indices[2] = scratch.ids[left];
                 p->indices[5] = scratch.ids[right];
             }
@@ -516,13 +516,13 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
 
         planes = left = right = 0;
         if ((mask & 0xF000) == 0xF000) {
-            left = func_8005F174(&p->v[12], 4);
-            right = func_8005F124(&p->v[12], 4);
+            left = findMinXIndex(&p->v[12], 4);
+            right = findMaxXIndex(&p->v[12], 4);
             planes = 2;
         }
         if ((mask & 0xF00) == 0xF00) {
-            left = func_8005F174(&p->v[8], 4);
-            right = func_8005F124(&p->v[8], 4);
+            left = findMinXIndex(&p->v[8], 4);
+            right = findMaxXIndex(&p->v[8], 4);
             planes |= 1;
         }
         n = 0;
@@ -561,7 +561,7 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
                 scratch.ids[3] = right;
             }
         }
-        if (func_8005F1C4(p->v, 4)) {
+        if (testTerrainOriginSides(p->v, 4)) {
             if (below) {
                 for (i = 0; i < 4; i++) {
                     if (mask & (0x100 << scratch.ids[i]))
@@ -659,11 +659,11 @@ void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid 
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8005F124", func_80060CB8);
 
-/* Minimum X and Z of the projected points, set by func_8005F90C. */
+/* Minimum X and Z of the projected points, set by projectTerrainFootprint. */
 s32 D_800BD068;
 s32 D_800BD06C;
 
-void func_80061534(TerrainGrid *grid)
+void placeTerrainGrid(TerrainGrid *grid)
 {
     s32 i;
     s32 x, z, px, pz;
@@ -690,13 +690,13 @@ void func_80061614(VECTOR *position, SVECTOR *rotation, RECT *view, TerrainGrid 
 {
     int i;
 
-    func_8005F90C(view, position, rotation, grid);
+    projectTerrainFootprint(view, position, rotation, grid);
     for (i = 0; i < grid->count; i++) {
         grid->vertices[i].vx = grid->points[i].vx;
         grid->vertices[i].vy = -grid->position.vy;
         grid->vertices[i].vz = grid->points[i].vy;
     }
-    func_80061534(grid);
+    placeTerrainGrid(grid);
     func_80060CB8(grid);
 }
 
@@ -2625,7 +2625,7 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     point.vx = 0;
     point.vy = 0;
     point.vz = 256;
-    func_800308F0(ctx->f10, &view);
+    buildTransposedYxzRotationQ12(ctx->f10, &view);
     SetRotMatrix(&view);
     z = RotTransPers(&point, (int *)&screen, &depth, &flag);
     D_800C6D60.sightCenter = screen;
@@ -2635,7 +2635,7 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     rot.vz = 0;
     if (rot.vx == 0 && rot.vy == 0)
         return 0;
-    func_800308F0(&rot, &offset);
+    buildTransposedYxzRotationQ12(&rot, &offset);
     MulMatrix2(&offset, &view);
     SetRotMatrix(&view);
     if (RotTransPers(&point, (int *)&screen, &depth, &flag) > 0) {
@@ -2669,13 +2669,13 @@ void func_8006466C(Unk80063E4C *ctx, s32 unused)
     r.vx = D_800BCE54->f28->f14;
     r.vy = D_800BCE54->f28->f16;
     r.vz = D_800BCE54->f28->f18;
-    func_800308F0(&r, &m2);
+    buildTransposedYxzRotationQ12(&r, &m2);
     r.vx = D_800BCE5C[0]->f18.vx;
     r.vy = D_800BCE5C[0]->f18.vy;
     r.vz = D_800BCE5C[0]->f18.vz;
-    func_80030778(&r, &m1);
+    buildYxzRotationQ12(&r, &m1);
     r.vy = 0;
-    func_80030778(&r, &m0);
+    buildYxzRotationQ12(&r, &m0);
     m2.t[0] = 0;
     m0.t[0] = 0;
     m1.t[0] = 0;
@@ -2928,8 +2928,8 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
     angles->vx = pitch;
     angles->vy = 0;
     angles->vz = ctx->angles->vz;
-    func_800308F0(angles, &rotation);
-    func_800308F0(ctx->f10, &view);
+    buildTransposedYxzRotationQ12(angles, &rotation);
+    buildTransposedYxzRotationQ12(ctx->f10, &view);
     MulMatrix2(&view, &rotation);
     SetRotMatrix(&rotation);
     rotation.t[0] = rotation.t[1] = rotation.t[2] = 0;
@@ -3055,7 +3055,7 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
     DVECTOR *prev = (DVECTOR *)0x1F800024;
     LINE_F2 *line;
 
-    func_800308F0((SVECTOR *)&D_800BCE54->f28->f14, &m);
+    buildTransposedYxzRotationQ12((SVECTOR *)&D_800BCE54->f28->f14, &m);
     SetRotMatrix(&m);
     m.t[0] = m.t[1] = m.t[2] = 0;
     SetTransMatrix(&m);
@@ -3350,7 +3350,7 @@ int func_800662B4(void)
     s32 newest;
 
     obj = D_800BCE5C[0];
-    func_80030778(&obj->f18, &m);
+    buildYxzRotationQ12(&obj->f18, &m);
     SetRotMatrix(&m);
     ahead.vx = 0;
     ahead.vy = 0;
@@ -3382,7 +3382,7 @@ int func_800662B4(void)
         Unk800BCE54_28 *view = D_800BCE54->f28;
 
         savedPointIndices[1] = (newest - back) & 31;
-        func_800308F0((SVECTOR *)((char *)view + 0x14), &m);
+        buildTransposedYxzRotationQ12((SVECTOR *)((char *)view + 0x14), &m);
     }
     m.t[0] = m.t[1] = m.t[2] = 0;
     shown = points + savedPointIndices[1];
@@ -3444,7 +3444,7 @@ void func_80066590(Unk80063E4C *ctx)
     point.vx = (player->f8.vx + offset.vx - camera->vx) >> 12;
     point.vy = (height - camera->vy) >> 12;
     point.vz = (player->f8.vz + offset.vz - camera->vz) >> 12;
-    func_800308F0((SVECTOR *)&D_800BCE54->f28->f14, &matrix);
+    buildTransposedYxzRotationQ12((SVECTOR *)&D_800BCE54->f28->f14, &matrix);
     matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
@@ -4130,7 +4130,7 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
             if (abs(y) > halfh + z) {
                 continue;
             }
-            func_80030778((SVECTOR *)((char *)arg1->f8 + 0x10), &m);
+            buildYxzRotationQ12((SVECTOR *)((char *)arg1->f8 + 0x10), &m);
             if (arg1->fC != 0) {
                 int n = MK->count;
 
@@ -4168,7 +4168,7 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                     ang.vx = bx - ax;
                     ang.vy = cam->fB6 - ay;
                     ang.vz = cam->fB8 - az;
-                    func_800308F0(&ang, &O2->m);
+                    buildTransposedYxzRotationQ12(&ang, &O2->m);
                     O2->m.t[0] = -cam->f2C >> (-lod + 6);
                     O2->m.t[1] = -cam->f2E >> (-lod + 6);
                     O2->m.t[2] = -cam->f30 >> (-lod + 6);

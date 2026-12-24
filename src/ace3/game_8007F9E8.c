@@ -25,13 +25,13 @@ _Static_assert(__builtin_offsetof(Unk800BCF90, callbacks) == 0x36C8, "callbacks"
 Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
 
-void func_8008136C(s32 *, s32 *);
-void func_8008158C(s32 *, s32 *);
+void emitDestructionSmoke(s32 *, s32 *);
+void emitVelocityTrailFlash(s32 *, s32 *);
 void func_80081760(s32 *, s32 *);
 void func_80081994(s32 *, s32 *);
 
 const Fns_80081BC8 velocityEffects = {{
-    func_8008136C, func_8008158C, func_80081760, func_80081994,
+    emitDestructionSmoke, emitVelocityTrailFlash, func_80081760, func_80081994,
 }};
 
 /* 800827E0 copies eleven pairs of words, then selects one by index.
@@ -242,7 +242,7 @@ void func_8007F9E8(u32 sel, s32 *s)
     switch (sel) {
     case 0:
         x = (u32)s[2] >> 4;
-        func_8007FE28(v, x & 0xFF);
+        emitShotImpact(v, x & 0xFF);
         break;
     case 1:
         x = (u32)s[2] >> 4;
@@ -297,10 +297,10 @@ void dispatchPackedEffect(u32 sel, PackedEffect *s)
     q[2] = (u32)z << 12;
     switch (sel) {
     case 0:
-        func_80080534(p, q);
+        emitProjectileImpact(p, q);
         break;
     case 1:
-        func_80080F70(p, q, ((u8 *)s)[2]);
+        emitAircraftExplosion(p, q, ((u8 *)s)[2]);
         break;
     case 2:
         dispatchVelocityEffect(p, q, ((u8 *)s)[2]);
@@ -320,7 +320,7 @@ void dispatchPackedEffect(u32 sel, PackedEffect *s)
         func_800827E0(p, q, ((u8 *)s)[2]);
         break;
     case 7:
-        func_80082A3C(p, q);
+        emitScrapeSpark(p, q);
         break;
     case 8:
         func_80082C1C(p, q);
@@ -357,7 +357,7 @@ void dispatchExtendedEffect(u32 mode, ExtendedEffect *s)
     case 0:
         y = s->lo;
         z = s->hi;
-        func_800807A4(a, b, y | (z << 16));
+        emitOrientedProjectileImpact(a, b, y | (z << 16));
         break;
     case 1:
         x = ((u8 *)s)[2];
@@ -376,7 +376,7 @@ void dispatchExtendedEffect(u32 mode, ExtendedEffect *s)
     }
 }
 
-Unk800BCF90_33C0 *func_8007FDB4(s32 *p, int n, int stride)
+Unk800BCF90_33C0 *reserveEffectPoolSlot(s32 *p, int n, int stride)
 {
     char *end;
     int i;
@@ -401,7 +401,7 @@ Unk800BCF90_33C0 *func_8007FDB4(s32 *p, int n, int stride)
     return 0;
 }
 
-void func_8007FE28(void *arg0, int type)
+void emitShotImpact(void *arg0, int type)
 {
     Unk800BCF90_60C *e;
     Unk800BCF90_1098 *q;
@@ -416,7 +416,7 @@ void func_8007FE28(void *arg0, int type)
     x = ((s32 *)arg0)[0];
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
-    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (e != 0) {
         e->f0 = 0x8FFFF;
         r = 0x32;
@@ -435,7 +435,7 @@ void func_8007FE28(void *arg0, int type)
         n = 5;
     }
     for (; n > 0; n--) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -469,7 +469,7 @@ void func_8007FE28(void *arg0, int type)
     if ((u32)type < 3) {
         return;
     }
-    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (q == 0) {
         return;
     }
@@ -506,7 +506,7 @@ void func_800800E0(void *a0, int a1)
     int *p = queuePositionEffect(0, a0);
     int v = (p[2] & 0xFFFFF00F) | ((a1 & 0xFF) << 4);
     p[2] = v;
-    func_8007FE28(a0, a1);
+    emitShotImpact(a0, a1);
 }
 
 void func_80080140(void *arg0, int kind, int type)
@@ -525,7 +525,7 @@ void func_80080140(void *arg0, int kind, int type)
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
     if ((u32)type >= 3) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             return;
         }
@@ -556,7 +556,7 @@ void func_80080140(void *arg0, int kind, int type)
             break;
         }
     } else {
-        e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         e->f4 = x;
         e->f8 = y;
         e->fC = z;
@@ -571,7 +571,7 @@ void func_80080140(void *arg0, int kind, int type)
                 e->f18 = 0x100;
                 e->f1A = (rand() & 0x7F) + 0x78;
                 for (i = 0; i < 4; i++) {
-                    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+                    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
                     if (q == 0) {
                         break;
                     }
@@ -646,7 +646,7 @@ void func_800804B8(VECTOR *x, int a1, int a2)
     func_80080140(x, a1, a2);
 }
 
-void func_80080534(s32 *a0, s32 *a1)
+void emitProjectileImpact(s32 *a0, s32 *a1)
 {
     s32 x = a0[0];
     s32 y = a0[1];
@@ -659,7 +659,7 @@ void func_80080534(s32 *a0, s32 *a1)
     int r2, vertical;
     Unk800BCF90_1098 *e;
 
-    p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    p = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (p) {
         p->f0 = 0xEFFFF;
         p->f4 = x;
@@ -668,7 +668,7 @@ void func_80080534(s32 *a0, s32 *a1)
         p->f16 = 0;
         *(s32 *)&p->f18 = 0x1000100;
     }
-    q = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    q = reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (q) {
         r2 = rand();
         *(s16 *)q = 0;
@@ -684,7 +684,7 @@ void func_80080534(s32 *a0, s32 *a1)
     bz = (a1[2] >> 9) - 0x80;
     i = 0;
     do {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (!e)
             break;
         e->f0 = 0;
@@ -718,10 +718,10 @@ void func_8008074C(void *a, void *b, int c)
 
     p = queuePackedEffect(0, a, b);
     *(char *)((char *)p + 2) = c;
-    func_80080534(a, b);
+    emitProjectileImpact(a, b);
 }
 
-void func_800807A4(void *arg0, void *arg1, int arg2)
+void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
 {
     Unk800BCF90_60C *e;
     /* The 0x33C0 slot is written through the 0x1098 slot layout here. */
@@ -733,7 +733,7 @@ void func_800807A4(void *arg0, void *arg1, int arg2)
     x = ((s32 *)arg0)[0];
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
-    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (e != 0) {
         e->f0 = 0xEFFFF;
         e->f4 = x;
@@ -742,7 +742,7 @@ void func_800807A4(void *arg0, void *arg1, int arg2)
         e->f16 = 0;
         *(s32 *)&e->f18 = 0x1000100;
     }
-    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (q != 0) {
         s32 n = rand();
 
@@ -762,7 +762,7 @@ void func_800807A4(void *arg0, void *arg1, int arg2)
         s32 r;
         s32 t;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -800,7 +800,7 @@ void func_800809F0(void *a0, void *a1, void *a2, int a3)
     p->b2 = a3;
     p->x = r;
     p->y = r >> 16;
-    func_800807A4(a0, a1, r);
+    emitOrientedProjectileImpact(a0, a1, r);
 }
 
 void func_80080A94(s32 x, s32 y, s32 z)
@@ -812,7 +812,7 @@ void func_80080A94(s32 x, s32 y, s32 z)
     s32 k;
     s32 px, py, pz;
 
-    g = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    g = reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (g != 0) {
         g->f0 = 0x29000A;
         g->f4 = x;
@@ -823,7 +823,7 @@ void func_80080A94(s32 x, s32 y, s32 z)
     i = 0;
     k = 0x320;
     while (i < 20) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         e->f0 = 0;
@@ -855,7 +855,7 @@ void func_80080C08(s32 x, s32 y, s32 z)
     s32 r;
     s32 i;
 
-    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (q != 0) {
         r = rand();
         q->f0 = -1;
@@ -870,7 +870,7 @@ void func_80080C08(s32 x, s32 y, s32 z)
         q->f18 = 0x210;
         q->f1A = (r & 0x7F) + 0x2D0;
         for (i = 0; i < 7; i++) {
-            q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+            q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
             if (q == 0) {
                 break;
             }
@@ -885,7 +885,7 @@ void func_80080C08(s32 x, s32 y, s32 z)
             q->f1A = ((r >> 7) & 0x7F) + 0x1F4;
         }
     }
-    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (q != 0) {
         r = rand();
         q->f0 = 0;
@@ -899,7 +899,7 @@ void func_80080C08(s32 x, s32 y, s32 z)
     }
     y -= 0x50000;
     for (i = 0; i < 10; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -936,9 +936,9 @@ void func_80080F10(void *a0, int a1)
     func_80080EB4(a0, a1);
 }
 
-void func_80080F70(void *arg0, void *arg1, int flag)
+void emitAircraftExplosion(void *arg0, void *arg1, int flag)
 {
-    extern void func_80089504(s32, s32, s32);
+    extern void emitMovingFlashExplosion(s32, s32, s32);
     Unk800BCF90_60C *e;
     Unk800BCF90_1098 *q;
     s32 x, y, z;
@@ -955,10 +955,10 @@ void func_80080F70(void *arg0, void *arg1, int flag)
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
     if (flag == 1) {
-        func_80089504(x, y, z);
+        emitMovingFlashExplosion(x, y, z);
         return;
     }
-    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (e != 0) {
         n = rand();
         e->f0 = 0x1CFFFF;
@@ -971,7 +971,7 @@ void func_80080F70(void *arg0, void *arg1, int flag)
     }
     for (i = 0; i < 4; i++) {
         /* These slots of the 0x600 pool are written with the halves of f0. */
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (q == 0) {
             break;
         }
@@ -990,7 +990,7 @@ void func_80080F70(void *arg0, void *arg1, int flag)
         q->f16 = 0;
     }
     /* Likewise the slot of the 0x33C0 pool: halves of f0, s16 at 0x14 and 0x16. */
-    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (q != 0) {
         s32 m = rand();
 
@@ -1006,7 +1006,7 @@ void func_80080F70(void *arg0, void *arg1, int flag)
     dy = ((s32 *)arg1)[1] >> 9;
     dz = (((s32 *)arg1)[2] >> 9) - 0x80;
     for (i = 0; i < 16; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -1039,7 +1039,7 @@ void func_80080F70(void *arg0, void *arg1, int flag)
     }
 }
 
-void func_80081298(void *a0, void *a1, int a2)
+void recordAndEmitAircraftExplosion(void *a0, void *a1, int a2)
 {
     int flag;
     void *p;
@@ -1050,7 +1050,7 @@ void func_80081298(void *a0, void *a1, int a2)
 
     p = queuePackedEffect(1, a0, a1);
     *(u8 *)((char *)p + 2) = flag;
-    func_80080F70(a0, a1, flag);
+    emitAircraftExplosion(a0, a1, flag);
 }
 
 s32 func_8008130C(VECTOR *p, s32 b)
@@ -1065,7 +1065,7 @@ s32 func_8008130C(VECTOR *p, s32 b)
     dispatchCoordinateEffect(p, b);
 }
 
-void func_8008136C(s32 *p, s32 *q)
+void emitDestructionSmoke(s32 *p, s32 *q)
 {
     int a = q[0];
     int b = q[1];
@@ -1079,7 +1079,7 @@ void func_8008136C(s32 *p, s32 *q)
     z = p[2] + ((rand() & 0x7F) << 11);
     r = rand();
 
-    t = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    t = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (t) {
         t->f0 = 0x280000;
         t->f18 = 0x210;
@@ -1090,7 +1090,7 @@ void func_8008136C(s32 *p, s32 *q)
         t->f1A = (r & 0x3F) + 0x80;
     }
     if (r & 1) {
-        t = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        t = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (t) {
             t->f0 = 0xCFFFF;
             t->f4 = x - a;
@@ -1102,7 +1102,7 @@ void func_8008136C(s32 *p, s32 *q)
         }
     }
     if (r & 3) {
-        u = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        u = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (u) {
             u->f4 = x;
             u->f8 = y;
@@ -1126,7 +1126,7 @@ void func_8008136C(s32 *p, s32 *q)
     }
 }
 
-void func_8008158C(s32 *a, s32 *b)
+void emitVelocityTrailFlash(s32 *a, s32 *b)
 {
     s32 bx = b[0], by = b[1], bz = b[2];
     s32 x = a[0] + bx;
@@ -1137,7 +1137,7 @@ void func_8008158C(s32 *a, s32 *b)
     Unk800BCF90_1098 *q;
 
     r = rand();
-    p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (p != 0) {
         p->f0 = -1;
         p->f2 = (r & 7) + 9;
@@ -1149,7 +1149,7 @@ void func_8008158C(s32 *a, s32 *b)
         p->f1A = (r & 0x3F) + 0x5A;
     }
     if (r & 1) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q != 0) {
             q->f0 = 0;
             q->f2 = (r & 7) + 0x10;
@@ -1190,7 +1190,7 @@ void func_80081760(s32 *pos, s32 *vel)
     vy = -vy >> 11;
     pz = pos[2] + vz;
     vz = -vz >> 11;
-    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (q != 0) {
         r = rand();
         q->f0 = 0;
@@ -1214,7 +1214,7 @@ void func_80081760(s32 *pos, s32 *vel)
         q->f18 = 0x210;
         q->f1A = (r & 0x7F) + 0x78;
     }
-    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (q != 0) {
         r = rand();
         q->f0 = 0;
@@ -1257,7 +1257,7 @@ void func_80081994(s32 *pos, s32 *vel)
     vz = -vz >> 7;
     r = rand();
     {
-        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
 
         if (q != 0) {
             q->f0 = 0;
@@ -1284,7 +1284,7 @@ void func_80081994(s32 *pos, s32 *vel)
     }
     if (r & 1) {
         /* The 0x600 slot is written through the 0x1098 slot layout here. */
-        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
 
         if (q != 0) {
             r = rand();
@@ -1322,7 +1322,7 @@ void dispatchVelocityEffect(s32 *a0, s32 *a1, unsigned int a2)
         fns.f[a2](a0, a1);
 }
 
-void func_80081C30(void *a0, void *a1, u32 a2, u32 a3)
+void emitTimedVelocityEffect(void *a0, void *a1, u32 a2, u32 a3)
 {
     u8 *p;
 
@@ -1357,7 +1357,7 @@ void func_80081C30(void *a0, void *a1, u32 a2, u32 a3)
 
 void func_80081D4C(void *arg0, void *arg1)
 {
-    extern void func_80089504(s32, s32, s32);
+    extern void emitMovingFlashExplosion(s32, s32, s32);
     Unk800BCF90_60C *e;
     Unk800BCF90_33C0 *p;
     Unk800BCF90_1098 *q;
@@ -1370,10 +1370,10 @@ void func_80081D4C(void *arg0, void *arg1)
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
     if (D_800BCE54->f0 & 0x100) {
-        func_80089504(x, y, z);
+        emitMovingFlashExplosion(x, y, z);
         return;
     }
-    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (e != 0) {
         e->f0 = 0xFFFFF;
         e->f4 = x;
@@ -1382,7 +1382,7 @@ void func_80081D4C(void *arg0, void *arg1)
         e->f16 = 0;
         *(s32 *)&e->f18 = 0x1900100;
     }
-    p = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    p = reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (p != 0) {
         p->f0 = 0xC0000;
         p->f4 = x;
@@ -1398,7 +1398,7 @@ void func_80081D4C(void *arg0, void *arg1)
         s32 r;
         s32 t;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -1447,7 +1447,7 @@ void func_80081FDC(s32 *a, s32 *b, int c)
     r = rand();
     r |= rand() << 15;
     if ((c & 7) == 0) {
-        p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        p = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (p) {
             p->f0 = 0xE0000;
             p->f18 = 0x100;
@@ -1458,7 +1458,7 @@ void func_80081FDC(s32 *a, s32 *b, int c)
             p->f1A = (r & 0x3F) + 0x3A;
         }
     }
-    p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    p = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (p) {
         p->f0 = 0x100000;
         p->f18 = 0x210;
@@ -1469,7 +1469,7 @@ void func_80081FDC(s32 *a, s32 *b, int c)
         p->f1A = (r & 0x3F) + 0x44;
     }
     if (r & 3) {
-        Unk800BCF90_60C *t = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        Unk800BCF90_60C *t = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (t) {
             t->f0 = 0x180000;
             t->f10 = (x >> 9) + ((r & 0x7F) - 0x40);
@@ -1499,7 +1499,7 @@ void func_800821EC(void *a0, void *a1, int a2)
 
     if (D_800BCE54->f0 & 0x100) {
         func_800829BC(a0, a1, 9);
-        func_80081C30(a0, a1, 0, 1);
+        emitTimedVelocityEffect(a0, a1, 0, 1);
         return;
     }
     if (a2 & 1)
@@ -1533,7 +1533,7 @@ void func_800822A4(void *arg0, void *arg1, int arg2, unsigned int arg3)
     if (arg2 == 1) {
         func_80082D80((VECTOR *)p, 0x200);
     } else {
-        e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (e != 0) {
             e->f0 = 0x100000;
             e->f4 = px;
@@ -1543,7 +1543,7 @@ void func_800822A4(void *arg0, void *arg1, int arg2, unsigned int arg3)
             e->f18 = 0x100;
             e->f1A = (r & 0xF) + 0x5A;
         }
-        e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (e != 0) {
             e->f0 = 0x640000;
             e->f4 = px;
@@ -1566,7 +1566,7 @@ void func_800822A4(void *arg0, void *arg1, int arg2, unsigned int arg3)
         }
     }
     if (r & 1) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q != 0) {
             *(s32 *)&q->f0 = 0x180000;
             q->f4 = px;
@@ -1619,7 +1619,7 @@ void func_80082594(s32 *a0, int a1)
     z = a0[2] + (((rand() & 0x3F) - 0x20) * 4096);
     r = rand();
     if (a1 & 1) {
-        p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        p = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (p) {
             p->f0 = 0x820000;
             p->f10 = r & 0x3F;
@@ -1633,7 +1633,7 @@ void func_80082594(s32 *a0, int a1)
             p->f1A = ((r >> 3) & 0x3F) + 0x4E;
         }
     } else {
-        p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        p = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (p) {
             p->f0 = 0xAFFFC;
             p->f18 = 0x100;
@@ -1645,7 +1645,7 @@ void func_80082594(s32 *a0, int a1)
         }
     }
     if ((a1 & 1) && (r & 1)) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q) {
             q->f0 = 10;
             q->f2 = (r & 0x1F) + 0x28;
@@ -1684,7 +1684,7 @@ void func_800827E0(void *pos, void *velocity, int c)
     int second;
 
     if ((u32)c < 11) {
-        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (p != 0) {
             first = b[0];
             second = b[1];
@@ -1722,13 +1722,13 @@ void func_800829BC(void *a0, void *a1, int a2)
     func_800827E0(a0, a1, a2);
 }
 
-void func_80082A3C(s32 *a, s32 *b)
+void emitScrapeSpark(s32 *a, s32 *b)
 {
     Unk800BCF90_1098 *p;
     int r;
     int b0, b1, b2, c;
 
-    p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (p != 0) {
         r = rand();
         *(s32 *)p = ((r & 3) + 9) << 16;
@@ -1755,7 +1755,7 @@ void func_80082B54(int *a0, int *a1, int a2)
 
     p = queuePackedEffect(7, a0, a1);
     p[2] = a2;
-    func_80082A3C(a0, a1);
+    emitScrapeSpark(a0, a1);
 }
 
 void func_80082BAC(int *a, int *velocity, int *b, int arg)
@@ -1780,7 +1780,7 @@ void func_80082C1C(void *arg0, void *arg1)
     Unk800BCF90_60C *p;
     s32 r;
 
-    p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    p = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (p == 0)
         return;
 
@@ -1821,7 +1821,7 @@ void func_80082D80(VECTOR *a0, s32 a1)
     a1 = t - 0x20;
     if (a1 <= 0)
         return;
-    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (e == 0)
         return;
     gte_mtc2(a1, 30);
@@ -1964,7 +1964,7 @@ void func_800831D0(VECTOR *a0, SVECTOR *a1, s32 a2, s32 a3)
     int ny, nz;
     int oy, oz;
 
-    func_80030778(a1, (MATRIX *)0x1F800000);
+    buildYxzRotationQ12(a1, (MATRIX *)0x1F800000);
     gte_SetRotMatrix(0x1F800000);
     gte_mtc2(0xFFF80000, 0);
     gte_mtc2(0x37, 1);
@@ -2071,7 +2071,7 @@ void func_80083554(s32 *a0, int a1)
     int r, speed, life;
     int first;
 
-    p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (p) {
         first = rand();
         p->f0 = 10;
@@ -2092,7 +2092,7 @@ void func_80083554(s32 *a0, int a1)
         size = 0xC8;
         i = 0;
         do {
-            p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+            p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
             if (!p)
                 break;
             r = rand();
@@ -2132,7 +2132,7 @@ void func_80083764(int *a, int unused)
     int i = 0;
 
     while (i < 2) {
-        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (p == 0)
             break;
         r = rand();
@@ -2161,7 +2161,7 @@ void emitSparkWithOptionalFlash(int *p, int flag)
     Unk800BCF90_1098 *e;
     int r;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (e != 0) {
         r = rand();
         e->f0 = 10;
@@ -2178,7 +2178,7 @@ void emitSparkWithOptionalFlash(int *p, int flag)
         e->f1A = (r & 0x7F) + 0x1F4;
     }
     if (flag) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (e != 0) {
             r = rand();
             e->f0 = 10;
@@ -2205,7 +2205,7 @@ void func_80083A40(int *p, int flag)
     Unk800BCF90_1098 *e;
     int r;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (e != 0) {
         r = rand();
         e->f0 = 10;
@@ -2222,7 +2222,7 @@ void func_80083A40(int *p, int flag)
         e->f1A = (r & 0x7F) + 0x190;
     }
     if (flag) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (e != 0) {
             r = rand();
             e->f0 = 8;
@@ -4025,7 +4025,7 @@ void emitGroundRing(int x, int y, int z, int arg)
     EffectBurst *p;
     int r;
 
-    p = (EffectBurst *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    p = (EffectBurst *)reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (p != 0) {
         r = rand();
         p->f0 = 1;
@@ -4046,7 +4046,7 @@ void emitGroundExplosionFlashes(s32 x, s32 y, s32 z)
     s32 i;
     s32 k, life;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (e != 0) {
         r = rand();
         *(s32 *)e = 0x28FFFF;
@@ -4062,7 +4062,7 @@ void emitGroundExplosionFlashes(s32 x, s32 y, s32 z)
     }
     k = -0x64;
     for (i = 0; i < 5;) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (e == 0)
             break;
         r = rand();
@@ -4092,7 +4092,7 @@ void emitGroundExplosionFragments(s32 x, s32 y, s32 z)
     s32 c, d;
 
     for (i = 0; i < 16; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -4138,7 +4138,7 @@ void emitScreenRingExplosion(int x, int y, int z)
 
     emitGroundExplosionFlashes(x, y, z);
     emitGroundExplosionFragments(x, y, z);
-    p = (EffectBurst *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    p = (EffectBurst *)reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (p != 0) {
         r = rand();
         p->f0 = 0;
@@ -4159,7 +4159,7 @@ void func_8008762C(s32 x, s32 y, s32 z)
     s32 c, d;
 
     for (i = 0; i < 8; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -4195,7 +4195,7 @@ void func_8008775C(int x, int y, int z)
     Unk800BCF90_1098 *p;
     int r;
 
-    p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (p != 0) {
         r = rand();
         p->f0 = -1;
@@ -4218,7 +4218,7 @@ void func_800877FC(int a0, int a1, int a2)
 
     func_8008775C(a0, a1, a2);
     func_8008762C(a0, a1, a2);
-    p = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    p = reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (p != 0) {
         r = rand();
         ((s16 *)p)[1] = (r & 3) + 10;
@@ -4246,7 +4246,7 @@ void emitExplosionFlashColumn(s32 a0, s32 a1, s32 a2)
     i = 0;
     height = a1;
     for (; i < 3; i++) {
-        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (p == 0)
             return;
         r = rand();
@@ -4267,7 +4267,7 @@ void emitExplosionFlashColumn(s32 a0, s32 a1, s32 a2)
     }
     velocityY = -140;
     for (i = 0; i < 8; i++) {
-        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (p == 0)
             return;
         r = rand();
@@ -4298,7 +4298,7 @@ void emitColumnExplosionFragments(s32 x, s32 y, s32 z)
     s32 c, a, t, u, w;
 
     for (i = 0; i < 20; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -4351,7 +4351,7 @@ void func_80087C7C(s32 x, s32 y, s32 z)
 
     vy = -0x180;
     for (i = 0, yy = y; i < 3; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (q == 0) {
             return;
         }
@@ -4383,7 +4383,7 @@ void func_80087C7C(s32 x, s32 y, s32 z)
         s32 t;
         s32 u;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (q == 0) {
             return;
         }
@@ -4425,7 +4425,7 @@ void func_80087EE0(s32 x, s32 y, s32 z)
 
     vy = -300;
     for (i = 0; i < 16; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -4449,7 +4449,7 @@ void func_80087EE0(s32 x, s32 y, s32 z)
         vy -= 100;
     }
     for (i = 0; i < 8; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -4493,7 +4493,7 @@ void func_800881BC(int a0, int a1, int a2)
     func_80087C7C(a0, a1, a2);
     func_80087EE0(a0, a1, a2);
     emitGroundRing(a0, a1, a2, 0xBB8001E);
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x18FFFF;
         p->f10 = func_8008812C;
@@ -4507,7 +4507,7 @@ void emitFlashAndSparkCluster(s32 x, s32 y, s32 z)
     s32 i;
     s32 life, px, py, pz;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
     if (e != 0) {
         r = rand();
         e->f0 = ~(r & 3);
@@ -4525,7 +4525,7 @@ void emitFlashAndSparkCluster(s32 x, s32 y, s32 z)
     }
     i = 0;
     do {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -4558,7 +4558,7 @@ void updateStagedGroundExplosion(s32 c, Unk800BCF90_36C4 *r)
 
     if (c < 0x26 && (c & 3) == 0) {
         v = rand();
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e != 0) {
             e->f0 = 0;
             e->f2 = (v & 0x1F) + 0x1E;
@@ -4598,7 +4598,7 @@ void startStagedGroundExplosion(s32 x, s32 y, s32 z)
     emitScreenRingExplosion(x + 0x1E000, y + 0x17C000, z);
     for (i = 0; i < 8;) {
         r = rand();
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         e->f2 = (r & 0xF) + 0x28;
@@ -4617,7 +4617,7 @@ void startStagedGroundExplosion(s32 x, s32 y, s32 z)
         e->fC = z;
         e->f1A = (r & 0xFF) + 0x12C;
     }
-    g = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    g = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (g != 0) {
         *(s32 *)g = 0x5BFFFF;
         g->f4 = x;
@@ -4642,7 +4642,7 @@ void func_80088748(int age, Unk800BCF90_36C4 *p)
         x = p->f4 - offset;
         y = p->f8 + 0x3E8000;
         for (i = 0; i < 4; i++) {
-            q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+            q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
             if (q == 0)
                 break;
             r = rand();
@@ -4692,7 +4692,7 @@ void func_80088968(int a0, int a1, int a2)
         emitGroundExplosionFlashes(a0 + 0xFF8F8000, rowY, rowZ);
         emitGroundExplosionFlashes(a0 + 0x708000, rowY, rowZ);
     }
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x61FFFF;
         p->f4 = a0;
@@ -4732,7 +4732,7 @@ void func_80088B48(s32 a0, s32 a1, s32 a2)
     i = 0;
     height = a1;
     for (; i < 2; i++) {
-        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (p == 0)
             return;
         r = rand();
@@ -4753,7 +4753,7 @@ void func_80088B48(s32 a0, s32 a1, s32 a2)
     }
     velocityY = -100;
     for (i = 0; i < 5; i++) {
-        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (p == 0)
             return;
         r = rand();
@@ -4784,7 +4784,7 @@ void func_80088D60(s32 x, s32 y, s32 z)
     s32 c, a, t, u, w;
 
     for (i = 0; i < 18; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -4827,7 +4827,7 @@ void func_80088EA8(int a0, int a1, int a2)
     func_80088D60(a0, a1, a2);
     emitGroundRing(a0, a1, a2, 0x7080018);
 
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x79FFFF;
         p->f4 = a0 + 0x384000;
@@ -4837,7 +4837,7 @@ void func_80088EA8(int a0, int a1, int a2)
     }
 
     if (D_800BCE54->f0 & 2) {
-        Unk800BCF90_36C4 *r = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        Unk800BCF90_36C4 *r = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (r != 0) {
             *(s32 *)r = 0x3840001;
             r->f4 = a0;
@@ -4856,7 +4856,7 @@ void func_80088FBC(int a0, int a1, int a2)
     emitGroundExplosionFragments(a0, a1, a2);
     emitGroundRing(a0, a1, a2, 0x7080018);
 
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x8DFFFF;
         p->f4 = a0 + 0xFFDA8000;
@@ -4866,7 +4866,7 @@ void func_80088FBC(int a0, int a1, int a2)
     }
 
     if (D_800BCE54->f0 & 2) {
-        p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f2 = 0xE10;
             p->f0 = 0;
@@ -4886,7 +4886,7 @@ void func_800890D8(int a0, int a1, int a2)
     emitGroundExplosionFragments(a0, a1, a2);
     emitGroundRing(a0, a1, a2, 0x7080018);
 
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x97FFFF;
         p->f4 = a0;
@@ -4896,7 +4896,7 @@ void func_800890D8(int a0, int a1, int a2)
     }
 
     if (D_800BCE54->f0 & 2) {
-        p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f2 = 0xE10;
             p->f0 = 0;
@@ -4955,7 +4955,7 @@ void func_800892FC(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
     emitGroundRingExplosion(a0, a1, a2);
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5DFFFF;
         p->f4 = a0;
@@ -4995,7 +4995,7 @@ void func_80089488(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
     emitGroundRingExplosion(a0, a1, a2);
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5DFFFF;
         p->f4 = a0;
@@ -5005,7 +5005,7 @@ void func_80089488(int a0, int a1, int a2)
     }
 }
 
-void func_80089504(s32 x, s32 y, s32 z)
+void emitMovingFlashExplosion(s32 x, s32 y, s32 z)
 {
     /* All three pools are written through the 0x1098 slot layout here. */
     Unk800BCF90_1098 *q;
@@ -5014,7 +5014,7 @@ void func_80089504(s32 x, s32 y, s32 z)
     for (i = 0; i < 6; i++) {
         s32 r;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->f600.f0, 3, 7);
         if (q == 0) {
             break;
         }
@@ -5032,7 +5032,7 @@ void func_80089504(s32 x, s32 y, s32 z)
         q->f18 = 0x100;
         q->f1A = (r & 0xFF) + 0x12C;
     }
-    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (q != 0) {
         s32 n = rand();
 
@@ -5047,7 +5047,7 @@ void func_80089504(s32 x, s32 y, s32 z)
     for (i = 0; i < 24; i++) {
         s32 r;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -5079,7 +5079,7 @@ void func_8008978C(int a0, int a1, int a2)
     Unk800BCF90_36C4 *q;
 
     emitGroundRingExplosion(a0, a1, a2);
-    p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5BFFFF;
         p->f4 = a0 + 0xC8000;
@@ -5088,7 +5088,7 @@ void func_8008978C(int a0, int a1, int a2)
         p->f10 = func_80088A84;
     }
     if (D_800BCE54->f0 & 2) {
-        q = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        q = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (q != 0) {
             *(s32 *)q = 0x12C0001;
             q->f4 = a0;
@@ -5106,7 +5106,7 @@ void func_80089880(int a, int b, int c)
 
     emitGroundRingExplosion(a, b, c);
 
-    r = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+    r = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (r != 0) {
         *(s32 *)r = 0x59FFFF;
         r->f4 = a + 0xFA000;
@@ -5116,7 +5116,7 @@ void func_80089880(int a, int b, int c)
     }
 
     if (D_800BCE54->f0 & 2) {
-        r2 = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        r2 = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (r2 != 0) {
             *(s32 *)r2 = 0x3840001;
             r2->f4 = a;
@@ -5133,7 +5133,7 @@ void func_80089974(int a0, int a1, int a2)
 
     func_800877FC(a0, a1, a2);
     if (D_800BCE54->f0 & 2) {
-        p = (int *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        p = (int *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p[0] = 0x03840000;
             p[1] = a0;
@@ -5150,7 +5150,7 @@ void func_80089A04(s32 a0, s32 a1, s32 a2)
 
     emitGroundRingExplosion(a0, a1, a2);
     if (D_800BCE54->f0 & 2) {
-        p = func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        p = reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f0 = 0x3840000;
             p->f4 = a0;
@@ -5167,7 +5167,7 @@ void func_80089A94(int a0, int a1, int a2)
 
     emitGroundRingExplosion(a0, a1, a2);
     if (D_800BCE54->f0 & 2) {
-        p = func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        p = reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f0 = 0x23280000;
             p->f4 = a0;
@@ -5184,7 +5184,7 @@ void func_80089B24(s32 a0, s32 a1, s32 a2)
 
     emitColumnExplosion(a0, a1, a2);
     if (D_800BCE54->f0 & 2) {
-        p = func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        p = reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f0 = 0x15180000;
             p->f4 = a0;
@@ -5203,7 +5203,7 @@ const Tbl80089BB4 coordinateEffects = {{
     func_8008978C, func_8008978C, func_80089880,
     func_80088EA8, func_80088968, func_80088FBC,
     func_800890D8, func_800892FC, func_80089488,
-    func_80089504, emitGroundRingExplosion, emitScreenRingExplosion,
+    emitMovingFlashExplosion, emitGroundRingExplosion, emitScreenRingExplosion,
 }};
 
 void dispatchCoordinateEffect(void *p, int idx)
@@ -5979,7 +5979,7 @@ void func_8008B310(Unk8008B310 *a0, s32 a1)
     m = &work->f1C;
     *(s32 *)&work->v = 0;
     work->v.vz = -sp->f18;
-    func_80030778((SVECTOR *)work, m);
+    buildYxzRotationQ12((SVECTOR *)work, m);
     work->fC.vz = 0;
     ScaleMatrix(m, &work->fC);
     gte_SetRotMatrix(m);
@@ -7806,7 +7806,7 @@ void func_8008E4F8(void)
     work->f20.vy = sp->f16 - (u16)D_800BCE54->f28->delta.rot.vy;
     work->f20.vz = sp->f18 - (u16)D_800BCE54->f28->delta.rot.vz;
     m = &work->f40;
-    func_800308F0(&work->f20, m);
+    buildTransposedYxzRotationQ12(&work->f20, m);
     gte_SetRotMatrix(m);
     work->f20.vx = D_800BCE54->f28->delta.pos.vx >> 9;
     work->f20.vy = D_800BCE54->f28->delta.pos.vy >> 9;
@@ -7984,7 +7984,7 @@ void func_8008EB58(void)
     work->f20.vy = sp->f16 - (u16)D_800BCE54->f28->delta.rot.vy;
     work->f20.vz = sp->f18 - (u16)D_800BCE54->f28->delta.rot.vz;
     m = &work->f40;
-    func_800308F0(&work->f20, m);
+    buildTransposedYxzRotationQ12(&work->f20, m);
     gte_SetRotMatrix(m);
     work->f20.vx = D_800BCE54->f28->delta.pos.vx >> 8;
     work->f20.vy = D_800BCE54->f28->delta.pos.vy >> 8;

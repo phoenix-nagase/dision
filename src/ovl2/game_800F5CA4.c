@@ -2393,7 +2393,7 @@ void func_800FC488(void)
     p->f4C.t[2] = 0;
     p->f4C.t[1] = 0;
     p->f4C.t[0] = 0;
-    func_80030778((SVECTOR *)&p->f28->f14, &p->f2C);
+    buildYxzRotationQ12((SVECTOR *)&p->f28->f14, &p->f2C);
     TransposeMatrix(&D_800BCE54->f2C, &D_800BCE54->f4C);
     func_80102120(&D_800BCE54->f4C);
     SetGeomOffset(0, 0);
