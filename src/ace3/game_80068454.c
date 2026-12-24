@@ -701,11 +701,11 @@ void func_80069C8C(Unk800BD080_C8 *entry)
 {
     if (entry->f0 & 4) {
         func_800809F0((char *)entry + 0x1C, (char *)entry + 0x8C, (char *)entry + 0x10, 0);
-        func_8002F3C0(0x1D, (char *)entry + 0x1C, 0);
+        playGameSampleAtPosition(0x1D, (char *)entry + 0x1C, 0);
     } else {
         func_8008074C((char *)entry + 0x1C, (char *)entry + 0x8C, 0);
         if ((entry->f70 & 0x3F) < 2)
-            func_8002F3C0(0x1C, (char *)entry + 0x1C, 0);
+            playGameSampleAtPosition(0x1C, (char *)entry + 0x1C, 0);
     }
 }
 
@@ -735,7 +735,7 @@ void func_80069D88(Unk800BD080_C8 *entry)
     {
         char *q = (char *)entry + 0x1C;
         func_80080F10(q, 0);
-        func_8002F3C0(0x25, q, 0);
+        playGameSampleAtPosition(0x25, q, 0);
     }
     else
     {
@@ -743,7 +743,7 @@ void func_80069D88(Unk800BD080_C8 *entry)
         func_80080F10(r, 0);
         if ((entry->f70 & 0x3F) < 2)
         {
-            func_8002F3C0(0x1C, r, 0);
+            playGameSampleAtPosition(0x1C, r, 0);
         }
     }
 }
@@ -762,7 +762,7 @@ void func_80069E10(Unk800BD080_C8 *entry)
     entry->f2E = src->f18.vy;
     entry->f30 = src->f18.vz;
     func_800809F0(&entry->f1C, &entry->f8C, &entry->normal, 0);
-    func_8002F3C0(0x1D, &entry->f1C, 0);
+    playGameSampleAtPosition(0x1D, &entry->f1C, 0);
 }
 
 void func_80069EC0(Unk800BD080_C8 *entry)
@@ -770,12 +770,12 @@ void func_80069EC0(Unk800BD080_C8 *entry)
     if (entry->f0 & 4) {
         int *arg = &entry->f1C;
         func_80080F10(arg, 1);
-        func_8002F3C0(0x1D, arg, 0);
+        playGameSampleAtPosition(0x1D, arg, 0);
     } else {
         int *q = &entry->f1C;
         func_80080F10(q, 1);
         if ((entry->f70 & 0x3F) < 2) {
-            func_8002F3C0(0x1C, q, 0);
+            playGameSampleAtPosition(0x1C, q, 0);
         }
     }
 }

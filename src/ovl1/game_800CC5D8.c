@@ -1508,8 +1508,8 @@ void updateSkipSavePrompt(void) {
         D_800DD9D0->pageStep = 0;
         resetMenuRecords();
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-        D_800BCE60->f95C.saveId = func_800D4140();
-        func_800D4158();
+        D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+        copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
     } else if (flags & 0x20) {
         D_800DD9D0->page = 0;
@@ -1584,8 +1584,8 @@ void updateNoCardPrompt(void)
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
             *(short *)((char *)D_800BCE60 + 0x954) = 2;
-            D_800BCE60->f95C.saveId = func_800D4140();
-            func_800D4158();
+            D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+            copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (t & 0x20) {
             D_800DD9D0->page = 7;
@@ -1712,9 +1712,9 @@ void updateAccountCardErrorPrompt(void)
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
             *(short *)((char *)D_800BCE60 + 0x954) = 2;
-            r = func_800D4140();
+            r = getSaveIdFromVSync();
             D_800BCE60->f95C.saveId = r;
-            func_800D4158();
+            copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (flags & 0x20) {
             D_800DD9D0->page = 7;
@@ -1820,8 +1820,8 @@ void updateInsufficientCardSpacePrompt(void) {
         D_800DD9D0->pageStep = 0;
         resetMenuRecords();
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-        D_800BCE60->f95C.saveId = func_800D4140();
-        func_800D4158();
+        D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+        copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
         D_800DD9D0->page = 7;
@@ -1893,8 +1893,8 @@ void func_800D0A10(void)
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
             ((UnkBCE60F *)D_800BCE60)->f954 = two;
-            ((UnkBCE60F *)D_800BCE60)->f968 = func_800D4140();
-            func_800D4158();
+            ((UnkBCE60F *)D_800BCE60)->f968 = getSaveIdFromVSync();
+            copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (((UnkBCE60F *)D_800BCE60)->f12C & 0x20) {
             D_800DD9D0->page = 7;
@@ -1974,8 +1974,8 @@ void func_800D0CEC(void) {
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
             *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-            D_800BCE60->f95C.saveId = func_800D4140();
-            func_800D4158();
+            D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+            copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (flags & 0x20) {
             D_800DD9D0->page = 7;
@@ -2117,8 +2117,8 @@ void beginAccountWrite(void)
     D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
     setMenuScriptCondition(1, 0x27);
     setMenuScriptCondition(4, 0x18);
-    D_800BCE60->f95C.saveId = func_800D4140();
-    func_800D4158();
+    D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+    copyWorkingAccountNameToPlayer();
 }
 
 void updateAccountIndexWrite(void)
@@ -2138,7 +2138,7 @@ void updateAccountIndexWrite(void)
         func_800DC028(0);
     }
     if (r == 1) {
-        func_800D4158();
+        copyWorkingAccountNameToPlayer();
         packWorkingAccount();
         p = (char *)D_800DD9D0;
         *(u16 *)(p + 0x4E) = *(u16 *)(p + 0x4E) + 1;

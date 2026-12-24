@@ -136,7 +136,7 @@ typedef struct {
     char pad6[2];
 } MenuStreamRecord;
 
-/* The header acquireStreamChunk hands func_800572C8 with a frame's data. */
+/* The header acquireStreamChunk hands expandMovieFrameVlc with a frame's data. */
 typedef struct {
     u8 f0;
     u8 sectorIndex;

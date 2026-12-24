@@ -6259,12 +6259,12 @@ const char *emptyMenuText(void)
     return "";
 }
 
-int func_800E456C(void)
+int menuOccupiedAccountMask(void)
 {
     return OVL2_DF0->accountIndex->fields.occupied;
 }
 
-int func_800E458C(void) {
+int workingAccountSaveMask(void) {
     int p;
     p = (int)OVL2_DF0;
     p = *(int *)((char *)p + 0x2F8);
@@ -6278,46 +6278,46 @@ char *shortDifficultyLabel(int a)
     return saveShortDifficultyNames[((unsigned char *)OVL2_DF0->accounts[a])[0x464]];
 }
 
-int func_800E45E0(void) {
+int workingAccountAudioFlagsAddress(void) {
     return (int)OVL2_DF0->workingAccount + 0x45C;
 }
 
-int func_800E45F8(void)
+int workingAccountVoiceVolumeAddress(void)
 {
     return (int)OVL2_DF0->workingAccount + 0x45D;
 }
 
-int func_800E4610(void) {
+int workingAccountCdVolumeAddress(void) {
     return (int)OVL2_DF0->workingAccount + 0x45E;
 }
 
-int func_800E4628(void) {
+int workingAccountScreenXAddress(void) {
     return (int)OVL2_DF0->workingAccount + 0x460;
 }
 
-void func_800E4640(char a0)
+void setWorkingSaveDifficulty(char a0)
 {
     OVL2_DF0->f314->difficulty = a0;
 }
 
-void func_800E4658(char value)
+void setWorkingAccountAudioFlags(char value)
 {
     char *base = (char *)OVL2_DF0;
     char *p = *(char **)(base + 0x2F8);
     p[0x45C] = value;
 }
 
-void func_800E4670(char val) {
+void setWorkingAccountVoiceVolume(char val) {
     int p = (int)OVL2_DF0;
     *(unsigned char *)(*(int *)(p + 0x2F8) + 0x45D) = val;
 }
 
-void func_800E4688(char val)
+void setWorkingAccountCdVolume(char val)
 {
     *(unsigned char *)((int)OVL2_DF0->workingAccount + 0x45E) = val;
 }
 
-int func_800E46A0(void) {
+int findCurrentPlayerAccount(void) {
     int i;
 
     for (i = 0; i < 3; i++) {
@@ -6332,7 +6332,7 @@ int func_800E46A0(void) {
     return -1;
 }
 
-int func_800E4760(int a)
+int stepCardFormat(int a)
 {
     int s;
 
@@ -6347,7 +6347,7 @@ int func_800E4760(int a)
     return -1;
 }
 
-int func_800E47B0(int a)
+int stepSaveFileCreation(int a)
 {
     int fd;
 
@@ -6366,7 +6366,7 @@ int func_800E47B0(int a)
     return 1;
 }
 
-void func_800E4858(void)
+void updateMenuCardPortPolling(void)
 {
     int port;
 
@@ -6496,7 +6496,7 @@ void func_800E4858(void)
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE10);
 
-int func_800E4DB0(int idx)
+int scanMenuCardDirectory(int idx)
 {
     char name[16];
     struct DIRENTRY ent;
@@ -6518,7 +6518,7 @@ int func_800E4DB0(int idx)
     return (short)OVL2_DF0->f54[idx];
 }
 
-int func_800E4EF0(int a, int b)
+int stepAccountIndexRead(int a, int b)
 {
     int r, s, seed, n;
     int *q;
@@ -6580,7 +6580,7 @@ int func_800E4EF0(int a, int b)
     return 1;
 }
 
-int func_800E5100(int a, int b)
+int stepAccountReads(int a, int b)
 {
     int r, s, seed, n;
     int *q;
@@ -6654,7 +6654,7 @@ int func_800E5100(int a, int b)
     return 1;
 }
 
-int func_800E53A0(int a, int b, int c)
+int stepSaveRecordReads(int a, int b, int c)
 {
     int r, s, seed, n, u, t;
     int *q;
@@ -6731,7 +6731,7 @@ int func_800E53A0(int a, int b, int c)
     return 1;
 }
 
-int func_800E5664(int a, int b)
+int stepSaveHeaderWrite(int a, int b)
 {
     int r, s;
 
@@ -6778,7 +6778,7 @@ int func_800E5664(int a, int b)
     return 1;
 }
 
-int func_800E57F0(int a, int b, int c)
+int stepAccountIndexWrite(int a, int b, int c)
 {
     int r, s, seed, n;
     int *q;
@@ -7261,7 +7261,7 @@ void drawAccountSlotNames(int a, int b)
     int mask;
     int one;
 
-    mask = func_800E456C();
+    mask = menuOccupiedAccountMask();
     one = 1;
     if (a == one) {
         mask &= ~(one << D_80112DF8[5]);
@@ -7325,7 +7325,7 @@ void drawSaveSlotDetails(u8 a, u8 b, int c)
     int mask;
     int one;
 
-    mask = func_800E458C();
+    mask = workingAccountSaveMask();
     selectOverlayFont(4);
     setOverlayTextBlend(2);
     configureOverlayTextTween(1, 10, 20);
@@ -7485,7 +7485,7 @@ void waitForSaveCardStatuses(void)
     }
 }
 
-void func_800E78A0(void)
+void beginSaveNoCardPrompt(void)
 {
     int a;
     int b;
@@ -7505,7 +7505,7 @@ void func_800E78A0(void)
     }
 }
 
-void func_800E7948(void)
+void updateSaveNoCardPrompt(void)
 {
     int s, r0, r1;
 
@@ -7551,7 +7551,7 @@ void func_800E7948(void)
     }
 }
 
-void func_800E7B8C(void)
+void beginSavePortSelection(void)
 {
     int a;
     int b;
@@ -7651,7 +7651,7 @@ done:
     ;
 }
 
-void func_800E80B8(void)
+void checkSelectedCardAvailability(void)
 {
     int r;
     unsigned char *p;
@@ -7677,7 +7677,7 @@ void func_800E80B8(void)
     func_800E3E14();
 }
 
-void func_800E8174(void)
+void updateSelectedCardUnavailablePrompt(void)
 {
     int s, r0, r1;
 
@@ -7722,7 +7722,7 @@ void func_800E8174(void)
     }
 }
 
-void func_800E83AC(void)
+void beginSelectedCardWait(void)
 {
     unsigned char *p;
 
@@ -7732,7 +7732,7 @@ void func_800E83AC(void)
     ((struct S_5C *)D_80112DC0)->f5C[1] = 0x2F;
 }
 
-void func_800E8404(void)
+void waitForSelectedCardStatus(void)
 {
     unsigned char **p = (unsigned char **)&D_80112DF8;
 
@@ -7742,7 +7742,7 @@ void func_800E8404(void)
     }
 }
 
-void func_800E8454(void)
+void checkSelectedCardError(void)
 {
     if (func_800E267C(D_80112DF8[4]) == 1) {
         setActiveDrawSlotMask(1, 0xC01);
@@ -7754,7 +7754,7 @@ void func_800E8454(void)
     }
 }
 
-int func_800E84E8(void)
+int handleSelectedCardErrorInput(void)
 {
     int r;
     char *p;
@@ -7781,7 +7781,7 @@ int func_800E84E8(void)
     }
 }
 
-void func_800E8600(void)
+void checkCardFormatRequired(void)
 {
     unsigned char *p;
     int v;
@@ -7799,7 +7799,7 @@ void func_800E8600(void)
     }
 }
 
-void func_800E868C(void)
+void transitionToCardFormatPrompt(void)
 {
     int v;
 
@@ -7814,7 +7814,7 @@ void func_800E868C(void)
     }
 }
 
-int func_800E8708(void)
+int updateCardFormatPrompt(void)
 {
     int s0, r;
 
@@ -7859,12 +7859,12 @@ int func_800E8708(void)
     }
 }
 
-int func_800E8910(void)
+int formatSelectedCard(void)
 {
     int r;
 
     if (getMenuRampState(3) == 2) {
-        r = func_800E4760(D_80112DF8[4]);
+        r = stepCardFormat(D_80112DF8[4]);
         if (r != 0) {
             if (r == 1) {
                 setMenuRamp(3, 3, -1, -1);
@@ -7880,7 +7880,7 @@ int func_800E8910(void)
     }
 }
 
-int func_800E89F8(void)
+int handleCardFormatSetupErrorInput(void)
 {
     int r;
     char *p;
@@ -7908,7 +7908,7 @@ int func_800E89F8(void)
     }
 }
 
-void func_800E8B2C(void)
+void checkSaveFileBeforeAccountRead(void)
 {
     if (func_800E267C(D_80112DF8[4]) == 4) {
         D_80112DF8[0] = 9;
@@ -7918,9 +7918,9 @@ void func_800E8B2C(void)
     }
 }
 
-void func_800E8B98(void)
+void readMenuAccountIndex(void)
 {
-    int r = func_800E4EF0(D_80112DF8[4], 0);
+    int r = stepAccountIndexRead(D_80112DF8[4], 0);
 
     if (r == -1) {
         ((unsigned char *)*(int *)&((char *)D_80112DC0)[0x5C])[1] = 0x50;
@@ -7935,9 +7935,9 @@ void func_800E8B98(void)
     }
 }
 
-void func_800E8C50(void)
+void readOccupiedMenuAccounts(void)
 {
-    int r = func_800E5100(D_80112DF8[4], 1);
+    int r = stepAccountReads(D_80112DF8[4], 1);
 
     if (r == -1) {
         ((unsigned char *)*(int *)&((char *)D_80112DC0)[0x5C])[1] = 0x50;
@@ -7952,9 +7952,9 @@ void func_800E8C50(void)
     }
 }
 
-void func_800E8D08(void)
+void selectMatchingMenuAccount(void)
 {
-    int a = func_800E46A0();
+    int a = findCurrentPlayerAccount();
 
     if (a == -1) {
         D_80112DF8[0] = 9;
@@ -7965,7 +7965,7 @@ void func_800E8D08(void)
     }
 }
 
-void func_800E8D78(void)
+void prepareMatchingMenuAccount(void)
 {
     unsigned char *p;
 
@@ -7983,9 +7983,9 @@ void func_800E8D78(void)
     }
 }
 
-void func_800E8E28(void)
+void readMenuAccountSaveSlots(void)
 {
-    int r = func_800E53A0(D_80112DF8[4], D_80112DF8[5], 1);
+    int r = stepSaveRecordReads(D_80112DF8[4], D_80112DF8[5], 1);
 
     if (r == -1) {
         D_80112DF8[1] = 6;
@@ -8090,7 +8090,7 @@ void checkSaveFileBeforeAccountSelection(void)
 
 int checkSaveFileSpace(void)
 {
-    int r = func_800E4DB0(D_80112DF8[4]);
+    int r = scanMenuCardDirectory(D_80112DF8[4]);
 
     if (r != -1) {
         if (r < 2) {
@@ -8137,7 +8137,7 @@ void createSaveFileBeforeAccountSelection(void)
 {
     int r;
 
-    r = func_800E47B0(D_80112DF8[4]);
+    r = stepSaveFileCreation(D_80112DF8[4]);
     if (r == 1)
     {
         D_80112DF8[1] = D_80112DF8[1] + 1;
@@ -8152,7 +8152,7 @@ int writeSaveHeaderBeforeAccountSelection(void)
 {
     int r;
 
-    r = func_800E5664(D_80112DF8[4], 0);
+    r = stepSaveHeaderWrite(D_80112DF8[4], 0);
     if (r == -1)
         D_80112DF8[1] += 2;
     if (r == 1)
@@ -8167,7 +8167,7 @@ void writeEmptyAccountIndex(void)
 {
     int a0;
 
-    a0 = func_800E57F0(D_80112DF8[4], -1, 1);
+    a0 = stepAccountIndexWrite(D_80112DF8[4], -1, 1);
     if (a0 == -1)
     {
         D_80112DF8[1] = D_80112DF8[1] + 1;
@@ -8374,7 +8374,7 @@ int createSaveFileForAccountWrite(void)
     int r;
 
     drawAccountSlotNames(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
-    r = func_800E47B0(D_80112DF8[4]);
+    r = stepSaveFileCreation(D_80112DF8[4]);
     if (r == 0) {
         return 1;
     }
@@ -8391,7 +8391,7 @@ int writeSaveHeaderForAccountWrite(void)
     int r;
 
     drawAccountSlotNames(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
-    r = func_800E5664(D_80112DF8[4], 0);
+    r = stepSaveHeaderWrite(D_80112DF8[4], 0);
     if (r != 0) {
         if (r == -1) {
             D_80112DF8[1] = D_80112DF8[1] + 3;
@@ -8408,7 +8408,7 @@ void writeSelectedAccountIndex(void)
     int r;
 
     drawAccountSlotNames(D_80112DF8[0xA], *(short *)&D_80112DF8[0x1A]);
-    r = func_800E57F0(D_80112DF8[4], D_80112DF8[5], 0);
+    r = stepAccountIndexWrite(D_80112DF8[4], D_80112DF8[5], 0);
     if (r == -1) {
         D_80112DF8[1] = D_80112DF8[1] + 2;
     }
@@ -8723,7 +8723,7 @@ void func_800EAF44(void)
     int i;
     int m;
 
-    m = func_800E458C();
+    m = workingAccountSaveMask();
     drawSaveSlotDetails(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
     D_80112DF8[1]++;
     ((struct S_5C *)D_80112DC0)->f5C[1] = 0x41;

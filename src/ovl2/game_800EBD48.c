@@ -27,7 +27,7 @@ struct S12 {
 extern char *D_80112E08;
 
 extern unsigned char *D_80112DF8;
-extern void func_800E4858(void);
+extern void updateMenuCardPortPolling(void);
 extern POLY_FT4 *queueCounterRotatingMenuQuads(short x, short y, u_long *ot, int a, POLY_FT4 *prim);
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
 
@@ -44,7 +44,7 @@ void func_800EBD48(void)
         DF8->fC = *(int *)(D_80112DDC + 8);
         break;
     }
-    func_800E4858();
+    updateMenuCardPortPolling();
     if (OVL2_CX->f124 & 0x10)
         setDrawSelectionByte(0x28, 1);
     else

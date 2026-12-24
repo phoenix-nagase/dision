@@ -1701,11 +1701,11 @@ void func_80051840(void)
                 return;
             }
         }
-        func_8002E6DC(&sourceAudio, &D_800BCE54->f28->f4, &D_800BCE5C[D_800BCFF1]->f8);
+        updateSoundDirection(&sourceAudio, &D_800BCE54->f28->f4, &D_800BCE5C[D_800BCFF1]->f8);
         restoreGameVoice(D_800BCFF0);
-        func_8002E84C(D_800BCFF0, &sourceAudio, 2);
-        func_8002E8DC(D_800BCFF0, &sourceAudio);
-        func_8002EC48(D_800BCFF0, (s32 *)&sourceAudio);
+        attenuateGameVoiceByDistance(D_800BCFF0, &sourceAudio, 2);
+        panGameVoiceByDirection(D_800BCFF0, &sourceAudio);
+        adjustVoiceNoteForDistanceChange(D_800BCFF0, (s32 *)&sourceAudio);
     }
 }
 
@@ -2903,7 +2903,7 @@ Unk800BCF30 *D_800BCF30;
 s16 D_800BD018;
 extern Unk800BCF24 scriptActorPreset1;
 extern Unk800BCF24 scriptActorPreset2;
-void func_8002F294(s32, s32);
+void queueDelayedSound(s32, s32);
 void func_8005F0E4(int);
 void func_80072780(Unk80071770 *);
 void func_8004C2C8(s32);
@@ -3219,7 +3219,7 @@ u8 *runMissionScript(u8 *p)
                 u8 c;
                 b = *p++;
                 c = *p++;
-                func_8002F294(b, c);
+                queueDelayedSound(b, c);
             }
             break;
         case 0x2B:
@@ -3229,7 +3229,7 @@ u8 *runMissionScript(u8 *p)
                 u8 d;
                 c = *p++;
                 d = *p++;
-                func_8002F294(c, d);
+                queueDelayedSound(c, d);
             }
             break;
         case 0x2D:

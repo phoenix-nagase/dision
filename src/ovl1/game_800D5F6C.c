@@ -18,9 +18,9 @@ extern RECT *D_800DD9D8;
 extern Unk800DDA50 *D_800DDA50;
 extern unsigned char *D_800DDA68;
 
-extern void func_800D3F88(void);
-extern void func_800D3FF4(void);
-extern s32 func_800D4060(s32, s32);
+extern void drainCardEvents(void);
+extern void drainCardClearEvents(void);
+extern s32 pollCardClearEvent(s32, s32);
 
 /* The card state with the per-slot bytes that the shared layout keeps as single fields or padding. */
 typedef struct {
@@ -47,7 +47,7 @@ void updateCardPortPolling(void)
         D_800DDA48->f354 = 1 - D_800DDA48->f354;
         break;
     case 1:
-        func_800D3F88();
+        drainCardEvents();
         _card_info(n << 4);
         CARD_STEP(n) = 2;
         CARD_TIMER = 300;
@@ -72,7 +72,7 @@ void updateCardPortPolling(void)
                 }
                 D_800DDA48->f354 = 1 - D_800DDA48->f354;
             } else {
-                func_800D3FF4();
+                drainCardClearEvents();
                 _card_clear(n << 4);
                 CARD_STEP(n) = 4;
             }
@@ -94,7 +94,7 @@ void updateCardPortPolling(void)
             break;
         case 3:
             D_800DDA48->f2C[n] = 0;
-            func_800D3FF4();
+            drainCardClearEvents();
             _card_clear(n << 4);
             CARD_STEP(n) = 4;
             D_800DDA48->f348[n] = 0;
@@ -123,12 +123,12 @@ void updateCardPortPolling(void)
         break;
     case 4:
         do {
-            CARD_EVENT(n) = func_800D4060(n, 5);
+            CARD_EVENT(n) = pollCardClearEvent(n, 5);
         } while (CARD_EVENT(n) == 0xFF);
         break;
     case 5:
         D_800DDA48->f2C[n] = CARD_EVENT(n);
-        func_800D3F88();
+        drainCardEvents();
         _card_load(n << 4);
         CARD_STEP(n) = 6;
         break;

@@ -177,15 +177,15 @@ MenuStreamRecord menuStreamRecords[31] = {
     {0x823, 0, 0, {0, 0}},
 };
 
-s32 func_80057CD0(void);
-s32 func_80057E34(void);
-s32 func_80057EBC(void);
+s32 beginMovieInputRead(void);
+s32 pollMovieInputUpload(void);
+s32 prepareRgb24Movie(void);
 int func_800581C4(void);
 int func_8005B308(void);
 int tickMenuStream(void);
 
 int (*streamSceneHandlers[4])(void) = {
-    func_80057CD0, func_80057E34, func_80057EBC, func_800581C4
+    beginMovieInputRead, pollMovieInputUpload, prepareRgb24Movie, func_800581C4
 };
 
 int (*menuStreamHandlers[2])(void) = {func_8005B308, tickMenuStream};

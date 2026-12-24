@@ -13656,7 +13656,7 @@
 }
 },
 {
-"name": "func_8002E6DC",
+"name": "updateSoundDirection",
 "size": 344,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13664,7 +13664,7 @@
 }
 },
 {
-"name": "func_8002E834",
+"name": "resetSoundDirection",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13672,7 +13672,7 @@
 }
 },
 {
-"name": "func_8002E84C",
+"name": "attenuateGameVoiceByDistance",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13680,7 +13680,7 @@
 }
 },
 {
-"name": "func_8002E8DC",
+"name": "panGameVoiceByDirection",
 "size": 328,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13688,7 +13688,7 @@
 }
 },
 {
-"name": "func_8002EA24",
+"name": "invertLeftVolumeForNegativeOffset",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13704,7 +13704,7 @@
 }
 },
 {
-"name": "func_8002EC48",
+"name": "adjustVoiceNoteForDistanceChange",
 "size": 192,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13712,7 +13712,7 @@
 }
 },
 {
-"name": "func_8002ED08",
+"name": "initApproachSound",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13720,7 +13720,7 @@
 }
 },
 {
-"name": "func_8002ED2C",
+"name": "updateApproachSound",
 "size": 336,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13728,7 +13728,7 @@
 }
 },
 {
-"name": "func_8002EE7C",
+"name": "initVoiceModulation",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13736,7 +13736,7 @@
 }
 },
 {
-"name": "func_8002EE88",
+"name": "setVoiceVolumeModulation",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13744,7 +13744,7 @@
 }
 },
 {
-"name": "func_8002EEA8",
+"name": "setVoiceNoteModulation",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13752,7 +13752,7 @@
 }
 },
 {
-"name": "func_8002EEC8",
+"name": "stepVoiceModulation",
 "size": 524,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13760,7 +13760,7 @@
 }
 },
 {
-"name": "func_8002F0D4",
+"name": "offsetGameVoiceNote",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13768,7 +13768,7 @@
 }
 },
 {
-"name": "func_8002F140",
+"name": "resetSoundTimers",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13776,7 +13776,7 @@
 }
 },
 {
-"name": "func_8002F178",
+"name": "clearSoundTimer",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13784,7 +13784,7 @@
 }
 },
 {
-"name": "func_8002F19C",
+"name": "scheduleGameSample",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13792,7 +13792,7 @@
 }
 },
 {
-"name": "func_8002F1E0",
+"name": "tickSoundTimers",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13800,7 +13800,7 @@
 }
 },
 {
-"name": "func_8002F254",
+"name": "resetSoundQueue",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13808,7 +13808,7 @@
 }
 },
 {
-"name": "func_8002F294",
+"name": "queueDelayedSound",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13824,7 +13824,7 @@
 }
 },
 {
-"name": "func_8002F3C0",
+"name": "playGameSampleAtPosition",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17777,7 +17777,7 @@
 ],
 "functions": [
 {
-"name": "func_80056AC8",
+"name": "getMovieDisplayRect",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17785,7 +17785,7 @@
 }
 },
 {
-"name": "func_80056B1C",
+"name": "getMovieDisplayPage",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17793,7 +17793,7 @@
 }
 },
 {
-"name": "func_80056B30",
+"name": "resetMovieDecoder",
 "size": 88,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17801,7 +17801,7 @@
 }
 },
 {
-"name": "func_80056B88",
+"name": "configureMovieBuffers",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17809,7 +17809,7 @@
 }
 },
 {
-"name": "func_80056C9C",
+"name": "markMovieStreamEnded",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17817,7 +17817,7 @@
 }
 },
 {
-"name": "func_80056CAC",
+"name": "initMovieDecoderArena",
 "size": 208,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17825,7 +17825,7 @@
 }
 },
 {
-"name": "func_80056D7C",
+"name": "queueMoviePlayback",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17833,7 +17833,7 @@
 }
 },
 {
-"name": "func_80056DDC",
+"name": "primeMovieFrame",
 "size": 176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17841,7 +17841,7 @@
 }
 },
 {
-"name": "func_80056E8C",
+"name": "stopMovieDecoder",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17849,7 +17849,7 @@
 }
 },
 {
-"name": "func_80056EB8",
+"name": "decodeMovieFrameAndPrefetch",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17857,7 +17857,7 @@
 }
 },
 {
-"name": "func_80056FD8",
+"name": "decodeAvailableMovieFrame",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17865,7 +17865,7 @@
 }
 },
 {
-"name": "func_80057084",
+"name": "syncMovieFrameOutput",
 "size": 236,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17873,7 +17873,7 @@
 }
 },
 {
-"name": "func_80057170",
+"name": "uploadMovieSlice",
 "size": 344,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17881,7 +17881,7 @@
 }
 },
 {
-"name": "func_800572C8",
+"name": "expandMovieFrameVlc",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17889,7 +17889,7 @@
 }
 },
 {
-"name": "func_800573E8",
+"name": "beginStageMovie",
 "size": 600,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17897,7 +17897,7 @@
 }
 },
 {
-"name": "func_80057640",
+"name": "finishStageMovie",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17905,7 +17905,7 @@
 }
 },
 {
-"name": "func_80057720",
+"name": "stepMoviePlayback",
 "size": 1180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17913,7 +17913,7 @@
 }
 },
 {
-"name": "func_80057BBC",
+"name": "stepStageMovieScene",
 "size": 264,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17921,7 +17921,7 @@
 }
 },
 {
-"name": "func_80057CC4",
+"name": "markMovieInputReadComplete",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17929,7 +17929,7 @@
 }
 },
 {
-"name": "func_80057CD0",
+"name": "beginMovieInputRead",
 "size": 356,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17937,7 +17937,7 @@
 }
 },
 {
-"name": "func_80057E34",
+"name": "pollMovieInputUpload",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17945,7 +17945,7 @@
 }
 },
 {
-"name": "func_80057EBC",
+"name": "prepareRgb24Movie",
 "size": 632,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17953,7 +17953,7 @@
 }
 },
 {
-"name": "func_80058134",
+"name": "restoreRgb24MovieVram",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -24310,7 +24310,7 @@
 }
 },
 {
-"name": "func_800AF794",
+"name": "firstFileDeviceHook",
 "size": 256,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39601,7 +39601,7 @@
 }
 },
 {
-"name": "func_800D2AE8",
+"name": "waitForSaveReadErrorExit",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39609,7 +39609,7 @@
 }
 },
 {
-"name": "func_800D2BA0",
+"name": "hasSimulationRanks",
 "size": 228,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39617,7 +39617,7 @@
 }
 },
 {
-"name": "func_800D2C84",
+"name": "drawFileSelectionDetails",
 "size": 496,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39625,7 +39625,7 @@
 }
 },
 {
-"name": "func_800D2E74",
+"name": "initFileSelection",
 "size": 324,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39633,7 +39633,7 @@
 }
 },
 {
-"name": "func_800D2FB8",
+"name": "updateFileSelection",
 "size": 1348,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39641,7 +39641,7 @@
 }
 },
 {
-"name": "func_800D34FC",
+"name": "initNewFileDifficulty",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39649,7 +39649,7 @@
 }
 },
 {
-"name": "func_800D3584",
+"name": "updateNewFileDifficulty",
 "size": 632,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39657,7 +39657,7 @@
 }
 },
 {
-"name": "func_800D37FC",
+"name": "initFileDiscCheck",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39665,7 +39665,7 @@
 }
 },
 {
-"name": "func_800D3840",
+"name": "checkFileStageDisc",
 "size": 484,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39673,7 +39673,7 @@
 }
 },
 {
-"name": "func_800D3A24",
+"name": "waitForFileDiscLidOpen",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39681,7 +39681,7 @@
 }
 },
 {
-"name": "func_800D3A8C",
+"name": "retryFileDiscCheck",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39689,7 +39689,7 @@
 }
 },
 {
-"name": "func_800D3AE8",
+"name": "initSecondaryMenu",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39697,7 +39697,7 @@
 }
 },
 {
-"name": "func_800D3B3C",
+"name": "dispatchSecondaryMenuPage",
 "size": 428,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39737,7 +39737,7 @@
 }
 },
 {
-"name": "func_800D3F88",
+"name": "drainCardEvents",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39745,7 +39745,7 @@
 }
 },
 {
-"name": "func_800D3FF4",
+"name": "drainCardClearEvents",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39753,7 +39753,7 @@
 }
 },
 {
-"name": "func_800D4060",
+"name": "pollCardClearEvent",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39761,7 +39761,7 @@
 }
 },
 {
-"name": "func_800D4140",
+"name": "getSaveIdFromVSync",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39769,7 +39769,7 @@
 }
 },
 {
-"name": "func_800D4158",
+"name": "copyWorkingAccountNameToPlayer",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39777,7 +39777,7 @@
 }
 },
 {
-"name": "func_800D4190",
+"name": "copyPlayerNameToWorkingAccount",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39793,7 +39793,7 @@
 }
 },
 {
-"name": "func_800D4658",
+"name": "packWorkingSaveRecord",
 "size": 352,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44487,7 +44487,7 @@
 }
 },
 {
-"name": "func_800E456C",
+"name": "menuOccupiedAccountMask",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44495,7 +44495,7 @@
 }
 },
 {
-"name": "func_800E458C",
+"name": "workingAccountSaveMask",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44511,7 +44511,7 @@
 }
 },
 {
-"name": "func_800E45E0",
+"name": "workingAccountAudioFlagsAddress",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44519,7 +44519,7 @@
 }
 },
 {
-"name": "func_800E45F8",
+"name": "workingAccountVoiceVolumeAddress",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44527,7 +44527,7 @@
 }
 },
 {
-"name": "func_800E4610",
+"name": "workingAccountCdVolumeAddress",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44535,7 +44535,7 @@
 }
 },
 {
-"name": "func_800E4628",
+"name": "workingAccountScreenXAddress",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44543,7 +44543,7 @@
 }
 },
 {
-"name": "func_800E4640",
+"name": "setWorkingSaveDifficulty",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44551,7 +44551,7 @@
 }
 },
 {
-"name": "func_800E4658",
+"name": "setWorkingAccountAudioFlags",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44559,7 +44559,7 @@
 }
 },
 {
-"name": "func_800E4670",
+"name": "setWorkingAccountVoiceVolume",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44567,7 +44567,7 @@
 }
 },
 {
-"name": "func_800E4688",
+"name": "setWorkingAccountCdVolume",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44575,7 +44575,7 @@
 }
 },
 {
-"name": "func_800E46A0",
+"name": "findCurrentPlayerAccount",
 "size": 192,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44583,7 +44583,7 @@
 }
 },
 {
-"name": "func_800E4760",
+"name": "stepCardFormat",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44591,7 +44591,7 @@
 }
 },
 {
-"name": "func_800E47B0",
+"name": "stepSaveFileCreation",
 "size": 168,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44599,7 +44599,7 @@
 }
 },
 {
-"name": "func_800E4858",
+"name": "updateMenuCardPortPolling",
 "size": 1368,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44607,7 +44607,7 @@
 }
 },
 {
-"name": "func_800E4DB0",
+"name": "scanMenuCardDirectory",
 "size": 320,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44615,7 +44615,7 @@
 }
 },
 {
-"name": "func_800E4EF0",
+"name": "stepAccountIndexRead",
 "size": 528,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44623,7 +44623,7 @@
 }
 },
 {
-"name": "func_800E5100",
+"name": "stepAccountReads",
 "size": 672,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44631,7 +44631,7 @@
 }
 },
 {
-"name": "func_800E53A0",
+"name": "stepSaveRecordReads",
 "size": 708,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44639,7 +44639,7 @@
 }
 },
 {
-"name": "func_800E5664",
+"name": "stepSaveHeaderWrite",
 "size": 396,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44647,7 +44647,7 @@
 }
 },
 {
-"name": "func_800E57F0",
+"name": "stepAccountIndexWrite",
 "size": 568,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44831,7 +44831,7 @@
 }
 },
 {
-"name": "func_800E78A0",
+"name": "beginSaveNoCardPrompt",
 "size": 168,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44839,7 +44839,7 @@
 }
 },
 {
-"name": "func_800E7948",
+"name": "updateSaveNoCardPrompt",
 "size": 580,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44847,7 +44847,7 @@
 }
 },
 {
-"name": "func_800E7B8C",
+"name": "beginSavePortSelection",
 "size": 336,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44863,7 +44863,7 @@
 }
 },
 {
-"name": "func_800E80B8",
+"name": "checkSelectedCardAvailability",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44871,7 +44871,7 @@
 }
 },
 {
-"name": "func_800E8174",
+"name": "updateSelectedCardUnavailablePrompt",
 "size": 568,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44879,7 +44879,7 @@
 }
 },
 {
-"name": "func_800E83AC",
+"name": "beginSelectedCardWait",
 "size": 88,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44887,7 +44887,7 @@
 }
 },
 {
-"name": "func_800E8404",
+"name": "waitForSelectedCardStatus",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44895,7 +44895,7 @@
 }
 },
 {
-"name": "func_800E8454",
+"name": "checkSelectedCardError",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44903,7 +44903,7 @@
 }
 },
 {
-"name": "func_800E84E8",
+"name": "handleSelectedCardErrorInput",
 "size": 280,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44911,7 +44911,7 @@
 }
 },
 {
-"name": "func_800E8600",
+"name": "checkCardFormatRequired",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44919,7 +44919,7 @@
 }
 },
 {
-"name": "func_800E868C",
+"name": "transitionToCardFormatPrompt",
 "size": 124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44927,7 +44927,7 @@
 }
 },
 {
-"name": "func_800E8708",
+"name": "updateCardFormatPrompt",
 "size": 520,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44935,7 +44935,7 @@
 }
 },
 {
-"name": "func_800E8910",
+"name": "formatSelectedCard",
 "size": 232,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44943,7 +44943,7 @@
 }
 },
 {
-"name": "func_800E89F8",
+"name": "handleCardFormatSetupErrorInput",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44951,7 +44951,7 @@
 }
 },
 {
-"name": "func_800E8B2C",
+"name": "checkSaveFileBeforeAccountRead",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44959,7 +44959,7 @@
 }
 },
 {
-"name": "func_800E8B98",
+"name": "readMenuAccountIndex",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44967,7 +44967,7 @@
 }
 },
 {
-"name": "func_800E8C50",
+"name": "readOccupiedMenuAccounts",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44975,7 +44975,7 @@
 }
 },
 {
-"name": "func_800E8D08",
+"name": "selectMatchingMenuAccount",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44983,7 +44983,7 @@
 }
 },
 {
-"name": "func_800E8D78",
+"name": "prepareMatchingMenuAccount",
 "size": 176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44991,7 +44991,7 @@
 }
 },
 {
-"name": "func_800E8E28",
+"name": "readMenuAccountSaveSlots",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {

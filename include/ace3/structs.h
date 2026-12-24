@@ -449,13 +449,14 @@ typedef struct {
     SVECTOR *f10;
     s32 f14, f18, count, f20, marks, dim;
     s32 f2C;
-    s32 f30;
+    s32 groundClearance;
     Unk800BCE54_28 *f34;
-    Unk80071770 *viewPose;
+    struct ChaseView *chaseView;
 } Unk80063E4C;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk80063E4C, viewPose) == 0x38, "HUD view pose");
+_Static_assert(__builtin_offsetof(Unk80063E4C, groundClearance) == 0x30, "HUD ground clearance");
+_Static_assert(__builtin_offsetof(Unk80063E4C, chaseView) == 0x38, "HUD chase view");
 _Static_assert(sizeof(Unk80063E4C) == 0x3C, "HUD argument");
 #endif
 
@@ -1185,7 +1186,7 @@ _Static_assert(__builtin_offsetof(Unk800BCE54, missionData) == 0x260, "mission d
 _Static_assert(__builtin_offsetof(Unk800BCE54, objectIndices) == 0x264, "object lookup");
 #endif
 
-/* What func_80056CAC fills and func_80056B88 copies into Unk800BD048. */
+/* What initMovieDecoderArena fills and configureMovieBuffers copies into Unk800BD048. */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1496,7 +1497,7 @@ _Static_assert(__builtin_offsetof(Unk800BD0B0, narrowSlots) == 0x1C228, "narrow 
 _Static_assert(sizeof(Unk800BD0B0) == 0x1C248, "channel allocation");
 #endif
 
-/* The second argument of func_8002E8DC: a radius-like word and an angle in halfword units. */
+/* The second argument of panGameVoiceByDirection: a radius-like word and an angle in halfword units. */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1531,7 +1532,7 @@ typedef struct {
     s16 f1C, f1E;
 } Unk800BCE88;
 
-/* The second argument of func_8002ED2C (D_800BCFA0): a voice slot with its state byte and counters. */
+/* The second argument of updateApproachSound (D_800BCFA0): a voice slot with its state byte and counters. */
 typedef struct {
     u8 f0;
     u8 f1;

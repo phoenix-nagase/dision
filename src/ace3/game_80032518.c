@@ -536,7 +536,7 @@ void func_8003329C(void) {
 }
 
 void func_800332A4(void) {
-    func_80057BBC();
+    stepStageMovieScene();
 }
 
 void func_800332C4(void)
@@ -713,9 +713,9 @@ void submitStageHud(void)
     args->f20 = state->f8;
     args->f34 = camera;
     args->f10 = (SVECTOR *)&camera->fB4;
-    args->viewPose = &D_800BD0A0->pose;
+    args->chaseView = D_800BD0A0;
     args->f2C = state->f28;
-    args->f30 = state->f2C;
+    args->groundClearance = state->f2C;
 
     mode = camera->f0;
     if (mode & 0x100) {
