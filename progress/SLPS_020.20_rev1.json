@@ -15111,7 +15111,7 @@
 ],
 "functions": [
 {
-"name": "func_80039230",
+"name": "readMoviePointAndParticleCommand",
 "size": 336,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15119,7 +15119,7 @@
 }
 },
 {
-"name": "func_80039380",
+"name": "skipMovieCommandWord",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15127,7 +15127,7 @@
 }
 },
 {
-"name": "func_80039388",
+"name": "readMovieLineCommand",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15135,7 +15135,7 @@
 }
 },
 {
-"name": "func_800393B0",
+"name": "advanceMovieOpcodeZero",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15143,7 +15143,7 @@
 }
 },
 {
-"name": "func_800393B8",
+"name": "dispatchMovieCommands",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15151,7 +15151,7 @@
 }
 },
 {
-"name": "func_80039420",
+"name": "markMovieCommandStreamEnded",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15159,7 +15159,7 @@
 }
 },
 {
-"name": "func_80039430",
+"name": "startMovieCommandPlayback",
 "size": 420,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15167,7 +15167,7 @@
 }
 },
 {
-"name": "func_800395D4",
+"name": "finishMovieCommandPlayback",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15175,7 +15175,7 @@
 }
 },
 {
-"name": "func_800396E8",
+"name": "stepMovieCommandPlayback",
 "size": 748,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15943,7 +15943,7 @@
 }
 },
 {
-"name": "func_8004357C",
+"name": "drawChaseBarsAndDiamonds",
 "size": 1652,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15951,7 +15951,7 @@
 }
 },
 {
-"name": "func_80043BF0",
+"name": "guidanceHudNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15959,7 +15959,7 @@
 }
 },
 {
-"name": "func_80043BF8",
+"name": "drawRollAndPitchGuidance",
 "size": 532,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15967,7 +15967,7 @@
 }
 },
 {
-"name": "func_80043E0C",
+"name": "appendChasePathCorner",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15975,7 +15975,7 @@
 }
 },
 {
-"name": "func_80043E74",
+"name": "appendChasePathCenter",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15983,7 +15983,7 @@
 }
 },
 {
-"name": "func_80043EFC",
+"name": "appendGuidanceArrow",
 "size": 312,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18083,7 +18083,7 @@
 ],
 "functions": [
 {
-"name": "func_800581C4",
+"name": "tickRgb24Movie",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18091,7 +18091,7 @@
 }
 },
 {
-"name": "func_800582F8",
+"name": "stepPictureStream",
 "size": 788,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18099,7 +18099,7 @@
 }
 },
 {
-"name": "func_8005860C",
+"name": "initPictureStreamArena",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18107,7 +18107,7 @@
 }
 },
 {
-"name": "func_800586AC",
+"name": "initPictureStreamState",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18131,7 +18131,7 @@
 }
 },
 {
-"name": "func_80058864",
+"name": "requestPictureStreamReset",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18139,7 +18139,7 @@
 }
 },
 {
-"name": "func_80058888",
+"name": "isStreamWriteBankZero",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18147,7 +18147,7 @@
 }
 },
 {
-"name": "func_8005889C",
+"name": "primePictureStream",
 "size": 156,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18155,7 +18155,7 @@
 }
 },
 {
-"name": "func_80058938",
+"name": "processStreamPictureChunk",
 "size": 2020,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18179,7 +18179,7 @@
 }
 },
 {
-"name": "func_80059488",
+"name": "drawStreamTiles",
 "size": 1076,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18195,7 +18195,7 @@
 }
 },
 {
-"name": "func_80059BD8",
+"name": "drawStreamFadeRect",
 "size": 580,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18203,7 +18203,7 @@
 }
 },
 {
-"name": "func_80059E1C",
+"name": "drawZoomedStreamPicture",
 "size": 536,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18219,7 +18219,7 @@
 }
 },
 {
-"name": "func_8005A2C4",
+"name": "drawStreamBorder",
 "size": 3016,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18227,7 +18227,7 @@
 }
 },
 {
-"name": "func_8005AE8C",
+"name": "beginStageStream",
 "size": 664,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18235,7 +18235,7 @@
 }
 },
 {
-"name": "func_8005B124",
+"name": "tickStageStream",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18251,7 +18251,7 @@
 }
 },
 {
-"name": "func_8005B308",
+"name": "beginMenuStream",
 "size": 476,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18283,7 +18283,7 @@
 }
 },
 {
-"name": "func_8005B654",
+"name": "initMissionGuidance",
 "size": 1552,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18291,7 +18291,7 @@
 }
 },
 {
-"name": "func_8005BC64",
+"name": "tickMissionGuidanceIntro",
 "size": 424,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18299,7 +18299,7 @@
 }
 },
 {
-"name": "func_8005BE0C",
+"name": "tickMissionGuidanceExit",
 "size": 1124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18307,7 +18307,7 @@
 }
 },
 {
-"name": "func_8005C270",
+"name": "tickMissionGuidance",
 "size": 832,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18323,7 +18323,7 @@
 }
 },
 {
-"name": "func_8005C680",
+"name": "drawHudSpeed",
 "size": 784,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18339,7 +18339,7 @@
 }
 },
 {
-"name": "func_8005CB48",
+"name": "drawHudAltitude",
 "size": 916,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18347,7 +18347,7 @@
 }
 },
 {
-"name": "func_8005CEDC",
+"name": "initHudTimerPackets",
 "size": 292,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18355,7 +18355,7 @@
 }
 },
 {
-"name": "func_8005D000",
+"name": "drawHudTimer",
 "size": 836,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18363,7 +18363,7 @@
 }
 },
 {
-"name": "func_8005D344",
+"name": "initHudDamagePackets",
 "size": 292,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18371,7 +18371,7 @@
 }
 },
 {
-"name": "func_8005D468",
+"name": "drawHudDamage",
 "size": 988,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18379,7 +18379,7 @@
 }
 },
 {
-"name": "func_8005D844",
+"name": "initHudAmmoPackets",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50024,7 +50024,7 @@
 ],
 "functions": [
 {
-"name": "func_8011B328",
+"name": "initCreditsMarker",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50032,7 +50032,7 @@
 }
 },
 {
-"name": "func_8011B39C",
+"name": "initCreditsPictures",
 "size": 756,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50086,7 +50086,7 @@
 ],
 "functions": [
 {
-"name": "func_8011BB7C",
+"name": "initCreditsScene",
 "size": 536,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50137,7 +50137,7 @@
 ],
 "functions": [
 {
-"name": "func_8011BD94",
+"name": "stepCreditsPlayback",
 "size": 712,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50145,7 +50145,7 @@
 }
 },
 {
-"name": "func_8011C05C",
+"name": "prepareCreditsStreamBuffer",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50153,7 +50153,7 @@
 }
 },
 {
-"name": "func_8011C100",
+"name": "initCreditsStreamState",
 "size": 352,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50161,7 +50161,7 @@
 }
 },
 {
-"name": "func_8011C260",
+"name": "queueCreditsPlayback",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50169,7 +50169,7 @@
 }
 },
 {
-"name": "func_8011C2A0",
+"name": "markCreditsStreamComplete",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50177,7 +50177,7 @@
 }
 },
 {
-"name": "func_8011C2B4",
+"name": "requestCreditsStreamReset",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50185,7 +50185,7 @@
 }
 },
 {
-"name": "func_8011C2D8",
+"name": "isCreditsUploadBankZero",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50193,7 +50193,7 @@
 }
 },
 {
-"name": "func_8011C2F0",
+"name": "pollCreditsStream",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50201,7 +50201,7 @@
 }
 },
 {
-"name": "func_8011C39C",
+"name": "consumeCreditsChunk",
 "size": 1984,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50217,7 +50217,7 @@
 }
 },
 {
-"name": "func_8011D474",
+"name": "drawCreditsStreamEntry",
 "size": 296,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50225,7 +50225,7 @@
 }
 },
 {
-"name": "func_8011D59C",
+"name": "drawCreditsPictureTiles",
 "size": 856,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50249,7 +50249,7 @@
 }
 },
 {
-"name": "func_8011E744",
+"name": "tickCreditsScene",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -50257,7 +50257,7 @@
 }
 },
 {
-"name": "func_8011E7FC",
+"name": "restoreCreditsVram",
 "size": 88,
 "fuzzy_match_percent": 100.0,
 "metadata": {

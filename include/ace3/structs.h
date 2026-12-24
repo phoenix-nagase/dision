@@ -84,7 +84,7 @@ typedef struct {
     s32 f34, f38;
 } FadeState;
 
-typedef struct { s32 **f0; s32 f4; s32 f8; } Unk800BCD8C;
+typedef struct { s32 **f0; s32 f4; s32 f8; } StreamRequest;
 
 typedef struct {
     s32 f0;
@@ -364,7 +364,7 @@ typedef struct {
 } StreamDisplay;
 
 /* Only the input display flag at +4 is known. */
-typedef struct { char pad0[4]; s32 showInput; } Unk800BCDA0;
+typedef struct { char pad0[4]; s32 showInput; } MovieInputState;
 
 typedef struct {
     VECTOR pos;
@@ -381,7 +381,7 @@ typedef struct {
     LINE_F2 f38;
 } Unk8005DEFC;
 
-/* The 0x14-byte records func_8005D844 fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
+/* The 0x14-byte records initHudAmmoPackets fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
 typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
 
 /* What func_8005DCA8 draws: two sprites and three lines. */
@@ -881,7 +881,7 @@ typedef struct {
     s16 fA;
     s32 fC;
 } Unk80090A74;
-/* What D_800BD048 points to: the state around the DecDCT (MDEC) calls. */
+/* What movieDecoder points to: the state around the DecDCT (MDEC) calls. */
 typedef struct {
     u8 f0;
     u8 f1;
@@ -902,7 +902,7 @@ typedef struct {
     s32 f11038;
     s32 f1103C;
     s32 f11040;
-} Unk800BD048;
+} MovieDecoder;
 
 typedef struct { u8 a, b, c, d; } Unk800C6D80;
 
@@ -1200,7 +1200,7 @@ _Static_assert(__builtin_offsetof(StageScene, missionData) == 0x260, "mission da
 _Static_assert(__builtin_offsetof(StageScene, objectIndices) == 0x264, "object lookup");
 #endif
 
-/* What initMovieDecoderArena fills and configureMovieBuffers copies into Unk800BD048. */
+/* What initMovieDecoderArena fills and configureMovieBuffers copies into MovieDecoder. */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1415,7 +1415,7 @@ typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
 
-/* The argument of func_800586AC. */
+/* The argument of initPictureStreamState. */
 typedef struct {
     union {
         s32 word;

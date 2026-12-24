@@ -32,10 +32,10 @@ extern ParticlePools *particlePools;
 /* Shared with other units, which define them the same way. */
 PrimaryObjectBinding *primaryObjectBindings;
 SecondaryObjectBinding *secondaryObjectBindings;
-int D_800BCF64, movieSkipRequested;
-union { int value; u16 low; } D_800BCF68;
-unsigned short D_800BCF74;
-int D_800BCC10, D_800BCC14, D_800BCC18;
+int movieTransitionState, movieSkipRequested;
+union { int value; u16 low; } movieLastFrame;
+unsigned short movieFramesLeft;
+int movieFadeLevel, movieLetterboxLevel, movieTransitionFrame;
 u_long *drawMovieFade(u_long *ot, u_long *prim, int a2, int a3);
 u_long *drawLetterbox(u_long *ot, u_long *prim, int a2);
 u_long *drawFrameBlend(u_long *ot, u_long *buf, int a);
@@ -44,66 +44,66 @@ void updateMovieTransition(void)
 {
     s32 flags = 0;
     s32 val = 0;
-    s32 t = D_800BCF68.value - D_800BCF74 + 2;
+    s32 t = movieLastFrame.value - movieFramesLeft + 2;
 
     if (gameDisplayState->input.pressed & 0x40) {
         movieSkipRequested = 1;
-        switch (D_800BCF64) {
+        switch (movieTransitionState) {
         case 1:
-            D_800BCF64 = 3;
+            movieTransitionState = 3;
             break;
         case 2:
-            D_800BCF64 = 4;
-            D_800BCC10 = 0x1680;
-            D_800BCC14 = 0x1800;
+            movieTransitionState = 4;
+            movieFadeLevel = 0x1680;
+            movieLetterboxLevel = 0x1800;
             break;
         case 0:
             break;
         }
     }
-    if (D_800BCF64 >= 1 && D_800BCF64 <= 3) {
-        if (D_800BCF68.value <= 0) {
-            D_800BCC10 = 0;
-            D_800BCC14 = 0;
+    if (movieTransitionState >= 1 && movieTransitionState <= 3) {
+        if (movieLastFrame.value <= 0) {
+            movieFadeLevel = 0;
+            movieLetterboxLevel = 0;
         } else {
-            D_800BCC10 = (t - 1) << 7;
-            D_800BCC14 = (t - 1) << 8;
+            movieFadeLevel = (t - 1) << 7;
+            movieLetterboxLevel = (t - 1) << 8;
         }
-        if (D_800BCC10 < 0)
-            D_800BCC10 = 0;
-        if (D_800BCC14 < 0)
-            D_800BCC14 = 0;
-        if (D_800BCC10 >= 0x1800) {
-            if (D_800BCF64 == 1) {
-                D_800BCF64 = 2;
-            } else if (D_800BCF64 == 3) {
-                D_800BCF64 = 4;
-                D_800BCC10 = 0x1680;
-                D_800BCC14 = 0x1800;
+        if (movieFadeLevel < 0)
+            movieFadeLevel = 0;
+        if (movieLetterboxLevel < 0)
+            movieLetterboxLevel = 0;
+        if (movieFadeLevel >= 0x1800) {
+            if (movieTransitionState == 1) {
+                movieTransitionState = 2;
+            } else if (movieTransitionState == 3) {
+                movieTransitionState = 4;
+                movieFadeLevel = 0x1680;
+                movieLetterboxLevel = 0x1800;
             }
         }
-        if (D_800BCF74 < 0x31) {
-            D_800BCF64 = 4;
-            D_800BCC10 = 0x1680;
-            D_800BCC14 = 0x1800;
+        if (movieFramesLeft < 0x31) {
+            movieTransitionState = 4;
+            movieFadeLevel = 0x1680;
+            movieLetterboxLevel = 0x1800;
         }
-    } else if (D_800BCF64 == 4) {
-        D_800BCC10 -= 0x80;
-        if (D_800BCC10 <= 0) {
-            D_800BCC10 = 0;
-            D_800BCF64 = 5;
+    } else if (movieTransitionState == 4) {
+        movieFadeLevel -= 0x80;
+        if (movieFadeLevel <= 0) {
+            movieFadeLevel = 0;
+            movieTransitionState = 5;
             requestSceneChange(0x40, stageScene->sceneArgument);
         }
-        if (movieSkipRequested == 0 && D_800BCF74 < 0x19)
-            D_800BCC14 -= 0x100;
-        if (D_800BCC14 <= 0)
-            D_800BCC14 = 0;
-    } else if (D_800BCF64 == 0 || D_800BCF64 == 5) {
-        D_800BCC10 = 0;
-        D_800BCC14 = 0;
-        D_800BCC18 = 0;
+        if (movieSkipRequested == 0 && movieFramesLeft < 0x19)
+            movieLetterboxLevel -= 0x100;
+        if (movieLetterboxLevel <= 0)
+            movieLetterboxLevel = 0;
+    } else if (movieTransitionState == 0 || movieTransitionState == 5) {
+        movieFadeLevel = 0;
+        movieLetterboxLevel = 0;
+        movieTransitionFrame = 0;
     }
-    if (D_800BCF64 >= 4 && D_800BCF64 <= 5) {
+    if (movieTransitionState >= 4 && movieTransitionState <= 5) {
         switch (gameDisplayState->stageIndex) {
         case 9:
         case 12:
@@ -123,53 +123,53 @@ void updateMovieTransition(void)
             flags = 0;
             break;
         }
-    } else if (D_800BCF64 == 1 || D_800BCF64 == 3 || D_800BCF64 == 0) {
+    } else if (movieTransitionState == 1 || movieTransitionState == 3 || movieTransitionState == 0) {
         flags = gameDisplayState->stageIndex == 42;
     }
-    stageScene->packetCursor = drawMovieFade(gameDisplayState->fC, stageScene->packetCursor, flags, D_800BCC10);
-    stageScene->packetCursor = drawLetterbox(stageScene->activeOrderingTable, stageScene->packetCursor, D_800BCC14 - 0x800);
+    stageScene->packetCursor = drawMovieFade(gameDisplayState->fC, stageScene->packetCursor, flags, movieFadeLevel);
+    stageScene->packetCursor = drawLetterbox(stageScene->activeOrderingTable, stageScene->packetCursor, movieLetterboxLevel - 0x800);
     flags = 0;
     switch (gameDisplayState->stageIndex) {
     case 39:
-        if (t >= 0x97 && t <= D_800BCF68.value) {
+        if (t >= 0x97 && t <= movieLastFrame.value) {
             flags |= 1;
-            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x96);
+            val = (movieTransitionFrame << 12) / (movieLastFrame.value - 0x96);
         }
         break;
     case 89:
-        if (t >= 0x23B && t <= D_800BCF68.value) {
+        if (t >= 0x23B && t <= movieLastFrame.value) {
             flags |= 1;
-            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x23A);
+            val = (movieTransitionFrame << 12) / (movieLastFrame.value - 0x23A);
         }
         break;
     case 52:
-        if (t >= 0x97 && t <= D_800BCF68.value) {
+        if (t >= 0x97 && t <= movieLastFrame.value) {
             flags |= 1;
-            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x96);
+            val = (movieTransitionFrame << 12) / (movieLastFrame.value - 0x96);
         }
         break;
     case 40:
     case 90:
         if (t >= 1 && t <= 0x5A) {
             flags |= 1;
-            val = 0x1000 - (D_800BCC18 << 12) / 90;
+            val = 0x1000 - (movieTransitionFrame << 12) / 90;
         }
         break;
     case 53:
         if (t >= 1 && t <= 0x5A) {
             flags = 1;
-            val |= 0x1000 - (D_800BCC18 << 12) / 90;
+            val |= 0x1000 - (movieTransitionFrame << 12) / 90;
         }
         break;
     case 58:
-        if (t >= 0x1FF && t <= D_800BCF68.value) {
+        if (t >= 0x1FF && t <= movieLastFrame.value) {
             flags |= 2;
-            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x1FE);
+            val = (movieTransitionFrame << 12) / (movieLastFrame.value - 0x1FE);
         }
         break;
     case 91:
-        if (t >= 0x14B && t <= D_800BCF68.value) {
-            val = (D_800BCC18 << 11) / (D_800BCF68.value - 0x14A);
+        if (t >= 0x14B && t <= movieLastFrame.value) {
+            val = (movieTransitionFrame << 11) / (movieLastFrame.value - 0x14A);
             flags |= 2;
         }
         break;
@@ -177,7 +177,7 @@ void updateMovieTransition(void)
         if (t >= 1 && t <= 0x70) {
             flags |= 2;
             stageEffects->effectFlags |= 1;
-            val = 0xA00 - (D_800BCC18 * 0xA00) / 114;
+            val = 0xA00 - (movieTransitionFrame * 0xA00) / 114;
         }
         if (t >= 0x71 && t <= 0x80) {
             flags |= 1;
@@ -188,12 +188,12 @@ void updateMovieTransition(void)
     }
     if (flags & 1) {
         stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 2, stageScene->packetCursor, val);
-        D_800BCC18++;
+        movieTransitionFrame++;
         stageEffects->effectFlags |= 1;
     }
     if (flags & 2) {
         stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor, val);
-        D_800BCC18++;
+        movieTransitionFrame++;
     }
 }
 
@@ -3492,11 +3492,11 @@ void drawGuidanceHud(Unk80063E4C *arg0)
         if (m == 0 || m == 1) {
             drawChasePathAndOffsets(arg0);
         } else if (m == 2 || m == 3) {
-            func_8004357C(arg0);
+            drawChaseBarsAndDiamonds(arg0);
         } else if (m == 5 || m == 6) {
-            func_80043BF0(arg0);
+            guidanceHudNoOp(arg0);
         } else if (m == 4) {
-            func_80043BF8(arg0);
+            drawRollAndPitchGuidance(arg0);
         }
     }
     linkGuidancePackets();
@@ -3530,9 +3530,9 @@ void linkGuidancePackets(void)
         addPrim(ot, &((Unk800BCFE4_1400s *)D_800BCFE4)->f1400[i]);
 }
 
-void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80043E74(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80043EFC(s32 arg0, s16 arg1, s16 arg2);
+void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2);
 
 void drawChasePathAndOffsets(Unk80063E4C *arg0)
 {
@@ -3583,7 +3583,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
             if (flag < 0)
                 goto next0; /* FAKE(goto): a failed projection skips the call after the inner loop; a flag would be tested again */
         }
-        func_80043E0C(sxy[0], sxy[1], sxy[2], i);
+        appendChasePathCorner(sxy[0], sxy[1], sxy[2], i);
     next0:;
     }
     for (i = 0; i < 0x10; i++) {
@@ -3595,7 +3595,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
             if (flag < 0)
                 goto next1;
         }
-        func_80043E0C(sxy[0], sxy[1], sxy[2], i);
+        appendChasePathCorner(sxy[0], sxy[1], sxy[2], i);
     next1:;
     }
     for (i = 0; i < 0x10; i++) {
@@ -3607,7 +3607,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
             if (flag < 0)
                 goto next2;
         }
-        func_80043E74(sxy[0], sxy[1], sxy[2], sxy[3]);
+        appendChasePathCenter(sxy[0], sxy[1], sxy[2], sxy[3]);
     next2:;
     }
     /* The moving cross uses the player offset transformed here. The
@@ -3626,13 +3626,13 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
             if (!(stageScene->sceneTicks & 0x7F))
                 startHudCueMessage(0xD);
         }
-        func_80043EFC(0, 0x50, 0x78);
+        appendGuidanceArrow(0, 0x50, 0x78);
     } else if (t >= 0x2000 && t < 0x3E00) {
         if (t < 0x3800) {
             if (!(stageScene->sceneTicks & 0x7F))
                 startHudCueMessage(0xC);
         }
-        func_80043EFC(1, 0xF0, 0x78);
+        appendGuidanceArrow(1, 0xF0, 0x78);
     }
     if (view->result == 1) {
         if (!(stageScene->sceneTicks & 0x7F))
@@ -3644,11 +3644,11 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
                 if ((stageScene->sceneTicks & 0x7F) == 0x40)
                     startHudCueMessage(0xB);
             }
-            func_80043EFC(3, 0xA0, 0xB4);
+            appendGuidanceArrow(3, 0xA0, 0xB4);
         } else if (arg0->groundClearance <= 0xFFFFF || d < -0x200) {
             if ((stageScene->sceneTicks & 0x7F) == 0x40)
                 startHudCueMessage(0xA);
-            func_80043EFC(2, 0xA0, 0x3C);
+            appendGuidanceArrow(2, 0xA0, 0x3C);
         }
     }
     x = -out.vx / 100;
@@ -3697,7 +3697,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
 
 /* Distance gates the cues. The two bars and diamond still track the
  * relative X, Y and Z offsets at close range. */
-s32 func_8004357C(Unk80063E4C *arg0)
+s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
 {
     ChaseView *view = arg0->chaseView;
     Unk800BCE4C *e = sceneObjectSlots[0];
@@ -3719,27 +3719,27 @@ s32 func_8004357C(Unk80063E4C *arg0)
                 if (!(stageScene->sceneTicks & 0x7F))
                     startHudCueMessage(0xD);
             }
-            func_80043EFC(0, 0x50, 0x78);
+            appendGuidanceArrow(0, 0x50, 0x78);
         } else if (d < -0x100) {
             if (d < -0x400) {
                 if (!(stageScene->sceneTicks & 0x7F))
                     startHudCueMessage(0xC);
             }
-            func_80043EFC(1, 0xF0, 0x78);
+            appendGuidanceArrow(1, 0xF0, 0x78);
         }
         if (view->delta.pos.vy > 0 && e->rotation.vx < 0) {
             if (e->rotation.vx < -0x800) {
                 if ((stageScene->sceneTicks & 0x7F) == 0x40)
                     startHudCueMessage(0xA);
             }
-            func_80043EFC(2, 0xA0, 0x3C);
+            appendGuidanceArrow(2, 0xA0, 0x3C);
         }
         if (view->delta.pos.vy < -1 && e->rotation.vx > 0) {
             if (e->rotation.vx > 0x800) {
                 if ((stageScene->sceneTicks & 0x7F) == 0x40)
                     startHudCueMessage(0xB);
             }
-            func_80043EFC(3, 0xA0, 0xB4);
+            appendGuidanceArrow(3, 0xA0, 0xB4);
         }
     }
     v = view->delta.pos.vx >> 12;
@@ -3916,12 +3916,12 @@ s32 func_8004357C(Unk80063E4C *arg0)
     return 0;
 }
 
-void func_80043BF0(Unk80063E4C *arg0)
+void guidanceHudNoOp(Unk80063E4C *arg0)
 {
 }
 
 /* Mode 4 compares roll and pitch against separate limits. */
-void func_80043BF8(Unk80063E4C *arg0)
+void drawRollAndPitchGuidance(Unk80063E4C *arg0)
 {
     Unk800BCE4C *plane = *sceneObjectSlots;
     int angle = plane->rotation.vz;
@@ -3930,20 +3930,20 @@ void func_80043BF8(Unk80063E4C *arg0)
     Unk800BCFE4_C00 *line;
 
     if (angle >= 0x1C8) {
-        func_80043EFC(2, 0x50, 0x78);
-        func_80043EFC(3, 0xF0, 0x78);
+        appendGuidanceArrow(2, 0x50, 0x78);
+        appendGuidanceArrow(3, 0xF0, 0x78);
     }
     if (angle < -0x1C7) {
-        func_80043EFC(3, 0x50, 0x78);
-        func_80043EFC(2, 0xF0, 0x78);
+        appendGuidanceArrow(3, 0x50, 0x78);
+        appendGuidanceArrow(2, 0xF0, 0x78);
     }
     pitchError = 0x71C - (unsigned short)plane->rotation.vx;
     angle = (short)pitchError;
     if (angle >= 0xE4) {
-        func_80043EFC(2, 0xA0, 0x3C);
+        appendGuidanceArrow(2, 0xA0, 0x3C);
     }
     if (angle < -0xE3) {
-        func_80043EFC(3, 0xA0, 0xB4);
+        appendGuidanceArrow(3, 0xA0, 0xB4);
     }
     offset = (short)angleSinTable[(-angle) & 0x3FFF] >> 8;
     line = &((Unk800BCFE4_0C00 *)D_800BCFE4)->fC00[D_800BCFE0[3]];
@@ -3990,7 +3990,7 @@ void func_80043BF8(Unk80063E4C *arg0)
     D_800BCFE0[3]++;
 }
 
-void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     Unk800BCFE4 *p = &((Unk800BCFE4 *)D_800BCFE4)[D_800BCFE0[2]];
     s32 t = *(s32 *)&stageScene->sceneTicks; /* FAKE(var): read as a word before the stores; in place it is read as a byte after them */
@@ -4008,7 +4008,7 @@ void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     D_800BCFE0[2]++;
 }
 
-void func_80043E74(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     Unk800BCFE4 *p = &((Unk800BCFE4 *)D_800BCFE4)[D_800BCFE0[2]];
     s32 *q;
@@ -4032,7 +4032,7 @@ void func_80043E74(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     D_800BCFE0[2]++;
 }
 
-void func_80043EFC(s32 arg0, s16 arg1, s16 arg2)
+void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2)
 {
     s8 *t = hudMarkerOffsets[arg0];
     Unk800BCFE4_1400 *p = (Unk800BCFE4_1400 *)(D_800BCFE4 + 0x1400 + D_800BCFE0[4] * 20);

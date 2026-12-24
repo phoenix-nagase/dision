@@ -118,3 +118,5 @@ ignoreMenuBundleEntry = 0x8002D6E0;
 applyOrientationDelta = 0x80030F64;
 displayScene = 0x800BCE50;
 flightAxisFilter = 0x800BD090;
+displayControl = 0x800BCE48;
+movieRequest = 0x800BD044;

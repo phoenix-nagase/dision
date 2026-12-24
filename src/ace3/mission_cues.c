@@ -180,15 +180,15 @@ MenuStreamRecord menuStreamRecords[31] = {
 s32 beginMovieInputRead(void);
 s32 pollMovieInputUpload(void);
 s32 prepareRgb24Movie(void);
-int func_800581C4(void);
-int func_8005B308(void);
+int tickRgb24Movie(void);
+int beginMenuStream(void);
 int tickMenuStream(void);
 
 int (*streamSceneHandlers[4])(void) = {
-    beginMovieInputRead, pollMovieInputUpload, prepareRgb24Movie, func_800581C4
+    beginMovieInputRead, pollMovieInputUpload, prepareRgb24Movie, tickRgb24Movie
 };
 
-int (*menuStreamHandlers[2])(void) = {func_8005B308, tickMenuStream};
+int (*menuStreamHandlers[2])(void) = {beginMenuStream, tickMenuStream};
 
 MATRIX initialProjection = {
     {{4096, 0, 0}, {0, 4096, 0}, {0, 0, 4096}},

@@ -4,9 +4,9 @@
 
 /* Opcode zero terminates the list before dispatch. */
 void *(*movieCommandHandlers[9])(void *) = {
-    func_800393B0, readMovieCameraPose, readMovieSlotPoseAndFlag,
-    readSlotPose, readMovieEffectCommand, func_80039230,
-    func_80039380, readCameraCommand, func_80039388,
+    advanceMovieOpcodeZero, readMovieCameraPose, readMovieSlotPoseAndFlag,
+    readSlotPose, readMovieEffectCommand, readMoviePointAndParticleCommand,
+    skipMovieCommandWord, readCameraCommand, readMovieLineCommand,
 };
 
 s16 movieStreamIds[96] = {
@@ -33,7 +33,7 @@ u8 movieSlotIndices[96] = {
     1, 0, 0, 0, 0, 1, 2, 0, 0, 0, 1, 0, 0, 1, 1, 3,
 };
 
-volatile int D_800BCF78;
+volatile int movieReadComplete;
 
 extern void emitMovieFramePoint(Unk8009351C *, int);
 extern void emitMovieBurst(Unk8009351C *, int);
@@ -45,7 +45,7 @@ extern void emitMovingMoviePoint(Unk80093324 *);
 extern void emitTrailingMovieParticle(Unk80093324 *, int);
 extern void emitScatteredMovieParticles(Unk80093324 *, int);
 
-void *func_80039230(void *command)
+void *readMoviePointAndParticleCommand(void *command)
 {
     char *p = command;
     unsigned op;
@@ -99,12 +99,12 @@ void *func_80039230(void *command)
     return p + 0x18;
 }
 
-void *func_80039380(void *arg0)
+void *skipMovieCommandWord(void *arg0)
 {
     return (u8 *)arg0 + 4;
 }
 
-void *func_80039388(void *arg) {
+void *readMovieLineCommand(void *arg) {
     void *s0;
 
     s0 = arg;
@@ -112,12 +112,12 @@ void *func_80039388(void *arg) {
     return (u8 *)s0 + 0x20;
 }
 
-void *func_800393B0(void *p)
+void *advanceMovieOpcodeZero(void *p)
 {
     return (u32 *)p + 1;
 }
 
-void *func_800393B8(void *a)
+void *dispatchMovieCommands(void *a)
 {
     int v;
 
@@ -127,32 +127,32 @@ void *func_800393B8(void *a)
     return a;
 }
 
-void func_80039420(s32 result)
+void markMovieCommandStreamEnded(s32 result)
 {
-    D_800BCF78 = 1;
+    movieReadComplete = 1;
 }
 
 StageScene *stageScene;
 GameDisplayState *gameDisplayState;
-u32 D_800BCF60;
-int D_800BCF64, D_800BCF6C, movieSkipRequested;
-union { int value; u16 low; } D_800BCF68;
-unsigned short D_800BCF74;
+u32 movieFrameAddress;
+int movieTransitionState, movieStreamPrimed, movieSkipRequested;
+union { int value; u16 low; } movieLastFrame;
+unsigned short movieFramesLeft;
 extern void setMovieCameraMode(void);
 extern int initMovieSounds(void);
 extern void resetEffectPools(void);
 
-void func_80039430(void) {
+void startMovieCommandPlayback(void) {
     int idx;
     int **tbl;
     void *p;
     int h;
     int k;
 
-    D_800BCF60 = 0x80201000;
+    movieFrameAddress = 0x80201000;
     tbl = (int **)stageScene->f26C;
-    D_800BCF68.value = *tbl[movieSlotIndices[gameDisplayState->stageIndex]] - 1;
-    D_800BCF74 = D_800BCF68.low;
+    movieLastFrame.value = *tbl[movieSlotIndices[gameDisplayState->stageIndex]] - 1;
+    movieFramesLeft = movieLastFrame.low;
     movieSkipRequested = 0;
     setMovieCameraMode();
     stageScene->flags |= 1;
@@ -160,16 +160,16 @@ void func_80039430(void) {
     requestStreamReset(0, 0);
     p = allocResidentBytes(0x48C0);
     k = gameDisplayState->stageIndex;
-    D_800BCF78 = 0;
+    movieReadComplete = 0;
     enqueueStreamPlayback(movieStreamIds[k],
-                  (int)p, 0x48C0, 0x3000, func_80039420);
+                  (int)p, 0x48C0, 0x3000, markMovieCommandStreamEnded);
     initMovieSounds();
     resetEffectPools();
     resetMessageChannels();
     resetParticlePools();
     setInputSpriteLayout(1, 0, 0);
     h = gameDisplayState->f3AC;
-    D_800BCF6C = 0;
+    movieStreamPrimed = 0;
     if (h != 0) {
         idx = gameDisplayState->stageIndex;
         switch (idx) {
@@ -177,19 +177,19 @@ void func_80039430(void) {
         case 46: case 54: case 60: case 72: case 75: case 76: case 84:
         case 88: case 89: case 90: case 92: case 93:
             requestSceneChange(0x40, stageScene->sceneArgument);
-            D_800BCF64 = 5;
+            movieTransitionState = 5;
             return;
         }
     }
     requestSceneChange(0x20, stageScene->sceneArgument);
-    D_800BCF64 = 0;
+    movieTransitionState = 0;
 }
 
 extern void clearActiveEffectMask(void);
 extern void clearObjectDrawFlags(void);
 extern void restoreSceneAfterMovie(int);
 
-void func_800395D4(void)
+void finishMovieCommandPlayback(void)
 {
     u8 idx;
     u32 *base;
@@ -199,10 +199,10 @@ void func_800395D4(void)
     requestStreamReset(0, 0);
     idx = movieSlotIndices[gameDisplayState->stageIndex];
     base = stageScene->f26C;
-    D_800BCF60 = base[idx] + 4;
+    movieFrameAddress = base[idx] + 4;
     clearActiveEffectMask();
     clearObjectDrawFlags();
-    func_800393B8((void *)D_800BCF60);
+    dispatchMovieCommands((void *)movieFrameAddress);
     setInputSpriteLayout(0xFF, 0, 0);
     stopMovieSounds();
     p = gameDisplayState;
@@ -231,13 +231,13 @@ extern void func_80094380(int a0);
 
 /* The movie stream being played: its data, its header, the frames in the
  * current chunk, the frame within the chunk, and a wait counter. */
-u_int *D_800BCF80;
-Unk8002B9EC *D_800BCF84;
+u_int *movieChunkData;
+Unk8002B9EC *movieChunkHeader;
 static s16 movieChunkFrames;
 static s16 movieChunkIndex;
 static s32 movieWaitTicks;
 
-void func_800396E8(void)
+void stepMovieCommandPlayback(void)
 {
     s32 mode;
     s32 ready;
@@ -245,7 +245,7 @@ void func_800396E8(void)
 
     mode = stageScene->sceneState;
     if (mode == 0x10) {
-        func_80039430();
+        startMovieCommandPlayback();
         updateMovieTransition();
         movieChunkIndex = 0;
         movieWaitTicks = 0;
@@ -253,69 +253,69 @@ void func_800396E8(void)
     }
     if (mode == 0x40) {
         updateMovieTransition();
-        func_800395D4();
-        D_800BCF64 = 0;
+        finishMovieCommandPlayback();
+        movieTransitionState = 0;
         return;
     }
-    if (D_800BCF74 < 0x17) {
+    if (movieFramesLeft < 0x17) {
         setInputSpriteLayout(0xFF, 0, 0);
     }
     updateMovieTransition();
     ready = getReadyStreamChunkCount();
-    if (D_800BCF6C != 0) {
-        if (ready < 2 && D_800BCF78 != 1) {
-            D_800BCF6C = 0;
+    if (movieStreamPrimed != 0) {
+        if (ready < 2 && movieReadComplete != 1) {
+            movieStreamPrimed = 0;
             return;
         }
         if (movieChunkIndex == 0) {
-            if (acquireStreamChunk(&D_800BCF80, &D_800BCF84)) {
-                D_800BCF6C = 0;
-                if (D_800BCF78 == 0) {
+            if (acquireStreamChunk(&movieChunkData, &movieChunkHeader)) {
+                movieStreamPrimed = 0;
+                if (movieReadComplete == 0) {
                     return;
                 }
-                D_800BCF64 = 5;
+                movieTransitionState = 5;
                 requestSceneChange(0x40, stageScene->sceneArgument);
                 return;
             }
-            movieChunkFrames = (u8)D_800BCF84->f8;
+            movieChunkFrames = (u8)movieChunkHeader->f8;
         }
-        D_800BCF60 = (u32)D_800BCF80 + movieChunkIndex * 0x23C;
-        D_800BCF74 = D_800BCF84->f6 - movieChunkIndex;
+        movieFrameAddress = (u32)movieChunkData + movieChunkIndex * 0x23C;
+        movieFramesLeft = movieChunkHeader->f6 - movieChunkIndex;
         if (gameDisplayState->stageIndex == 0x26) {
-            stepRedMoviePulse(D_800BCF68.value - D_800BCF74 + 2);
+            stepRedMoviePulse(movieLastFrame.value - movieFramesLeft + 2);
         } else if (gameDisplayState->stageIndex == 0x48) {
-            func_80094380(D_800BCF68.value - D_800BCF74 + 2);
+            func_80094380(movieLastFrame.value - movieFramesLeft + 2);
         }
     } else {
-        if (ready >= 4 || D_800BCF78 == 1) {
-            D_800BCF6C = 1;
+        if (ready >= 4 || movieReadComplete == 1) {
+            movieStreamPrimed = 1;
             movieChunkIndex = 0;
             movieWaitTicks = 0;
-            if (D_800BCF64 == 0) {
-                D_800BCF64 = 1;
+            if (movieTransitionState == 0) {
+                movieTransitionState = 1;
             }
             return;
         }
         if (++movieWaitTicks < 0x96) {
             return;
         }
-        D_800BCF64 = 5;
+        movieTransitionState = 5;
         requestSceneChange(0x40, stageScene->sceneArgument);
         return;
     }
     clearActiveEffectMask();
     clearObjectDrawFlags();
-    size = *(s32 *)D_800BCF60;
+    size = *(s32 *)movieFrameAddress;
     clearMovieFrameEffects();
-    func_800393B8((void *)(D_800BCF60 + 4));
+    dispatchMovieCommands((void *)(movieFrameAddress + 4));
     updateStageEffects();
     mode = gameDisplayState->stageIndex;
     if (mode != 0x4B && mode != 0x25) {
-        applyMovieSlots((void *)(D_800BCF60 + ((u32)size >> 2 << 2)));
+        applyMovieSlots((void *)(movieFrameAddress + ((u32)size >> 2 << 2)));
     }
     movieChunkIndex++;
     if (movieChunkIndex >= movieChunkFrames) {
-        releaseStreamChunk(D_800BCF84);
+        releaseStreamChunk(movieChunkHeader);
         movieChunkIndex = 0;
     }
 }

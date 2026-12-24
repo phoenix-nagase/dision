@@ -5,55 +5,55 @@
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 
-extern struct S_800BD054 *D_800BD054;
-extern void *D_800BD050;
-#define ovl3Display ((Ovl3State *)D_800BD050)
+extern struct MovieStreamState *movieStreamState;
+extern void *movieDisplayState;
+#define ovl3Display ((Ovl3State *)movieDisplayState)
 
 extern GameDisplayState *gameDisplayState;
-extern Unk800BCE48 *D_800BCE48;
+extern DisplayControl *displayControl;
 extern RECT ovl3FirstClear;
 extern RECT ovl3SecondClear;
 extern int peekResidentArena(int);
-extern int func_8011C05C(int, int, int, unsigned int, short, short, short, short, short, short, short, short);
-extern void func_8011C260(void);
-extern int func_8011C2F0(int);
+extern int prepareCreditsStreamBuffer(int, int, int, unsigned int, short, short, short, short, short, short, short, short);
+extern void queueCreditsPlayback(void);
+extern int pollCreditsStream(int);
 extern int drawMovieFrame(int);
-extern int func_8011C2B4(void);
-extern int func_8011C2D8(void);
+extern int requestCreditsStreamReset(void);
+extern int isCreditsUploadBankZero(void);
 
-int func_8011BD94(void)
+int stepCreditsPlayback(void)
 {
     int v;
     switch (ovl3Display->state) {
     case 0:
         v = peekResidentArena(0);
-        func_8011C05C(ovl3Display->f58, ovl3Display->f5C, v, 0xD740,
+        prepareCreditsStreamBuffer(ovl3Display->f58, ovl3Display->f5C, v, 0xD740,
                       ovl3Display->s[0], ovl3Display->s[1], ovl3Display->s[2],
                       ovl3Display->s[3], ovl3Display->s[4], ovl3Display->s[5],
                       ovl3Display->s[6], ovl3Display->s[7]);
-        func_8011C260();
+        queueCreditsPlayback();
         ovl3Display->state = 1;
         break;
     case 1:
         if (gameDisplayState->f4 == 0) {
             gameDisplayState->f4 = 0;
-            if (func_8011C2F0(1)) {
+            if (pollCreditsStream(1)) {
                 ovl3Display->state = 2;
-            } else if (D_800BD054->fA0 == 1) {
+            } else if (movieStreamState->fA0 == 1) {
                 ovl3Display->state = 3;
             }
         }
-        D_800BD054->f4 = D_800BD054->f4 + 1;
+        movieStreamState->f4 = movieStreamState->f4 + 1;
         break;
     case 2:
         if (gameDisplayState->input.pressed & 0x40)
-            D_800BD054->fA0 = 1;
+            movieStreamState->fA0 = 1;
         if (drawMovieFrame(0))
             ovl3Display->state = 3;
         break;
     case 3:
-        func_8011C2B4();
-        func_8011C2D8();
+        requestCreditsStreamReset();
+        isCreditsUploadBankZero();
         ovl3FirstClear.x = 0;
         ovl3FirstClear.w = 0x140;
         ovl3FirstClear.y = 0;
@@ -64,7 +64,7 @@ int func_8011BD94(void)
         ovl3Display->state = 4;
         break;
     case 4:
-        func_8011C2D8();
+        isCreditsUploadBankZero();
         ovl3SecondClear.x = 0;
         ovl3SecondClear.w = 0x140;
         ovl3SecondClear.y = 0;
@@ -74,15 +74,15 @@ int func_8011BD94(void)
         break;
     case 5:
         gameDisplayState->f0 &= 0xEFFFFFFF;
-        D_800BCE48->f4 = 0;
-        D_800BCE48->f14 = 2;
-        D_800BCE48->f0 |= 5;
+        displayControl->f4 = 0;
+        displayControl->f14 = 2;
+        displayControl->f0 |= 5;
         return 1;
     }
     return 0;
 }
 
-int func_8011C05C(int a0, int a1, int a2, unsigned int a3, short q0, short q1, short q2, short q3, short q4, short q5, short q6, short q7)
+int prepareCreditsStreamBuffer(int a0, int a1, int a2, unsigned int a3, short q0, short q1, short q2, short q3, short q4, short q5, short q6, short q7)
 {
     struct {
         int f0;
@@ -93,8 +93,8 @@ int func_8011C05C(int a0, int a1, int a2, unsigned int a3, short q0, short q1, s
     } l;
     int n;
 
-    D_800BD054 = (void *)a2;
-    a2 += sizeof(*D_800BD054);
+    movieStreamState = (void *)a2;
+    a2 += sizeof(*movieStreamState);
     n = (a3 + 3) / 4 * 4;
     l.fc = a2;
     a2 += n;
@@ -109,96 +109,96 @@ int func_8011C05C(int a0, int a1, int a2, unsigned int a3, short q0, short q1, s
     l.s[5] = q5;
     l.s[6] = q6;
     l.s[7] = q7;
-    func_8011C100(&l);
+    initCreditsStreamState(&l);
     requestStreamReset(0, 0);
     return a2;
 }
 
-void func_8011C100(void *arg)
+void initCreditsStreamState(void *arg)
 {
     int *a = arg;
-    struct S_800BD054 *p;
+    struct MovieStreamState *p;
     int i, j, k;
 
-    p = D_800BD054;
+    p = movieStreamState;
     p->fCC = a[1];
     p->fD0 = a[2];
     p->fD4 = a[3];
     p->fA1 = *(unsigned char *)a;
-    D_800BD054->f9E = 0;
-    D_800BD054->f9F = 0;
-    D_800BD054->fA0 = 0;
-    D_800BD054->fA = 0;
-    D_800BD054->fC = 0;
-    D_800BD054->f4 = 0;
-    D_800BD054->f1 = 0;
-    D_800BD054->f0 = 0;
-    D_800BD054->f10 = 0;
-    D_800BD054->f8 = 0;
-    D_800BD054->f10 = 0;
+    movieStreamState->f9E = 0;
+    movieStreamState->f9F = 0;
+    movieStreamState->fA0 = 0;
+    movieStreamState->fA = 0;
+    movieStreamState->fC = 0;
+    movieStreamState->f4 = 0;
+    movieStreamState->f1 = 0;
+    movieStreamState->f0 = 0;
+    movieStreamState->f10 = 0;
+    movieStreamState->f8 = 0;
+    movieStreamState->f10 = 0;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            D_800BD054->f12[i][j].f0 = 0;
-            D_800BD054->f12[i][j].f2 = 0;
-            D_800BD054->f12[i][j].f4 = 0;
+            movieStreamState->f12[i][j].f0 = 0;
+            movieStreamState->f12[i][j].f2 = 0;
+            movieStreamState->f12[i][j].f4 = 0;
             for (k = 0; k < 4; k++) {
-                D_800BD054->f12[i][j].f6[k] = -1;
+                movieStreamState->f12[i][j].f6[k] = -1;
             }
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 20; j++) {
-            D_800BD054->fA2[i][j] = 0;
+            movieStreamState->fA2[i][j] = 0;
         }
     }
 }
 
-void func_8011C260(void) {
-    struct S_800BD054 *s = D_800BD054;
+void queueCreditsPlayback(void) {
+    struct MovieStreamState *s = movieStreamState;
 
     enqueueStreamPlayback(
         s->fCC,
         s->fD4,
         s->fD0,
         0x2000,
-        func_8011C2A0);
+        markCreditsStreamComplete);
 }
 
-void func_8011C2A0(s32 unused)
+void markCreditsStreamComplete(s32 unused)
 {
-    D_800BD054->fA0 = 1;
+    movieStreamState->fA0 = 1;
 }
 
-int func_8011C2B4(void)
+int requestCreditsStreamReset(void)
 {
     requestStreamReset(0, 0);
     return 1;
 }
 
-int func_8011C2D8(void) {
-    return D_800BD054->f9E == 0;
+int isCreditsUploadBankZero(void) {
+    return movieStreamState->f9E == 0;
 }
 
-extern int func_8011C39C(struct S_800BD054 *);
+extern int consumeCreditsChunk(struct MovieStreamState *);
 
 /* Try the stream step once, or up to 121 frames; flag a timeout in fA0. */
-int func_8011C2F0(int once)
+int pollCreditsStream(int once)
 {
     volatile int tries;
 
     if (once != 0) {
-        if (func_8011C39C(D_800BD054) == 0)
+        if (consumeCreditsChunk(movieStreamState) == 0)
             return 0;
     } else {
         tries = 0x78;
         while (1) {
-            if (func_8011C39C(D_800BD054) != 0)
+            if (consumeCreditsChunk(movieStreamState) != 0)
                 break;
             pumpStreamQueue();
             VSync(0);
             tries--;
             if (tries < 0) {
-                D_800BD054->fA0 = 1;
+                movieStreamState->fA0 = 1;
                 break;
             }
         }
@@ -209,7 +209,7 @@ int func_8011C2F0(int once)
 extern RECT ovl3PageRects[10];
 extern u_long *ovl3PageSources[10];
 
-int func_8011C39C(struct S_800BD054 *s)
+int consumeCreditsChunk(struct MovieStreamState *s)
 {
     u_int *data;
     Unk8002B9EC *chunk;
@@ -403,37 +403,37 @@ extern u_long *drawScrollingPictures(Ovl3Records *, u_long *, u_long *);
 int drawMovieFrame(int unused)
 {
     u_long *base;
-    Unk800BD054 *stream;
+    MovieStreamState *stream;
 
-    if (D_800BD054->f0 != 0) {
-        if (D_800BD054->f0 == 1) {
-            D_800BD054->f9F ^= 1;
-            D_800BD054->f8++;
+    if (movieStreamState->f0 != 0) {
+        if (movieStreamState->f0 == 1) {
+            movieStreamState->f9F ^= 1;
+            movieStreamState->f8++;
         } else {
-            D_800BD054->f9F = 0;
-            D_800BD054->f8 = 0;
-            D_800BD054->f1 = 1;
+            movieStreamState->f9F = 0;
+            movieStreamState->f8 = 0;
+            movieStreamState->f1 = 1;
             ovl3Display->start = gameDisplayState->f24;
         }
-        stream = D_800BD054;
+        stream = movieStreamState;
         stream->f0 = 0;
         stream->f4 = 0;
-        D_800BD054->f10 = 0;
-        D_800BD054->fA = 0;
+        movieStreamState->f10 = 0;
+        movieStreamState->fA = 0;
     }
-    if (D_800BD054->f1 == 1) {
+    if (movieStreamState->f1 == 1) {
         int start, now;
 
         ovl3Display->marker.elapsed = gameDisplayState->f24 - ovl3Display->start;
         now = gameDisplayState->f24;
         start = ovl3Display->start;
         ovl3Display->records.elapsed = now - start;
-        ovl3Display->cursor = func_8011D474(D_800BD054, ovl3Display->cursor, ovl3Display->curOt, start);
+        ovl3Display->cursor = drawCreditsStreamEntry(movieStreamState, ovl3Display->cursor, ovl3Display->curOt, start);
         base = func_8011D8F4(&ovl3Display->marker, ovl3Display->curOt, ovl3Display->cursor);
         ovl3Display->cursor = base;
         if (ovl3Display->records.y[336] >= 0xBE) {
             ovl3Display->cursor = drawScrollingPictures(&ovl3Display->records, ovl3Display->curOt, base);
-        } else if (D_800BD054->f8 < 0x17) {
+        } else if (movieStreamState->f8 < 0x17) {
             u_long *p;
             short x, y, w, h;
             u8 u, v;
@@ -444,7 +444,7 @@ int drawMovieFrame(int unused)
             DRAW_MOVIE_PICTURE(336, 0x66808080);
             DRAW_MOVIE_PICTURE(337, 0x66808080);
             ovl3Display->cursor = p;
-        } else if (D_800BD054->f4 < 0x80) {
+        } else if (movieStreamState->f4 < 0x80) {
             u_long *p;
             u8 g;
             short x, y, w, h;
@@ -452,7 +452,7 @@ int drawMovieFrame(int unused)
             u16 clut, tpage;
             SPRT *sprite;
 
-            g = 0x80 - D_800BD054->f4;
+            g = 0x80 - movieStreamState->f4;
             p = base;
             DRAW_MOVIE_PICTURE(336, MOVIE_GREY(g));
             DRAW_MOVIE_PICTURE(337, MOVIE_GREY(g));
@@ -467,12 +467,12 @@ int drawMovieFrame(int unused)
 
             clut = getClut(320, 480);
             p = base;
-            if ((u32)(D_800BD054->f4 - 200) < 0x40) {
-                g = (D_800BD054->f4 - 200) * 2;
-            } else if ((u32)(D_800BD054->f4 - 0x108) < 0x2C8) {
+            if ((u32)(movieStreamState->f4 - 200) < 0x40) {
+                g = (movieStreamState->f4 - 200) * 2;
+            } else if ((u32)(movieStreamState->f4 - 0x108) < 0x2C8) {
                 g = 0x80;
-            } else if ((u32)(D_800BD054->f4 - 0x3D0) < 0x40) {
-                g = 0x80 - (D_800BD054->f4 - 0x3D0) * 2;
+            } else if ((u32)(movieStreamState->f4 - 0x3D0) < 0x40) {
+                g = 0x80 - (movieStreamState->f4 - 0x3D0) * 2;
             } else {
                 g = 0;
             }
@@ -489,11 +489,11 @@ int drawMovieFrame(int unused)
             p += 2;
             ovl3Display->cursor = p;
         }
-        if (D_800BD054->f8 == 0) {
+        if (movieStreamState->f8 == 0) {
             u_long *p = ovl3Display->cursor;
 
-            if (D_800BD054->f4 < 0x80) {
-                u8 g = 0x80 - D_800BD054->f4;
+            if (movieStreamState->f4 < 0x80) {
+                u8 g = 0x80 - movieStreamState->f4;
                 SPRT *sprite = (SPRT *)p;
 
                 p[1] = MOVIE_GREY(g);
@@ -509,10 +509,10 @@ int drawMovieFrame(int unused)
 
         clut = getClut(320, 480);
         p = ovl3Display->cursor;
-        if ((u32)(D_800BD054->f4 - 0xB4) < 0x80) {
-            g = D_800BD054->f4 - 0xB4;
+        if ((u32)(movieStreamState->f4 - 0xB4) < 0x80) {
+            g = movieStreamState->f4 - 0xB4;
             p[1] = MOVIE_GREY(g);
-        } else if (D_800BD054->f4 >= 0x134) {
+        } else if (movieStreamState->f4 >= 0x134) {
             p[1] = 0x66808080;
         } else {
             p[1] = 0x66000000;
@@ -521,9 +521,9 @@ int drawMovieFrame(int unused)
         LINK_MOVIE_SPRITE(p, sprite, 32, 200, 256, 20, 0, 20, clut, 0xE100002F);
         ovl3Display->cursor = p + 2;
     }
-    func_8011C39C(D_800BD054);
-    D_800BD054->f4++;
-    return D_800BD054->fA0 == 1;
+    consumeCreditsChunk(movieStreamState);
+    movieStreamState->f4++;
+    return movieStreamState->fA0 == 1;
 }
 
 #undef DRAW_MOVIE_PICTURE
@@ -532,7 +532,7 @@ int drawMovieFrame(int unused)
 
 /* The caller also passes the sequence start frame. States outside 0..5
  * leave the incoming packet cursor unchanged. */
-u_long *func_8011D474(struct S_800BD054 *s, u_long *cursor, u_long *ot, int start)
+u_long *drawCreditsStreamEntry(struct MovieStreamState *s, u_long *cursor, u_long *ot, int start)
 {
     if (s->f4 == s->f12[s->f9F][s->f10].f4 + s->f12[s->f9F][s->f10].f6[3]) {
         s->fA = 0;
@@ -545,18 +545,18 @@ u_long *func_8011D474(struct S_800BD054 *s, u_long *cursor, u_long *ot, int star
     }
     switch (s->fA) {
     case 0:
-        cursor = func_8011D59C(s, cursor, ot);
+        cursor = drawCreditsPictureTiles(s, cursor, ot);
         break;
     case 1:
         /* Keep this case separate for the original switch layout. */
-        cursor = func_8011D59C(s, cursor, ot);
+        cursor = drawCreditsPictureTiles(s, cursor, ot);
         s->fC = s->fC + 1;
         break;
     case 2:
     case 3:
     case 4:
     case 5:
-        cursor = func_8011D59C(s, cursor, ot);
+        cursor = drawCreditsPictureTiles(s, cursor, ot);
         s->fC = s->fC + 1;
         break;
     }
@@ -565,7 +565,7 @@ u_long *func_8011D474(struct S_800BD054 *s, u_long *cursor, u_long *ot, int star
 
 /* Queue the four 0x18-byte texture-page + sprite packets of the picture,
  * faded by the sequence state, and return the advanced cursor. */
-u_long *func_8011D59C(struct S_800BD054 *s, u_long *cursor, u_long *ot)
+u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_long *ot)
 {
     short level;
     short x, y, w, h;
@@ -743,17 +743,17 @@ u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
     return tail + 2;
 }
 
-extern int func_8011E7FC(void);
+extern int restoreCreditsVram(void);
 
-int func_8011E744(void)
+int tickCreditsScene(void)
 {
     int frame = gameDisplayState->f4;
 
     ovl3Display->curOt = ovl3Display->ot[frame];
     ovl3Display->cursor = ovl3Display->packets[frame];
     ClearOTagR(ovl3Display->curOt, 6);
-    if (func_8011BD94() != 0) {
-        func_8011E7FC();
+    if (stepCreditsPlayback() != 0) {
+        restoreCreditsVram();
         return gameDisplayState->f3A0 | 0x60000000;
     } else {
         DrawOTag(ovl3Display->curOt + 5);
@@ -764,7 +764,7 @@ int func_8011E744(void)
 static RECT uploadLeft = {320, 0, 160, 512};
 static RECT uploadRight = {480, 256, 96, 256};
 
-int func_8011E7FC(void)
+int restoreCreditsVram(void)
 {
     requestStreamReset(0, 0);
     LoadImage(&uploadLeft, ovl3Display->f60);

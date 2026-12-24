@@ -7,7 +7,7 @@
 #include "ace3/chase_view.h"
 #include "psyq/string.h"
 
-FadeState *D_800BCBE0;
+FadeState *stageFadePtr;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(FadeState) == 0x3C, "stage fade fields");
 _Static_assert(__builtin_offsetof(FadeState, f34) == 0x34, "fade scale");
@@ -125,7 +125,7 @@ void configureStageBounds(int a0)
     }
 }
 
-Unk800BCE48 *D_800BCE48;
+DisplayControl *displayControl;
 int stepStageLoading(void);
 void initDisplayMessageBuffers(void);
 void initMissionRuntime(void);
@@ -227,9 +227,9 @@ int initStageScene(void)
     if (gameDisplayState->f3AC == 0) {
         stepStageLoading();
     }
-    D_800BCE48->f0 |= 5;
-    D_800BCE48->f4 = 0;
-    D_800BCE48->f14 = 2;
+    displayControl->f0 |= 5;
+    displayControl->f4 = 0;
+    displayControl->f14 = 2;
     gameDisplayState->f0 |= 0x10000000;
     SYS->f70 = gameDisplayState->f3B0;
     SYS->f74 = gameDisplayState->f3B4;
@@ -464,7 +464,7 @@ void updateMissionFlightFrame(void)
 
 void updateMovieCommandFrame(void)
 {
-    func_800396E8();
+    stepMovieCommandPlayback();
 
     if (0x20000000 & ~*(u32 *)gameDisplayState)
     {
@@ -488,7 +488,7 @@ void updateMissionGuidanceFrame(void)
     int v;
     PlayerFlightOutput *p;
 
-    func_8005C270();
+    tickMissionGuidance();
     if ((~*(u32 *)gameDisplayState) & 0x20000000) {
         if ((~stageScene->sceneState) & 0x1000) {
             s = stageScene->activeCamera;
@@ -541,7 +541,7 @@ void updateStageMoviePlayback(void) {
 
 void updateStageStreamPlayback(void)
 {
-    func_8005B124();
+    tickStageStream();
 }
 
 void buildStageCameraMatrices(SVECTOR *arg0, MATRIX *arg1, MATRIX *arg2) {
@@ -1471,7 +1471,7 @@ void setStageHudVisible(s32 arg0)
 
 void clearStageReadPending(s32 result)
 {
-    D_800BCBE0->f8 = 0;
+    stageFadePtr->f8 = 0;
 }
 
 extern short firstStageFiles[];
@@ -1489,24 +1489,24 @@ int stepStageLoading(void)
     r = getActiveStreamId();
     p = gameDisplayState;
     if (r == firstStageFiles[p->f38C]) {
-        D_800BCBE0->f6 = 1;
-        D_800BCBE0->f2 = getStreamReadProgress(0);
+        stageFadePtr->f6 = 1;
+        stageFadePtr->f2 = getStreamReadProgress(0);
     } else if (r == secondStageFiles[p->f38E]) {
-        D_800BCBE0->f6 = 2;
-        D_800BCBE0->f2 = getStreamReadProgress(0);
+        stageFadePtr->f6 = 2;
+        stageFadePtr->f2 = getStreamReadProgress(0);
     }
-    if (D_800BCBE0->f0 <= 0) {
+    if (stageFadePtr->f0 <= 0) {
         initStageLoadDisplay();
     }
-    if ((unsigned short)(D_800BCBE0->f0 - 1) < 2) {
+    if ((unsigned short)(stageFadePtr->f0 - 1) < 2) {
         gameDisplayState->f14 =
             queueFadeTile(gameDisplayState->fC,
                           gameDisplayState->f14, 0);
     }
-    if (D_800BCBE0->f0 >= 3) {
+    if (stageFadePtr->f0 >= 3) {
         drawStageLoadDisplay();
     }
-    t = D_800BCBE0;
+    t = stageFadePtr;
     z = t->f8 == 0;
     t->f0 = t->f0 + 1;
     return z << 26;
@@ -1531,17 +1531,17 @@ int loadFirstStageFile(void)
     gameDisplayState->f3AC = 0;
     displayScene->f60 = firstStageFiles[stage];
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
-    D_800BCBE0->f8 = 1;
+    stageFadePtr->f8 = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
-    D_800BCE48->f4 = 0;
-    D_800BCE48->f14 = 0;
-    D_800BCE48->f0 |= 1;
-    D_800BCBE0->f0 = 0;
-    D_800BCBE0->f4 = stageFadeModes[stage];
+    displayControl->f4 = 0;
+    displayControl->f14 = 0;
+    displayControl->f0 |= 1;
+    stageFadePtr->f0 = 0;
+    stageFadePtr->f4 = stageFadeModes[stage];
     if (gameDisplayState->f3A5)
-        D_800BCBE0->f4 = 1;
-    D_800BCBE0->f6 = 0;
-    D_800BCBE0->f2 = 0;
+        stageFadePtr->f4 = 1;
+    stageFadePtr->f6 = 0;
+    stageFadePtr->f2 = 0;
     stepStageLoading();
     return 0x4000000;
 }
@@ -1653,7 +1653,7 @@ int loadSecondStageFile(void)
 
     displayScene->f60 = secondStageFiles[gameDisplayState->f38E];
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
-    D_800BCBE0->f8 = 1;
+    stageFadePtr->f8 = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
@@ -1698,9 +1698,9 @@ int unpackSecondaryStageBlock(void)
     setResidentArenaCursor((u32)block[2]);
     displayScene->secondaryEnd = peekResidentArena(0);
     stepStageLoading();
-    D_800BCE48->f4 = 0;
-    D_800BCE48->f14 = 0;
-    D_800BCE48->f0 |= 5;
+    displayControl->f4 = 0;
+    displayControl->f14 = 0;
+    displayControl->f0 |= 5;
     return 0x4000000;
 }
 
@@ -1723,7 +1723,7 @@ int loadStageEntry(void)
 
     displayScene->f60 = stageEntries[gameDisplayState->f3A6].file;
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
-    D_800BCBE0->f8 = 1;
+    stageFadePtr->f8 = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
@@ -1789,7 +1789,7 @@ u_long *queueVramCopy(u_long *ot, u_long *buf, int sx, int sy, int dx, int dy, i
 u_long *copyDisplayBuffer(u_long *ot, u_long *buf)
 {
     int height = 240;
-    D_800BCE48->f0 |= 4;
+    displayControl->f0 |= 4;
     if (!gameDisplayState->f4)
         return queueVramCopy(ot, buf, 0, 0, 0, 256, 320, height);
     return queueVramCopy(ot, buf, 0, 256, 0, 0, 320, height);
@@ -1884,13 +1884,13 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
     char *p;
     unsigned char phase;
 
-    if (D_800BCBE0->f0 < 40) {
+    if (stageFadePtr->f0 < 40) {
         int difficulty = gameDisplayState->difficulty & 3;
         prim = drawPromptText(ot, prim, 0xBE, 0x12, 0x4000,
                            (char *)levelTitles[difficulty]);
     }
-    phase = D_800BCBE0->f6;
-    if ((phase == 1 && D_800BCBE0->f2 > 0) || phase == 2) {
+    phase = stageFadePtr->f6;
+    if ((phase == 1 && stageFadePtr->f2 > 0) || phase == 2) {
         str = (char *)stageTitles[gameDisplayState->f38C];
         len = 0;
         p = str + 1;
@@ -1900,10 +1900,10 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
             } while (*p++);
         }
         x = (0x140 - len * 8) >> 1;
-        if (D_800BCBE0->f6 == 1) {
-            shade = (D_800BCBE0->f2 / 32) & 255;
+        if (stageFadePtr->f6 == 1) {
+            shade = (stageFadePtr->f2 / 32) & 255;
         } else {
-            shade = ((0x1000 - D_800BCBE0->f2) / 32) & 255;
+            shade = ((0x1000 - stageFadePtr->f2) / 32) & 255;
         }
         color = shade << 8;
         prim = drawPromptText(ot, prim, x, 0x76, color, str);
@@ -1917,12 +1917,12 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
 void initStageFade(void)
 {
     FadeState *p;
-    D_800BCE48->f0 |= 8;
-    D_800BCE48->f10 = 0;
-    D_800BCE48->f11 = 12;
-    D_800BCE48->f12 = 0;
+    displayControl->f0 |= 8;
+    displayControl->f10 = 0;
+    displayControl->f11 = 12;
+    displayControl->f12 = 0;
 
-    p = D_800BCBE0;
+    p = stageFadePtr;
     p->f38 = 0;
     p->fC = 0;
     p->f10 = 0xF8000000;
@@ -1934,12 +1934,12 @@ void initStageFade(void)
     p->f28 = 0;
     p->f34 = 0x2C3B2;
     p->f32 = 0;
-    D_800BCBE0->f29 = 255;
-    D_800BCBE0->f2A = 0;
-    D_800BCBE0->f2C = 0;
-    D_800BCBE0->f2D = 131;
-    D_800BCBE0->f2E = 0;
-    D_800BCBE0->f30 = 0;
+    stageFadePtr->f29 = 255;
+    stageFadePtr->f2A = 0;
+    stageFadePtr->f2C = 0;
+    stageFadePtr->f2D = 131;
+    stageFadePtr->f2E = 0;
+    stageFadePtr->f30 = 0;
 }
 
 u_long *drawStageHudFade(u_long *ot, u_long *prim)
@@ -1954,56 +1954,56 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
     s32 u;
     s32 k;
 
-    if (D_800BCBE0->f6 == 1) {
-        s = D_800BCBE0->f2;
+    if (stageFadePtr->f6 == 1) {
+        s = stageFadePtr->f2;
     } else {
-        s = (D_800BCBE0->f6 == 2) << 12;
+        s = (stageFadePtr->f6 == 2) << 12;
     }
     prim = drawStageTitle(ot, prim);
     if (s > 0x1000) {
         s = 0x1000;
     }
     inv = 0x1000 - s;
-    D_800BCBE0->f29 = (s * 255) / 4096;
-    D_800BCBE0->f2D = (s * 131) / 4096;
-    if (D_800BCBE0->f38 < 0xA00) {
-        D_800BCBE0->fC = 0;
+    stageFadePtr->f29 = (s * 255) / 4096;
+    stageFadePtr->f2D = (s * 131) / 4096;
+    if (stageFadePtr->f38 < 0xA00) {
+        stageFadePtr->fC = 0;
     }
     if (s > 0x400) {
-        D_800BCBE0->fC |= 0x80;
+        stageFadePtr->fC |= 0x80;
     }
     if (s > 0x500) {
-        D_800BCBE0->f14 = inv * 0xA00;
-        D_800BCBE0->fC |= 1;
+        stageFadePtr->f14 = inv * 0xA00;
+        stageFadePtr->fC |= 1;
     }
     if (s > 0x600) {
         s32 d = -(inv << 15);
 
-        D_800BCBE0->f10 = d;
-        D_800BCBE0->fC |= 2;
+        stageFadePtr->f10 = d;
+        stageFadePtr->fC |= 2;
         if (d > 0) {
-            D_800BCBE0->f10 = 0;
+            stageFadePtr->f10 = 0;
         }
     }
     if (s > 0x700) {
-        D_800BCBE0->fC |= 4;
-        D_800BCBE0->f34 = (inv * 0x2C3B2) / 4096;
+        stageFadePtr->fC |= 4;
+        stageFadePtr->f34 = (inv * 0x2C3B2) / 4096;
     }
     if (s > 0x800) {
-        D_800BCBE0->fC |= 0x40;
+        stageFadePtr->fC |= 0x40;
     }
     if (s > 0x900) {
-        D_800BCBE0->f18 = s;
-        D_800BCBE0->fC |= 0x18;
-        D_800BCBE0->f1C = (inv * 199) / 4096;
-        D_800BCBE0->f20 = inv / 1024;
-        D_800BCBE0->f24 = s % 5;
-        if (D_800BCBE0->f20 < D_800BCBE0->f24) {
-            D_800BCBE0->f24 = D_800BCBE0->f20;
+        stageFadePtr->f18 = s;
+        stageFadePtr->fC |= 0x18;
+        stageFadePtr->f1C = (inv * 199) / 4096;
+        stageFadePtr->f20 = inv / 1024;
+        stageFadePtr->f24 = s % 5;
+        if (stageFadePtr->f20 < stageFadePtr->f24) {
+            stageFadePtr->f24 = stageFadePtr->f20;
         }
     }
     if (gameDisplayState->f39E == 0) {
-        prim = func_8005E40C(&D_800BCBE0->fC, ot, prim);
+        prim = func_8005E40C(&stageFadePtr->fC, ot, prim);
     }
     t = (s << 12) / 768;
     if (t > 0x1000) {
@@ -2023,14 +2023,14 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
     rect.x = (0x140 - rect.w) >> 1;
     k = inv << 1;
     prim = drawStageNoiseRect(ot, prim, &rect, k);
-    u = D_800BCBE0->f0 << 6;
+    u = stageFadePtr->f0 << 6;
     if (u > 0x1000) {
         u = 0x1000;
     }
     k = (u32)((0x1000 - u) * 131) >> 4;
     k &= 0xFF00;
     prim = emitStageEdgeGradients(ot, prim, u, k, (k >> 1) & 0xFF00);
-    D_800BCBE0->f38++;
+    stageFadePtr->f38++;
     return prim;
 }
 
@@ -2112,15 +2112,15 @@ u_long *drawStageZoom(u_long *ot, u_long *prim)
     DVECTOR *scale;
 
     zoom = stageZoom;
-    if (D_800BCBE0->f6 == 1)
-        fade = D_800BCBE0->f2;
+    if (stageFadePtr->f6 == 1)
+        fade = stageFadePtr->f2;
     else
-        fade = (D_800BCBE0->f6 == 2) << 12;
+        fade = (stageFadePtr->f6 == 2) << 12;
     if (fade > 0x1000)
         fade = 0x1000;
     remaining = 0x1000 - fade;
     prim = drawStageTitle(ot, prim);
-    idx = D_800BCBE0->f38;
+    idx = stageFadePtr->f38;
     if (idx < 0)
         idx = 0;
     if (idx > 16)
@@ -2133,7 +2133,7 @@ u_long *drawStageZoom(u_long *ot, u_long *prim)
     rect.x = (320 - w) >> 1;
     rect.y = (240 - h) >> 1;
     prim = drawStageNoiseRect(ot, prim, &rect, remaining * 2);
-    D_800BCBE0->f38 = D_800BCBE0->f38 + 1;
+    stageFadePtr->f38 = stageFadePtr->f38 + 1;
     return prim;
 }
 
@@ -2142,8 +2142,8 @@ void initStageLoadDisplay(void)
 {
     int c;
 
-    D_800BCBE0->f5 = 0;
-    c = D_800BCBE0->f4;
+    stageFadePtr->f5 = 0;
+    c = stageFadePtr->f4;
     switch (c) {
     case 0:
         initStageFade();
@@ -2161,7 +2161,7 @@ void initStageLoadDisplay(void)
 
 void drawStageLoadDisplay(void)
 {
-    switch (D_800BCBE0->f4) {
+    switch (stageFadePtr->f4) {
     case 0:
         gameDisplayState->f14 = drawStageHudFade(gameDisplayState->f8, gameDisplayState->f14);
         break;
@@ -3113,5 +3113,5 @@ const char *levelTitles[] = {
     levelLabel0, levelLabel1, levelLabel2, levelLabel3,
 };
 
-extern FadeState D_800C68A0;
-FadeState *D_800BCBE0 = &D_800C68A0;
+extern FadeState stageFade;
+FadeState *stageFadePtr = &stageFade;

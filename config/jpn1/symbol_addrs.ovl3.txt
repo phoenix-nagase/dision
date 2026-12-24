@@ -1,14 +1,14 @@
 
-func_8011B328 = 0x8011B328; // type:func
-func_8011C260 = 0x8011C260; // type:func
-func_8011C2A0 = 0x8011C2A0; // type:func
-func_8011C2B4 = 0x8011C2B4; // type:func
-func_8011C2D8 = 0x8011C2D8; // type:func
-func_8011E7FC = 0x8011E7FC; // type:func
-func_8011C05C = 0x8011C05C; // type:func
-func_8011D474 = 0x8011D474; // type:func
-func_8011BD94 = 0x8011BD94; // type:func
-func_8011C100 = 0x8011C100; // type:func
+initCreditsMarker = 0x8011B328; // type:func
+queueCreditsPlayback = 0x8011C260; // type:func
+markCreditsStreamComplete = 0x8011C2A0; // type:func
+requestCreditsStreamReset = 0x8011C2B4; // type:func
+isCreditsUploadBankZero = 0x8011C2D8; // type:func
+restoreCreditsVram = 0x8011E7FC; // type:func
+prepareCreditsStreamBuffer = 0x8011C05C; // type:func
+drawCreditsStreamEntry = 0x8011D474; // type:func
+stepCreditsPlayback = 0x8011BD94; // type:func
+initCreditsStreamState = 0x8011C100; // type:func
 
 D_8011B290 = 0x8011B290;
 ovl3UploadImages = 0x8011B690; // type:func
@@ -38,3 +38,15 @@ requestStreamReset = 0x8002C6A8; // type:func absolute:True
 enqueueStreamPlayback = 0x8002C928; // type:func absolute:True
 acquireStreamChunk = 0x8002B9EC; // type:func absolute:True
 gameDisplayState = 0x800BCE60; // absolute:True
+
+// Names given with tools/rename.py, in address order.
+initCreditsPictures = 0x8011B39C; // type:func
+initCreditsScene = 0x8011BB7C; // type:func
+pollCreditsStream = 0x8011C2F0; // type:func
+consumeCreditsChunk = 0x8011C39C; // type:func
+drawCreditsPictureTiles = 0x8011D59C; // type:func
+tickCreditsScene = 0x8011E744; // type:func
+displayControl = 0x800BCE48; // absolute:True
+menuStreamTable = 0x800BCD94; // absolute:True
+movieDisplayState = 0x800BD050; // absolute:True
+movieStreamState = 0x800BD054; // absolute:True

@@ -23,7 +23,7 @@ _Static_assert(__builtin_offsetof(MenuMovieDecoder, timeout) == 0x11068, "decode
 extern long *menuPicker;
 extern MenuMovieDecoder *menuMovieDecoder;
 extern Ovl2Cam *stageScene;
-extern MovieRequest *D_800BD044;
+extern MovieRequest *movieRequest;
 extern char drawBundleB[];
 extern int (*groundLoadingScreenSteps[])(void);
 extern short groundBundleIds[60];
@@ -229,14 +229,14 @@ int initOverlay2Scene(void)
 {
     int i, k;
 
-    D_800BCE48->movieDraw.isbg = 1;
-    D_800BCE48->f4 = 1;
-    D_800BCE48->f14 = 0;
-    D_800BCE48->f0 |= 9;
+    displayControl->movieDraw.isbg = 1;
+    displayControl->f4 = 1;
+    displayControl->f14 = 0;
+    displayControl->f0 |= 9;
     requestStreamReset(0, 0);
-    D_800BCE48->f10 = 0;
-    D_800BCE48->f11 = 0;
-    D_800BCE48->f12 = 0;
+    displayControl->f10 = 0;
+    displayControl->f11 = 0;
+    displayControl->f12 = 0;
     initInputSprites();
     menuGraphics = (int *)allocResidentBytes(0x284);
     for (i = 0; i < 2; i++)
@@ -2638,32 +2638,32 @@ void beginPictureMovie(void)
     int v;
     int *f = (int *)gameDisplayState;
     int m = 0x10000000;
-    Unk800BCE48 *p = D_800BCE48;
+    DisplayControl *p = displayControl;
     *f |= m;
     p->f14 = 0;
 
-    D_800BD044 = (MovieRequest *)allocResidentBytes(sizeof(MovieRequest));
-    D_800BD044->packets[0] = (u_long *)allocResidentBytes(0x400);
-    D_800BD044->packets[1] = (u_long *)allocResidentBytes(0x400);
+    movieRequest = (MovieRequest *)allocResidentBytes(sizeof(MovieRequest));
+    movieRequest->packets[0] = (u_long *)allocResidentBytes(0x400);
+    movieRequest->packets[1] = (u_long *)allocResidentBytes(0x400);
     a = 0x340;
     b = 0x100;
     c = 0x180;
     d = 0xC0;
-    D_800BD044->state = 0;
-    D_800BD044->pos[0].x = a;
-    D_800BD044->pos[0].y = b;
-    D_800BD044->pos[1].x = a;
-    D_800BD044->pos[1].y = c;
-    D_800BD044->width = d;
-    D_800BD044->height = 0x80;
-    D_800BD044->offsetX = 0;
-    D_800BD044->offsetY = 0;
+    movieRequest->state = 0;
+    movieRequest->pos[0].x = a;
+    movieRequest->pos[0].y = b;
+    movieRequest->pos[1].x = a;
+    movieRequest->pos[1].y = c;
+    movieRequest->width = d;
+    movieRequest->height = 0x80;
+    movieRequest->offsetX = 0;
+    movieRequest->offsetY = 0;
     v = menuGraphics[0x4B];
     if (v)
-        D_800BD044->f34 = v;
-    D_800BD044->rgb24 = 0;
-    D_800BD044->f3C = 0;
-    D_800BD044->timeout = 0x78;
+        movieRequest->f34 = v;
+    movieRequest->rgb24 = 0;
+    movieRequest->f3C = 0;
+    movieRequest->timeout = 0x78;
     s.x = a;
     s.y = b;
     s.w = d;

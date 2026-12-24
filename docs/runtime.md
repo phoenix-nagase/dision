@@ -4345,7 +4345,7 @@ not establish the original source file boundaries.
 
 For example, movie setup clears `movieSkipRequested` at `0x800BCF70`.
 `updateMovieTransition` sets it when input field `fC` has bit `0x40` set.
-Once latched, the request bypasses the wait for `D_800BCF74` to reach
+Once latched, the request bypasses the wait for `movieFramesLeft` to reach
 25. A separate copy in the setup unit would leave the request set
 across movies.
 
@@ -6020,3 +6020,92 @@ copies of the endpoint vectors, including their fourth halfwords.
 The flare can set bit 1 and supply a gradient strength. Other passes
 also write the flags. Bit 2 selects the GPU mask setting for several
 draws, including the burst pass. Keep the flags live across passes.
+
+## Credits stream startup and shutdown
+
+While waiting for the first chunk, `stepCreditsPlayback` increments the
+stream timer every frame but polls only when buffer zero is active.
+A successful read enters playback even if that chunk also sets the stop
+flag. A missed read with the flag set goes straight to cleanup.
+
+Cleanup requests a stream reset and clears a 320 × 240 rectangle at the
+origin. If buffer one is active, it repeats both operations on buffer
+zero. The next step clears the same rectangle again. On completion,
+`tickCreditsScene` restores the saved VRAM regions and returns the scene
+change without submitting the ordering table.
+
+## Movie command effects and the exit list
+
+`readMoviePointAndParticleCommand` selects an emitter with bits 8–12.
+Selectors 13 and 17 share the short point emitter. Selectors 14, 18 and
+19 share the delayed one. Selectors 21–23 choose three trailing particle
+variants, while 31 requests four scattered particles. An unhandled selector
+still consumes the entire record.
+
+`finishMovieCommandPlayback` reads the command list immediately after the
+selected scene slot’s first word. It clears the active effect mask and
+object draw flags before dispatch and stops movie sounds afterward. This
+list runs even when playback exits without processing a streamed frame.
+
+## Chase path brightness and alignment colors
+
+`appendChasePathCorner` adds the depth index to the scene tick and
+uses the low four bits to set green intensity in steps of 16. The center
+marker stays bright green. Its two polylines share both endpoints and
+pass through opposite sides of the marker.
+
+`drawChaseBarsAndDiamonds` shifts the relative coordinates right by 12
+and divides X, Y and Z by 50, 80 and 150 respectively. Each bar turns
+blue when its own scaled offset reaches zero. Both diamonds use the Z
+result for color, even though only one changes size. Nonzero offsets
+select green.
+
+## Credits marker and picture placement
+
+`initCreditsMarker` starts a 16 × 24 marker at the origin with no lit
+points and no fade in progress. `initCreditsPictures` adds 680 to each
+signed source Y coordinate before storing it in a 32-bit slot. This
+includes the final picture, whose draw path later supplies its own Y
+coordinate. Both initializers reset elapsed time to zero.
+
+## Credits scene entry
+
+`initCreditsScene` waits for frame buffer one before requesting the
+interlaced display and a black background. It saves two VRAM regions
+before clearing 480 × 240 words at Y positions 0 and 256. The first
+saved region overlaps both clears. The second starts at their right
+edge. Once the clears finish, the scene uploads the pictures and then
+samples the presentation counter.
+
+## RGB24 movies and streamed pictures
+
+`tickRgb24Movie` runs after `prepareRgb24Movie`. Each call selects the current packet buffer and clears a two-entry ordering table. While playback continues, it draws the optional input sprites and submits the table. On completion it restores VRAM before returning the next scene code.
+
+Stage and menu pictures share `stepPictureStream`. The stage path saves both a screen strip and the texture area. The menu path saves only the strip. Startup polls for a chunk on buffer zero, and only an unsuccessful poll decrements the countdown.
+
+`processStreamPictureChunk` fills one bank while the display selects its bank separately. The picture covers 256 by 280 pixels. The last 70 pixels cross a texture page boundary, so `drawStreamTiles` splits that row into strips of 46 and 24 pixels. Kinds 2 through 5 add a fading rectangle. Kind 6 enlarges a region with one textured quad. The animated border also runs during the noise effect before the first picture appears.
+
+## Stage streams, mission guidance and flight instruments
+
+`tickStageStream` handles setup, playback and screen restoration. During playback it clears the current five-entry ordering table. A completed stream requests restoration and skips drawing that frame. The menu path waits for the second frame buffer before `beginMenuStream` saves a 320 × 16 strip and hands playback to `tickMenuStream`.
+
+`initMissionGuidance` selects an actor group and flight controls by mission and variant. The introduction waits until after tick 60 and for an idle radio. During the maneuver, modes 2 and 3 keep the autopilot offer beyond the first 300 ticks. Mode 7 uses its own result checks. On exit, the result selects the delay and whether to advance or return to the retry prompt.
+
+The flight HUD draws speed with mirrored quads and scrolls five altitude marks through a clipped strip. In timer mode 1, `drawHudTimer` switches from seconds and truncated hundredths to minutes and seconds at 1,800 frames. `drawHudDamage` subtracts the whole percentage of remaining health from 100. The ammunition display reserves six marks and three digits.
+
+## Movie state shared by the resident and overlays
+
+All four overlays use the resident display control pointer at 800BCE48.
+It points into the display allocation at +0x150. Screen offsets and the
+movie display and draw environments live there. Those offsets are
+distinct from the pending scene request in the display scene.
+
+The resident and overlay 2 can both allocate a movie request and a pair
+of packet buffers. The shared pointer at 800BD044 selects the request.
+The decoder workspace at 800BD048 has a different lifetime. The upload
+page selects the vertical location of the VRAM transfer.
+
+For overlay 3, the table at 800BCD94 is a pointer to the menu records.
+The pointer at 800BD050 can refer to either the resident stream display
+or the larger overlay display allocation. The stream state at 800BD054
+is a separate pointer and uses the same 0xD8-byte layout in both images.

@@ -353,3 +353,4 @@ appendMenuTextGlyph = 0x800D82A4; // type:func
 stepMenuTransitions = 0x800DA8E0; // type:func
 drawAccountList = 0x800DC098; // type:func
 displayScene = 0x800BCE50; // absolute:True
+displayControl = 0x800BCE48; // absolute:True

@@ -6,12 +6,12 @@
 #include "structs.h"
 
 extern void requestStreamReset(void *, void (*)(s32));
-void func_8011B328(St_8011B328 *);
-void func_8011B39C(Ovl3Records *);
+void initCreditsMarker(St_8011B328 *);
+void initCreditsPictures(Ovl3Records *);
 extern void ovl3UploadImages(void);
-extern void func_8011C100(void *);
-extern void func_8011C2A0(s32 unused);
-u_long *func_8011D474(struct S_800BD054 *s, u_long *cursor, u_long *ot, int start);
-u_long *func_8011D59C(struct S_800BD054 *, u_long *, u_long *);
+extern void initCreditsStreamState(void *);
+extern void markCreditsStreamComplete(s32 unused);
+u_long *drawCreditsStreamEntry(struct MovieStreamState *s, u_long *cursor, u_long *ot, int start);
+u_long *drawCreditsPictureTiles(struct MovieStreamState *, u_long *, u_long *);
 
 #endif /* OVL3_FUNCTIONS_H */

@@ -15,3 +15,7 @@ acquireStreamChunk = 0x8002B9EC;
 
 /* Shared pointer slots owned by the resident image. */
 gameDisplayState = 0x800BCE60;
+displayControl = 0x800BCE48;
+menuStreamTable = 0x800BCD94;
+movieDisplayState = 0x800BD050;
+movieStreamState = 0x800BD054;

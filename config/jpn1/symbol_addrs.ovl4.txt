@@ -394,3 +394,4 @@ getBusyStreamSlot = 0x8002B5B0; // type:func absolute:True
 gameDisplayState = 0x800BCE60; // absolute:True
 setGameCdVolume = 0x8002D844; // type:func absolute:True
 drawSignedFadeRect = 0x80093B2C; // type:func absolute:True
+displayControl = 0x800BCE48; // absolute:True

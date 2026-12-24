@@ -394,16 +394,16 @@ typedef struct {
     s32 f14;
     DISPENV movieDisplay;
     DRAWENV movieDraw;
-} Unk800BCE48;
+} DisplayControl;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE48, screenX) == 8, "screen X offset");
-_Static_assert(__builtin_offsetof(Unk800BCE48, screenY) == 12, "screen Y offset");
-_Static_assert(__builtin_offsetof(Unk800BCE48, f10) == 0x10, "fade color");
-_Static_assert(__builtin_offsetof(Unk800BCE48, movieDisplay) == 0x18, "movie display");
-_Static_assert(__builtin_offsetof(Unk800BCE48, movieDraw) == 0x2C, "movie draw");
-_Static_assert(__builtin_offsetof(Unk800BCE48, movieDraw.isbg) == 0x44, "movie clear enable");
-_Static_assert(sizeof(Unk800BCE48) == 0x88, "display control extent");
+_Static_assert(__builtin_offsetof(DisplayControl, screenX) == 8, "screen X offset");
+_Static_assert(__builtin_offsetof(DisplayControl, screenY) == 12, "screen Y offset");
+_Static_assert(__builtin_offsetof(DisplayControl, f10) == 0x10, "fade color");
+_Static_assert(__builtin_offsetof(DisplayControl, movieDisplay) == 0x18, "movie display");
+_Static_assert(__builtin_offsetof(DisplayControl, movieDraw) == 0x2C, "movie draw");
+_Static_assert(__builtin_offsetof(DisplayControl, movieDraw.isbg) == 0x44, "movie clear enable");
+_Static_assert(sizeof(DisplayControl) == 0x88, "display control extent");
 #endif
 typedef struct {
     char pad0[0x90];
