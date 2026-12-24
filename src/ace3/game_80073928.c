@@ -456,7 +456,7 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
     player->f38.vx = vx;
     player->f38.vy = vy;
     player->f38.vz = vz;
-    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
 }
 
 s32 stepSiteLaunch(Unk800BCE4C *player, Unk800BD094 *st, AxisFilter *filter, Unk800B3B94 *site)
@@ -535,7 +535,7 @@ s32 stepSiteLaunch(Unk800BCE4C *player, Unk800BD094 *st, AxisFilter *filter, Unk
         break;
     }
     vectorToPitchYaw(&player->f38, &st->f40);
-    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     return 0;
 }
 
@@ -683,7 +683,7 @@ s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, CamPose *d, VECTOR *targ
         }
         break;
     }
-    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     return 0;
 }
 
@@ -808,7 +808,7 @@ void func_8007599C(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
     a1->f40 = a0->f18;
     a1->f42 = a0->f1A;
     a1->f44 = a0->f1C;
-    func_8006EE38(a0, a1);
+    updateRelativeAimAngles(a0, a1);
 }
 
 s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
@@ -915,7 +915,7 @@ s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     case 3:
         return 1;
     }
-    func_8006EE38((Unk8007599C_A *)a0, (Unk8007599C_B *)b);
+    updateRelativeAimAngles((Unk8007599C_A *)a0, (Unk8007599C_B *)b);
     return 0;
 }
 
@@ -982,7 +982,7 @@ void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     a0->f8.vx += v.vx;
     a0->f8.vy += v.vy;
     a0->f8.vz += v.vz;
-    func_8006EE38((Unk8007599C_A *)a0, (Unk8007599C_B *)a1);
+    updateRelativeAimAngles((Unk8007599C_A *)a0, (Unk8007599C_B *)a1);
 }
 
 void func_8007601C(Unk800BCE4C *player, Unk800BD094 *st)
@@ -1016,7 +1016,7 @@ void func_8007601C(Unk800BCE4C *player, Unk800BD094 *st)
         }
         saved = player->f38;
         player->f38.vy = speed;
-        func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+        updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
         st->f48 = func_80083F40(-player->f38.vx >> 6, -player->f38.vy >> 6,
                                 -player->f38.vz >> 6) << 6;
         player->f38 = saved;

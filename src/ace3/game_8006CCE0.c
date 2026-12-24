@@ -188,7 +188,7 @@ void func_8006D078(void)
         s0->f4E = 0x1E;
 }
 
-void func_8006D0DC(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
+void updatePlayerFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
 {
     s32 x, y, z, throttle;
     s32 maxX, maxY, maxZ;
@@ -575,7 +575,7 @@ void func_8006E7E0(int a0, short *a1)
     a1[4] = c;
 }
 
-void func_8006E874(int n, s16 *p)
+void scaleFilteredAxesBySpeed(int n, s16 *p)
 {
     int scale;
     int y, z, x;
@@ -598,7 +598,7 @@ void func_8006E874(int n, s16 *p)
     p[0] = x;
 }
 
-s32 func_8006E908(s32 x, s32 hi, s32 mid, s32 a3, s32 y, s32 p, s32 n)
+s32 computeWingedThrust(s32 x, s32 hi, s32 mid, s32 a3, s32 y, s32 p, s32 n)
 {
     s32 u;
 
@@ -633,7 +633,7 @@ s32 func_8006E908(s32 x, s32 hi, s32 mid, s32 a3, s32 y, s32 p, s32 n)
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006EA88);
 
 /* Fixed-coefficient counterpart of func_8006EA88. */
-s32 func_8006EC70(s32 y, s32 *low, s32 *mid, s32 *high)
+s32 computeObjectSpeedLimits(s32 y, s32 *low, s32 *mid, s32 *high)
 {
     s32 minY, lowAtMinY, highAtMinY, lowAtZero, highAtZero, maxAtZero, midAtZero;
     s32 height, factor, highRange, lower, slope, curve, linear;
@@ -687,14 +687,14 @@ s32 func_8006EC70(s32 y, s32 *low, s32 *mid, s32 *high)
     return factor;
 }
 
-/* The constant direction func_8006EE38 rotates. Declared as an array so its
+/* The constant direction updateRelativeAimAngles rotates. Declared as an array so its
    address is formed the way retail forms it (as for a local initializer). */
 extern SVECTOR targetForward[];
 
 /* Aims a1 at where a0 faces: a0's rotation (transposed) times a1's own gives
    the matrix that turns the constant direction into a1's frame; the two
    angles of the result go to a1 + 0x38 and + 0x3A, and + 0x3C is cleared. */
-void func_8006EE38(Unk8007599C_A *a0, Unk8007599C_B *a1)
+void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
 {
     MATRIX m1;
     MATRIX m2;
@@ -724,8 +724,8 @@ s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
    authority (eff, ctl). Gravity is scaled by the lift left after pitch and
    bank, the nose is drawn toward the aim angles, the stick axes scaled by
    the rate limits feed the running turn rates (clamped, then decayed), and
-   thrust from func_8006E908 plus two drag terms change the velocity. */
-void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *st)
+   thrust from computeWingedThrust plus two drag terms change the velocity. */
+void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *st)
 {
     SVECTOR sv;
     VECTOR acc;
@@ -1110,7 +1110,7 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     } else {
         thr = in->throttle;
     }
-    t = func_8006E908(speed, high, mid, thr, player->f8.vy, power, power);
+    t = computeWingedThrust(speed, high, mid, thr, player->f8.vy, power, power);
     t = t >= -0x2000 ? (t > 0x2000 ? 0x2000 : t) : -0x2000;
     lo = lim[20];
     ceil = angleSinTable[rot->vx & 0x3FFF] >> 2;
@@ -1180,7 +1180,7 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     player->f30.vy = sv.vy;
     player->f30.vz = sv.vz;
     func_80030F64(&player->f18, &player->f30);
-    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     func_800293F0(0x1000 - ctl);
 }
 
@@ -1350,7 +1350,7 @@ void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightS
     }
     st->speed = speed;
     vectorToPitchYaw(&body->velocity, &st->f40);
-    func_8006EE38((Unk8007599C_A *)body, (Unk8007599C_B *)st);
+    updateRelativeAimAngles((Unk8007599C_A *)body, (Unk8007599C_B *)st);
     st->f4C = 0x1000;
 }
 
@@ -1363,7 +1363,7 @@ _Static_assert(__builtin_offsetof(Unk800BCE4C, f54) == 0x54, "orientation reques
 /* Applies an object's pending orientation requests (the bits of the word at
    +0x54, cleared afterwards except the top byte) when both of bits 14 and 15
    of its first word are set: angle and vector updates from its own rotation
-   or from ref's, and last the aim of func_8006EE38, here inline. */
+   or from ref's, and last the aim of updateRelativeAimAngles, here inline. */
 void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
 {
     MATRIX m1;
@@ -1405,7 +1405,7 @@ void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
     obj->f54 &= 0xFF000000;
 }
 
-void func_80070A34(void *arg)
+void advancePlayerPosition(void *arg)
 {
     Unk80070A34 *a = (Unk80070A34 *)arg;
 
@@ -1468,7 +1468,7 @@ void func_80070A80(Unk800BCE4C *obj, Unk800BD094 *state)
     }
 }
 
-void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
+void resolvePlayerTerrainContact(Unk800BCE4C *obj, Unk800BD094 *p)
 {
     VECTOR next, other;
     s32 side = 0;
@@ -1569,7 +1569,7 @@ void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
     if (start == end)
         hit = castTerrainAtStart((s32 *)&obj->f8, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
     else
-        hit = func_8009A800(&obj->f8, &next, &p->contact, 0x1F800000);
+        hit = castTerrainAcrossCells(&obj->f8, &next, &p->contact, 0x1F800000);
     if (hit <= 0x7FFFFFFE) {
         p->normal.vx = hitNormal[0];
         p->normal.vy = hitNormal[1];
@@ -1615,7 +1615,7 @@ void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
     }
 }
 
-s32 func_800711FC(V3_800711FC *a0, s16 *a1, s32 *a2) {
+s32 probeGroundHeight(V3_800711FC *a0, s16 *a1, s32 *a2) {
     s32 x, z;
     u16 *tab;
     s32 buf0[4];
@@ -2132,11 +2132,11 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
     func_80070A80(obj, D_800BD094);
     D_800BD094->f10 &= ~0xF;
     if (flags & 2)
-        func_80070CF4(obj, D_800BD094);
+        resolvePlayerTerrainContact(obj, D_800BD094);
     if (flags & 4)
-        func_80070A34(obj);
+        advancePlayerPosition(obj);
     if (flags & 2) {
-        ground = func_800711FC((V3_800711FC *)&obj->f8, &D_800BD098->normal.vx, &D_800BD098->f38);
+        ground = probeGroundHeight((V3_800711FC *)&obj->f8, &D_800BD098->normal.vx, &D_800BD098->f38);
         if (((ground - obj->f8.vy) >> 12) < 66)
             D_800BD094->f10 |= 8;
         D_800BD098->f28 = ground;
@@ -2288,7 +2288,7 @@ void func_80072780(Unk80071770 *pose)
     player->f38.vz = velocity.vz;
     D_800BD094->f10 = 0;
     D_800BD098->f24 = 0;
-    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)p);
+    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)p);
 }
 
 void func_80072938(Unk800BCE4C *player, s32 *rates)
@@ -2300,7 +2300,7 @@ void func_80072938(Unk800BCE4C *player, s32 *rates)
     } else if (p->input.flags & 4) {
         func_8006DD5C(&p->input, D_800BD088, D_800BD08C, D_800BD090, player, rates, D_800BD094);
     } else {
-        func_8006D0DC(&p->input, D_800BD088, D_800BD08C, D_800BD090);
+        updatePlayerFlightAxes(&p->input, D_800BD088, D_800BD08C, D_800BD090);
     }
 }
 
@@ -2355,7 +2355,7 @@ void func_800729DC(void)
     switch (D_800BD094->f4) {
     case 1:
         func_80072938(player, rates);
-        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
         if (D_800BD094->f10 & 0xF) {
             if (D_800BD08C->z > 0x100) {
                 D_800BD08C->z = 0x100;
@@ -2364,24 +2364,24 @@ void func_800729DC(void)
                 D_800BD08C->z = -0x100;
             }
         }
-        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
         updatePlayerDamageContactAndWeapons(-1);
         break;
     case 0x1000000:
         func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
-        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x53);
         break;
     case 0x2000000:
         func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
-        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x4000000:
         func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
-        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         func_8007601C(player, D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x5B);
@@ -2419,7 +2419,7 @@ void func_800729DC(void)
             D_800BD088->z = 0;
             D_800BD088->throttle = 0;
         }
-        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         func_8007601C(player, D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x5B);
@@ -2442,12 +2442,12 @@ void func_800729DC(void)
         D_800BD08C->throttle = 0;
         D_800BD08C->fC = 0;
         D_800BD08C->fA = 0;
-        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
         updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 4:
         func_80072938(player, rates);
-        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
         if (D_800BD094->f10 & 0xF) {
             if (D_800BD08C->z > 0x100) {
                 D_800BD08C->z = 0x100;
@@ -2456,17 +2456,17 @@ void func_800729DC(void)
                 D_800BD08C->z = -0x100;
             }
         }
-        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
         updatePlayerDamageContactAndWeapons(-9);
         break;
     case 0x200000:
         func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 1);
-        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
         updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 0x400000:
         func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
-        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
         updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 0x100000:
@@ -2498,7 +2498,7 @@ void func_800729DC(void)
                 }
                 CTL->f4E = 0x1E;
             }
-            func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+            stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
             {
                 s32 flags = -9;
 
@@ -2560,7 +2560,7 @@ void func_800729DC(void)
             s32 limit;
 
             func_80072938(player, rates);
-            func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+            stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
             r = func_80076924(player, D_800BCE1C, D_800BCE20, &seen);
             updatePlayerDamageContactAndWeapons(-9);
             if (D_800BD094->f8 == 0) {
@@ -2612,7 +2612,7 @@ void func_800729DC(void)
         break;
     case 0x800:
         func_8007542C(player, D_800BD094, D_800BD088, D_800BD08C, D_800BD090);
-        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
         updatePlayerDamageContactAndWeapons(4);
         D_800BD0A0->result = 0;
         break;
@@ -2621,7 +2621,7 @@ void func_800729DC(void)
         break;
     case 0x2000:
         func_8007599C((Unk8007599C_A *)player, (Unk8007599C_B *)D_800BD094, (s32 *)D_800BCE18);
-        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
         D_800BD098->f2C = 0;
         D_800BD094->f48 = 0;
         D_800BD08C->throttle = -0x1000;
@@ -2637,8 +2637,8 @@ void func_800729DC(void)
             if (func_80075B04(player, (s32 *)D_800BD094, (s16 *)D_800BD08C, (s16 *)D_800BD090, (s32 *)D_800BCE18, late)) {
                 func_80072938(player, rates);
                 func_8006E7E0(D_800BD094->f48, (short *)D_800BD08C);
-                func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
-                func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+                scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
+                stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
                 updatePlayerDamageContactAndWeapons(-0x29);
                 if (func_80076A38((int *)&player->f8, (int *)D_800BCE18)) {
                     func_80076DEC(late, 2);

@@ -5336,7 +5336,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098DBC);
     (m_)->m[1][0] = 0; (m_)->m[1][1] = 0x1000; (m_)->m[1][2] = 0; \
     (m_)->m[2][0] = 0; (m_)->m[2][1] = 0; (m_)->m[2][2] = 0x1000
 
-void func_80099428(MATRIX *m, SVECTOR *v)
+void buildRayRotation(MATRIX *m, SVECTOR *v)
 {
     MATRIX t;
     s32 d;
@@ -5723,7 +5723,7 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
     dir.vy = a0->vy;
     dir.vz = a0->vz;
     maxd = func_80083D88(VectorNormalSS(&dir, &dir));
-    func_80099428(&m1, &dir);
+    buildRayRotation(&m1, &dir);
     m1.t[2] = 0;
     m1.t[1] = 0;
     m1.t[0] = 0;
@@ -5882,7 +5882,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
     return 0x7FFFFFFF;
 }
 
-int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
+int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
 {
     char buf[0x240];
     VECTOR v0;
@@ -5944,7 +5944,7 @@ int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, voi
     dir.vy = a0->vy;
     dir.vz = a0->vz;
     maxd = func_80083D88(VectorNormalSS(&dir, &dir));
-    func_80099428(&m1, &dir);
+    buildRayRotation(&m1, &dir);
     m1.t[2] = 0;
     m1.t[1] = 0;
     m1.t[0] = 0;
