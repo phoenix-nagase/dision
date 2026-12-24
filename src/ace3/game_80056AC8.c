@@ -14,7 +14,7 @@ extern RECT movieBackupRect[];
 DisplayControl *displayControl;
 RECT movieClearRect;
 extern s32 streamSectorPending;
-static s32 D_800BD040;
+static s32 movieInputWaitFrames;
 MenuStreamRecord *menuStreamTable;
 s32 movieUploadPage;
 
@@ -472,7 +472,7 @@ void markMovieInputReadComplete(s32 result)
 s32 beginMovieInputRead(void)
 {
     s32 n;
-    D_800BD040 = 0;
+    movieInputWaitFrames = 0;
     requestStreamReset(0, 0);
     displayControl->clearR = 0;
     displayControl->clearG = 0;
@@ -530,7 +530,7 @@ s32 prepareRgb24Movie(void)
     if (gameDisplayState->menuStreamIndex == 0x1E) {
         return 0x60000007;
     }
-    if (D_800BD040 == 0) {
+    if (movieInputWaitFrames == 0) {
         displayControl->displayMode = 0;
         displayControl->vsyncMode = 0;
         displayControl->clearR = 0;
@@ -539,8 +539,8 @@ s32 prepareRgb24Movie(void)
         displayControl->requestFlags |= 9;
         gameDisplayState->flags |= 0x10000004;
     }
-    D_800BD040++;
-    if (D_800BD040 < 3) {
+    movieInputWaitFrames++;
+    if (movieInputWaitFrames < 3) {
         return 0;
     }
     if (gameDisplayState->displayBufferIndex == 0) {

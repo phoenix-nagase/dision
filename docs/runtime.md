@@ -7202,3 +7202,70 @@ register starts the transfer after the block count and direction have
 been set. A read uses 16 words per block. The separate sound memory
 address conversion uses an eight-byte unit, a shift of three and a mask
 of seven when initialized. Keep these units separate from DMA words.
+
+## Overlay 1 menu text state
+
+`MenuTextState` pairs each display buffer with 1,000 textured quads and
+a one-entry ordering table. At the start of a frame, `beginMenuText`
+resets the packet cursor for that buffer and links its table into the
+caller’s table. Printing another string uses the same packet cursor.
+
+Font selection stores a texture page with blend mode zero and a packed
+palette selector. Each glyph copies the palette selector but recomputes
+the texture page from the font coordinates and current blend mode.
+Proportional spacing changes the advance to the next character. The
+horizontal span of each quad remains `cellWidth - 1`.
+
+`FadeState` keeps three separate time values. `loadTicks` at `+0x00`
+advances on every loading step. Each HUD fade or zoom draw increments
+`drawFrames` at `+0x38`, even when the instruments are hidden. Zoom
+clamps only its table index to 0–16. The HUD timer at `+0x34` takes
+its value from the remaining reveal amount.
+
+The title brightens with `readProgress` in phase 1 and dims with it in
+phase 2. The HUD and zoom use full reveal throughout phase 2. The HUD
+renderer reads a `HudState` starting at `+0x0C`. As the HUD appears,
+the green channels for lines and sprites rise to 255 and 131 respectively.
+
+## Overlay 2 detail and control menu indices
+
+The detail list stores status slot numbers in `detailIds`. Its selected
+slot is `detailIds[4 * listPage + listRow]`. That slot selects the
+resource and detail record. Within the record, `detailPage` selects the
+strip palette and the pair of script values. The six callbacks use
+`step` for dispatch. Each update sets `stripBuffer` to one of two
+252-byte areas at offsets 0x08 and 0x104.
+
+The control menu uses `controlRow` for the options or editor cursor.
+The button view walks `buttonLines` in display order. For a one-based
+button row, `buttonRowOrder[page][row - 1]` selects the slot in
+`buttonBindings[page]`. Axis rows index their four-byte page directly
+after subtracting one. The menu checks the device and reloads the
+selected page on separate updates.
+
+## Replay ring cursors
+
+`ReplayRing.bytes` gives the size of the separate message buffer in bytes.
+The word pointer `wrapLimit` is `bufferBase + bytes / 4 - 16`. A packet
+starts at the old `writeCursor` and can extend past the limit. If its end
+reaches or passes the limit, the next reservation starts at the base.
+
+Eviction advances `oldestCursor` by whole packets and applies object changes
+to `records`. Discarding a header equal to 1 reduces `retainedFrameCount`.
+Playback reset seeds `readCursor` from `oldestCursor` and restores the
+starting pose from `records`. Each frame clears `frameMarkerSeen` and
+dispatches until a marker sets it. The wrap check precedes dispatch,
+so the saved `readCursor` can point exactly at the limit.
+
+Recording compares live slots against `objectBaseline`. A nonnegative
+`recordingTarget` selects a slot for comparison with its low six bits.
+Playback tracks the requested and active targets separately.
+
+## Mission script hit points
+
+The script's hit-point command shares a single saved halfword between
+objects. A value of −3 saves the chosen object's current hit points and
+−2 restores the saved value to the chosen object. A value of −1 reloads
+the default from its binding. Slots below 32 take that value through
+the primary record and later slots use the secondary record. Other
+values write the supplied halfword directly.

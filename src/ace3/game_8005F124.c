@@ -2711,7 +2711,7 @@ void drawPlayerOrientationMarker(Unk80063E4C *ctx, s32 unused)
     drawOrientationMarkerMesh(0xA0, 0xC8);
 }
 
-SVECTOR D_800B2C18[4] = {
+SVECTOR orientationMarkerCorners[4] = {
     {0, -20, 0, 0}, {0, 20, 180, 0}, {-90, 20, -30, 0}, {90, 20, -30, 0},
 };
 
@@ -2749,7 +2749,7 @@ void drawOrientationMarkerMesh(s32 x, s32 y)
 
     SetGeomOffset(x, y);
     for (i = 0; i < 4; i++)
-        RotTransPers(&D_800B2C18[i], &xy[i], &depth, &flag);
+        RotTransPers(&orientationMarkerCorners[i], &xy[i], &depth, &flag);
     SetGeomOffset(160, 120);
     face[0] = NormalClip(xy[0], xy[2], xy[1]);
     face[1] = NormalClip(xy[0], xy[1], xy[3]);

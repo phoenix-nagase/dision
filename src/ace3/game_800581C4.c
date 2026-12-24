@@ -70,7 +70,7 @@ typedef struct {
     u8 samples[4][38];
 } BorderShape;
 
-const BorderShape D_80024420 = {{
+const BorderShape streamBorderShape = {{
     {
         16, 14, 12, 10, 8, 8, 9, 10, 10, 11, 12, 12, 13, 12, 11, 10, 10, 11, 12,
         13, 14, 15, 15, 16, 15, 14, 14, 13, 12, 11, 10, 9, 9, 8, 10, 12, 14, 16
@@ -973,7 +973,7 @@ u32 *drawStreamBorder(u32 *prim, u32 *ot) {
     s16 dy;
     s16 start, end, dx, nextWidth;
 
-    shape = D_80024420;
+    shape = streamBorderShape;
     p = prim;
     period = 10;
     amplitude = 8;

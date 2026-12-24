@@ -5,6 +5,6 @@ main D_80194914 _spu_IRQCallback
 main func_80127B38 _addque2
 main func_8012CBB4 trapIntr
 ace3 D_800B4800 _spu_IRQCallback
-ace3 D_800CBFB8 pad_patch_chain
+ace3 padPatchRecordLink pad_patch_chain
 ace3 func_800A2514 trapIntr
 ace3 func_800A9F2C _addque2

@@ -795,10 +795,10 @@ void resetMenuGlyphQuads(void)
 void setMenuTextOrigin(s32 x, s32 y)
 {
     MenuTextState *p = menuTextState;
-    p->f20 = x;
-    p->f24 = x;
-    p->f22 = y;
-    p->f26 = y;
+    p->cursorX = x;
+    p->originX = x;
+    p->cursorY = y;
+    p->originY = y;
 }
 
 void setMenuTextColor(s32 a, s32 b, s32 c)
@@ -812,117 +812,117 @@ void setMenuTextBlendMode(arg)
     s16 arg;
 {
     if (arg == -1) {
-        menuTextState->f40 = 0;
-        menuTextState->f41 = 0;
+        menuTextState->semiTransparent = 0;
+        menuTextState->blendMode = 0;
     } else {
-        menuTextState->f40 = 1;
-        menuTextState->f41 = arg;
+        menuTextState->semiTransparent = 1;
+        menuTextState->blendMode = arg;
     }
 }
 
 void setMenuTextRevealTick(s32 arg0)
 {
-    menuTextState->f48 = (u16)arg0;
+    menuTextState->revealTick = (u16)arg0;
 }
 
 void setMenuTextReveal(s32 a, s32 b, s32 c)
 {
-    menuTextState->f43 = a;
-    menuTextState->f44 = b;
-    menuTextState->f46 = c;
+    menuTextState->revealMode = a;
+    menuTextState->revealStartTick = b;
+    menuTextState->revealEndTick = c;
 }
 
 s32 selectMenuFont(s32 arg0)
 {
     switch (arg0) {
     case 1:
-        menuTextState->f38 = 6;
-        menuTextState->f39 = 6;
+        menuTextState->cellWidth = 6;
+        menuTextState->cellHeight = 6;
         {
             MenuTextState *q = menuTextState;
-            q->f2C = 0x10;
-            q->f2E = 2;
-            q->f34 = q->f30 = q->f32 = 0x140;
-            q->f36 = 0x158;
-            q->f3A = 0x20;
-            q->f28 = getTPage(0, 0, q->f30, q->f32);
-            q->f2A = getClut(q->f34, q->f36);
+            q->glyphsPerRow = 0x10;
+            q->verticalScale = 2;
+            q->clutX = q->textureX = q->textureY = 0x140;
+            q->clutY = 0x158;
+            q->firstChar = 0x20;
+            q->baseTexturePage = getTPage(0, 0, q->textureX, q->textureY);
+            q->clut = getClut(q->clutX, q->clutY);
         }
-        menuTextState->f3B = 0;
+        menuTextState->proportional = 0;
         break;
     case 2:
-        menuTextState->f38 = 6;
-        menuTextState->f39 = 6;
+        menuTextState->cellWidth = 6;
+        menuTextState->cellHeight = 6;
         {
             MenuTextState *q = menuTextState;
-            q->f2E = 2;
-            q->f30 = 0x188;
-            q->f32 = 0x119;
-            q->f2C = 0x20;
-            q->f34 = 0x180;
-            q->f36 = 0x1FE;
-            q->f3A = 0x20;
-            q->f28 = getTPage(0, 0, q->f30, q->f32);
-            q->f2A = getClut(q->f34, q->f36);
+            q->verticalScale = 2;
+            q->textureX = 0x188;
+            q->textureY = 0x119;
+            q->glyphsPerRow = 0x20;
+            q->clutX = 0x180;
+            q->clutY = 0x1FE;
+            q->firstChar = 0x20;
+            q->baseTexturePage = getTPage(0, 0, q->textureX, q->textureY);
+            q->clut = getClut(q->clutX, q->clutY);
         }
-        menuTextState->f3B = 0;
+        menuTextState->proportional = 0;
         break;
     case 3:
-        menuTextState->f38 = 0x10;
-        menuTextState->f39 = 0x15;
+        menuTextState->cellWidth = 0x10;
+        menuTextState->cellHeight = 0x15;
         {
             MenuTextState *q = menuTextState;
-            q->f2C = 0x10;
-            q->f30 = 0x300;
-            q->f32 = 0x17E;
-            q->f34 = 0x190;
-            q->f36 = 0x2D;
-            q->f2E = 1;
-            q->f3A = 0x21;
-            q->f28 = getTPage(0, 0, q->f30, q->f32);
-            q->f2A = getClut(q->f34, q->f36);
+            q->glyphsPerRow = 0x10;
+            q->textureX = 0x300;
+            q->textureY = 0x17E;
+            q->clutX = 0x190;
+            q->clutY = 0x2D;
+            q->verticalScale = 1;
+            q->firstChar = 0x21;
+            q->baseTexturePage = getTPage(0, 0, q->textureX, q->textureY);
+            q->clut = getClut(q->clutX, q->clutY);
         }
-        menuTextState->f3B = 1;
-        menuTextState->f3C = menuGlyphWidths3;
-        menuTextState->f42 = 4;
+        menuTextState->proportional = 1;
+        menuTextState->glyphAdvances = menuGlyphWidths3;
+        menuTextState->spaceAdvance = 4;
         break;
     case 4:
-        menuTextState->f38 = 0x10;
-        menuTextState->f39 = 0x15;
+        menuTextState->cellWidth = 0x10;
+        menuTextState->cellHeight = 0x15;
         {
             MenuTextState *q = menuTextState;
-            q->f2C = 0x10;
-            q->f30 = 0x300;
-            q->f32 = 0x100;
-            q->f34 = 0x190;
-            q->f36 = 0x2D;
-            q->f2E = 1;
-            q->f3A = 0x21;
-            q->f28 = getTPage(0, 0, q->f30, q->f32);
-            q->f2A = getClut(q->f34, q->f36);
+            q->glyphsPerRow = 0x10;
+            q->textureX = 0x300;
+            q->textureY = 0x100;
+            q->clutX = 0x190;
+            q->clutY = 0x2D;
+            q->verticalScale = 1;
+            q->firstChar = 0x21;
+            q->baseTexturePage = getTPage(0, 0, q->textureX, q->textureY);
+            q->clut = getClut(q->clutX, q->clutY);
         }
-        menuTextState->f3B = 1;
-        menuTextState->f3C = menuGlyphWidths4;
-        menuTextState->f42 = 4;
+        menuTextState->proportional = 1;
+        menuTextState->glyphAdvances = menuGlyphWidths4;
+        menuTextState->spaceAdvance = 4;
         break;
     case 7:
-        menuTextState->f38 = 6;
-        menuTextState->f39 = 0xA;
+        menuTextState->cellWidth = 6;
+        menuTextState->cellHeight = 0xA;
         {
             MenuTextState *q = menuTextState;
-            q->f2C = 0x19;
-            q->f2E = 1;
-            q->f30 = q->f32 = 0x180;
-            q->f34 = 0x190;
-            q->f36 = 0x1FF;
-            q->f3A = 0x30;
-            q->f28 = getTPage(0, 0, q->f30, q->f32);
-            q->f2A = getClut(q->f34, q->f36);
+            q->glyphsPerRow = 0x19;
+            q->verticalScale = 1;
+            q->textureX = q->textureY = 0x180;
+            q->clutX = 0x190;
+            q->clutY = 0x1FF;
+            q->firstChar = 0x30;
+            q->baseTexturePage = getTPage(0, 0, q->textureX, q->textureY);
+            q->clut = getClut(q->clutX, q->clutY);
         }
-        menuTextState->f3B = 0;
-        menuTextState->f42 = 6;
-        menuTextState->f40 = 0;
-        menuTextState->f41 = 0;
+        menuTextState->proportional = 0;
+        menuTextState->spaceAdvance = 6;
+        menuTextState->semiTransparent = 0;
+        menuTextState->blendMode = 0;
         break;
     }
 }
@@ -942,29 +942,29 @@ void initMenuText(void)
 
     menuTextState = (MenuTextState *)allocResidentBytes(0x4C);
     for (i = 0; i < 2; i++) {
-        menuTextState->f0[i] = (POLY_FT4 *)allocResidentBytes(1000 * sizeof(POLY_FT4));
-        menuTextState->f14[i] = (void *)allocResidentBytes(4);
-        menuTextState->f8 = menuTextState->f0[i];
-        menuTextState->f40 = 0;
-        menuTextState->f41 = 0;
+        menuTextState->packetBuffers[i] = (POLY_FT4 *)allocResidentBytes(1000 * sizeof(POLY_FT4));
+        menuTextState->orderingTables[i] = (void *)allocResidentBytes(4);
+        menuTextState->packetCursor = menuTextState->packetBuffers[i];
+        menuTextState->semiTransparent = 0;
+        menuTextState->blendMode = 0;
         selectMenuFont(4);
         for (j = 0; j < 1000; j++) {
-            setPolyFT4(menuTextState->f8);
-            menuTextState->f8++;
+            setPolyFT4(menuTextState->packetCursor);
+            menuTextState->packetCursor++;
         }
     }
-    menuTextState->f10 = 0;
-    menuTextState->f43 = 0;
+    menuTextState->formattedByteCount = 0;
+    menuTextState->revealMode = 0;
     setMenuTextOrigin(10, 0xC8);
     setMenuTextColor(0x80, 0x80, 0x80);
 }
 
 void beginMenuText(u_long *ot)
 {
-    menuTextState->f8 = menuTextState->f0[gameDisplayState->displayBufferIndex];
-    menuTextState->f1C = menuTextState->f14[gameDisplayState->displayBufferIndex];
-    ClearOTagR(menuTextState->f1C, 1);
-    addPrim(ot, menuTextState->f1C);
+    menuTextState->packetCursor = menuTextState->packetBuffers[gameDisplayState->displayBufferIndex];
+    menuTextState->activeOrderingTable = menuTextState->orderingTables[gameDisplayState->displayBufferIndex];
+    ClearOTagR(menuTextState->activeOrderingTable, 1);
+    addPrim(ot, menuTextState->activeOrderingTable);
 }
 
 s32 appendMenuTextGlyph(u8 ch)
@@ -974,49 +974,49 @@ s32 appendMenuTextGlyph(u8 ch)
     s16 u;
     u8 v;
 
-    idx = ch - menuTextState->f3A;
-    row = idx / menuTextState->f2C;
-    col = idx % menuTextState->f2C;
-    u = col * menuTextState->f38 + menuTextState->f30 % 64 * 4;
-    v = row * menuTextState->f39;
-    v += menuTextState->f32 % 256;
-    setUVWH(menuTextState->f8, u, v, menuTextState->f38 - 1, menuTextState->f39 - 1);
-    setSemiTrans(menuTextState->f8, menuTextState->f40);
-    menuTextState->f8->r0 = menuTextState->red;
-    menuTextState->f8->g0 = menuTextState->green;
-    menuTextState->f8->b0 = menuTextState->blue;
+    idx = ch - menuTextState->firstChar;
+    row = idx / menuTextState->glyphsPerRow;
+    col = idx % menuTextState->glyphsPerRow;
+    u = col * menuTextState->cellWidth + menuTextState->textureX % 64 * 4;
+    v = row * menuTextState->cellHeight;
+    v += menuTextState->textureY % 256;
+    setUVWH(menuTextState->packetCursor, u, v, menuTextState->cellWidth - 1, menuTextState->cellHeight - 1);
+    setSemiTrans(menuTextState->packetCursor, menuTextState->semiTransparent);
+    menuTextState->packetCursor->r0 = menuTextState->red;
+    menuTextState->packetCursor->g0 = menuTextState->green;
+    menuTextState->packetCursor->b0 = menuTextState->blue;
     {
         MenuTextState *t = menuTextState;
 
-        t->f8->tpage = getTPage(0, t->f41, t->f30, t->f32);
-        t->f8->clut = t->f2A;
-        if (t->f43 == 1) {
-            if (t->f48 < t->f44) {
+        t->packetCursor->tpage = getTPage(0, t->blendMode, t->textureX, t->textureY);
+        t->packetCursor->clut = t->clut;
+        if (t->revealMode == 1) {
+            if (t->revealTick < t->revealStartTick) {
                 return 0;
             }
-            if (t->f48 < t->f46) {
-                setXYWH(t->f8, t->f20,
-                        t->f22 + t->f39 * t->f2E / 2 * (t->f46 - t->f48) / (t->f46 - t->f44),
-                        t->f38 - 1,
-                        (t->f39 - 1) * t->f2E * (t->f48 - t->f44) / (t->f46 - t->f44));
+            if (t->revealTick < t->revealEndTick) {
+                setXYWH(t->packetCursor, t->cursorX,
+                        t->cursorY + t->cellHeight * t->verticalScale / 2 * (t->revealEndTick - t->revealTick) / (t->revealEndTick - t->revealStartTick),
+                        t->cellWidth - 1,
+                        (t->cellHeight - 1) * t->verticalScale * (t->revealTick - t->revealStartTick) / (t->revealEndTick - t->revealStartTick));
             } else {
-                setXYWH(t->f8, t->f20, t->f22, t->f38 - 1, (t->f39 - 1) * t->f2E);
+                setXYWH(t->packetCursor, t->cursorX, t->cursorY, t->cellWidth - 1, (t->cellHeight - 1) * t->verticalScale);
             }
         } else {
-            setXYWH(t->f8, t->f20, t->f22, t->f38 - 1, (t->f39 - 1) * t->f2E);
+            setXYWH(t->packetCursor, t->cursorX, t->cursorY, t->cellWidth - 1, (t->cellHeight - 1) * t->verticalScale);
         }
     }
     {
         MenuTextState *t = menuTextState;
 
-        addPrim(t->f1C, t->f8);
-        if (t->f3B) {
-            t->f20 += t->f3C[idx];
+        addPrim(t->activeOrderingTable, t->packetCursor);
+        if (t->proportional) {
+            t->cursorX += t->glyphAdvances[idx];
         } else {
-            t->f20 += t->f38;
+            t->cursorX += t->cellWidth;
         }
     }
-    menuTextState->f8++;
+    menuTextState->packetCursor++;
     /* no value on this path: retail sets v0 only for the clipped glyph, and the caller reads neither */
 }
 
@@ -1024,23 +1024,23 @@ void drawMenuTextBuffer(u8 *str)
 {
     s32 i;
 
-    for (i = 0; i < menuTextState->f10; i++) {
+    for (i = 0; i < menuTextState->formattedByteCount; i++) {
         if (str[i] == 10) {
-            menuTextState->f20 = menuTextState->f24;
-            menuTextState->f22 += menuTextState->f39 * menuTextState->f2E;
+            menuTextState->cursorX = menuTextState->originX;
+            menuTextState->cursorY += menuTextState->cellHeight * menuTextState->verticalScale;
         } else if (str[i] == 9) {
-            menuTextState->f20 = menuTextState->f24;
+            menuTextState->cursorX = menuTextState->originX;
         } else if (str[i] == 32) {
             MenuTextState *t = menuTextState;
             s32 w;
 
-            if (t->f3B) {
-                w = t->f42;
+            if (t->proportional) {
+                w = t->spaceAdvance;
             } else {
-                w = t->f38;
+                w = t->cellWidth;
             }
             w &= 0xFF; /* FAKE(expr): a mask that changes nothing puts the width in v1 and the state pointer in a0 */
-            t->f20 += w;
+            t->cursorX += w;
         } else {
             appendMenuTextGlyph(str[i]);
         }
@@ -1052,7 +1052,7 @@ void printMenuText(__builtin_va_alist)
 {
     char buf[512];
 
-    menuTextState->f10 = formatTextBuffer(buf, __builtin_va_alist, (void *)(&__builtin_va_alist + 1));
+    menuTextState->formattedByteCount = formatTextBuffer(buf, __builtin_va_alist, (void *)(&__builtin_va_alist + 1));
     drawMenuTextBuffer(buf);
 }
 

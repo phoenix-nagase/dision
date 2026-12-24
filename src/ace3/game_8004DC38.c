@@ -2605,8 +2605,8 @@ void resolveMissionScripts(void)
     }
 }
 
-static s32 D_800BD010;
-static s32 D_800BD014;
+static s32 mission13EventTicks;
+static s32 screenNoiseLevel;
 void selectPanelMessagePair(s32 arg0);
 void updateRadioCueQueue(void);
 void queueSinglePlayTrack(void);
@@ -2741,11 +2741,11 @@ void updateMissionEvents(void)
             }
             if (gameDisplayState->missionSlot == 0xD) {
                 if (missionPhaseState->eventFlags & 0x20) {
-                    D_800BD010++;
+                    mission13EventTicks++;
                 } else {
-                    D_800BD010 = 0;
+                    mission13EventTicks = 0;
                 }
-                if (D_800BD010 == 0x4650) {
+                if (mission13EventTicks == 0x4650) {
                     runMissionScript(missionScriptState->f148[0]);
                 }
             }
@@ -2771,31 +2771,31 @@ void updateMissionEvents(void)
                 t = stageScene->sceneTicks;
                 if (t == 0x4B0) {
                     queueSinglePlayTrack();
-                    D_800BD014 = 0;
+                    screenNoiseLevel = 0;
                 } else if (t < 0x528) {
-                    if (D_800BD014 < 0x800) {
-                        D_800BD014 += 0x12;
+                    if (screenNoiseLevel < 0x800) {
+                        screenNoiseLevel += 0x12;
                     }
                 } else if (t < 0x5A0) {
-                    D_800BD014 = 0x800;
+                    screenNoiseLevel = 0x800;
                 } else if (t < 0xC4E) {
-                    D_800BD014 = (r & 0xFF) + 0x300;
+                    screenNoiseLevel = (r & 0xFF) + 0x300;
                 } else if (t < 0xD7A) {
-                    if (D_800BD014 < 0x800) {
-                        D_800BD014 += 8;
+                    if (screenNoiseLevel < 0x800) {
+                        screenNoiseLevel += 8;
                     }
                 } else if (t < 0xDD4) {
-                    if (D_800BD014 < 0x800) {
-                        D_800BD014 += 0x10;
+                    if (screenNoiseLevel < 0x800) {
+                        screenNoiseLevel += 0x10;
                     }
                 } else if (t < 0xE88) {
-                    D_800BD014 = -0x800;
+                    screenNoiseLevel = -0x800;
                 } else if (t < 0xF3C) {
-                    if (D_800BD014 < 0) {
-                        D_800BD014 += 0x10;
+                    if (screenNoiseLevel < 0) {
+                        screenNoiseLevel += 0x10;
                     }
                 }
-                stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 1, stageScene->packetCursor, D_800BD014);
+                stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 1, stageScene->packetCursor, screenNoiseLevel);
             }
             if (gameDisplayState->missionSlot == 0x2A) {
                 s32 y = sceneObjectSlots[0]->position.vy;
@@ -2900,7 +2900,7 @@ s32 calculateMissionRank(void)
 PrimaryObjectDef *primaryObjectDefs;
 Unk800BCF24 *D_800BCF24;
 Unk800BCF30 *D_800BCF30;
-s16 D_800BD018;
+s16 scriptSavedHitPoints;
 extern Unk800BCF24 scriptActorPreset1;
 extern Unk800BCF24 scriptActorPreset2;
 void queueDelayedSound(s32, s32);
@@ -3064,9 +3064,9 @@ u8 *runMissionScript(u8 *p)
                     o->hitPoints = secondaryObjectBindings[(u8)a - 0x20].kindParams->f0;
                 }
             } else if (w == -2) {
-                o->hitPoints = D_800BD018;
+                o->hitPoints = scriptSavedHitPoints;
             } else if (w == -3) {
-                D_800BD018 = o->hitPoints;
+                scriptSavedHitPoints = o->hitPoints;
                 p += 2;
                 break;
             } else {

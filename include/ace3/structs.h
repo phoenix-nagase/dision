@@ -76,12 +76,12 @@ typedef union {
 } PauseSprite;
 
 typedef struct {
-    s16 f0, f2;
-    u8 f4, f5, f6, f7;
-    s32 f8, fC, f10, f14, f18, f1C, f20, f24;
-    u8 f28, f29, f2A, pad2B, f2C, f2D, f2E, pad2F;
-    s16 f30, f32;
-    s32 f34, f38;
+    s16 loadTicks, readProgress;
+    u8 loadDisplayMode, f5, readPhase, f7;
+    s32 readPending, hudFlags, hudAltitude, hudSpeed, hudDamageGauge, hudAmmoCount, hudAmmoMarks, hudDimMarks;
+    u8 hudLineRed, hudLineGreen, hudLineBlue, pad2B, hudSpriteRed, hudSpriteGreen, hudSpriteBlue, pad2F;
+    s16 hudDigitColor, hudTimerMode;
+    s32 hudTimerFrames, drawFrames;
 } FadeState;
 
 typedef struct { s32 **f0; s32 f4; s32 f8; } StreamRequest;
@@ -1471,18 +1471,18 @@ _Static_assert(__builtin_offsetof(Unk800BD0B8_818, f8) == 8, "replay position");
 
 /* What replayRing points to. */
 typedef struct {
-    int f0;
-    int *f4, *f8, *fC, *f10;
-    int f14;
+    int retainedFrameCount;
+    int *bufferBase, *wrapLimit, *writeCursor, *oldestCursor;
+    int frameMarkerSeen;
     int records[64][8];
-    Unk800BD0B8_818 f818[64];
+    Unk800BD0B8_818 objectBaseline[64];
     int playbackFrame;
     int *readCursor;
     Unk800BD0B8_818 playback[64];
     int playerDelta[3], pad182C;
     int targetDelta[3], pad183C;
     int requestedTarget, activeTarget, targetDelay;
-    int f184C;
+    int recordingTarget;
     int saved[64][8];
     u32 bytes;
 } ReplayRing;
@@ -1557,7 +1557,7 @@ typedef struct {
     s16 f1C, f1E;
 } InputSpriteState;
 
-/* The second argument of updateApproachSound (D_800BCFA0): a voice slot with its state byte and counters. */
+/* The second argument of updateApproachSound (approachWarningVoice): a voice slot with its state byte and counters. */
 typedef struct {
     u8 f0;
     u8 f1;
@@ -1565,7 +1565,7 @@ typedef struct {
     u8 f3;
     s16 f4;
     u8 f6;
-} Unk800BCFA0;
+} ApproachVoiceState;
 
 /* Stream headers and sector payloads occupy separate parts of the same buffer. */
 typedef struct {

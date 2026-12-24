@@ -20,12 +20,12 @@ int targetPacketBase;
 int *radarPacketLists;
 int radarPacketBase;
 u8 panelSelectionTicks;
-int D_800BCF98;
+int targetSelectionTicks;
 RadarTransform *radarTransform;
-Unk800BCFA0 D_800BCFA0;
+ApproachVoiceState approachWarningVoice;
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800BCFA0) == 8, "voice slot extent");
-_Static_assert(__builtin_offsetof(Unk800BCFA0, f3) == 3, "voice index");
+_Static_assert(sizeof(ApproachVoiceState) == 8, "voice slot extent");
+_Static_assert(__builtin_offsetof(ApproachVoiceState, f3) == 3, "voice index");
 #endif
 extern ParticlePools *particlePools;
 
@@ -537,21 +537,21 @@ s32 autoSelectPlayerTarget(void)
     if (p->targetSlot != 0xFF) {
         e = objectSlotState[p->targetSlot];
         if ((e->trackingFlags & 2) || (e->projectionFlags & 0x20000)) {
-            D_800BCF98 = 0;
+            targetSelectionTicks = 0;
             return 0;
         }
-        D_800BCF98++;
+        targetSelectionTicks++;
     }
     v = cycleTarget(0xFF, 0, 1);
     if (v == 0xFF)
         return 0;
     q = &sharedHudState;
     if (v != q->targetSlot) {
-        if (q->targetSlot == 0xFF || (D_800BCF98 >= 0x1F && objectSlotState[v]->tracking40Ticks >= 0x1F)) {
+        if (q->targetSlot == 0xFF || (targetSelectionTicks >= 0x1F && objectSlotState[v]->tracking40Ticks >= 0x1F)) {
             q->targetSlot = v;
             detachObjectLink(0);
             attachObjectLink(0, v);
-            D_800BCF98 = 0;
+            targetSelectionTicks = 0;
         }
     }
 }
@@ -575,16 +575,16 @@ void updateApproachWarning(void)
     q->f2C &= ~2;
     if (!(~stageScene->sceneState & 4)) {
         if (*(s32 *)&stageScene->sceneTicks == 0)
-            initApproachSound((u8 *)&D_800BCFA0, 3, 3, 0x400, 0x10);
+            initApproachSound((u8 *)&approachWarningVoice, 3, 3, 0x400, 0x10);
         r = particlePools;
         if (r->f0 & 1) {
             s2 = (void *)&r->fC8[r->slots[0]].positionX;
             e = (char *)sceneObjectSlots[0];
             updateSoundDirection(&objectAudio, (s32 *)stageScene->activeCamera + 1, (VECTOR *)s2);
-            updateApproachSound(&objectAudio, &D_800BCFA0);
-            if (D_800BCFA0.f3 != 0xFF) {
-                restoreGameVoice(D_800BCFA0.f3);
-                panGameVoiceByDirection(D_800BCFA0.f3, &objectAudio);
+            updateApproachSound(&objectAudio, &approachWarningVoice);
+            if (approachWarningVoice.f3 != 0xFF) {
+                restoreGameVoice(approachWarningVoice.f3);
+                panGameVoiceByDirection(approachWarningVoice.f3, &objectAudio);
             }
             d = worldDistance(s2, e + 8);
             if (d < 0x2000) {

@@ -64,8 +64,8 @@ int CdSetDebug(int value) {
 }
 
 /* The 16-byte fallback region contains "none" and an unknown tail. */
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", D_80122D68);
-extern char D_80122D68[];
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdUnknownName);
+extern char cdUnknownName[];
 
 /* FAKE(section): The word-aligned SYS pool follows the fallback in .rodata. */
 #define CD_SYS_STRING __attribute__((section(".rodata"), aligned(4)))
@@ -109,7 +109,7 @@ char *CdComstr(u_char id) {
 
     index = id & 0xFF;
     if (index >= 0x1C) {
-        return D_80122D68;
+        return cdUnknownName;
     }
     return (char *)cdCommandNames[index];
 }
@@ -119,7 +119,7 @@ char *CdIntstr(u_char id) {
 
     index = id & 0xFF;
     if (index >= 7) {
-        return D_80122D68;
+        return cdUnknownName;
     }
     return (char *)cdInterruptNames[index];
 }

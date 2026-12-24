@@ -214,13 +214,13 @@ int readMdecStatus(void) {
     return *mdecStatus;
 }
 
-static const char D_80025400[20] MDEC_STRING = "%s timeout:\n";
+static const char mdecTimeoutFormat[20] MDEC_STRING = "%s timeout:\n";
 
 #undef MDEC_STRING
 
 int resetMdecOnTimeout(const char *s)
 {
-    printf(D_80025400, s);
+    printf(mdecTimeoutFormat, s);
     *mdecStatus = 0x80000000;
     *mdecInputControl = 0;
     *mdecOutputControl = 0;
