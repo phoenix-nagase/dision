@@ -3085,27 +3085,27 @@ void *readMovieEffectCommand(void *p)
 }
 
 /* Short titles are in small data. */
-extern const char D_800BCBE4[];
-extern const char D_800BCBEC[];
-extern const char D_800BCBF4[];
-extern const char D_800BCBFC[];
-extern const char D_800BCC04[];
+extern const char stageLabel52[];
+extern const char stageLabel47[];
+extern const char stageLabel29[];
+extern const char stageLabel17[];
+extern const char stageLabel2[];
 
 const char *stageTitles[] = {
-    stageLabel0, stageLabel1, D_800BCC04, stageLabel3,
+    stageLabel0, stageLabel1, stageLabel2, stageLabel3,
     stageLabel4, stageLabel5, stageLabel6, stageLabel7,
     stageLabel8, stageLabel9, stageLabel10, stageLabel11,
     stageLabel12, stageLabel13, stageLabel14, stageLabel15,
-    stageLabel16, D_800BCBFC, stageLabel18, stageLabel19,
+    stageLabel16, stageLabel17, stageLabel18, stageLabel19,
     stageLabel20, stageLabel21, stageLabel22, stageLabel23,
     stageLabel24, stageLabel25, stageLabel26, stageLabel27,
-    stageLabel28, D_800BCBF4, stageLabel30, stageLabel31,
+    stageLabel28, stageLabel29, stageLabel30, stageLabel31,
     stageLabel32, stageLabel33, stageLabel34, stageLabel35,
     stageLabel36, stageLabel37, stageLabel38, stageLabel39,
     stageLabel40, stageLabel41, stageLabel42, stageLabel43,
-    stageLabel44, stageLabel45, stageLabel46, D_800BCBEC,
+    stageLabel44, stageLabel45, stageLabel46, stageLabel47,
     stageLabel48, stageLabel49, stageLabel50, stageLabel51,
-    D_800BCBE4, stageLabel53, stageLabel34, stageLabel55,
+    stageLabel52, stageLabel53, stageLabel34, stageLabel55,
     stageLabel42, stageLabel37, stageLabel39, stageLabel49,
 };
 
@@ -3115,3 +3115,11 @@ const char *levelTitles[] = {
 
 extern FadeState stageFade;
 FadeState *stageFadePtr = &stageFade;
+
+/* Short titles and the prompt marker share the small-data pool. */
+const char stageLabel52[] = "REVENGE";
+const char stageLabel47[] = "PURSUIT";
+const char stageLabel29[] = "DILEMMA";
+const char stageLabel17[] = "SPHYRNA";
+const char stageLabel2[] = "BRAVADO";
+char stageTitleMarker[] = "_";

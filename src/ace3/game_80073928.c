@@ -17,7 +17,7 @@ extern ParticlePools *particlePools;
 extern PlayerFlightState *playerFlightState;
 extern PlayerFlightOutput *playerFlightOutput;
 ChaseView *playerChaseView;
-extern char D_800BCE24[];
+extern char cameraDebugLabel[];
 extern u16 *hitNormal;
 extern s32 hitSurface;
 ReplayRing *replayRing;
@@ -1517,7 +1517,7 @@ void queueCameraDebugValues(char *arg)
 {
     int x;
 
-    x = queueText(0xE6, 0xB4, D_800BCE24) + 0xC;
+    x = queueText(0xE6, 0xB4, cameraDebugLabel) + 0xC;
     queueHex(x, 0xB4, *(int *)(arg + 0x00), 8);
     queueHex(x, 0xBA, *(int *)(arg + 0x50), 8);
     queueDecimal(x, 0xC0, *(int *)(arg + 0x04) >> 12, 0x207);

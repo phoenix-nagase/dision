@@ -2,14 +2,14 @@
 #include "common.h"
 #include "ovl1/structs.h"
 
-extern int *D_800DD9DC;
+extern int *menuDrawContext;
 
 void func_800DC7AC(void)
 {
     unsigned int bits;
     int i;
 
-    bits = D_800DD9DC[7];
+    bits = menuDrawContext[7];
     for (i = 0; i < 0x20; i++) {
         if (bits == 0)
             break;

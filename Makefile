@@ -147,6 +147,8 @@ split: $(CONFIG)
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 # Include the two bytes of SUBALIGN(4) after the stripe seed in the input section.
 $(BUILD)/src/game_801233E8.c.o: SDATA_ALIGN := 4
+# Finish the small-data strings at the next word boundary.
+$(BUILD)/src/ace3/format_fallback.c.o $(BUILD)/src/ace3/game_80032518.c.o: SDATA_ALIGN := 4
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
 # Shared GP variables need global .bss labels from maspsx. Build only
 # their storage with -G0 and keep the calling units at -G8.

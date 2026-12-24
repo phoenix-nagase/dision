@@ -18,7 +18,7 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *appendMenuTexturePageMode(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *func_800DB910(void *command, u_long *ot, Unk800DD9DC_20 *o);
+void *setMenuDrawState(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o);
 
 #endif

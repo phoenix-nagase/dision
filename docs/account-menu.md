@@ -62,7 +62,7 @@ The unsigned bytes `cardPort` at menu +0x5A and `accountSlot` at +0x5D range fro
 
 A vacant slot goes to page 0x12. An occupied slot goes to page 0x11, where 0x40 confirms the overwrite and 0x20 returns to selection. Cancel from selection returns to page 0x0B. Each change here resets `pageStep` to zero. Group 4 page 7 instead uses 0x10 and requires an occupied account.
 
-The draw context at `D_800DD9DC` has its own page mask at +0x1C. At 800DC7AC the loop takes a snapshot and visits set bits from low to high. Selection sets mask 0x100056 and the overwrite prompt sets 0x200056. The write begins with the previous mask. The pointer at draw +0x4C supplies condition bytes. A command with condition index zero bypasses the comparison. Selection sets condition 6, 7 or 8 to zero for the chosen row and the other two to one.
+The draw context at `menuDrawContext` has its own page mask at +0x1C. At 800DC7AC the loop takes a snapshot and visits set bits from low to high. Selection sets mask 0x100056 and the overwrite prompt sets 0x200056. The write begins with the previous mask. The pointer at draw +0x4C supplies condition bytes. A command with condition index zero bypasses the comparison. Selection sets condition 6, 7 or 8 to zero for the chosen row and the other two to one.
 
 After page dispatch, 800DC098 can replace conditions 2 and 4 according to the first and third rows. Group 3 then writes difficulty to condition 3. On the vacant path, menu +0xD2 becomes 1 so the list clears the selected bit in its local copy of the occupancy mask. This keeps the row visually empty even after the index changes in memory. The next script submission sees these final conditions.
 

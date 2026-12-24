@@ -6207,3 +6207,89 @@ ticks belong to the panel. Display messages have their own buffers.
 The minimum projected terrain X and Z are shared by pose transforms
 and terrain drawing. The former adds 0x8000 and the grid adds 0x7C00.
 Preserve this difference when moving between the two views.
+
+## Overlay 1 menu drawing and account text
+
+`drawMenuPagesAndStepTransitions` resets the packet cursor for the current
+display buffer, draws the selected script pages, then advances the transition
+counters. Page callbacks see the old ticks. The menu group handler runs
+after the counters advance.
+
+Page 7 draws the three intro options. The second appears dim unless either
+card port reports status 5. The third follows the same availability bit
+that controls navigation. All three use transition 3 for the text reveal.
+The callback leaves the text renderer on transition 4.
+
+Name entry uses transition 15. After printing the working account name,
+`drawAccountName` can draw a grid at the resulting text cursor. Three
+horizontal and three vertical strokes each get a second line one pixel
+lower. The account list has its own visibility setting. Mode 2 shifts the
+primary list 25 pixels left and leaves the secondary list in place.
+
+The screen position prompt draws four vertical gradients from black to
+red, green, blue and white, in that order.
+
+## Overlay 1 working account settings
+
+The working account stores audio flags at +0x45C and two volume bytes
+at +0x45D and +0x45E. The first scales game voices. The second sets
+the initial CD mix. During playback the stream ID selects which of the
+two levels controls CD volume. The signed screen offsets start at
++0x460, with X followed by Y. Difficulty belongs to the separate
+working save at +0x112.
+
+`findCurrentPlayerTitleAccount` scans occupied slots in ascending order.
+It returns the first zero-based slot whose name and save ID both match
+the player, or −1 if no slot matches.
+
+## Overlay 1 file preparation before account slot selection
+
+Group 3 reaches the write slot menu on page 16 by two routes. For a new
+file, page 14 writes the header and then an index with the occupied mask
+and write count cleared. For an existing file, page 15 spends its first
+update advancing the step, then reads the index and the occupied accounts.
+
+A failed setup write opens step 6 on page 14. Read errors open step 3
+on page 15. The handler sets script condition 1 to 0x25 for invalid data and 0x23
+after exhausting retries. Only an invalid account record resets menu
+slot 6.
+
+At either prompt, port status 2 or 6 restarts the card scan before input.
+Otherwise 0x10 continues to the disc check without saving and takes
+priority over 0x20, which returns to the save prompt on page 7.
+
+## Overlay 1 title menu text, drawing and audio
+
+`printMenuText` passes the formatter’s byte count to the text renderer.
+A tab returns the cursor to the starting X position on the same line.
+A newline also advances Y by the font height times its vertical scale.
+A space advances X by one cell for fixed-width fonts or by a separate
+space width for proportional fonts. None of these three bytes emits a glyph.
+
+The account name grid uses pairs of lines. The second line sits one pixel
+lower, and the caller’s endpoints retain the offset. The three-point
+helper shifts all three vertices. The four-point helper shifts only the
+first three, so both lines end at the same point.
+
+The intro and account pages draw two textured quads around a common
+center. They rotate in opposite directions over 64 vertical blank ticks.
+The renderer halves each horizontal displacement after rotation.
+
+The sound options gauge uses `measureTitleMenuCdLevel`. It takes the
+mean of 100 absolute sample values for each CD channel, dropping each
+remainder before averaging the two means. The result narrows to a signed
+halfword, so a full window of −32768 on both channels yields −32768.
+
+### Menu text and resident strings
+
+The second overlay keeps separate label arrays for the account summary and
+the memory card slot. Each has its own text order and addresses, even for
+identical words. Empty slots use a third label. The network record diagnostic
+prints the destination address. The first overlay builds a numbered TIM
+filename for its debug dump.
+
+The resident stage title table points into the small-data pool for entries
+2, 17, 29, 47 and 52. The underscore following those strings is drawn beside
+the title prompt. The formatter's null substitution and the camera diagnostic
+label have separate storage. Their callers load full addresses, so inlining
+either as a short literal would change the generated instructions.
