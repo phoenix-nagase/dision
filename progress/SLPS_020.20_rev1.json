@@ -19566,7 +19566,7 @@
 }
 },
 {
-"name": "func_8006D0DC",
+"name": "updatePlayerFlightAxes",
 "size": 1436,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19598,7 +19598,7 @@
 }
 },
 {
-"name": "func_8006E874",
+"name": "scaleFilteredAxesBySpeed",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19606,7 +19606,7 @@
 }
 },
 {
-"name": "func_8006E908",
+"name": "computeWingedThrust",
 "size": 384,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19622,7 +19622,7 @@
 }
 },
 {
-"name": "func_8006EC70",
+"name": "computeObjectSpeedLimits",
 "size": 456,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19630,7 +19630,7 @@
 }
 },
 {
-"name": "func_8006EE38",
+"name": "updateRelativeAimAngles",
 "size": 248,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19638,7 +19638,7 @@
 }
 },
 {
-"name": "func_8006EF30",
+"name": "stepWingedFlight",
 "size": 5032,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19662,7 +19662,7 @@
 }
 },
 {
-"name": "func_80070A34",
+"name": "advancePlayerPosition",
 "size": 76,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19678,7 +19678,7 @@
 }
 },
 {
-"name": "func_80070CF4",
+"name": "resolvePlayerTerrainContact",
 "size": 1288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19686,7 +19686,7 @@
 }
 },
 {
-"name": "func_800711FC",
+"name": "probeGroundHeight",
 "size": 436,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21502,7 +21502,7 @@
 }
 },
 {
-"name": "func_80083844",
+"name": "emitSparkWithOptionalFlash",
 "size": 508,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21774,7 +21774,7 @@
 }
 },
 {
-"name": "func_80087168",
+"name": "emitGroundRing",
 "size": 180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21782,7 +21782,7 @@
 }
 },
 {
-"name": "func_8008721C",
+"name": "emitGroundExplosionFlashes",
 "size": 452,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21790,7 +21790,7 @@
 }
 },
 {
-"name": "func_800873E0",
+"name": "emitGroundExplosionFragments",
 "size": 320,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21798,7 +21798,7 @@
 }
 },
 {
-"name": "func_80087520",
+"name": "emitGroundRingExplosion",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21806,7 +21806,7 @@
 }
 },
 {
-"name": "func_80087584",
+"name": "emitScreenRingExplosion",
 "size": 168,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21838,7 +21838,7 @@
 }
 },
 {
-"name": "func_800878B4",
+"name": "emitExplosionFlashColumn",
 "size": 540,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21846,7 +21846,7 @@
 }
 },
 {
-"name": "func_80087AD0",
+"name": "emitColumnExplosionFragments",
 "size": 328,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21854,7 +21854,7 @@
 }
 },
 {
-"name": "func_80087C18",
+"name": "emitColumnExplosion",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21894,7 +21894,7 @@
 }
 },
 {
-"name": "func_80088254",
+"name": "emitFlashAndSparkCluster",
 "size": 512,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21902,7 +21902,7 @@
 }
 },
 {
-"name": "func_80088454",
+"name": "updateStagedGroundExplosion",
 "size": 392,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21910,7 +21910,7 @@
 }
 },
 {
-"name": "func_800885DC",
+"name": "startStagedGroundExplosion",
 "size": 364,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22982,7 +22982,7 @@
 }
 },
 {
-"name": "func_80099428",
+"name": "buildRayRotation",
 "size": 808,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23022,7 +23022,7 @@
 }
 },
 {
-"name": "func_8009A800",
+"name": "castTerrainAcrossCells",
 "size": 324,
 "fuzzy_match_percent": 100.0,
 "metadata": {

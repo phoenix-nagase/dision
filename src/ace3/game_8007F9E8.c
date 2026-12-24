@@ -217,11 +217,11 @@ _Static_assert(sizeof(flareLayers) == 0x50, "flare layers");
 
 void func_80083764(int *, int);
 void func_80083554(int *, int);
-void func_80083844(int *, int);
+void emitSparkWithOptionalFlash(int *, int);
 void func_80083A40(int *, int);
 
 const Unk80083C3C positionEffects = {{
-    func_80083554, func_80083764, func_80083844,
+    func_80083554, func_80083764, emitSparkWithOptionalFlash,
     func_80083A40,
 }};
 
@@ -1999,7 +1999,7 @@ void func_800831D0(VECTOR *a0, SVECTOR *a1, s32 a2, s32 a3)
         y += oy << 12;
         z += oz << 12;
     }
-    if (func_8009A800(&va, &vb, &vc, 0x1F800000) > 0x7FFFFFFE)
+    if (castTerrainAcrossCells(&va, &vb, &vc, 0x1F800000) > 0x7FFFFFFE)
         r = &vb;
     else
         r = &vc;
@@ -2039,7 +2039,7 @@ void func_800833C8(s32 *a0, s32 *a1)
     *(s32 *)(s->f20 + 4) = y + 0x2710000;
     s->f10 = z;
     *(s32 *)(s->f20 + 8) = z + hz;
-    if (func_8009A800((VECTOR *)s->f14, (VECTOR *)s->f20, &v, 0x1F800000) <= 0x7FFFFFFE) {
+    if (castTerrainAcrossCells((VECTOR *)s->f14, (VECTOR *)s->f20, &v, 0x1F800000) <= 0x7FFFFFFE) {
         *(s32 *)s->f20 = v.vx;
         *(s32 *)(s->f20 + 4) = v.vy;
         *(s32 *)(s->f20 + 8) = v.vz;
@@ -2153,7 +2153,7 @@ void func_80083764(int *a, int unused)
     }
 }
 
-void func_80083844(int *p, int flag)
+void emitSparkWithOptionalFlash(int *p, int flag)
 {
     int x = p[0];
     int y = p[1];
@@ -4020,7 +4020,7 @@ typedef struct {
     s16 f14, f16;
 } EffectBurst;
 
-void func_80087168(int x, int y, int z, int arg)
+void emitGroundRing(int x, int y, int z, int arg)
 {
     EffectBurst *p;
     int r;
@@ -4039,7 +4039,7 @@ void func_80087168(int x, int y, int z, int arg)
     }
 }
 
-void func_8008721C(s32 x, s32 y, s32 z)
+void emitGroundExplosionFlashes(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *e;
     s32 r;
@@ -4084,7 +4084,7 @@ void func_8008721C(s32 x, s32 y, s32 z)
     }
 }
 
-void func_800873E0(s32 x, s32 y, s32 z)
+void emitGroundExplosionFragments(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *e;
     s32 r;
@@ -4124,20 +4124,20 @@ void func_800873E0(s32 x, s32 y, s32 z)
     }
 }
 
-void func_80087520(int a, int b, int c)
+void emitGroundRingExplosion(int a, int b, int c)
 {
-    func_8008721C(a, b, c);
-    func_800873E0((s32)a, (s32)b, (s32)c);
-    func_80087168(a, b, c, 0x5140010);
+    emitGroundExplosionFlashes(a, b, c);
+    emitGroundExplosionFragments((s32)a, (s32)b, (s32)c);
+    emitGroundRing(a, b, c, 0x5140010);
 }
 
-void func_80087584(int x, int y, int z)
+void emitScreenRingExplosion(int x, int y, int z)
 {
     EffectBurst *p;
     int r;
 
-    func_8008721C(x, y, z);
-    func_800873E0(x, y, z);
+    emitGroundExplosionFlashes(x, y, z);
+    emitGroundExplosionFragments(x, y, z);
     p = (EffectBurst *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
     if (p != 0) {
         r = rand();
@@ -4234,7 +4234,7 @@ void func_800877FC(int a0, int a1, int a2)
     }
 }
 
-void func_800878B4(s32 a0, s32 a1, s32 a2)
+void emitExplosionFlashColumn(s32 a0, s32 a1, s32 a2)
 {
     Unk800BCF90_1098 *p;
     int i;
@@ -4290,7 +4290,7 @@ void func_800878B4(s32 a0, s32 a1, s32 a2)
     }
 }
 
-void func_80087AD0(s32 x, s32 y, s32 z)
+void emitColumnExplosionFragments(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *e;
     s32 r;
@@ -4333,11 +4333,11 @@ void func_80087AD0(s32 x, s32 y, s32 z)
     }
 }
 
-void func_80087C18(int a0, int a1, int a2)
+void emitColumnExplosion(int a0, int a1, int a2)
 {
-    func_800878B4(a0, a1, a2);
-    func_80087AD0(a0, a1, a2);
-    func_80087168(a0, a1, a2, 0x7080018);
+    emitExplosionFlashColumn(a0, a1, a2);
+    emitColumnExplosionFragments(a0, a1, a2);
+    emitGroundRing(a0, a1, a2, 0x7080018);
 }
 
 void func_80087C7C(s32 x, s32 y, s32 z)
@@ -4492,7 +4492,7 @@ void func_800881BC(int a0, int a1, int a2)
 
     func_80087C7C(a0, a1, a2);
     func_80087EE0(a0, a1, a2);
-    func_80087168(a0, a1, a2, 0xBB8001E);
+    emitGroundRing(a0, a1, a2, 0xBB8001E);
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x18FFFF;
@@ -4500,7 +4500,7 @@ void func_800881BC(int a0, int a1, int a2)
     }
 }
 
-void func_80088254(s32 x, s32 y, s32 z)
+void emitFlashAndSparkCluster(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *e;
     s32 r;
@@ -4549,7 +4549,7 @@ void func_80088254(s32 x, s32 y, s32 z)
     } while (i < 3);
 }
 
-void func_80088454(s32 c, Unk800BCF90_36C4 *r)
+void updateStagedGroundExplosion(s32 c, Unk800BCF90_36C4 *r)
 {
     Unk800BCF90_1098 *e;
     s32 v;
@@ -4579,7 +4579,7 @@ void func_80088454(s32 c, Unk800BCF90_36C4 *r)
         x = r->f4 - 0x200000;
         y = r->f8 + 0x5E6000;
         for (i = 0; i < 5; i++) {
-            func_80088254(x, y, z);
+            emitFlashAndSparkCluster(x, y, z);
             x -= 0x140000;
             y -= 0x78000;
         }
@@ -4588,14 +4588,14 @@ void func_80088454(s32 c, Unk800BCF90_36C4 *r)
     }
 }
 
-void func_800885DC(s32 x, s32 y, s32 z)
+void startStagedGroundExplosion(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *e;
     Unk800BCF90_36C4 *g;
     s32 r;
     s32 i;
 
-    func_80087584(x + 0x1E000, y + 0x17C000, z);
+    emitScreenRingExplosion(x + 0x1E000, y + 0x17C000, z);
     for (i = 0; i < 8;) {
         r = rand();
         e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
@@ -4623,7 +4623,7 @@ void func_800885DC(s32 x, s32 y, s32 z)
         g->f4 = x;
         g->f8 = y;
         g->fC = z;
-        g->f10 = func_80088454;
+        g->f10 = updateStagedGroundExplosion;
     }
 }
 
@@ -4675,7 +4675,7 @@ void func_80088748(int age, Unk800BCF90_36C4 *p)
         } else if (age & 3) {
             func_8008762C(px, py, pz);
         } else {
-            func_800873E0(px, py + 0x50000, pz);
+            emitGroundExplosionFragments(px, py + 0x50000, pz);
         }
     }
 }
@@ -4688,9 +4688,9 @@ void func_80088968(int a0, int a1, int a2)
     Unk800BCF90_36C4 *p;
 
     for (i = 0; i < 2; i++, rowZ -= 0x5DC000) {
-        func_80087584(a0, rowY + 0xC8000, rowZ);
-        func_8008721C(a0 + 0xFF8F8000, rowY, rowZ);
-        func_8008721C(a0 + 0x708000, rowY, rowZ);
+        emitScreenRingExplosion(a0, rowY + 0xC8000, rowZ);
+        emitGroundExplosionFlashes(a0 + 0xFF8F8000, rowY, rowZ);
+        emitGroundExplosionFlashes(a0 + 0x708000, rowY, rowZ);
     }
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
@@ -4712,7 +4712,7 @@ void func_80088A84(int age, Unk800BCF90_36C4 *slot)
         y = slot->f8;
         z = slot->fC;
         for (i = 0; i < 4; i++) {
-            func_80088254(x, y, z);
+            emitFlashAndSparkCluster(x, y, z);
             x += 0xFA000;
         }
         if (D_800BCE54->f0 & 2)
@@ -4825,7 +4825,7 @@ void func_80088EA8(int a0, int a1, int a2)
 
     func_80088B48(a0, a1, a2);
     func_80088D60(a0, a1, a2);
-    func_80087168(a0, a1, a2, 0x7080018);
+    emitGroundRing(a0, a1, a2, 0x7080018);
 
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
@@ -4852,9 +4852,9 @@ void func_80088FBC(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
 
-    func_8008721C(a0, a1, a2);
-    func_800873E0(a0, a1, a2);
-    func_80087168(a0, a1, a2, 0x7080018);
+    emitGroundExplosionFlashes(a0, a1, a2);
+    emitGroundExplosionFragments(a0, a1, a2);
+    emitGroundRing(a0, a1, a2, 0x7080018);
 
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
@@ -4882,9 +4882,9 @@ void func_800890D8(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
 
-    func_8008721C(a0, a1, a2);
-    func_800873E0(a0, a1, a2);
-    func_80087168(a0, a1, a2, 0x7080018);
+    emitGroundExplosionFlashes(a0, a1, a2);
+    emitGroundExplosionFragments(a0, a1, a2);
+    emitGroundRing(a0, a1, a2, 0x7080018);
 
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
@@ -4947,14 +4947,14 @@ L:
         q = (x << 22) / 10;
         y = a1->f8 + 0x2D0000;
         z = a1->f4;
-        func_80088254(z, y, a1->fC + q);
+        emitFlashAndSparkCluster(z, y, a1->fC + q);
     }
 }
 
 void func_800892FC(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
-    func_80087520(a0, a1, a2);
+    emitGroundRingExplosion(a0, a1, a2);
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5DFFFF;
@@ -4985,7 +4985,7 @@ void func_80089378(int a0, Unk800BCF90_36C4 *a1)
     }
     x = a0 - 0x52;
     if ((unsigned)x < 0xB && (a0 & 1)) {
-        func_80088254(a1->f4 + (x << 22) / 10,
+        emitFlashAndSparkCluster(a1->f4 + (x << 22) / 10,
                       a1->f8 + 0x2D0000,
                       a1->fC);
     }
@@ -4994,7 +4994,7 @@ void func_80089378(int a0, Unk800BCF90_36C4 *a1)
 void func_80089488(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
-    func_80087520(a0, a1, a2);
+    emitGroundRingExplosion(a0, a1, a2);
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5DFFFF;
@@ -5078,7 +5078,7 @@ void func_8008978C(int a0, int a1, int a2)
     Unk800BCF90_36C4 *p;
     Unk800BCF90_36C4 *q;
 
-    func_80087520(a0, a1, a2);
+    emitGroundRingExplosion(a0, a1, a2);
     p = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x5BFFFF;
@@ -5104,7 +5104,7 @@ void func_80089880(int a, int b, int c)
     Unk800BCF90_36C4 *r;
     Unk800BCF90_36C4 *r2;
 
-    func_80087520(a, b, c);
+    emitGroundRingExplosion(a, b, c);
 
     r = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
     if (r != 0) {
@@ -5148,7 +5148,7 @@ void func_80089A04(s32 a0, s32 a1, s32 a2)
 {
     Unk800BCF90_33C0 *p;
 
-    func_80087520(a0, a1, a2);
+    emitGroundRingExplosion(a0, a1, a2);
     if (D_800BCE54->f0 & 2) {
         p = func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
@@ -5165,7 +5165,7 @@ void func_80089A94(int a0, int a1, int a2)
 {
     Unk800BCF90_33C0 *p;
 
-    func_80087520(a0, a1, a2);
+    emitGroundRingExplosion(a0, a1, a2);
     if (D_800BCE54->f0 & 2) {
         p = func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
@@ -5182,7 +5182,7 @@ void func_80089B24(s32 a0, s32 a1, s32 a2)
 {
     Unk800BCF90_33C0 *p;
 
-    func_80087C18(a0, a1, a2);
+    emitColumnExplosion(a0, a1, a2);
     if (D_800BCE54->f0 & 2) {
         p = func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
@@ -5197,13 +5197,13 @@ void func_80089B24(s32 a0, s32 a1, s32 a2)
 
 
 const Tbl80089BB4 coordinateEffects = {{
-    func_80087520, func_800877FC, func_80087C18,
+    emitGroundRingExplosion, func_800877FC, emitColumnExplosion,
     func_800881BC, func_80089974, func_80089A04,
-    func_80089A94, func_80089B24, func_800885DC,
+    func_80089A94, func_80089B24, startStagedGroundExplosion,
     func_8008978C, func_8008978C, func_80089880,
     func_80088EA8, func_80088968, func_80088FBC,
     func_800890D8, func_800892FC, func_80089488,
-    func_80089504, func_80087520, func_80087584,
+    func_80089504, emitGroundRingExplosion, emitScreenRingExplosion,
 }};
 
 void dispatchCoordinateEffect(void *p, int idx)

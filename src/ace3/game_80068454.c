@@ -1112,7 +1112,7 @@ void func_8006A11C(void)
                 continue;
             side = castTerrainAtStart(&slot->f1C, (s32 *)&work.result.point, (s32 *)&hit, 0x1F800000);
         } else {
-            side = func_8009A800((VECTOR *)&slot->f1C, &work.result.point, &hit, 0x1F800000);
+            side = castTerrainAcrossCells((VECTOR *)&slot->f1C, &work.result.point, &hit, 0x1F800000);
         }
         if (side <= 0x7FFFFFFE) {
             slot->f0 |= 4;
@@ -1912,7 +1912,7 @@ void func_8006B504(void)
                     }
                     edge = castTerrainAtStart((s32 *)&s->start, (s32 *)&at, (s32 *)&hit, 0x1F800000);
                 } else {
-                    edge = func_8009A800(&s->start, &at, &hit, 0x1F800000);
+                    edge = castTerrainAcrossCells(&s->start, &at, &hit, 0x1F800000);
                 }
                 if (edge > 0x7FFFFFFE) {
                     continue;

@@ -13,7 +13,7 @@ _Static_assert(sizeof(Unk800BCEF8) == 0x40, "object slot stride");
 _Static_assert(__builtin_offsetof(Unk800BCEF8, f34) == 0x34, "object event pointer");
 #endif
 
-s32 func_8006EC70(s32 y, s32 *out0, s32 *midSpeed, s32 *out2);
+s32 computeObjectSpeedLimits(s32 y, s32 *out0, s32 *midSpeed, s32 *out2);
 
 /* Forward speed profile. Cruise at +4, maximum at +8, minimum at +0xC, acceleration limit at +0x10. */
 typedef struct {
@@ -45,7 +45,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     }
     rate = lim->f10;
     step = D_800BCEF8[idx].f18->f1 + 1;
-    func_8006EC70(o->f8.vy, &lowSpeed, &midSpeed, &highSpeed);
+    computeObjectSpeedLimits(o->f8.vy, &lowSpeed, &midSpeed, &highSpeed);
     lo = lim->fC;
     tgt = lim->f4;
     hi = lim->f8;
