@@ -2857,7 +2857,7 @@ void updateTrackedVoices(void *arg0)
     for (i = 0; i < slotChannels.count; i++) {
         slot = &trackedSlots[i];
         pre = &trackedVoicePresets[slot->preset];
-        pos = &trackedSlots[i].pose.f0;
+        pos = &trackedSlots[i].pose.position;
         dir = &trackedSlots[i].direction;
         alternate = trackedSlots[i].alternate;
         firstEffect = (u8 *)&trackedSlots[i].firstEffect;
@@ -3091,7 +3091,7 @@ _Static_assert(__builtin_offsetof(SlotInput, entries) == 24, "movie slot header"
 int applyMovieSlots(void *data)
 {
     SlotInput *p = data;
-    Unk80071770 pose;
+    ObjectPose pose;
     VECTOR pos;
     s32 ids[4], order[4];
     int i;
@@ -3099,14 +3099,14 @@ int applyMovieSlots(void *data)
     TrackedSlot *slot;
     int index;
 
-    pose.f0.vx = (u32)p->x << 12;
-    pose.f0.vy = (u32)p->y << 12;
-    pose.f0.vz = (u32)p->z << 12;
-    pose.f10.vx = p->rx;
-    pose.f10.vy = p->ry;
-    pose.f10.vz = p->rz;
+    pose.position.vx = (u32)p->x << 12;
+    pose.position.vy = (u32)p->y << 12;
+    pose.position.vz = (u32)p->z << 12;
+    pose.rotation.vx = p->rx;
+    pose.rotation.vy = p->ry;
+    pose.rotation.vz = p->rz;
     worldDistance(&pose, &slotOrigin);
-    slotOrigin = pose.f0;
+    slotOrigin = pose.position;
     for (i = 0; i < slotChannels.count; i++) {
         ids[i] = base[i].id;
     }
@@ -3114,13 +3114,13 @@ int applyMovieSlots(void *data)
     for (i = 0; i < slotChannels.count; i++) {
         index = order[i];
         slot = &trackedSlots[index];
-        slot->pose.f0.vx = (u32)base[i].x << 12;
-        slot->pose.f0.vy = (u32)base[i].y << 12;
-        slot->pose.f0.vz = (u32)base[i].z << 12;
+        slot->pose.position.vx = (u32)base[i].x << 12;
+        slot->pose.position.vy = (u32)base[i].y << 12;
+        slot->pose.position.vz = (u32)base[i].z << 12;
         setTrackedSlotDistance(index, base[i].value);
-        slot->pose.f10.vx = base[i].rx;
-        slot->pose.f10.vy = base[i].ry;
-        slot->pose.f10.vz = base[i].rz;
+        slot->pose.rotation.vx = base[i].rx;
+        slot->pose.rotation.vy = base[i].ry;
+        slot->pose.rotation.vz = base[i].rz;
     }
     updateTrackedVoices(&pose);
     /* The stream checks entry four again after each call, without advancing. */

@@ -47,7 +47,7 @@ int tickRgb24Movie(void)
     ClearOTagR(movieRequest->activeOt, 2);
     if (stepMoviePlayback()) {
         restoreRgb24MovieVram();
-        if (~gameDisplayState->f95C.f10 & 0x10) {
+        if (~gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) {
             switch (gameDisplayState->menuStreamIndex) {
             case 9:
             case 21:
@@ -1313,20 +1313,20 @@ void resetSavedPose(void)
     savedPoseUses = 0;
 }
 
-extern Unk80071770 savedPose;
+extern ObjectPose savedPose;
 void clearHudCueMessage(void);
 void resetEffectPools(void);
 void selectMissionFlightControl(s32);
 void setInitialFlightCamera(s32);
 void setZeroGravityTransitionControl(void);
-void resetPlayerFlightAtPose(Unk80071770 *);
+void resetPlayerFlightAtPose(ObjectPose *);
 void prepareMissionGuidanceActors(void);
 s32 enableGuidanceSecondaryModels(void);
 void resetHudWarningColors(void);
 
 void initMissionGuidance(void)
 {
-    Unk80071770 pose;
+    ObjectPose pose;
     s32 mission = gameDisplayState->missionSlot;
     s32 variant = stageScene->sceneArgument;
     s32 flags = 0;
@@ -1447,12 +1447,12 @@ void initMissionGuidance(void)
     setInputSpriteLayout(0, 0, 0);
     if (flags & 0x300) {
         entry = &targetSites[flags & 0xFF];
-        pose.f0.vx = entry->f0.vx;
-        pose.f0.vy = entry->f0.vy - 0x1000000;
-        pose.f0.vz = entry->f0.vz;
-        pose.f10.vx = 0;
-        pose.f10.vy = entry->f10.vy;
-        pose.f10.vz = 0;
+        pose.position.vx = entry->f0.vx;
+        pose.position.vy = entry->f0.vy - 0x1000000;
+        pose.position.vz = entry->f0.vz;
+        pose.rotation.vx = 0;
+        pose.rotation.vy = entry->f10.vy;
+        pose.rotation.vz = 0;
         radius = 0x6000;
         if (gameDisplayState->missionSlot == 33)
             radius = 0x9000;
@@ -1464,33 +1464,33 @@ void initMissionGuidance(void)
         } else if (gameDisplayState->difficulty >= 2) {
             offset = (rand() & 0xFFF) + 0x1800;
             angle = entry->f10.vy + offset;
-            pose.f10.vy = angle - 0x2000;
+            pose.rotation.vy = angle - 0x2000;
         }
         x = radius * angleSinTable[angle & 0x3FFF];
         z = radius * angleSinTable[(angle & 0x3FFF) + 0x1000];
-        pose.f0.vx += x >> 2;
-        pose.f0.vz += z >> 2;
+        pose.position.vx += x >> 2;
+        pose.position.vz += z >> 2;
     } else if (flags & 0xC00) {
-        pose.f0.vx = 0;
-        pose.f0.vy = -0x2710000;
-        pose.f0.vz = 0;
-        pose.f10.vx = 0;
-        pose.f10.vy = 0;
-        pose.f10.vz = 0;
+        pose.position.vx = 0;
+        pose.position.vy = -0x2710000;
+        pose.position.vz = 0;
+        pose.rotation.vx = 0;
+        pose.rotation.vy = 0;
+        pose.rotation.vz = 0;
     } else if (flags & 0x1000) {
-        pose.f0.vx = 0;
-        pose.f0.vy = -0x2710000;
-        pose.f0.vz = 0;
-        pose.f10.vx = 0;
-        pose.f10.vy = 0;
-        pose.f10.vz = 0;
+        pose.position.vx = 0;
+        pose.position.vy = -0x2710000;
+        pose.position.vz = 0;
+        pose.rotation.vx = 0;
+        pose.rotation.vy = 0;
+        pose.rotation.vz = 0;
     } else {
         if (!savedPoseUses) {
-            pose.f0 = sceneObjectSlots[0]->position;
-            pose.f0.vy = -0x2710000;
-            pose.f10.vx = 0;
-            pose.f10.vy = sceneObjectSlots[0]->rotation.vy;
-            pose.f10.vz = 0;
+            pose.position = sceneObjectSlots[0]->position;
+            pose.position.vy = -0x2710000;
+            pose.rotation.vx = 0;
+            pose.rotation.vy = sceneObjectSlots[0]->rotation.vy;
+            pose.rotation.vz = 0;
             savedPose = pose;
         } else {
             pose = savedPose;

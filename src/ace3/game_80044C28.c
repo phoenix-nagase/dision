@@ -240,16 +240,16 @@ s32 maxAxisAngle(VECTOR *v)
 _Static_assert(__builtin_offsetof(Unk800BCE4C, position) == 8, "object position");
 _Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) == 24, "object angles");
 #endif
-s32 transformLocalPoint(Unk80071770 *pose, VECTOR *local, VECTOR *out)
+s32 transformLocalPoint(ObjectPose *pose, VECTOR *local, VECTOR *out)
 {
     MATRIX m;
 
-    buildYxzRotationQ12(&pose->f10, &m);
+    buildYxzRotationQ12(&pose->rotation, &m);
     ApplyMatrixLV(&m, local, out);
 
-    out->vx += pose->f0.vx;
-    out->vy += pose->f0.vy;
-    out->vz += pose->f0.vz;
+    out->vx += pose->position.vx;
+    out->vy += pose->position.vy;
+    out->vz += pose->position.vz;
 
     return 0;
 }
@@ -334,7 +334,7 @@ s32 updateControllerTargetGeometry(void)
         if (~plane->flags & 0xC000)
             continue;
         if (objectSlotFlags[i] & 0x20) {
-            target = &p->steeringGoal.f0;
+            target = &p->steeringGoal.position;
             p->goalDistance = worldDistance(&plane->position, target);
             getLocalPositionDelta(&plane->position, target, &p->localGoalDelta);
             p->goalAngle = angleFromForward((int *)&p->localGoalDelta);

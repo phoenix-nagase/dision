@@ -188,7 +188,7 @@ void prepareMissionGuidanceActors(void)
         }
         case 5:
         case 6:
-            *(Unk80071770 *)&o->position = *(Unk80071770 *)&primaryObjectDefs[id].f4;
+            *(ObjectPose *)&o->position = *(ObjectPose *)&primaryObjectDefs[id].f4;
             q->requestedActionId = 0x14;
             break;
         case 7: {
@@ -326,7 +326,7 @@ void initSecondaryObjectSlots(void)
         }
         o->motionAndHitFlags = 0;
         o->f5 = 0;
-        *(Unk80071770 *)&o->position = *(Unk80071770 *)&q->f4; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
+        *(ObjectPose *)&o->position = *(ObjectPose *)&q->f4; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
         if (q->f2 == 0xFF) {
             o->f4 = 0;
         } else {
@@ -547,11 +547,11 @@ void stepPredictedTargetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    p->steeringGoal.f0.vx = o->position.vx + o->velocity.vx;
-    p->steeringGoal.f0.vy = o->position.vy + o->velocity.vy;
-    p->steeringGoal.f0.vz = o->position.vz + o->velocity.vz;
-    p->steeringGoal.f10 = o->rotation;
-    clampObjectGoal(arg0, &p->steeringGoal.f0);
+    p->steeringGoal.position.vx = o->position.vx + o->velocity.vx;
+    p->steeringGoal.position.vy = o->position.vy + o->velocity.vy;
+    p->steeringGoal.position.vz = o->position.vz + o->velocity.vz;
+    p->steeringGoal.rotation = o->rotation;
+    clampObjectGoal(arg0, &p->steeringGoal.position);
     p->requestedSteeringId = 4;
     p->speedMode = 4;
 }
@@ -564,8 +564,8 @@ void stepTargetOffsetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    transformLocalPoint((Unk80071770 *)&t->position, &p->actionVector, &p->steeringGoal.f0);
-    clampObjectGoal(arg0, &p->steeringGoal.f0);
+    transformLocalPoint((ObjectPose *)&t->position, &p->actionVector, &p->steeringGoal.position);
+    clampObjectGoal(arg0, &p->steeringGoal.position);
     if (p->goalDistance < 0x2000) {
         objectSlotFlags[arg0] |= 0x20;
         p->requestedSteeringId = 0;
@@ -586,8 +586,8 @@ void stepFormationOffsetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    transformLocalPoint((Unk80071770 *)&o->position, &p->actionVector, &p->steeringGoal.f0);
-    clampObjectGoal(arg0, &p->steeringGoal.f0);
+    transformLocalPoint((ObjectPose *)&o->position, &p->actionVector, &p->steeringGoal.position);
+    clampObjectGoal(arg0, &p->steeringGoal.position);
     if (p->goalDistance < 0x2000) {
         p->requestedSteeringId = 7;
     } else {
@@ -603,8 +603,8 @@ void stepDirectTargetAction(s32 arg0)
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
-    p->steeringGoal.f0 = o->position;
-    clampObjectGoal(arg0, &p->steeringGoal.f0);
+    p->steeringGoal.position = o->position;
+    clampObjectGoal(arg0, &p->steeringGoal.position);
     p->requestedSteeringId = 4;
     p->speedMode = 6;
 }
@@ -626,20 +626,20 @@ s32 stepPlayerFollowAction(s32 arg0)
         if (gameDisplayState->difficulty >= 2) {
             p->actionCounter >>= 1;
         }
-        p->steeringGoal.f0.vy = lead->position.vy;
+        p->steeringGoal.position.vy = lead->position.vy;
     } else if (p->actionPhase == 1) {
         p->actionTargetSlot = 0;
         clock = (u8)stageScene->sceneTicks;
         a = clock << 6;
-        p->steeringGoal.f0.vx = (u32)lead->position.vx + ((u32)lead->velocity.vx << 12);
-        p->steeringGoal.f0.vz = (u32)lead->position.vz + ((u32)lead->velocity.vz << 12);
+        p->steeringGoal.position.vx = (u32)lead->position.vx + ((u32)lead->velocity.vx << 12);
+        p->steeringGoal.position.vz = (u32)lead->position.vz + ((u32)lead->velocity.vz << 12);
         if (gameDisplayState->difficulty >= 2) {
             s32 sine = angleSinTable[a & 0x3FFF];
             s32 cosine = angleSinTable[(a & 0x3FFF) + 0x1000];
-            p->steeringGoal.f0.vx += (u32)(sine * k->f1) << 12;
-            p->steeringGoal.f0.vz += (u32)(cosine * k->f1) << 12;
+            p->steeringGoal.position.vx += (u32)(sine * k->f1) << 12;
+            p->steeringGoal.position.vz += (u32)(cosine * k->f1) << 12;
         }
-        clampObjectGoal(arg0, &p->steeringGoal.f0);
+        clampObjectGoal(arg0, &p->steeringGoal.position);
         p->requestedSteeringId = 4;
         p->speedMode = 3;
         if (--p->actionCounter == 0) {
@@ -656,40 +656,40 @@ s32 stepPlayerFollowAction(s32 arg0)
                 if (!(stageScene->sceneTicks & 1)) {
                     v = -v;
                 }
-                p->steeringGoal.f10.vx = 0x800;
-                p->steeringGoal.f10.vy = 0;
-                p->steeringGoal.f10.vz = v;
+                p->steeringGoal.rotation.vx = 0x800;
+                p->steeringGoal.rotation.vy = 0;
+                p->steeringGoal.rotation.vz = v;
                 p->requestedSteeringId = 0xC;
             } else if (gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
-                p->steeringGoal.f10.vx = 0x2000;
-                p->steeringGoal.f10.vy = 0;
+                p->steeringGoal.rotation.vx = 0x2000;
+                p->steeringGoal.rotation.vy = 0;
                 if (stageScene->sceneTicks & 1) {
-                    p->steeringGoal.f10.vz = -0x1000 - o->rotation.vz;
+                    p->steeringGoal.rotation.vz = -0x1000 - o->rotation.vz;
                 } else {
-                    p->steeringGoal.f10.vz = 0x1000 - o->rotation.vz;
+                    p->steeringGoal.rotation.vz = 0x1000 - o->rotation.vz;
                 }
                 p->requestedSteeringId = 0xC;
             } else if (k->f0 >= 2 && !(stageScene->sceneTicks & 7)) {
                 switch (o->position.vx & 3) {
                 case 0:
-                    p->steeringGoal.f10.vx = 0x1000;
-                    p->steeringGoal.f10.vy = 0;
-                    p->steeringGoal.f10.vz = 0;
+                    p->steeringGoal.rotation.vx = 0x1000;
+                    p->steeringGoal.rotation.vy = 0;
+                    p->steeringGoal.rotation.vz = 0;
                     break;
                 case 1:
-                    p->steeringGoal.f10.vx = 0x2000;
-                    p->steeringGoal.f10.vy = 0;
-                    p->steeringGoal.f10.vz = 0;
+                    p->steeringGoal.rotation.vx = 0x2000;
+                    p->steeringGoal.rotation.vy = 0;
+                    p->steeringGoal.rotation.vz = 0;
                     break;
                 case 2:
-                    p->steeringGoal.f10.vx = 0x1000;
-                    p->steeringGoal.f10.vy = 0;
-                    p->steeringGoal.f10.vz = 0x1000;
+                    p->steeringGoal.rotation.vx = 0x1000;
+                    p->steeringGoal.rotation.vy = 0;
+                    p->steeringGoal.rotation.vz = 0x1000;
                     break;
                 case 3:
-                    p->steeringGoal.f10.vx = (o->position.vy & 0x1FFF) + 0x2000;
-                    p->steeringGoal.f10.vy = 0;
-                    p->steeringGoal.f10.vz = o->position.vz & 0x1FFF;
+                    p->steeringGoal.rotation.vx = (o->position.vy & 0x1FFF) + 0x2000;
+                    p->steeringGoal.rotation.vy = 0;
+                    p->steeringGoal.rotation.vz = o->position.vz & 0x1FFF;
                     break;
                 }
                 p->requestedSteeringId = 0xF;
@@ -709,9 +709,9 @@ s32 stepPlayerFollowAction(s32 arg0)
                     break;
                 }
             } else {
-                p->steeringGoal.f10.vx = 0x2000;
-                p->steeringGoal.f10.vy = 0;
-                p->steeringGoal.f10.vz = (rand() & 0x3FFF) - 0x2000;
+                p->steeringGoal.rotation.vx = 0x2000;
+                p->steeringGoal.rotation.vy = 0;
+                p->steeringGoal.rotation.vz = (rand() & 0x3FFF) - 0x2000;
                 p->requestedSteeringId = 0xC;
             }
             p->speedMode = 0;
@@ -728,8 +728,8 @@ void stepPointAction(s32 arg0)
     ObjectController *p = &objectControllers[arg0];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
-        p->steeringGoal.f0 = p->actionVector;
-        clampObjectGoal(arg0, &p->steeringGoal.f0);
+        p->steeringGoal.position = p->actionVector;
+        clampObjectGoal(arg0, &p->steeringGoal.position);
         p->speedMode = 0;
     }
     if (p->flags & 0x2000000) {
@@ -788,7 +788,7 @@ s32 stepThreatResponseAction(s32 arg0)
     }
     o->f5 |= 8;
     if (p->actionPhase == 7) {
-        p->steeringGoal = *(Unk80071770 *)&sceneObjectSlots[0]->position;
+        p->steeringGoal = *(ObjectPose *)&sceneObjectSlots[0]->position;
         p->requestedSteeringId = 4;
         p->speedMode = 6;
         return 0;
@@ -835,9 +835,9 @@ s32 stepThreatResponseAction(s32 arg0)
                 if (!(stageScene->sceneTicks & 1)) {
                     v = -v;
                 }
-                p->steeringGoal.f10.vx = 0x800;
-                p->steeringGoal.f10.vy = 0;
-                p->steeringGoal.f10.vz = v;
+                p->steeringGoal.rotation.vx = 0x800;
+                p->steeringGoal.rotation.vy = 0;
+                p->steeringGoal.rotation.vz = v;
                 p->requestedSteeringId = 0xC;
                 if (p->taskId == 0xA) {
                     p->speedMode = 1;
@@ -864,9 +864,9 @@ s32 stepThreatResponseAction(s32 arg0)
                 }
             } else if ((lvl == 0 && w->f0 != 3) || w->f0 == 0) {
                 if (abs(o->rotation.vz) > 0x1000) {
-                    p->steeringGoal.f10.vx = 0;
-                    p->steeringGoal.f10.vy = 0;
-                    p->steeringGoal.f10.vz = -o->rotation.vz;
+                    p->steeringGoal.rotation.vx = 0;
+                    p->steeringGoal.rotation.vy = 0;
+                    p->steeringGoal.rotation.vz = -o->rotation.vz;
                     p->requestedSteeringId = 0xC;
                     if (p->taskId == 0xA) {
                         p->speedMode = 1;
@@ -881,9 +881,9 @@ s32 stepThreatResponseAction(s32 arg0)
                     ang = 0x1000 - o->rotation.vz;
                 }
             }
-            p->steeringGoal.f10.vx = actorPitchBase[lvl] + (w->f1 << actorPitchShift[lvl]);
-            p->steeringGoal.f10.vy = 0;
-            p->steeringGoal.f10.vz = ang;
+            p->steeringGoal.rotation.vx = actorPitchBase[lvl] + (w->f1 << actorPitchShift[lvl]);
+            p->steeringGoal.rotation.vy = 0;
+            p->steeringGoal.rotation.vz = ang;
             p->requestedSteeringId = 0xC;
             if (p->taskId == 0xA) {
                 p->speedMode = 1;
@@ -995,9 +995,9 @@ s32 stepSpawnAndClimbAction(s32 arg0)
         p->requestedSteeringId = 0;
         if (o->position.vz < -0x20000000) {
             p->actionPhase = 3;
-            p->steeringGoal.f0.vx = o->position.vx;
-            p->steeringGoal.f0.vy = -0x19000000;
-            p->steeringGoal.f0.vz = -0x39000000;
+            p->steeringGoal.position.vx = o->position.vx;
+            p->steeringGoal.position.vy = -0x19000000;
+            p->steeringGoal.position.vz = -0x39000000;
         }
     }
     if (p->actionPhase == 3) {
@@ -1022,7 +1022,7 @@ void stepHeadingOscillation(s32 arg0)
         p->speedMode = 0;
     }
     if (p->actionPhase == 1) {
-        p->steeringGoal.f0 = t->position;
+        p->steeringGoal.position = t->position;
         if (p->goalDistance > 0x2000) {
             s32 s = angleSinTable[((u32)stageScene->sceneTicks << 7) & 0x3FFF];
             s32 x, z;
@@ -1090,12 +1090,12 @@ void stepDelayedPitchUpAction(s32 arg0)
         }
     } else if (v == 2) {
         p->requestedSteeringId = 0x34;
-        p->steeringGoal.f0.vy = 0;
-        p->steeringGoal.f0.vx = 0;
+        p->steeringGoal.position.vy = 0;
+        p->steeringGoal.position.vx = 0;
         if (gameDisplayState->missionSlot == 0x1F) {
-            p->steeringGoal.f0.vz = 0x200000;
+            p->steeringGoal.position.vz = 0x200000;
         } else {
-            p->steeringGoal.f0.vz = 0x800000;
+            p->steeringGoal.position.vz = 0x800000;
         }
         p->actionPhase = 3;
     } else if (p->flags & 0x400000) {
@@ -1122,9 +1122,9 @@ void stepHudCueRollAndPitchAction(s32 arg0)
         }
     } else if (v == 1) {
         p->requestedSteeringId = 0xC;
-        p->steeringGoal.f10.vz = 0x800;
-        p->steeringGoal.f10.vx = 0x400;
-        p->steeringGoal.f10.vy = 0;
+        p->steeringGoal.rotation.vz = 0x800;
+        p->steeringGoal.rotation.vx = 0x400;
+        p->steeringGoal.rotation.vy = 0;
         p->actionPhase = 2;
     } else if (v == 2) {
         if (p->flags & 0x400000) {
@@ -1173,9 +1173,9 @@ void stepNegativeRollAndPitchAction(s32 arg0)
         p->actionPhase = 1;
     } else if (v == 1) {
         p->requestedSteeringId = 0xC;
-        p->steeringGoal.f10.vz = -0x800;
-        p->steeringGoal.f10.vx = 0x800;
-        p->steeringGoal.f10.vy = 0;
+        p->steeringGoal.rotation.vz = -0x800;
+        p->steeringGoal.rotation.vx = 0x800;
+        p->steeringGoal.rotation.vy = 0;
         p->actionPhase = 2;
     } else if (v == 2) {
         if (p->flags & 0x400000) {
@@ -2245,7 +2245,7 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     s32 n;
     s32 spread;
     s32 a;
-    o->f6C.f0 = o->position;
+    o->f6C.position = o->position;
     o->f84 = t->position;
     n = arg1 / 144;
     o->f84.vx += t->velocity.vx * n;
@@ -2255,7 +2255,7 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     d.vx = (o->f84.vx - o->position.vx) >> 12;
     d.vy = (o->f84.vy - o->position.vy) >> 12;
     d.vz = (o->f84.vz - o->position.vz) >> 12;
-    vectorToPitchYaw(&d, &o->f6C.f10);
+    vectorToPitchYaw(&d, &o->f6C.rotation);
     if (gameDisplayState->difficulty == 0 && (o->flags & 0x80)) {
         spread = 0x258;
     } else if (c->f1 == 0) {
@@ -2266,10 +2266,10 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
         spread = 0x258;
     }
     if (spread * 2 != 0) {
-        o->f6C.f10.vx += rand() % (spread * 2) - spread;
-        o->f6C.f10.vy += rand() % (spread * 2) - spread;
+        o->f6C.rotation.vx += rand() % (spread * 2) - spread;
+        o->f6C.rotation.vy += rand() % (spread * 2) - spread;
     }
-    a = o->f6C.f10.vx - o->rotation.vx;
+    a = o->f6C.rotation.vx - o->rotation.vx;
     if (a > 0x1000) {
         a = 0x2000 - a;
     } else if (a < -0x1000) {
@@ -2281,7 +2281,7 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     if (c->fA < a) {
         return 1;
     }
-    a = (o->f6C.f10.vy - o->rotation.vy) & 0x3FFF;
+    a = (o->f6C.rotation.vy - o->rotation.vy) & 0x3FFF;
     if (a < c->fC) {
         a += 0x4000;
     }
@@ -2334,13 +2334,13 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     count = o->f64;
     o->f5A = 0;
     o->f64 = 0;
-    o->f6C.f0 = o->position;
+    o->f6C.position = o->position;
     o->f84 = t->position;
     d.vx = (o->f84.vx - o->position.vx) >> 12;
     d.vy = (o->f84.vy - o->position.vy) >> 12;
     d.vz = (o->f84.vz - o->position.vz) >> 12;
-    vectorToPitchYaw(&d, &o->f6C.f10);
-    a = o->f6C.f10.vx - o->rotation.vx;
+    vectorToPitchYaw(&d, &o->f6C.rotation);
+    a = o->f6C.rotation.vx - o->rotation.vx;
     if (a > 0x1000) {
         a = 0x2000 - a;
     } else if (a < -0x1000) {
@@ -2352,7 +2352,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     if (c->fA < a) {
         return 1;
     }
-    a = (o->f6C.f10.vy - o->rotation.vy) & 0x3FFF;
+    a = (o->f6C.rotation.vy - o->rotation.vy) & 0x3FFF;
     if (a < c->fC) {
         a += 0x4000;
     }
@@ -2905,7 +2905,7 @@ extern PrimaryFlightProfile scriptActorPreset1;
 extern PrimaryFlightProfile scriptActorPreset2;
 void queueDelayedSound(s32, s32);
 void setStripMovesEnabled(int);
-void resetPlayerFlightAtPose(Unk80071770 *);
+void resetPlayerFlightAtPose(ObjectPose *);
 void enableMissionObjectLink(s32);
 void disableMissionObjectLink(s32);
 short readMissionScriptS16(char *p);
@@ -2935,7 +2935,7 @@ u8 *runMissionScript(u8 *p)
     s16 v;
     u8 n;
     u8 b;
-    Unk80071770 pose;
+    ObjectPose pose;
 
     while ((op = *p) != 0) {
         p++;
@@ -3190,22 +3190,22 @@ u8 *runMissionScript(u8 *p)
             break;
         case 0x25:
             a = *p++;
-            pose.f0.vx = readMissionScriptS32(p) << 12;
+            pose.position.vx = readMissionScriptS32(p) << 12;
             p += 4;
-            pose.f0.vy = readMissionScriptS32(p) << 12;
+            pose.position.vy = readMissionScriptS32(p) << 12;
             p += 4;
-            pose.f0.vz = readMissionScriptS32(p) << 12;
+            pose.position.vz = readMissionScriptS32(p) << 12;
             p += 4;
-            pose.f10.vx = readMissionScriptS16((char *)p);
+            pose.rotation.vx = readMissionScriptS16((char *)p);
             p += 2;
-            pose.f10.vy = readMissionScriptS16((char *)p);
+            pose.rotation.vy = readMissionScriptS16((char *)p);
             p += 2;
-            pose.f10.vz = readMissionScriptS16((char *)p);
+            pose.rotation.vz = readMissionScriptS16((char *)p);
             p += 2;
             if ((u8)a == 0) {
                 resetPlayerFlightAtPose(&pose);
             } else {
-                *(Unk80071770 *)&sceneObjectSlots[(u8)a]->position = pose;
+                *(ObjectPose *)&sceneObjectSlots[(u8)a]->position = pose;
             }
             break;
         case 0x29:
@@ -3429,7 +3429,7 @@ u8 *runMissionLastRankBranch(u8 *arg0)
     u8 a = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (gameDisplayState->f95C.lastRank[a] != 0) {
+    if (gameDisplayState->menuRecordBlock.lastRank[a] != 0) {
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);

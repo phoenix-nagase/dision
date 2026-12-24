@@ -76,14 +76,14 @@ typedef struct {
 
 void tallyMissionResults(void)
 {
-    Unk800BCE60_95C *s;
+    MenuRecordBlock *s;
     ReplayData *r;
     u8 m;
     int diff;
     u8 rank;
     short t;
 
-    s = (Unk800BCE60_95C *)(gameDisplayState + 0x95C);
+    s = (MenuRecordBlock *)(gameDisplayState + 0x95C);
     r = &((GameDisplayState *)gameDisplayState)->replay;
     m = ((GameDisplayState *)gameDisplayState)->replay.mission;
     diff = ((GameDisplayState *)gameDisplayState)->difficulty;
@@ -99,7 +99,7 @@ void tallyMissionResults(void)
             s->bestFrames[2][m] = t;
         if (diff == 3 && s->bestFrames[3][m] > t)
             s->bestFrames[3][m] = t;
-        s->f6D0 += t;
+        s->totalMissionFrames += t;
     }
     markStageEntries(OVL2_CX->missionSlot);
     markStageOptions(OVL2_CX->missionSlot);

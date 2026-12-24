@@ -718,7 +718,7 @@ void showDetailList(void)
     u8 *c;
     int i;
 
-    c = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
+    c = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus;
     detailPageState->step = 1;
     uploadDetailListLabels(detailPageState->listPage);
     OVL2_DC0->selection->f2 = 0;
@@ -824,7 +824,7 @@ void updateDetailListSelection(void)
         detailPageState->step = 2;
         detailPageState->listChoice = 1;
     }
-    seen = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
+    seen = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus;
     OVL2_DC0->selection->f34 = detailPageState->listRow;
     for (i = 0; i < 4; i++) {
         if (i + (detailPageState->listPage << 2) < detailPageState->listCount) {
@@ -859,7 +859,7 @@ void finishSelectedDetailLoad(void)
 {
     int *q;
     DetailPageState *p = detailPageState;
-    u8 *seen = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
+    u8 *seen = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus;
 
     seen[p->detailIds[p->listPage * 4 + p->listRow]] = 2;
     setDrawSelectionByte(0x31, 0);
@@ -948,7 +948,7 @@ void initDetailMenu(void)
     DetailPageState *d; /* FAKE(var): the call result goes through d, which keeps the sw of f270 in the jal slot */
     int i;
 
-    c = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
+    c = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus;
     OVL2_GS->f270++;
     if (OVL2_GS->f270 >= 2) {
         OVL2_GS->f270 = 0;

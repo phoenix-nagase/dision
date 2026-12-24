@@ -21,7 +21,7 @@ extern Unk800B3EBC targetAircraftOffsets[31];
 
 extern ChannelMap slotChannels;
 extern TrackedSlot trackedSlots[4];
-extern Unk80071770 leadPoseHistory[64];
+extern ObjectPose leadPoseHistory[64];
 extern u8 leadPoseFlags[64];
 extern FlightAudio flightAudio;
 

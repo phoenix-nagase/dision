@@ -6,7 +6,7 @@
 extern int SpuInitMalloc(int, SpuBlock *);
 extern SpuBlock bootSpuBlocks[];
 extern void _SsVmFlush(void);
-extern s8 D_801CEC08;
+extern s8 skipSilentVoiceCleanup;
 extern SpuReverbDepth bootReverbDepth;
 
 void _SsVmInit(int voices)
@@ -63,7 +63,7 @@ void _SsVmInit(int voices)
         soundVoices[i].f26 = 0;
         attr.voice = 1 << i;
         SpuSetVoiceAttr(&attr);
-        D_801CEBF0 = i;
+        bootVoiceIndex = i;
         _SsVmKeyOffNow(1);
     }
     bootReverbDepth.mask = 0;
@@ -77,7 +77,7 @@ void _SsVmInit(int voices)
     voiceReverbHigh = 0;
     pendingNoiseLow = 0;
     pendingNoiseHigh = 0;
-    D_801CEC08 = 0;
+    skipSilentVoiceCleanup = 0;
     voiceMono = 0;
     vabProgramLimit = 128;
     _SsVmFlush();

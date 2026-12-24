@@ -136,9 +136,9 @@ void initResidentDisplayState(void)
     gameDisplayState->f3B0 = 0;
     gameDisplayState->f3B4 = 0;
     gameDisplayState->f954 = 0;
-    gameDisplayState->f95C.f2 = 0;
+    gameDisplayState->menuRecordBlock.pictureListIndex = 0;
 
-    gameDisplayState->f95C.f10 = 0;
+    gameDisplayState->menuRecordBlock.menuModeFlags = 0;
     gameDisplayState->stageIndex = 0;
     gameDisplayState->input.flags = 0;
     gameDisplayState->input.repeat = 0;

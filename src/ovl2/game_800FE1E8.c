@@ -90,11 +90,11 @@ c6:
 
 void initRecordPage(void)
 {
-    Unk800BCE60_95C *p;
+    MenuRecordBlock *p;
     u8 *r;
     int i;
 
-    p = &((GameDisplayState *)gameDisplayState)->f95C;
+    p = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
     r = (u8 *)allocResidentBytes(sizeof(RecordPage));
     recordPageState = r;
     RECORD_PAGE->step = 0;
@@ -440,9 +440,9 @@ int unlockDetailsForStage(int stage)
         {
             if (detailStages[i][j] == stage)
             {
-                if (((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] == 0)
+                if (((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus[i] == 0)
                 {
-                    ((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] = 1;
+                    ((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus[i] = 1;
                 }
             }
         }
@@ -461,9 +461,9 @@ void unlockDetailsForPicture(int picture)
         {
             if (detailPictures[i][j] == picture)
             {
-                if (((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] == 0)
+                if (((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus[i] == 0)
                 {
-                    ((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] = 1;
+                    ((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus[i] = 1;
                 }
             }
         }

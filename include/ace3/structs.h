@@ -151,13 +151,13 @@ typedef struct {
     s32 f4, f8;
 } Unk800BD080_33E4;
 
-typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
+typedef struct { VECTOR position; SVECTOR rotation; } ObjectPose;
 
 typedef struct {
     s16 slot;
     s16 kind;
     s32 ownerFlags;
-    Unk80071770 *owner;
+    ObjectPose *owner;
     VECTOR *velocity;
 } ParticleRequest;
 
@@ -204,7 +204,7 @@ typedef struct {
     s32 f60;
     s32 f64;
     s32 f68;
-    Unk80071770 f6C;
+    ObjectPose f6C;
     VECTOR f84;
 } Unk800BCE4C;
 
@@ -939,7 +939,7 @@ typedef struct ObjectController {
     u8 steeringPhase;
     char pad65;
     s16 steeringTicks;
-    Unk80071770 steeringGoal;
+    ObjectPose steeringGoal;
     SVECTOR pendingTurn;
     s32 goalDistance;
     VECTOR localGoalDelta;
@@ -1184,7 +1184,7 @@ typedef struct {
 } PrimaryObjectBinding;
 
 /* One of the 0x20-byte steps the tables at 0x800C7110 hold. */
-typedef struct { u8 f0; u8 f1; char pad2; u8 f3; s32 f4; Unk80071770 f8; } Unk80050FA8;
+typedef struct { u8 f0; u8 f1; char pad2; u8 f3; s32 f4; ObjectPose f8; } Unk80050FA8;
 
 
 typedef struct { u8 mode, reserved, slots[2]; } MissionActorGroup;
@@ -1441,11 +1441,11 @@ typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A
 typedef struct { Unk8007A260_A0 *f0; s32 *f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 
 /* The state stepReplayFixedPositionTracking steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; s16 f14; s16 f16; s16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; s32 f28; } Unk8007A260;
+typedef struct { s32 phase; s32 positionX; s32 positionY; s32 positionZ; char pad10[4]; s16 angleX; s16 angleY; s16 angleZ; char pad1A[2]; s32 elapsedFrames; s32 durationFrames; s32 variantBits; s32 f28; } ReplayCameraStepState;
 
 /* Kind 1 sends the generated pose through smoothReplayPose before use. */
 typedef struct {
-    s32 (*step)(Unk8007A260_A *, Unk8007A260 *, s32);
+    s32 (*step)(Unk8007A260_A *, ReplayCameraStepState *, s32);
     s16 limit;
     s16 kind;
 } CamMode;
@@ -1614,7 +1614,7 @@ typedef struct {
 typedef struct {
     s32 f0, preset;
     s32 objectIndex;
-    Unk80071770 pose;
+    ObjectPose pose;
     Unk8002E8DC direction;
     u8 alternate[8];
     EffA firstEffect, thirdEffect;
@@ -1637,7 +1637,7 @@ _Static_assert(sizeof(TrackedSlot) == 0x5C, "tracked slot stride");
 _Static_assert(__builtin_offsetof(TrackedSlot, pose) == 0xC, "object pose");
 _Static_assert(__builtin_offsetof(TrackedSlot, direction) == 0x24, "initialization");
 _Static_assert(__builtin_offsetof(TrackedSlot, firstVolume) == 0x50, "volume history");
-_Static_assert(sizeof(Unk80071770) == 24, "pose stride");
+_Static_assert(sizeof(ObjectPose) == 24, "pose stride");
 #endif
 
 typedef struct {

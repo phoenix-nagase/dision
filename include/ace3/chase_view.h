@@ -6,7 +6,7 @@
 /* Mode changes can reset the pose independently of the distance,
  * relative pose and result read by the guidance HUD. */
 typedef struct ChaseView {
-    Unk80071770 pose;
+    ObjectPose pose;
     s32 distance;
     CamPose delta;
     s32 result;

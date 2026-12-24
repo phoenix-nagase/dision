@@ -497,7 +497,7 @@ void applySelectedAccount(void)
 {
     copyTitleAccountToWorkingAccount(titleMenuState->accountSlot);
     unpackWorkingAccount(&titleMenuState->fileCursor);
-    gameDisplayState->f95C.f8 &= ~1;
+    gameDisplayState->menuRecordBlock.reopenFlags &= ~1;
     *(u16 *)&titleMenuState->pageStep += 1;
 }
 
@@ -623,14 +623,14 @@ void initFileSelection(void)
        its own the counter and the stepped i + 6 swap registers. */
     i = hasSimulationRanks();
     if (i) {
-        gameDisplayState->f95C.f10 |= 0x10;
+        gameDisplayState->menuRecordBlock.menuModeFlags |= 0x10;
         if (titleMenuState->fileCursor != 6) {
             setMenuScriptCondition(0xC, 2);
         } else {
             setMenuScriptCondition(0xD, 2);
         }
     } else {
-        gameDisplayState->f95C.f10 &= ~0x10;
+        gameDisplayState->menuRecordBlock.menuModeFlags &= ~0x10;
         setMenuScriptCondition(0xD, 2);
     }
 }
@@ -658,7 +658,7 @@ void updateFileSelection(void)
         return;
     }
     if ((gameDisplayState->input.pressedOrRepeat & 8) && state == 2) {
-        if (gameDisplayState->f95C.f10 & 0x10) {
+        if (gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) {
             i = titleMenuState->fileCursor;
             if ((u32)i >= 8) {
                 titleMenuState->fileCursor = 0;
@@ -686,7 +686,7 @@ void updateFileSelection(void)
         playGameSample(0x3D);
     }
     if ((gameDisplayState->input.pressedOrRepeat & 4) && state == 2) {
-        if (gameDisplayState->f95C.f10 & 0x10) {
+        if (gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) {
             i = titleMenuState->fileCursor;
             if ((u32)i >= 8) {
                 titleMenuState->fileCursor = 0;
@@ -720,7 +720,7 @@ void updateFileSelection(void)
             setMenuScriptCondition(i + 6, 0);
         }
     }
-    if (gameDisplayState->f95C.f10 & 0x10) {
+    if (gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) {
         if (titleMenuState->fileCursor != 6) {
             setMenuScriptCondition(0xC, 2);
         } else {
@@ -743,18 +743,18 @@ void updateFileSelection(void)
                     titleMenuState->page = 0xB;
                     titleMenuState->pageStep = 0;
                     gameDisplayState->f954 = 2;
-                    gameDisplayState->f95C.f10 &= ~0x10;
+                    gameDisplayState->menuRecordBlock.menuModeFlags &= ~0x10;
                 }
                 if (titleMenuState->fileCursor == 6) {
                     titleMenuState->page = 0xA;
                     titleMenuState->pageStep = 0;
-                    gameDisplayState->f95C.f10 &= ~0x10;
+                    gameDisplayState->menuRecordBlock.menuModeFlags &= ~0x10;
                 }
                 if (titleMenuState->fileCursor == 7) {
                     titleMenuState->group = 6;
                     titleMenuState->groupStep = 0;
                 }
-                gameDisplayState->f95C.f1 = titleMenuState->fileCursor;
+                gameDisplayState->menuRecordBlock.selectedSaveSlot = titleMenuState->fileCursor;
             }
         } else if (gameDisplayState->input.pressed & 0x10) {
             playGameSample(0x30);
@@ -830,10 +830,10 @@ void updateNewFileDifficulty(void)
     if (gameDisplayState->input.pressed & 0x10) {
         gameDisplayState->difficulty = newFileDifficulty;
         for (j = 0; j < 0x3C; j++) {
-            gameDisplayState->f95C.lastRank[j] = 0;
-            gameDisplayState->f95C.lastFrames[j] = 0xD2F0;
-            gameDisplayState->f95C.f4F0[j] = 0;
-            gameDisplayState->f95C.f5E0[j] = 0;
+            gameDisplayState->menuRecordBlock.lastRank[j] = 0;
+            gameDisplayState->menuRecordBlock.lastFrames[j] = 0xD2F0;
+            gameDisplayState->menuRecordBlock.lastDebriefEventCount[j] = 0;
+            gameDisplayState->menuRecordBlock.missionCrashes[j] = 0;
         }
         titleMenuState->page = 0xB;
         titleMenuState->pageStep = 0;
@@ -1236,11 +1236,11 @@ void packWorkingAccount(void)
 {
     Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)cardState->workingAccount;
     GameDisplayState *ctx = gameDisplayState;
-    Unk800BCE60_95C *q = &ctx->f95C;
+    MenuRecordBlock *q = &ctx->menuRecordBlock;
     s32 i;
     s32 j;
 
-    *(s32 *)((char *)slot + 4) = gameDisplayState->f95C.saveId;
+    *(s32 *)((char *)slot + 4) = gameDisplayState->menuRecordBlock.saveId;
     for (j = 0; j < 6; j++) {
         Unk800DDA48_Slot2C4 *dst = &slot->f2C4[j];
 
@@ -1258,13 +1258,13 @@ void packWorkingAccount(void)
     for (i = 0; i < 8; i++) {
         BITS(slot)->f1A[i] = 0;
         for (j = 0; j < 8; j++) {
-            BITS(slot)->f1A[i] |= (q->f18[i * 8 + j] & 1) << j;
+            BITS(slot)->f1A[i] |= (q->stageEntryFlags[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 2; i++) {
         BITS(slot)->f18[i] = 0;
         for (j = 0; j < 8; j++) {
-            BITS(slot)->f18[i] |= (q->f58[i * 8 + j] & 1) << j;
+            BITS(slot)->f18[i] |= (q->stageOptionFlags[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 0x3C; i++) {
@@ -1288,7 +1288,7 @@ void packWorkingAccount(void)
     for (i = 0; i < 0x2D; i++) {
         BITS(slot)->f28E[i] = 0;
         for (j = 0; j < 4; j++) {
-            BITS(slot)->f28E[i] |= (q->f43C[i * 4 + j] & 3) << (j * 2);
+            BITS(slot)->f28E[i] |= (q->pictureStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
     slot->f460 = ((s32 *)displayControl)[2];
@@ -1296,9 +1296,9 @@ void packWorkingAccount(void)
     slot->f45D = gameDisplayState->voiceVolume;
     slot->f45E = gameDisplayState->cdVolume;
     slot->f45C = gameDisplayState->audioFlags;
-    slot->f2C0 = q->f6D4;
-    slot->f2C2 = q->f6D8;
-    slot->fileCursor = q->f1;
+    slot->f2C0 = q->totalDebriefEvents;
+    slot->f2C2 = q->totalCrashes;
+    slot->fileCursor = q->selectedSaveSlot;
     slot->f468 = 0;
     if (gameDisplayState->f39C & 1) {
         slot->f468 = 1;
@@ -1325,16 +1325,16 @@ void packWorkingSaveRecord(void)
 {
     s32 i;
     McSaveRecord *dst = cardState->workingSave;
-    Unk800BCE60_95C *q = &gameDisplayState->f95C;
+    MenuRecordBlock *q = &gameDisplayState->menuRecordBlock;
 
     printf("pMcrd->my_data : %8x\n", (u32)dst);
-    dst->frames = q->f6D0;
+    dst->frames = q->totalMissionFrames;
     dst->missionSlot = gameDisplayState->missionSlot;
     dst->difficulty = gameDisplayState->difficulty;
     for (i = 0; i < 0x3C; i++) {
         dst->lastFrames[i] = q->lastFrames[i];
-        dst->lastDebriefEventCount[i] = q->f4F0[i];
-        dst->fD6[i] = q->f5E0[i];
+        dst->lastDebriefEventCount[i] = q->lastDebriefEventCount[i];
+        dst->fD6[i] = q->missionCrashes[i];
         dst->stageEntryId = gameDisplayState->stageEntryId;
         dst->gunId = gameDisplayState->gunId;
         dst->primaryWeaponId = gameDisplayState->primaryWeaponId;
@@ -1359,13 +1359,13 @@ void unpackWorkingAccount(u8 *arg0)
 {
     Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)cardState->workingAccount;
     GameDisplayState *ctx = gameDisplayState;
-    Unk800BCE60_95C *q = &ctx->f95C;
+    MenuRecordBlock *q = &ctx->menuRecordBlock;
     s32 i;
     s32 j;
 
     *arg0 = slot->fileCursor;
     strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
-    gameDisplayState->f95C.saveId = *(s32 *)(cardState->workingAccount + 4);
+    gameDisplayState->menuRecordBlock.saveId = *(s32 *)(cardState->workingAccount + 4);
     for (i = 0; i < 0x3C; i++) {
         q->bestFrames[0][i] = slot->f22[i];
         q->bestFrames[1][i] = slot->f9A[i];
@@ -1380,9 +1380,9 @@ void unpackWorkingAccount(u8 *arg0)
             q->bestRank[3][i * 2 + j] = (slot->f25C[i] >> (j * 4)) & 0xF;
         }
     }
-    q->f6D4 = slot->f2C0;
-    q->f6D8 = slot->f2C2;
-    q->f1 = slot->fileCursor;
+    q->totalDebriefEvents = slot->f2C0;
+    q->totalCrashes = slot->f2C2;
+    q->selectedSaveSlot = slot->fileCursor;
     for (j = 0; j < 6; j++) {
         Unk800DDA48_Slot2C4 *src = &slot->f2C4[j];
 
@@ -1410,12 +1410,12 @@ void unpackWorkingAccount(u8 *arg0)
     applyStreamMix();
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
-            q->f18[i * 8 + j] = (BITS(slot)->f1A[i] >> j) & 1;
+            q->stageEntryFlags[i * 8 + j] = (BITS(slot)->f1A[i] >> j) & 1;
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
-            q->f58[i * 8 + j] = (BITS(slot)->f18[i] >> j) & 1;
+            q->stageOptionFlags[i * 8 + j] = (BITS(slot)->f18[i] >> j) & 1;
         }
     }
     for (i = 0; i < 0x14; i++) {
@@ -1425,7 +1425,7 @@ void unpackWorkingAccount(u8 *arg0)
     }
     for (i = 0; i < 0x2D; i++) {
         for (j = 0; j < 4; j++) {
-            q->f43C[i * 4 + j] = (BITS(slot)->f28E[i] >> (j * 2)) & 3;
+            q->pictureStatus[i * 4 + j] = (BITS(slot)->f28E[i] >> (j * 2)) & 3;
         }
     }
     if (slot->f468 & 1) {
@@ -1478,18 +1478,18 @@ void unpackTitleSaveRecord(u8 arg0)
 {
     s32 i;
     McSaveRecord *src = cardState->f2FC[arg0];
-    Unk800BCE60_95C *q = &gameDisplayState->f95C;
+    MenuRecordBlock *q = &gameDisplayState->menuRecordBlock;
 
-    q->f1 = arg0;
-    q->f6D0 = src->frames;
+    q->selectedSaveSlot = arg0;
+    q->totalMissionFrames = src->frames;
     gameDisplayState->missionSlot = src->missionSlot;
     gameDisplayState->difficulty = src->difficulty;
     for (i = 0; i < 0x3C; i++) {
         q->lastFrames[i] = src->lastFrames[i];
         /* This first pass spans f7C and part of f9A. The next loop unpacks f7C. */
         q->lastRank[i] = ((u8 *)src + i)[0x7C];
-        q->f4F0[i] = src->lastDebriefEventCount[i];
-        q->f5E0[i] = src->fD6[i];
+        q->lastDebriefEventCount[i] = src->lastDebriefEventCount[i];
+        q->missionCrashes[i] = src->fD6[i];
         gameDisplayState->stageEntryId = src->stageEntryId;
         gameDisplayState->gunId = src->gunId;
         gameDisplayState->primaryWeaponId = src->primaryWeaponId;
@@ -1925,7 +1925,7 @@ s32 findCurrentPlayerTitleAccount(void)
     for (i = 0; i < 3; i++) {
         if (((cardState->accountIndex->fields.occupied >> i) & 1) != 0
             && strcmp(cardState->accounts[i] + 8, gameDisplayState->playerName) == 0
-            && *(s32 *)(cardState->accounts[i] + 4) == gameDisplayState->f95C.saveId) {
+            && *(s32 *)(cardState->accounts[i] + 4) == gameDisplayState->menuRecordBlock.saveId) {
             return i;
         }
     }

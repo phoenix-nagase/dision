@@ -3,9 +3,9 @@
 
 extern int padPrepareResult;
 extern int (*padPrepareCommandHook)(struct PadStateInternal *);
-extern int padCurrentPort, padFirstPort, D_80194EE4;
-extern void (*D_80194ED8)(void);
-extern void (*D_80194ED4)(void);
+extern int padCurrentPort, padFirstPort, padFirstPortHooksEnabled;
+extern void (*padFirstPortHook1)(void);
+extern void (*padFirstPortHook2)(void);
 extern int (*padTransmitByteHook)(PadPort *, int);
 extern int padPendingSlots[2];
 extern PadPort *padPorts;
@@ -29,9 +29,9 @@ int sendPadSerialCommand(struct PadStateInternal *p)
 {
     int result;
 
-    if (padCurrentPort == padFirstPort && D_80194EE4 != 0) {
-        D_80194ED8();
-        D_80194ED4();
+    if (padCurrentPort == padFirstPort && padFirstPortHooksEnabled != 0) {
+        padFirstPortHook1();
+        padFirstPortHook2();
     }
     if (padPrepareResult != 0) {
         padPrepareCommandHook(&p->slots[0]);

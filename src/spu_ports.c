@@ -21,7 +21,7 @@ int spuAddressMask = 7;
 
 int spuTransferComplete = 1;   /* Transfer complete. */
 SpuTransferCallbackProc volatile spuTransferCallback = 0;
-volatile int D_80194914 = 0;   /* Cleared on initialization and quit. */
+volatile int spuIrqCallback = 0;   /* Cleared on initialization and quit. */
 
 /* Cold initialization uploads one block before setting the voice addresses. */
 unsigned short spuInitBlock[8] = {

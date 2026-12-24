@@ -7,7 +7,7 @@ typedef struct {
     s8 program, index;
 } VmSelection;
 
-extern VmSelection D_801CEBD9;
+extern VmSelection bootProgramSelection;
 
 int _SsVmVSetUp(short bank, short prog)
 {
@@ -17,8 +17,8 @@ int _SsVmVSetUp(short bank, short prog)
     selectedVabHeader = vabHeaders[bank];
     selectedPrograms = vabProgramTables[bank];
     selectedTones = vabToneTables[bank];
-    D_801CEBD9.bank = bank;
-    D_801CEBD9.program = prog;
-    D_801CEBD9.index = selectedPrograms[prog].index;
+    bootProgramSelection.bank = bank;
+    bootProgramSelection.program = prog;
+    bootProgramSelection.index = selectedPrograms[prog].index;
     return 0;
 }

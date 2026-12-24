@@ -12,7 +12,7 @@ _Static_assert(__builtin_offsetof(MenuFontState, sprite) == 8, "sprite cursor");
 _Static_assert(__builtin_offsetof(MenuFontState, drawMode) == 0x14, "draw mode cursor");
 _Static_assert(sizeof(TitleMenuState) == 0xE4, "menu allocation");
 _Static_assert(__builtin_offsetof(TitleMenuState, ranks) == 0x94, "mission ranks");
-_Static_assert(__builtin_offsetof(GameDisplayState, f95C.bestRank) == 0xC1C, "rank table");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.bestRank) == 0xC1C, "rank table");
 #endif
 extern DisplayControl *displayControl;
 extern DisplayScene *displayScene;
@@ -30,9 +30,9 @@ s32 initMenuSceneState(void)
 {
     s16 i;
 
-    gameDisplayState->f95C.f2 = 0;
-    gameDisplayState->f95C.f3 = 0;
-    gameDisplayState->f95C.f10 &= ~8;
+    gameDisplayState->menuRecordBlock.pictureListIndex = 0;
+    gameDisplayState->menuRecordBlock.recordConfirmed = 0;
+    gameDisplayState->menuRecordBlock.menuModeFlags &= ~8;
     gameDisplayState->missionSlot = gameDisplayState->savedMissionSlot;
     gameDisplayState->stageEntryId = gameDisplayState->savedStageEntryId;
     titleMenuState = (TitleMenuState *)allocResidentBytes(sizeof(TitleMenuState));
@@ -59,7 +59,7 @@ s32 initMenuSceneState(void)
     titleMenuState->keyIndex = 0;
     titleMenuState->cardNoticeActive = 0;
     titleMenuState->overridePortCondition = 1;
-    gameDisplayState->f95C.f15 = 0;
+    gameDisplayState->menuRecordBlock.f15 = 0;
     allocateCardBuffers();
     resetCardState();
     titleMenuState->cardEventsActive = 0;
@@ -98,7 +98,7 @@ s32 updateMenuScene(void)
         if (titleMenuState->cardEventsActive != 0) {
             closeMenuCardEvents();
         }
-        if (gameDisplayState->f95C.f10 & 0x10) {
+        if (gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) {
             gameDisplayState->f954 = 0;
         } else {
             gameDisplayState->f954 = 2;
@@ -120,14 +120,14 @@ u8 *sortMissionRanks(u8 *buf)
     for (i = 1; i < 0x38; i++) {
         if (i == 0x13 || i == 0x31 || i == 0x36)
             continue;
-        rank = gameDisplayState->f95C.bestRank[0][i];
+        rank = gameDisplayState->menuRecordBlock.bestRank[0][i];
         best = 5;
         if (rank)
             best = rank;
-        rank = gameDisplayState->f95C.bestRank[1][i];
+        rank = gameDisplayState->menuRecordBlock.bestRank[1][i];
         if (rank && rank < best)
             best = rank;
-        rank = gameDisplayState->f95C.bestRank[2][i];
+        rank = gameDisplayState->menuRecordBlock.bestRank[2][i];
         if (rank && rank < best)
             best = rank;
         counts[best]++;
@@ -259,7 +259,7 @@ s32 beginAccountMenuLoad(void)
     requestStreamReset(0, 0);
     initMenuDrawContext();
     menuDrawContext->pageScripts = relocateOffsetList(initialMenuScript);
-    if (gameDisplayState->f95C.f10 & 2) {
+    if (gameDisplayState->menuRecordBlock.menuModeFlags & 2) {
         setMenuPageMask(1);
     } else {
         setMenuPageMask(0);
@@ -287,7 +287,7 @@ int installAccountMenuAssets(void)
     uploadTitleMenuTim((s32)items[6]);
     setResidentArenaCursor((u32)items[4]);
     initMenuHistory((s32)items[3]);
-    gameDisplayState->f95C.f10 &= ~2;
+    gameDisplayState->menuRecordBlock.menuModeFlags &= ~2;
     return 0x04000000;
 }
 
@@ -295,7 +295,7 @@ s32 pollAccountMenuLoad(void)
 {
     titleMenuState->stepTimer--;
     if (gameDisplayState->assetReadPending == 0) {
-        if (!(gameDisplayState->f95C.f10 & 2) || (gameDisplayState->input.pressed & 0x10) || titleMenuState->stepTimer < 0) {
+        if (!(gameDisplayState->menuRecordBlock.menuModeFlags & 2) || (gameDisplayState->input.pressed & 0x10) || titleMenuState->stepTimer < 0) {
             return installAccountMenuAssets();
         }
     }
@@ -305,7 +305,7 @@ s32 pollAccountMenuLoad(void)
     setMenuTextReveal(1, 1, 1);
     setMenuTextRevealTick(1);
     setMenuTextColor(0x18, 0xB8, 0xD0);
-    if (gameDisplayState->f95C.f10 & 2) {
+    if (gameDisplayState->menuRecordBlock.menuModeFlags & 2) {
         setMenuTextOrigin(0xE9, 0x91);
         printMenuText("LOG OUT");
     }
@@ -551,7 +551,7 @@ void updateIntroMenu(void)
     card0 = getCardPortStatus(0);
     card1 = getCardPortStatus(1);
     ot = getMenuOrderingTable();
-    thirdEnabled = gameDisplayState->f95C.f8 & 1;
+    thirdEnabled = gameDisplayState->menuRecordBlock.reopenFlags & 1;
     gradient.quad.semi = 0;
     gradient.quad.r0 = 0;
     gradient.quad.g0 = 0x70;
@@ -731,11 +731,11 @@ void updateIntroDiscCheck(void)
 void resetNewAccountProgress(void)
 {
     s32 i;
-    Unk800BCE60_95C *q = &gameDisplayState->f95C;
+    MenuRecordBlock *q = &gameDisplayState->menuRecordBlock;
 
     q->f0 = 0;
-    q->f1 = 6;
-    q->f2 = 0;
+    q->selectedSaveSlot = 6;
+    q->pictureListIndex = 0;
     for (i = 0; i < 0x3C; i++) {
         q->bestFrames[0][i] = 0x8CA0;
         q->bestFrames[1][i] = 0x8CA0;
@@ -755,22 +755,22 @@ void resetNewAccountProgress(void)
         q->detailStatus[i] = 0;
     }
     for (i = 0; i < 0xB4; i++) {
-        q->f43C[i] = 0;
+        q->pictureStatus[i] = 0;
     }
     for (i = 0; i < 0x3C; i++) {
-        q->f4F0[i] = 0;
-        q->f5E0[i] = 0;
+        q->lastDebriefEventCount[i] = 0;
+        q->missionCrashes[i] = 0;
     }
-    q->f6D0 = 0;
-    q->f6D4 = 0;
-    q->f6D8 = 0;
+    q->totalMissionFrames = 0;
+    q->totalDebriefEvents = 0;
+    q->totalCrashes = 0;
     for (i = 0; i < 0x40; i++) {
-        q->f18[i] = 0;
+        q->stageEntryFlags[i] = 0;
     }
     for (i = 0; i < 0x10; i++) {
-        q->f58[i] = 0;
+        q->stageOptionFlags[i] = 0;
     }
-    gameDisplayState->f95C.f10 &= ~0x10;
+    gameDisplayState->menuRecordBlock.menuModeFlags &= ~0x10;
 }
 
 void beginAccountNameEntry(void)
@@ -1508,7 +1508,7 @@ void updateSkipSavePrompt(void) {
         titleMenuState->pageStep = 0;
         resetMenuRecords();
         *(s16 *)((char *)gameDisplayState + 0x954) = 2;
-        gameDisplayState->f95C.saveId = getSaveIdFromVSync();
+        gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
         copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
     } else if (flags & 0x20) {
@@ -1584,7 +1584,7 @@ void updateNoCardPrompt(void)
             titleMenuState->pageStep = 0;
             resetMenuRecords();
             *(short *)((char *)gameDisplayState + 0x954) = 2;
-            gameDisplayState->f95C.saveId = getSaveIdFromVSync();
+            gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (t & 0x20) {
@@ -1713,7 +1713,7 @@ void updateAccountCardErrorPrompt(void)
             resetMenuRecords();
             *(short *)((char *)gameDisplayState + 0x954) = 2;
             r = getSaveIdFromVSync();
-            gameDisplayState->f95C.saveId = r;
+            gameDisplayState->menuRecordBlock.saveId = r;
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (flags & 0x20) {
@@ -1820,7 +1820,7 @@ void updateInsufficientCardSpacePrompt(void) {
         titleMenuState->pageStep = 0;
         resetMenuRecords();
         *(s16 *)((char *)gameDisplayState + 0x954) = 2;
-        gameDisplayState->f95C.saveId = getSaveIdFromVSync();
+        gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
         copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
     } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
@@ -1974,7 +1974,7 @@ void updateSlotSelectionReadErrorPrompt(void) {
             titleMenuState->pageStep = 0;
             resetMenuRecords();
             *(s16 *)((char *)gameDisplayState + 0x954) = 2;
-            gameDisplayState->f95C.saveId = getSaveIdFromVSync();
+            gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (flags & 0x20) {
@@ -2117,7 +2117,7 @@ void beginAccountWrite(void)
     titleMenuState->pageStep = titleMenuState->pageStep + 1;
     setMenuScriptCondition(1, 0x27);
     setMenuScriptCondition(4, 0x18);
-    gameDisplayState->f95C.saveId = getSaveIdFromVSync();
+    gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
     copyWorkingAccountNameToPlayer();
 }
 

@@ -66,7 +66,7 @@ typedef struct {
 } SoundVoice;
 
 extern SoundVoice soundVoices[SOUND_VOICES];
-extern u16 D_801CEBF0;
+extern u16 bootVoiceIndex;
 extern void _SsVmKeyOffNow(int);
 extern u16 pendingKeyOnLow;
 extern u16 pendingKeyOnHigh;

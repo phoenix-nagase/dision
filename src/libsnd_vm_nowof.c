@@ -4,7 +4,7 @@
 void _SsVmKeyOffNow(int unused)
 {
     int low, high;
-    u16 ch = D_801CEBF0;
+    u16 ch = bootVoiceIndex;
 
     if (ch < 16) {
         low = 1 << ch;

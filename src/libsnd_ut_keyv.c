@@ -89,7 +89,7 @@ int SsUtKeyOffV(s16 ch)
             soundManagerBusy = 0;
             result = -1;
         } else {
-            D_801CEBF0 = ch;
+            bootVoiceIndex = ch;
             _SsVmKeyOffNow(0);
             soundManagerBusy = 0;
             result = 0;
