@@ -16,7 +16,7 @@
 _Static_assert(sizeof(StageEntryOptions) == 12, "entry options stride");
 _Static_assert(sizeof(GroundMarker) == 0x20, "map marker");
 _Static_assert(sizeof(GroundCommand) == 0x10, "view command");
-_Static_assert(__builtin_offsetof(GroundView, f9DC) == 0x9DC, "map markers");
+_Static_assert(__builtin_offsetof(GroundView, markers) == 0x9DC, "map markers");
 _Static_assert(__builtin_offsetof(GroundView, sel) == 0xA5C, "map selections");
 _Static_assert(sizeof(GroundView) == 0xA7C, "map view");
 #endif
@@ -1752,56 +1752,56 @@ void updateGroundViewCamera(void)
     int n, x, bx, by;
 
     SetGeomOffset(*(short *)(menuGraphics[0x5B] + 0x40) + 0x9A, *(short *)(menuGraphics[0x5B] + 0x42) + 0x9A);
-    if (MAP_VIEW->f9D4 == 0 && menuGraphics[0x14] >= 0x52) {
+    if (MAP_VIEW->phase == 0 && menuGraphics[0x14] >= 0x52) {
         if (menuGraphics[0x14] < 0x72) {
-            MAP_VIEW->v18.vx = 0x400 - (menuGraphics[0x14] - 0x52) * 16;
-            MAP_VIEW->v18.vy = menuGraphics[0x14] * 8 + 0x570;
-            MAP_VIEW->v18.vz = 0;
-            MAP_VIEW->f70 = 0x8000 - (menuGraphics[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
-            x = MAP_VIEW->f20 / 256 * (n = 0x72 - menuGraphics[0x14]) / 32; /* FAKE(expr): n is taken after the division by 256 */
+            MAP_VIEW->orbitAngles.vx = 0x400 - (menuGraphics[0x14] - 0x52) * 16;
+            MAP_VIEW->orbitAngles.vy = menuGraphics[0x14] * 8 + 0x570;
+            MAP_VIEW->orbitAngles.vz = 0;
+            MAP_VIEW->orbitDistance = 0x8000 - (menuGraphics[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
+            x = MAP_VIEW->targetX / 256 * (n = 0x72 - menuGraphics[0x14]) / 32; /* FAKE(expr): n is taken after the division by 256 */
             by = *(short *)(menuGraphics[0x5B] + 0x42);
             bx = *(short *)(menuGraphics[0x5B] + 0x40) + 0x9A;
             x += bx;
             by += 0x9A;
-            SetGeomOffset(x, by - (MAP_VIEW->f28 / 256 * n / 32) * 2);
+            SetGeomOffset(x, by - (MAP_VIEW->targetZ / 256 * n / 32) * 2);
         } else {
             goto far; /* FAKE(goto): two separate range tests share one else block */
         }
     } else {
     far:
-        MAP_VIEW->v18.vx = 0x200;
-        MAP_VIEW->v18.vy = 0x900;
-        MAP_VIEW->v18.vz = 0;
-        MAP_VIEW->f70 = 0x125C;
+        MAP_VIEW->orbitAngles.vx = 0x200;
+        MAP_VIEW->orbitAngles.vy = 0x900;
+        MAP_VIEW->orbitAngles.vz = 0;
+        MAP_VIEW->orbitDistance = 0x125C;
         SetGeomOffset(*(short *)(menuGraphics[0x5B] + 0x40) + 0x9A, *(short *)(menuGraphics[0x5B] + 0x42) + 0x9A);
     }
     sv.vx = 0;
     sv.vy = 0;
-    sv.vz = MAP_VIEW->f70;
-    RotMatrixYXZ(&MAP_VIEW->v18, &m);
-    func_800A6ED8(&m, (VECTOR *)&MAP_VIEW->f20);
+    sv.vz = MAP_VIEW->orbitDistance;
+    RotMatrixYXZ(&MAP_VIEW->orbitAngles, &m);
+    func_800A6ED8(&m, (VECTOR *)&MAP_VIEW->targetX);
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
     gte_ldv0(&sv);
     gte_rtv0tr();
-    gte_stlvnl(&MAP_VIEW->v8);
+    gte_stlvnl(&MAP_VIEW->eye);
     gte_stflg(&flag);
-    dx = MAP_VIEW->f20 - MAP_VIEW->v8.vx;
-    dz = MAP_VIEW->f28 - MAP_VIEW->v8.vz;
-    dy = MAP_VIEW->f24 - MAP_VIEW->v8.vy;
-    MAP_VIEW->v0.vx = -ratan2(dy, SquareRoot0(dx * dx + dz * dz));
-    MAP_VIEW->v0.vy = ratan2(dx, dz);
-    MAP_VIEW->v0.vz = 0;
-    RotMatrixYXZ(&MAP_VIEW->v0, &MAP_VIEW->m30);
-    neg.vx = -MAP_VIEW->v8.vx;
-    neg.vy = -MAP_VIEW->v8.vy;
-    neg.vz = -MAP_VIEW->v8.vz;
-    func_800A6ED8(&MAP_VIEW->m30, &neg);
-    MAP_VIEW->m50 = MAP_VIEW->m30;
-    TransposeMatrix(&MAP_VIEW->m30, &MAP_VIEW->m50);
-    halveGroundMatrixRowsXZ(&MAP_VIEW->m50);
-    ApplyMatrixLV(&MAP_VIEW->m50, &neg, &out);
-    func_800A6ED8(&MAP_VIEW->m50, &out);
+    dx = MAP_VIEW->targetX - MAP_VIEW->eye.vx;
+    dz = MAP_VIEW->targetZ - MAP_VIEW->eye.vz;
+    dy = MAP_VIEW->targetY - MAP_VIEW->eye.vy;
+    MAP_VIEW->viewAngles.vx = -ratan2(dy, SquareRoot0(dx * dx + dz * dz));
+    MAP_VIEW->viewAngles.vy = ratan2(dx, dz);
+    MAP_VIEW->viewAngles.vz = 0;
+    RotMatrixYXZ(&MAP_VIEW->viewAngles, &MAP_VIEW->cameraMatrix);
+    neg.vx = -MAP_VIEW->eye.vx;
+    neg.vy = -MAP_VIEW->eye.vy;
+    neg.vz = -MAP_VIEW->eye.vz;
+    func_800A6ED8(&MAP_VIEW->cameraMatrix, &neg);
+    MAP_VIEW->viewMatrix = MAP_VIEW->cameraMatrix;
+    TransposeMatrix(&MAP_VIEW->cameraMatrix, &MAP_VIEW->viewMatrix);
+    halveGroundMatrixRowsXZ(&MAP_VIEW->viewMatrix);
+    ApplyMatrixLV(&MAP_VIEW->viewMatrix, &neg, &out);
+    func_800A6ED8(&MAP_VIEW->viewMatrix, &out);
 }
 
 void initGroundShadeColors(void)
@@ -1837,8 +1837,8 @@ void placeGroundMarker(int arg)
     int o;
 
     k = MAP_VIEW->groundCommand->slot;
-    e = MAP_VIEW->f9DC[k];
-    MAP_VIEW->f9D0 |= 1U << k;
+    e = MAP_VIEW->markers[k];
+    MAP_VIEW->markerMask |= 1U << k;
     e->state = MAP_VIEW->groundCommand->opcode;
     t = arg + 0xF;
     e->left = t;
@@ -1873,7 +1873,7 @@ void startGroundMarkerMove(void)
     int tx, tz;
     s16 dx, dz;
 
-    e = MAP_VIEW->f9DC[MAP_VIEW->groundCommand->slot];
+    e = MAP_VIEW->markers[MAP_VIEW->groundCommand->slot];
     e->state = MAP_VIEW->groundCommand->opcode;
     e->left = MAP_VIEW->groundCommand->f4;
     e->life = MAP_VIEW->groundCommand->f4;
@@ -1970,10 +1970,10 @@ void setMapTargetPosition(void)
     int x;
 
     x = p->groundCommand->f6;
-    p->f24 = 0;
-    p->f20 = (x - 0x80) << 7;
+    p->targetY = 0;
+    p->targetX = (x - 0x80) << 7;
     x = p->groundCommand->fA;
-    p->f28 = (x - 0x80) << 7;
+    p->targetZ = (x - 0x80) << 7;
 }
 
 void setGroundTimer(void)
@@ -1998,7 +1998,7 @@ void stepGroundMarkerPositions(void)
     int dx, dz;
 
     for (i = 0; i < 32; i++) {
-        m = MAP_VIEW->f9DC[i];
+        m = MAP_VIEW->markers[i];
         if (m->state == 2 && m->left > 0) {
             dx = m->speed * rsin(m->angles.vy) / 4096;
             dz = m->speed * rcos(m->angles.vy) / 4096;
@@ -2040,16 +2040,16 @@ void drawGroundMarkers(void)
     for (i = 0; i < 32; i++) {
         GroundView *g = (GroundView *)groundView;
 
-        if (!((g->f9D0 >> i) & 1)) {
+        if (!((g->markerMask >> i) & 1)) {
             continue;
         }
-        m = g->f9DC[i];
+        m = g->markers[i];
         m->sx = -1;
         m->sy = -1;
-        if (abs(m->x - g->f20) > 0x400) {
+        if (abs(m->x - g->targetX) > 0x400) {
             continue;
         }
-        if (abs(m->z - g->f28) > 0x400) {
+        if (abs(m->z - g->targetZ) > 0x400) {
             continue;
         }
         if (m->state == 1 && m->left > 0) {
@@ -2085,8 +2085,8 @@ void drawGroundMarkers(void)
         pos.vy = m->y;
         pos.vz = m->z;
         func_800A6ED8(&local, &pos);
-        gte_MulMatrix0(&MAP_VIEW->m50, &local, &screen);
-        gte_SetTransMatrix(&MAP_VIEW->m50);
+        gte_MulMatrix0(&MAP_VIEW->viewMatrix, &local, &screen);
+        gte_SetTransMatrix(&MAP_VIEW->viewMatrix);
         gte_ldlv0((char *)&local + 20);
         gte_rtv0tr();
         gte_stlvnl((char *)&screen + 20);
@@ -2159,7 +2159,7 @@ void drawGroundSelectionSprites(void)
             sb->clut = (((MAP_N - 1) / 4 + 0x33) << 6) | 0x19;
             sb->x0 = 0x11;
             sb->y0 = 0x93;
-            e = MAP_VIEW->f9DC[*MAP_VIEW->sel[MAP_N - 1]];
+            e = MAP_VIEW->markers[*MAP_VIEW->sel[MAP_N - 1]];
             box.x0 = 0x4D;
             box.y0 = 0x6D;
             box.x1 = e->sx;
@@ -2352,8 +2352,8 @@ int *drawGroundGridAndIntro(int *prim, u_long *ot)
     VSync(1);
     if (groundView[0x9D4] != 0 || TIME >= 0x53) {
         q = (ShadeQuad *)0x1F800000;
-        gte_SetRotMatrix(&MAP_VIEW->m50);
-        gte_SetTransMatrix(&MAP_VIEW->m50);
+        gte_SetRotMatrix(&MAP_VIEW->viewMatrix);
+        gte_SetTransMatrix(&MAP_VIEW->viewMatrix);
         for (i = -8; i < 9; i++) {
             q->y = i + *(int *)(groundView + 0x28) / 128;
             q->tv = *(int *)(groundView + 0x28) % 128;
@@ -2561,8 +2561,8 @@ int *drawGroundTimer(int *prim, u_long *ot)
     short sp10[2];
 
     if (MAP_VIEW->seconds >= 0) {
-        gte_SetRotMatrix(&MAP_VIEW->m50);
-        gte_SetTransMatrix(&MAP_VIEW->m50);
+        gte_SetRotMatrix(&MAP_VIEW->viewMatrix);
+        gte_SetTransMatrix(&MAP_VIEW->viewMatrix);
         gte_ldv0(&MAP_VIEW->timer);
         gte_rtps();
         gte_stsxy(sp10);
@@ -2584,8 +2584,8 @@ int stepMapTarget(void)
         return 0;
     dx = MAP_VIEW->targetSpeed * rsin(MAP_VIEW->targetHeading) / 4096;
     dz = MAP_VIEW->targetSpeed * rcos(MAP_VIEW->targetHeading) / 4096;
-    MAP_VIEW->f20 += dx;
-    MAP_VIEW->f28 += dz;
+    MAP_VIEW->targetX += dx;
+    MAP_VIEW->targetZ += dz;
     MAP_VIEW->targetTicks--;
     return 1;
 }
@@ -2611,7 +2611,7 @@ void allocateGroundMarkers(void)
 
     for (i = 0; i < 32; i++) {
         m = (GroundMarker *)allocResidentBytes(sizeof(*m));
-        MAP_VIEW->f9DC[i] = m;
+        MAP_VIEW->markers[i] = m;
         m->left = 0;
         m->life = 0;
         m->state = -1;
@@ -2712,10 +2712,10 @@ void initMapDrawBuffers(void)
 
     D_80112E2E = 0;
     D_80112E2C = 0;
-    ((GroundView *)groundView)->f9D0 = 0;
+    ((GroundView *)groundView)->markerMask = 0;
     ((Unk80112DC4_84 *)menuGraphics)->f50 = 0;
-    ((GroundView *)groundView)->f9D5 += 1;
-    ((GroundView *)groundView)->f9D8 = 0;
+    ((GroundView *)groundView)->phaseStep += 1;
+    ((GroundView *)groundView)->introDrawSelection = 0;
     updateMenuStream(1, *(short *)(gameDisplayState + 0x38C));
     j = 0;
     do {
@@ -2894,7 +2894,7 @@ void updateMapScreen(void)
     /* PROTO: The dispatcher ignores the integer result of stepMapPlayback in the middle phase. */
     MapStep **steps = (MapStep **)&mapPhaseSteps;
 
-    steps[MAP_VIEW->f9D4][MAP_VIEW->f9D5]();
+    steps[MAP_VIEW->phase][MAP_VIEW->phaseStep]();
     if (MAP_VIEW->hide == 0)
         OVL2_GS->packetCursor = (int)drawGroundGridAndIntro((int *)OVL2_GS->packetCursor, (u_long *)OVL2_GS->cur_sub);
     OVL2_GS->packetCursor = (int)drawGroundTimer((int *)OVL2_GS->packetCursor, (u_long *)OVL2_GS->cur_sub);
@@ -2909,22 +2909,22 @@ void updateMapScreen(void)
         SetDrawArea((DR_AREA *)d, (RECT *)&full);
         addPrim(ot, d);
     }
-    if (MAP_VIEW->f9D4 != 0 && MAP_VIEW->f9D5 != 0) {
+    if (MAP_VIEW->phase != 0 && MAP_VIEW->phaseStep != 0) {
         u_long *ot;
         int x0, x1;
 
         q = (TILE *)OVL2_GS->packetCursor;
         ot = (u_long *)OVL2_GS->cur_sub;
-        cx = MAP_VIEW->f20 / 128 + 0x80;
-        cz = -MAP_VIEW->f28 / 128 + 0x80;
+        cx = MAP_VIEW->targetX / 128 + 0x80;
+        cz = -MAP_VIEW->targetZ / 128 + 0x80;
         q++; /* The marker list starts one tile past the current cursor. */
         for (i = 0; i < 0x20; i++) {
-            int visible = (MAP_VIEW->f9D0 >> i) & 1;
+            int visible = (MAP_VIEW->markerMask >> i) & 1;
             int ox = cx - 0x80;
             u8 green = 0x60; /* FAKE(var): Keep the marker green separate from the tile command. */
 
             if (visible) {
-                e = MAP_VIEW->f9DC[i];
+                e = MAP_VIEW->markers[i];
                 if ((short)e->f0 != 9 && (short)e->f0 < 0xB) {
                     int dx = (e->x / 128 - ox) / 2;
                     int dy = -e->z / 128;
@@ -3008,7 +3008,7 @@ void updateMapScreen(void)
         if (OVL2_GS->records[0][5].fA != 2) {
             startMenuPathSprites();
             setMenuRamp(1, 3, -1, -1);
-            if (MAP_VIEW->f9D4 == 0) {
+            if (MAP_VIEW->phase == 0) {
                 if (OVL2_GS->records[0][5].fA == 0) {
                     OVL2_GS->f1A4 = 0;
                 } else if (OVL2_GS->records[0][5].fA == 1) {

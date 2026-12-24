@@ -387,7 +387,7 @@ s32 updateTargetRangeCounters(void)
         }
         if (i < 0x20) {
             if (a->trackingFlags & 0x4) {
-                Unk800BCF44 *r = q->behaviorParams;
+                PrimaryBehaviorProfile *r = q->behaviorParams;
                 s16 t = ++a->tracking04Ticks;
                 if (t >= r->fC)
                     a->trackingFlags |= 0x2000000;

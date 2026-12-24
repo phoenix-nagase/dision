@@ -1293,9 +1293,9 @@ void packWorkingAccount(void)
     }
     slot->f460 = ((s32 *)displayControl)[2];
     slot->f462 = ((s32 *)displayControl)[3];
-    slot->f45D = gameDisplayState->f398;
-    slot->f45E = gameDisplayState->f399;
-    slot->f45C = gameDisplayState->f39A;
+    slot->f45D = gameDisplayState->voiceVolume;
+    slot->f45E = gameDisplayState->cdVolume;
+    slot->f45C = gameDisplayState->audioFlags;
     slot->f2C0 = q->f6D4;
     slot->f2C2 = q->f6D8;
     slot->fileCursor = q->f1;
@@ -1336,9 +1336,9 @@ void packWorkingSaveRecord(void)
         dst->lastDebriefEventCount[i] = q->f4F0[i];
         dst->fD6[i] = q->f5E0[i];
         dst->stageEntryId = gameDisplayState->stageEntryId;
-        dst->gunId = gameDisplayState->f3A9;
-        dst->primaryWeaponId = gameDisplayState->f3AA;
-        dst->alternateWeaponId = gameDisplayState->f3AB;
+        dst->gunId = gameDisplayState->gunId;
+        dst->primaryWeaponId = gameDisplayState->primaryWeaponId;
+        dst->alternateWeaponId = gameDisplayState->alternateWeaponId;
     }
     for (i = 0; i < 0x1E; i++) {
         dst->packedLastRank[i] = (q->lastRank[i * 2] & 0xF) | ((q->lastRank[i * 2 + 1] & 0xF) << 4);
@@ -1399,10 +1399,10 @@ void unpackWorkingAccount(u8 *arg0)
     }
     ((s32 *)displayControl)[2] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f460;
     ((s32 *)displayControl)[3] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f462;
-    gameDisplayState->f398 = slot->f45D;
-    gameDisplayState->f399 = slot->f45E;
-    gameDisplayState->f39A = slot->f45C;
-    if (gameDisplayState->f39A & 1) {
+    gameDisplayState->voiceVolume = slot->f45D;
+    gameDisplayState->cdVolume = slot->f45E;
+    gameDisplayState->audioFlags = slot->f45C;
+    if (gameDisplayState->audioFlags & 1) {
         setStreamMono(1);
     } else {
         setStreamMono(0);
@@ -1491,9 +1491,9 @@ void unpackTitleSaveRecord(u8 arg0)
         q->f4F0[i] = src->lastDebriefEventCount[i];
         q->f5E0[i] = src->fD6[i];
         gameDisplayState->stageEntryId = src->stageEntryId;
-        gameDisplayState->f3A9 = src->gunId;
-        gameDisplayState->f3AA = src->primaryWeaponId;
-        gameDisplayState->f3AB = src->alternateWeaponId;
+        gameDisplayState->gunId = src->gunId;
+        gameDisplayState->primaryWeaponId = src->primaryWeaponId;
+        gameDisplayState->alternateWeaponId = src->alternateWeaponId;
     }
     for (i = 0; i < 0x1E; i++) {
         q->lastRank[i * 2] = src->packedLastRank[i] & 0xF;

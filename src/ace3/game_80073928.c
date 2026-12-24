@@ -302,12 +302,12 @@ void stepPlayerCrash(Unk800BCE4C *o, PlayerFlightState *s)
     switch (s->modeStep) {
     case 0:
         s->stepProgress = 0;
-        if (gameDisplayState->f24 & 4)
+        if (gameDisplayState->presentationCount & 4)
             s->modeStep = 1;
         else
             s->modeStep = 2;
         if (s->retainedRollRate == 0)
-            s->retainedRollRate += (gameDisplayState->f24 & 0x7F) - 64;
+            s->retainedRollRate += (gameDisplayState->presentationCount & 0x7F) - 64;
         else if (AXIS_ABS(s->retainedRollRate) < 32)
             s->retainedRollRate = (u32)s->retainedRollRate << 2;
         recordAndEmitPlayerCrashExplosion(&o->position, &o->velocity);
@@ -1686,7 +1686,7 @@ void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg
     arg0->f154 = 0;
     arg0->f15C = 0;
     arg0->f15E = 0;
-    if (gameDisplayState->f39F != 0) {
+    if (gameDisplayState->playerCameraChoice != 0) {
         arg0->mode = 2;
     } else {
         arg0->mode = 1;
@@ -2505,7 +2505,7 @@ void setPlayerCameraMode(int arg0)
 
 void restorePlayerCameraMode(void)
 {
-    setPlayerCameraMode(gameDisplayState->f39F);
+    setPlayerCameraMode(gameDisplayState->playerCameraChoice);
 }
 
 const CameraModeTable cameraPresetModes = {{16, 32, 64}};
@@ -2542,7 +2542,7 @@ void setInitialFlightCamera(s32 arg0)
     if (arg0 != 0) {
         arg1 = 0x400;
     } else {
-        if (gameDisplayState->f39F != 0) {
+        if (gameDisplayState->playerCameraChoice != 0) {
             arg1 = 2;
         } else {
             arg1 = 1;
@@ -2948,7 +2948,7 @@ s32 stepReplayFixedPose(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             }
             p->f20 = n - a;
         } else {
-            a = gameDisplayState->f24 & 0xF;
+            a = gameDisplayState->presentationCount & 0xF;
             p->f20 = a + 0x32;
         }
         predictReplaySubjectPosition(a0, a << 5, &p->f4);
@@ -2985,7 +2985,7 @@ s32 stepReplayFixedPositionTracking(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             }
             p->f20 = n - a;
         } else {
-            a = gameDisplayState->f24 & 0x1F;
+            a = gameDisplayState->presentationCount & 0x1F;
             a += 0x1E;
             p->f20 = a + 0x5A;
         }
@@ -3099,7 +3099,7 @@ s32 stepReplaySweep(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             p->f20 = n;
         else
             p->f20 = 320;
-        p->f24 = gameDisplayState->f24 & 255;
+        p->f24 = gameDisplayState->presentationCount & 255;
         /* fall through */
     case 1:
         half = p->f20 >> 1;
@@ -3205,7 +3205,7 @@ s32 stepReplayBankOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     case 0:
         p->f1C = 0;
         p->f0 = 1;
-        p->f24 = gameDisplayState->f24 & 15;
+        p->f24 = gameDisplayState->presentationCount & 15;
         p->f20 = n;
         p->f28 = 0;
         /* fall through */
@@ -3242,7 +3242,7 @@ s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     case 0:
         p->f1C = 0;
         p->f0 = 1;
-        p->f24 = gameDisplayState->f24 & 15;
+        p->f24 = gameDisplayState->presentationCount & 15;
         if (n > 0)
             p->f20 = n;
         else
@@ -3367,7 +3367,7 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
         input.pick = 4;
     if (gameDisplayState->input.held & 0x200000)
         input.pick = 5;
-    if (arg0->f15C != 0 && (gameDisplayState->f24 & 0x100))
+    if (arg0->f15C != 0 && (gameDisplayState->presentationCount & 0x100))
         input.swap = 1;
     else
         input.swap = 0;
@@ -3473,14 +3473,14 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         updateCameraLookRotation(arg0);
         if (gameDisplayState->input.pressed & 0x4000) {
             setCameraMode(arg0, 2, sceneObjectSlots[arg0->flagsAndSlot & 0x3F]);
-            gameDisplayState->f39F = mode;
+            gameDisplayState->playerCameraChoice = mode;
         }
         break;
     case 2:
         updateCameraBoomAndRotation(arg0);
         if (gameDisplayState->input.pressed & 0x4000) {
             setCameraMode(arg0, 1, sceneObjectSlots[0]);
-            gameDisplayState->f39F = 0;
+            gameDisplayState->playerCameraChoice = 0;
         }
         break;
     case 0x400:
@@ -3493,7 +3493,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
             arg0->fD0++;
             if (arg0->fD0 >= 0xB5 || pressed) {
                 n = 1;
-                if (gameDisplayState->f39F != 0)
+                if (gameDisplayState->playerCameraChoice != 0)
                     n = 2;
                 setCameraMode(arg0, n, sceneObjectSlots[0]);
                 setStageHudVisible(1);

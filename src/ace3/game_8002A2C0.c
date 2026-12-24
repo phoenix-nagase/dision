@@ -1797,7 +1797,7 @@ void configureGameSpuMix(int arg)
     else
         gameSpuCommon.cd.mix = 0;
     gameSpuCommon.cd.reverb = 0;
-    volume = gameDisplayState->f399 >> 1;
+    volume = gameDisplayState->cdVolume >> 1;
     gameSpuCommon.cd.volume.right = volume;
     gameSpuCommon.cd.volume.left = volume;
     SpuSetCommonAttr(&gameSpuCommon);
@@ -2080,11 +2080,11 @@ void applyGameVoiceVolumeAndNote(s32 idx)
     s32 scale;
     s32 l;
 
-    scale = gameDisplayState->f398;
+    scale = gameDisplayState->voiceVolume;
     p = &gameVoices[idx];
     attr.voice = 1 << idx;
     attr.mask = 0x23;
-    if (gameDisplayState->f39A & 1) {
+    if (gameDisplayState->audioFlags & 1) {
         l = (abs(p->volume.left) + abs(p->volume.right)) * scale >> 9;
         l = (l * p->f11) >> 7;
         attr.volume.left = l;
@@ -2113,12 +2113,12 @@ void applyGameVoiceAttributes(s32 idx)
     GameVoice *voice = &gameVoices[idx];
     GameDisplayState *g = gameDisplayState;
     GameSampleDescriptor *sample = &gameSampleDescriptors[voice->f0];
-    int volume = g->f398;
+    int volume = g->voiceVolume;
     int left, right, level;
 
     attr.voice = 1U << idx;
     attr.mask = 0x600E3;
-    if (g->f39A & 1) {
+    if (g->audioFlags & 1) {
         left = voice->volume.left;
         right = voice->volume.right;
         if (left < 0)
@@ -2156,9 +2156,9 @@ void updateGameVoices(void)
 
     mode = getActiveStreamId() & 0x7FF;
     if (mode == 0x1E6 || (u32)(mode - 0x23) < 0x24) {
-        setGameCdVolume(gameDisplayState->f399);
+        setGameCdVolume(gameDisplayState->cdVolume);
     } else {
-        setGameCdVolume(gameDisplayState->f398);
+        setGameCdVolume(gameDisplayState->voiceVolume);
     }
     if (gameDisplayState->flags & 0x20000000) {
         setGameMasterVolume(0);

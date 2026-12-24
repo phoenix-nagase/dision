@@ -1159,7 +1159,7 @@ void updateSoundOptions(void)
     gauge.g = 0xC8;
     gauge.b = 0xC8;
     titleMenuState->packetCursor = drawMenuBox(&gauge, titleMenuState->packetCursor, getMenuOrderingTable());
-    if (!(gameDisplayState->f39A & 1)) {
+    if (!(gameDisplayState->audioFlags & 1)) {
         if (soundOptionLine == 0) {
             setMenuScriptCondition(6, 0);
         } else {
@@ -1168,7 +1168,7 @@ void updateSoundOptions(void)
     } else {
         setMenuScriptCondition(6, 2);
     }
-    if (gameDisplayState->f39A & 1) {
+    if (gameDisplayState->audioFlags & 1) {
         if (soundOptionLine == 0) {
             setMenuScriptCondition(7, 0);
         } else {
@@ -1177,14 +1177,14 @@ void updateSoundOptions(void)
     } else {
         setMenuScriptCondition(7, 2);
     }
-    if (gameDisplayState->f39A & 1) {
+    if (gameDisplayState->audioFlags & 1) {
         setStreamMono(1);
     } else {
         setStreamMono(0);
     }
     applyStreamMix();
 
-    bar.x = gameDisplayState->f398 * 221 / 255 + 0x45;
+    bar.x = gameDisplayState->voiceVolume * 221 / 255 + 0x45;
     bar.y = 0xE5;
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
@@ -1201,11 +1201,11 @@ void updateSoundOptions(void)
         bar.g = 0xC8;
         bar.b = 0xC0;
     }
-    bar.w = gameDisplayState->f398 * 221 / 255;
+    bar.w = gameDisplayState->voiceVolume * 221 / 255;
     bar.h = 0x40;
     titleMenuState->packetCursor = drawMenuBox(&bar, titleMenuState->packetCursor, ot + 1);
 
-    bar.x = gameDisplayState->f399 * 221 / 255 + 0x45;
+    bar.x = gameDisplayState->cdVolume * 221 / 255 + 0x45;
     bar.y = 0x133;
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
@@ -1222,7 +1222,7 @@ void updateSoundOptions(void)
         bar.g = 0xC8;
         bar.b = 0xC0;
     }
-    bar.w = gameDisplayState->f399 * 221 / 255;
+    bar.w = gameDisplayState->cdVolume * 221 / 255;
     bar.h = 0x40;
     titleMenuState->packetCursor = drawMenuBox(&bar, titleMenuState->packetCursor, ot + 1);
 
@@ -1247,23 +1247,23 @@ void updateSoundOptions(void)
         switch (soundOptionLine) {
         case 0:
             if (keys & 8) {
-                if (gameDisplayState->f39A & 1) {
-                    gameDisplayState->f39A &= ~1;
+                if (gameDisplayState->audioFlags & 1) {
+                    gameDisplayState->audioFlags &= ~1;
                 } else {
-                    gameDisplayState->f39A |= 1;
+                    gameDisplayState->audioFlags |= 1;
                 }
             }
             if (keys & 4) {
-                if (gameDisplayState->f39A & 1) {
-                    gameDisplayState->f39A &= ~1;
+                if (gameDisplayState->audioFlags & 1) {
+                    gameDisplayState->audioFlags &= ~1;
                 } else {
-                    gameDisplayState->f39A |= 1;
+                    gameDisplayState->audioFlags |= 1;
                 }
             }
             playGameSample(0x3D);
             break;
         case 1:
-            v = gameDisplayState->f398;
+            v = gameDisplayState->voiceVolume;
             if (keys & 8) {
                 v += 0x10;
             }
@@ -1275,13 +1275,13 @@ void updateSoundOptions(void)
             } else if (v < 0) {
                 v = 0;
             }
-            if (gameDisplayState->f398 != v) {
+            if (gameDisplayState->voiceVolume != v) {
                 playGameSample(0x2E);
-                gameDisplayState->f398 = v;
+                gameDisplayState->voiceVolume = v;
             }
             break;
         case 2:
-            v = gameDisplayState->f399;
+            v = gameDisplayState->cdVolume;
             if (keys & 8) {
                 v += 0x10;
             }
@@ -1293,9 +1293,9 @@ void updateSoundOptions(void)
             } else if (v < 0) {
                 v = 0;
             }
-            if (gameDisplayState->f399 != v) {
+            if (gameDisplayState->cdVolume != v) {
                 playGameSample(0x2E);
-                gameDisplayState->f399 = v;
+                gameDisplayState->cdVolume = v;
             }
             break;
         }

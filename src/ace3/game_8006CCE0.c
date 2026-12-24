@@ -163,8 +163,8 @@ void initPlayerAircraft(Unk800BCE4C *p)
     playerFlightOutput->lockedTargetSlot = -1;
     playerFlightOutput->weaponAmmo = spec->f78;
     playerFlightOutput->weaponSlotCount = spec->f7C;
-    if (weaponCapacities[gameDisplayState->f3AA] < playerFlightOutput->weaponSlotCount)
-        playerFlightOutput->weaponSlotCount = weaponCapacities[gameDisplayState->f3AA];
+    if (weaponCapacities[gameDisplayState->primaryWeaponId] < playerFlightOutput->weaponSlotCount)
+        playerFlightOutput->weaponSlotCount = weaponCapacities[gameDisplayState->primaryWeaponId];
     playerFlightOutput->busyWeaponSlots = 0;
     playerFlightOutput->damageAndAuthorityFlags = 0;
     playerFlightOutput->groundY = 0;
@@ -2202,13 +2202,13 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
     }
 
     alt = shouldUseAlternateWeapon();
-    gun = gameDisplayState->f3A9;
+    gun = gameDisplayState->gunId;
     if (!alt) {
-        weapon = gameDisplayState->f3AA;
+        weapon = gameDisplayState->primaryWeaponId;
         capacity = spec->f7C;
         timers = playerFlightState->primaryWeaponTimers;
     } else {
-        weapon = gameDisplayState->f3AB;
+        weapon = gameDisplayState->alternateWeaponId;
         capacity = spec->f7E;
         timers = playerFlightState->alternateWeaponTimers;
     }
