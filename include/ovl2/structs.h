@@ -653,6 +653,10 @@ typedef struct {
         struct {
             u8 f32, pageArrow, difficulty;
         } recordDifficulty;
+        struct {
+            u8 highlight, direction;
+            u8 inputPanel, padEffect, radarMap, row;
+        } options;
     } view;
     u8 listRowKinds[4];
     u8 pad3D[3];

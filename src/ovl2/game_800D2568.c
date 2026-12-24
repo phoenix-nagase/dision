@@ -130,6 +130,7 @@ typedef struct {
     short savedScreenY;
 } Ovl2DdTab;
 #define OVL2_DDT ((Ovl2DdTab *)panelMenuState)
+#define OVL2_DC0 ((MenuGridPrefix *)menuGridState)
 #define MENU_SELECTION_BYTES (((struct MenuSelectionView *)menuGridState)->selectionBytes)
 
 #define ROW_D2568 (panelMenuState[4])
@@ -3095,23 +3096,23 @@ int handleOptionMenuInput(unsigned char *p)
         return 2;
     }
     if (p[3] == 0) {
-        MENU_SELECTION_BYTES[0x32] = p[0];
+        OVL2_DC0->selection->view.options.highlight = p[0];
     } else if (p[3] == 1) {
-        MENU_SELECTION_BYTES[0x32] = p[1] + 2;
+        OVL2_DC0->selection->view.options.highlight = p[1] + 2;
     } else if (p[3] == 2) {
-        MENU_SELECTION_BYTES[0x32] = p[2] + 5;
+        OVL2_DC0->selection->view.options.highlight = p[2] + 5;
     }
     if (OVL2_CX->held & 1) {
-        MENU_SELECTION_BYTES[0x33] = 1;
+        OVL2_DC0->selection->view.options.direction = 1;
     } else if (OVL2_CX->held & 2) {
-        MENU_SELECTION_BYTES[0x33] = 2;
+        OVL2_DC0->selection->view.options.direction = 2;
     } else {
-        MENU_SELECTION_BYTES[0x33] = 0;
+        OVL2_DC0->selection->view.options.direction = 0;
     }
-    MENU_SELECTION_BYTES[0x34] = p[0];
-    MENU_SELECTION_BYTES[0x35] = p[1];
-    MENU_SELECTION_BYTES[0x36] = p[2];
-    MENU_SELECTION_BYTES[0x37] = p[3];
+    OVL2_DC0->selection->view.options.inputPanel = p[0];
+    OVL2_DC0->selection->view.options.padEffect = p[1];
+    OVL2_DC0->selection->view.options.radarMap = p[2];
+    OVL2_DC0->selection->view.options.row = p[3];
     return 0;
 }
 
@@ -3120,27 +3121,27 @@ int applyOptionMenuValues(unsigned char *a)
     int c;
 
     if (a[0] == 0) {
-        *(unsigned char *)(gameDisplayState + 0x39C) = 1;
+        ((GameDisplayState *)gameDisplayState)->f39C = 1;
     } else {
-        *(unsigned char *)(gameDisplayState + 0x39C) = 0;
+        ((GameDisplayState *)gameDisplayState)->f39C = 0;
     }
 
     if (a[1] == 2) {
-        int *p = (int *)(gameDisplayState + 0x120);
+        int *p = &((GameDisplayState *)gameDisplayState)->input.flags;
         *p = *p & -4;
     } else if (a[1] == 1) {
-        int *p = (int *)(gameDisplayState + 0x120);
+        int *p = &((GameDisplayState *)gameDisplayState)->input.flags;
         *p = (*p | 1) & -3;
     } else if (a[1] == 0) {
-        int *p = (int *)(gameDisplayState + 0x120);
+        int *p = &((GameDisplayState *)gameDisplayState)->input.flags;
         *p = *p | 3;
     }
 
     c = a[2];
     if (c == 0) {
-        *(unsigned char *)(gameDisplayState + 0x95A) = 0;
+        ((GameDisplayState *)gameDisplayState)->f95A = 0;
     } else if (c == 1) {
-        *(unsigned char *)(gameDisplayState + 0x95A) = c;
+        ((GameDisplayState *)gameDisplayState)->f95A = c;
     }
 
     return 2;
@@ -3964,7 +3965,6 @@ void setDrawScriptBank(s32 **scripts, int unused, int idx)
     OVL2_GS->scripts[idx & 0xFF] = scripts;
 }
 
-#define OVL2_DC0 ((MenuGridPrefix *)menuGridState)
 
 void allocateMenuGrid(void)
 {
@@ -4056,7 +4056,7 @@ void initDrawSlotMotion(int a, unsigned int b)
     }
 
     setDrawSlotMotion(a, b, w, z, x, y);
-    *(int *)((char *)menuGraphics + 0x1A4) = 0;
+    OVL2_GS->f1A4 = 0;
 }
 
 void resetDrawSlotOffset(int a0, int a1)
@@ -4092,10 +4092,9 @@ int getDrawSlotOffset(int a, int b, unsigned short *out)
     return 1;
 }
 
-void setActiveDrawSlotMask(int a, int v)
+void setActiveDrawSlotMask(int bank, int mask)
 {
-    int o = a << 2;
-    *(int *)((char *)menuGraphics + o + 0x178) = v;
+    OVL2_GS->activeSlots[bank] = mask;
 }
 
 void setMenuRamp(int idx, int state, int value, int limit)
@@ -5421,6 +5420,13 @@ void drawMenuGridScanEffect(void)
 }
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(GameDisplayState, input.flags) == 0x120, "pad effect flags");
+_Static_assert(__builtin_offsetof(GameDisplayState, f39C) == 0x39C, "input panel setting");
+_Static_assert(__builtin_offsetof(GameDisplayState, f95A) == 0x95A, "radar map setting");
+_Static_assert(__builtin_offsetof(MenuDrawSelection, view.options.highlight) == 0x32, "option highlight");
+_Static_assert(__builtin_offsetof(MenuDrawSelection, view.options.row) == 0x37, "option row");
+_Static_assert(sizeof(MenuDrawSelection) == 0x40, "draw selection bytes");
+_Static_assert(__builtin_offsetof(Ovl2Gs, f1A4) == 0x1A4, "shared motion counter");
 _Static_assert(__builtin_offsetof(Ovl2Gs, scripts) == 0x160, "script banks");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "slot records");
 _Static_assert(__builtin_offsetof(Ovl2Gs, activeSlots) == 0x178, "active masks");
