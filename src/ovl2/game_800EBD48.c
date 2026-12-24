@@ -89,15 +89,15 @@ void runMenuPageFrame(void)
             case 0x28:
             case 0x2D:
                 OVL2_CX->f954 = 2;
-                OVL2_CX->f96C |= 1;
+                OVL2_CX->menuModeFlags |= 1;
                 OVL2_GS->f94 = 0x60000003;
                 break;
             default:
-                OVL2_CX->f96C &= ~1;
+                OVL2_CX->menuModeFlags &= ~1;
                 break;
             }
         }
-        OVL2_CX->f96C &= ~8;
+        OVL2_CX->menuModeFlags &= ~8;
     } else if (SAVE_MENU->exitRequest == 2) {
         closeMenuCardEventHandles();
         OVL2_GS->f94 = 0x60000004;
@@ -1853,16 +1853,16 @@ void initPictureList(void)
     *(int *)(q + 0x10) = 0;
     pictureViewer = (PictureViewer *)q;
     c = (Ovl2Ctx *)n;
-    c->f96C = (c->f96C | 0x40) & ~0x80;
+    c->menuModeFlags = (c->menuModeFlags | 0x40) & ~0x80;
     initInputSprites();
     c = (Ovl2Ctx *)gameDisplayState;
-    e = (*(int ***)((char *)menuGraphics + 0x120))[c->f956 + 1];
+    e = (*(int ***)((char *)menuGraphics + 0x120))[c->debriefMediaVariant + 1];
     *(int **)(PICTURE_BASE + 8) = e;
     v = *e;
     *(int **)(PICTURE_BASE + 0x18) = e + 1;
     *(int *)(PICTURE_BASE + 0xC) = v;
-    *(int **)(PICTURE_BASE + 0x189C) = *(int **)(PICTURE_BASE + 8) + (c->f95E + 1);
-    *(int *)(PICTURE_BASE + 0xC) -= c->f95E;
+    *(int **)(PICTURE_BASE + 0x189C) = *(int **)(PICTURE_BASE + 8) + (c->pictureListIndex + 1);
+    *(int *)(PICTURE_BASE + 0xC) -= c->pictureListIndex;
     queueCurrentPictureRead();
     *(char *)(PICTURE_BASE + 0xF2E) = 0;
     *(int *)(PICTURE_BASE + 0xF38) = 0;
@@ -1919,7 +1919,7 @@ void initStagePictureList(void)
     int *e;
     int i;
 
-    OVL2_CX->f96C = (OVL2_CX->f96C | 0x80) & ~0x40;
+    OVL2_CX->menuModeFlags = (OVL2_CX->menuModeFlags | 0x80) & ~0x40;
     switch (stagePictureModes[OVL2_CX->missionSlot]) {
     case 0:
         OVL2_GS->f94 = 0x60000002;
@@ -1948,8 +1948,8 @@ void initStagePictureList(void)
     *(int **)(PICTURE_BASE + 8) = e;
     SINGLE_PIC->remaining = *e;
     SINGLE_PIC->first = (short *)(*(int **)(PICTURE_BASE + 8) + 1);
-    SINGLE_PIC->current = (short *)(*(int **)(PICTURE_BASE + 8) + (OVL2_CX->f95E + 1));
-    SINGLE_PIC->remaining -= OVL2_CX->f95E;
+    SINGLE_PIC->current = (short *)(*(int **)(PICTURE_BASE + 8) + (OVL2_CX->pictureListIndex + 1));
+    SINGLE_PIC->remaining -= OVL2_CX->pictureListIndex;
     queueCurrentPictureRead();
     SINGLE_PIC->fF2E = 0;
     SINGLE_PIC->fF38 = 0;
@@ -1974,7 +1974,7 @@ void initStagePictureList(void)
     if (pictureRecords[*SINGLE_PIC->current].category == 10 && SINGLE_PIC->remaining) {
         OVL2_GS->f94 = 0x60000005;
         OVL2_CX->f3A0 = 3;
-        OVL2_CX->f95E++;
+        OVL2_CX->pictureListIndex++;
         OVL2_CX->f954 = 2;
         OVL2_CX->menuStreamIndex = pictureSelectionIds[*SINGLE_PIC->current - 8];
         unlockDetailsForPicture(*SINGLE_PIC->current);
@@ -2428,12 +2428,12 @@ void updatePictureDisplay(void *arg)
         }
         if (pictureRecords[*F1D_CUR].fileId == 0x153) {
             Ovl2Ctx *x = F1D_CX;
-            if (x->f96C & 0x20) {
+            if (x->menuModeFlags & 0x20) {
                 OVL2_GS->f94 = 0x60000005;
                 x->f3A0 = 3;
                 x->menuStreamIndex = 0x1D;
                 x->f954 = 1;
-                F1D_CX->f95E = 0;
+                F1D_CX->pictureListIndex = 0;
                 return;
             }
         }
@@ -2441,7 +2441,7 @@ void updatePictureDisplay(void *arg)
             ViewHdr *w = (ViewHdr *)F1D_VW;
             w->cur += 2;
             w->f0++;
-            F1D_CX->f95E++;
+            F1D_CX->pictureListIndex++;
         }
         {
             char *w = F1D_VW;
@@ -2620,15 +2620,15 @@ int finishPictureList(void)
 
         OVL2_GS->f11C = 1;
         c = OVL2_CX;
-        c->f95E++;
+        c->pictureListIndex++;
         c->f954 = 2;
         OVL2_CX->menuStreamIndex = pictureSelectionIds[*SINGLE_PIC->current - 8];
         unlockDetailsForPicture(*SINGLE_PIC->current);
         return 0;
     }
 
-    OVL2_CX->f95E = 0;
-    OVL2_CX->f96C &= ~0x40;
+    OVL2_CX->pictureListIndex = 0;
+    OVL2_CX->menuModeFlags &= ~0x40;
     setResidentArenaCursor((int)pictureViewer);
     setActiveDrawSlotMask(0, 0x8000);
 }
@@ -2654,7 +2654,7 @@ int finishStagePictureList(void)
             pictureRecords[**(short **)((char *)pictureViewer + 0x189C)].category == 0xA) {
             OVL2_GS->f11C = 1;
             c = (Ovl2Ctx *)gameDisplayState;
-            c->f95E++;
+            c->pictureListIndex++;
             c->f954 = 2;
             idx = **(short **)((char *)pictureViewer + 0x189C);
             s = pictureSelectionIds[idx - 8];
@@ -2662,8 +2662,8 @@ int finishStagePictureList(void)
             ((Ovl2Ctx *)gameDisplayState)->menuStreamIndex = s;
             return 0;
         } else {
-            ((Ovl2Ctx *)gameDisplayState)->f95E = 0;
-            ((Ovl2Ctx *)gameDisplayState)->f96C &= ~0x80;
+            ((Ovl2Ctx *)gameDisplayState)->pictureListIndex = 0;
+            ((Ovl2Ctx *)gameDisplayState)->menuModeFlags &= ~0x80;
             ((Ovl2Ctx *)gameDisplayState)->f954 = 0;
         }
     }

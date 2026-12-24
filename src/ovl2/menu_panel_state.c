@@ -9,4 +9,4 @@ unsigned char *panelMenuState = 0;
 /* formatMenuSaveTime replaces spaces across all twelve bytes after formatting. */
 char menuSaveTimeText[12] = {0};
 CardHeader *cardHeader = 0;
-Unk80112DF0 *menuCardState = 0;
+MenuCardState *menuCardState = 0;

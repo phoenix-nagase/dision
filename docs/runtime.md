@@ -7486,3 +7486,56 @@ word. The GTE patch uses another word in BSS. Three card patch paths all
 use the same BSS word, separate from the one used by the card exit routine.
 The assembly addresses those words directly, so nested calls using the
 same slot would overwrite an earlier return address.
+
+## Overlay 2 menu state across scene changes
+
+In `Ovl2Ctx`, the mission script sets `debriefMediaVariant` at +0x956.
+The debrief reads row `missionSlot * 4 + debriefMediaVariant` for its
+stream and texture selection. Viewer bank 5 selects picture list
+`debriefMediaVariant + 1`. Bank 7 uses list zero. Both resume at
+`pictureListIndex` (+0x95E), counting entries after the list's count word.
+
+Bank 5 sets 0x40 and clears 0x80 in `menuModeFlags` (+0x96C).
+Bank 7 sets 0x80 and clears 0x40. When the halfword at +0x954 is 2,
+the viewer tests 0x80 for bank 7 first, then 0x40 for bank 5, and
+defaults to bank 7. Three conditions can override any initial choice.
+The first match wins.
+
+| Condition | Viewer bank |
+| --- | --- |
+| `menuModeFlags & 0x20` | 5 |
+| `menuModeFlags & 0x08` | 6 |
+| `missionSlot == 59` | 8 |
+
+A confirmed record selection sets `recordConfirmed` (+0x95F) to 1.
+Menu entry then starts the panel reload at menu bank 4, phase 2.
+Save page 16 copies the chosen slot into `selectedSaveSlot` (+0x95D)
+for the results display. Menu entry sets bit 0 of `reopenFlags`
+(+0x964), enabling the third title menu choice. Save return case 2
+clears that bit.
+
+## Overlay 2 card status and save transfers
+
+Each port keeps the information and clear results in the same halfword.
+The clear event replaces the information result before the load request.
+When `statusReady` is zero, the menu reports status 6 for result 2 and
+zero otherwise. With the gate set and both results zero, the menu reports
+5 if `fileOpenSucceeded` is set and 4 if it is clear. A failed file probe
+leaves that byte unchanged. Resetting the ports clears it.
+
+The reader reuses `readSlot` for accounts and saves. It tests bit 6 of
+the save mask on the final pass, even though the account has six indexed
+save buffers. Packing and writing use a separate `workingSave` buffer.
+While `transferPending` is set, the menu polls for completion without
+issuing the transfer again. A successful account write leaves
+`retryCountInitialized` set, so the following save write shares the
+remaining retries.
+
+## Aliases inside resident records
+
+The radar assembly reads the range at byte 0x1C in the shared HUD. It
+uses that value as a divisor for both projected particle coordinates.
+The left and right SPU reverb values are adjacent halfwords in the same
+state record. In the boot voice manager, the labels for the first voice
+are bases for indexed loads with a 54-byte stride. These aliases describe
+existing storage and do not allocate another array.

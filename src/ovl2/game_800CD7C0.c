@@ -40,7 +40,7 @@ int initMenuScene(void)
     for (i = 0; i < 0x40; i++) {
         stageScene->f250[i] = (int)allocResidentBytes(0x1C);
     }
-    OVL2_CX->f964 |= 1;
+    OVL2_CX->reopenFlags |= 1;
     unlockDetailsForStage(OVL2_CX->missionSlot);
     OVL2_GS->f94 = 0;
     *(short *)(menuEffects + 0x6E) = 0;
@@ -61,10 +61,10 @@ int initMenuScene(void)
     setGameVoiceLevelTarget(OVL2_GS->f13C, 0, 1);
     setGameVoiceLevelTarget(OVL2_GS->f140, 0, 1);
     OVL2_GS->menuPhase = 0;
-    if (OVL2_CX->f95F == 1) {
+    if (OVL2_CX->recordConfirmed == 1) {
         OVL2_GS->menuBank = 4;
         OVL2_GS->menuPhase = 2;
-    } else if (OVL2_CX->f96C & 8) {
+    } else if (OVL2_CX->menuModeFlags & 8) {
         OVL2_GS->menuBank = 1;
         OVL2_GS->menuPhase = 0;
     } else if (OVL2_CX->f954 == 0 || OVL2_CX->f954 == 3) {
@@ -85,7 +85,7 @@ int initMenuScene(void)
     configureOverlayTextTween(1, 1, 1);
     setOverlayTextTweenTime(1);
     OVL2_GS->f50 = 0;
-    if (OVL2_CX->f96C & 8)
+    if (OVL2_CX->menuModeFlags & 8)
         return 2;
     if (OVL2_CX->f954 != 0 && OVL2_CX->f954 != 3)
         return 2;
@@ -232,7 +232,7 @@ int runMenuSceneFrame(void)
         setDrawSelectionByte(0x14, 0);
     DC0_BYTE(0x20) = *(u8 *)(gameDisplayState + 0x394);
     ((MenuPhaseDispatch const *)menuPhaseBanks[OVL2_GS->menuBank])[OVL2_GS->menuPhase]();
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         if (OVL2_GS->viewerBank != 6) {
             if (OVL2_GS->menuBank == 0)
                 setDrawSelectionByte(0x2C, OVL2_GS->menuChoice + 9);
@@ -302,7 +302,7 @@ void queueStageGroupRead(int mode)
     int idx;
     int r;
 
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         idx = OVL2_GS->fC4;
     } else {
         idx = getStageEntryGroup(OVL2_CX->missionSlot, 0);
@@ -445,7 +445,7 @@ void finishPanelMenuLoad(int mode)
     int *p;
 
     if (OVL2_CX->assetReadPending != 1) {
-        if (OVL2_CX->f95F == 0) {
+        if (OVL2_CX->recordConfirmed == 0) {
             OVL2_GS->loadStep = 3;
         } else {
             p = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
@@ -508,13 +508,13 @@ void stepMenuChoice(void)
     if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F) && OVL2_GS->loadStep == 3) {
         OVL2_GS->choiceStep++;
         if (OVL2_GS->menuChoice == 0) {
-            if (!(OVL2_CX->f96C & 0x10))
+            if (!(OVL2_CX->menuModeFlags & 0x10))
                 reverseDrawSlotMotion(0, 1);
             if (OVL2_GS->menuChoice == 0 && (OVL2_CX->missionSlot == 59 || OVL2_CX->f954 == 3))
                 OVL2_GS->loadStep = 8;
         }
         if (OVL2_GS->menuChoice == 1) {
-            if (OVL2_CX->f96C & 0x10) {
+            if (OVL2_CX->menuModeFlags & 0x10) {
                 OVL2_GS->loadStep = 3;
             } else {
                 setResidentArenaCursor(OVL2_GS->f108);
@@ -536,7 +536,7 @@ void stepMenuChoice(void)
         }
         playGameSample(0x3C);
     }
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         if ((OVL2_CX->pressedOrRepeat & 8) && OVL2_GS->loadStep == 3) {
             if (getDrawSlotPhase(0, 1) != 2 && OVL2_GS->loadStep == 3) {
                 if (OVL2_GS->menuChoice < 1)
@@ -595,9 +595,9 @@ void commitMenuChoice(void)
             playGameSample(0x5A);
             break;
         case 1:
-            if (OVL2_CX->f96C & 0x10) {
+            if (OVL2_CX->menuModeFlags & 0x10) {
                 OVL2_GS->f7F = 1;
-                OVL2_CX->f96C |= 2;
+                OVL2_CX->menuModeFlags |= 2;
             } else {
                 OVL2_GS->menuBank = 2;
             }
@@ -1200,7 +1200,7 @@ void reloadPictureMenu(void)
         setActiveDrawSlotMask(0, 0xB);
         setMenuRamp(1, 1, 0, 0x78);
         setDrawSelectionByte(0x32, 1);
-        OVL2_CX->f95E = 0;
+        OVL2_CX->pictureListIndex = 0;
         setDrawSelectionByte(1, OVL2_GS->menuChoice + 1);
     }
     menuLoadSteps[OVL2_GS->loadStep](0);

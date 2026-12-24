@@ -13,7 +13,7 @@
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
-extern Unk80112DF0 *menuCardState;
+extern MenuCardState *menuCardState;
 extern unsigned char *saveMenuState;
 struct MenuSelectionView { char pad[0x5C]; unsigned char *selectionBytes; };
 extern u32 panelStreamRequest[3];
@@ -64,7 +64,7 @@ typedef struct { short b[12]; } Ovl2SlotTail;
 typedef struct { short f0[20]; Ovl2SlotTail f28; int f40; } Ovl2RecSlot;
 /* The context seen from a slot's start: its halfword table at 0x15C, the tail block at 0x19C and a word at 0x1B4. */
 typedef struct { char pad0[0x15C]; short f15C[32]; Ovl2SlotTail f19C; int f1B4; } Ovl2CxSlotAt;
-/* The 0x480-byte save record behind Unk80112DF0.workingAccount, as packAccountRecord fills it. */
+/* The 0x480-byte save record behind MenuCardState.workingAccount, as packAccountRecord fills it. */
 typedef struct {
     char pad0[4];
     int saveId;
@@ -3309,7 +3309,7 @@ void stepResultsList(void)
         playGameSample(0x3B);
         OVL2_CX->pressed = 0;
     }
-    MENU_SELECTION_BYTES[0x35] = OVL2_CX->f95D;
+    MENU_SELECTION_BYTES[0x35] = OVL2_CX->selectedSaveSlot;
 }
 
 void beginPanelSaveMenu(void)
@@ -3321,7 +3321,7 @@ void beginPanelSaveMenu(void)
     *(short *)(*(char **)((char *)g + 0x16C) + 0xBE) = 1;
     g->viewerBank = 6;
     g->menuStep = 0;
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         g->fE0 = 3;
     } else {
         g->fE0 = 1;
@@ -5490,15 +5490,15 @@ int resetMenuCardPorts(void)
 {
     OVL2_DF0->pollingEnabled = 1;
     OVL2_DF0->pollStep[0] = 1;
-    OVL2_DF0->f348[0] = 0;
-    OVL2_DF0->f34A[0] = 0;
-    OVL2_DF0->f30[0] = 0;
-    OVL2_DF0->f350[0] = 0;
+    OVL2_DF0->statusReady[0] = 0;
+    OVL2_DF0->fileOpenSucceeded[0] = 0;
+    OVL2_DF0->loadResult[0] = 0;
+    OVL2_DF0->pollRetryCount[0] = 0;
     OVL2_DF0->pollStep[1] = 1;
-    OVL2_DF0->f348[1] = 0;
-    OVL2_DF0->f34A[1] = 0;
-    OVL2_DF0->f30[1] = 0;
-    OVL2_DF0->f350[1] = 0;
+    OVL2_DF0->statusReady[1] = 0;
+    OVL2_DF0->fileOpenSucceeded[1] = 0;
+    OVL2_DF0->loadResult[1] = 0;
+    OVL2_DF0->pollRetryCount[1] = 0;
     OVL2_DF0->pollingPort = 0;
     return 1;
 }
@@ -5515,25 +5515,25 @@ int stopMenuCardPollingAndCheckIdle(void)
 
 int getMenuCardPortStatus(s32 i)
 {
-    if (menuCardState->f348[i] == 0) {
-        if (menuCardState->f2C[i] != 2) {
+    if (menuCardState->statusReady[i] == 0) {
+        if (menuCardState->infoOrClearResult[i] != 2) {
             return 0;
         }
         return 6;
     }
-    switch (menuCardState->f2C[i]) {
+    switch (menuCardState->infoOrClearResult[i]) {
     case 1:
         return 1;
     case 2:
         return 2;
     case 0:
     case 3:
-        switch (menuCardState->f30[i]) {
+        switch (menuCardState->loadResult[i]) {
         case 0:
-            if (menuCardState->f34A[i] == 1) {
+            if (menuCardState->fileOpenSucceeded[i] == 1) {
                 return 5;
             }
-            if (menuCardState->f34A[i] == 0) {
+            if (menuCardState->fileOpenSucceeded[i] == 0) {
                 return 4;
             }
             /* fallthrough */
@@ -5723,7 +5723,7 @@ void packSaveRecord(void)
     int i, j;
     u_long tail;
 
-    dst = OVL2_DF0->f314;
+    dst = OVL2_DF0->workingSave;
     src = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
     printf(saveRecordDataFormat, (u32)dst);
     dst->frames = src->totalMissionFrames;
@@ -5917,7 +5917,7 @@ void allocateMenuCardBuffers(void)
     int i;
     int t;
 
-    OVL2_DF0 = (Unk80112DF0 *)allocResidentBytes(0x360);
+    OVL2_DF0 = (MenuCardState *)allocResidentBytes(0x360);
     OVL2_DF0->accountIndex = (McAccountIndex *)allocResidentBytes(sizeof(McAccountIndex));
     for (i = 0; i < 4; i++) {
         if (i < 3)
@@ -5930,7 +5930,7 @@ void allocateMenuCardBuffers(void)
         if (i < 6)
             OVL2_DF0->f2FC[i] = (McSaveRecord *)t;
         else
-            OVL2_DF0->f314 = (McSaveRecord *)t;
+            OVL2_DF0->workingSave = (McSaveRecord *)t;
     }
 }
 
@@ -6074,11 +6074,11 @@ void menuCardResetNoOp(void) {
 
 void resetMenuCardState(void)
 {
-    Unk80112DF0 *p;
+    MenuCardState *p;
     s16 i;
 
-    OVL2_DF0->f358 = 0;
-    OVL2_DF0->f35A = 0;
+    OVL2_DF0->retryCount = 0;
+    OVL2_DF0->retryCountInitialized = 0;
     OVL2_DF0->f35C = 0;
     initializeMenuAccountIndex();
     initializeMenuAccountRecords();
@@ -6087,17 +6087,17 @@ void resetMenuCardState(void)
     OVL2_DF0->f320 = 0;
     OVL2_DF0->f4C = 0;
     OVL2_DF0->f4E = 0;
-    OVL2_DF0->f50 = 0;
+    OVL2_DF0->readSlot = 0;
     OVL2_DF0->f52 = 0;
-    OVL2_DF0->f336 = 0;
+    OVL2_DF0->transferPending = 0;
     OVL2_DF0->f334 = 0;
     strcpy(OVL2_DF0->f338, "empty account");
-    strcpy(OVL2_DF0->f2B4[0], "bu00:BISLPSP02020AC3ES");
-    strcpy(OVL2_DF0->f2B4[1], "bu10:BISLPSP02020AC3ES");
+    strcpy(OVL2_DF0->saveFilePaths[0], "bu00:BISLPSP02020AC3ES");
+    strcpy(OVL2_DF0->saveFilePaths[1], "bu10:BISLPSP02020AC3ES");
     p = OVL2_DF0;
     for (i = 0; i < 2; i++) {
-        p->f2C[i] = 2;
-        p->f30[i] = 2;
+        p->infoOrClearResult[i] = 2;
+        p->loadResult[i] = 2;
     }
 }
 
@@ -6203,7 +6203,7 @@ char *saveDifficultyLabel(int a)
 
 int workingSaveDifficulty(void)
 {
-    return OVL2_DF0->f314->difficulty;
+    return OVL2_DF0->workingSave->difficulty;
 }
 
 static const char saveTimeFormat[] = "%3d:%2d:%2d";
@@ -6297,7 +6297,7 @@ int workingAccountScreenXAddress(void) {
 
 void setWorkingSaveDifficulty(char a0)
 {
-    OVL2_DF0->f314->difficulty = a0;
+    OVL2_DF0->workingSave->difficulty = a0;
 }
 
 void setWorkingAccountAudioFlags(char value)
@@ -6355,7 +6355,7 @@ int stepSaveFileCreation(int a)
         return 0;
     }
     fd = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x20200);
-    OVL2_DF0->f3C = fd;
+    OVL2_DF0->fileDescriptor = fd;
     if (fd == -1) {
         close(-1);
         resetMenuCardPorts();
@@ -6389,9 +6389,9 @@ void updateMenuCardPortPolling(void)
             OVL2_DF0->infoPollCountdown--;
         break;
     case 3:
-        switch (OVL2_DF0->f2C[port] = OVL2_DF0->pollEventResult[port]) {
+        switch (OVL2_DF0->infoOrClearResult[port] = OVL2_DF0->pollEventResult[port]) {
         case 0:
-            if (OVL2_DF0->f348[port] == 1) {
+            if (OVL2_DF0->statusReady[port] == 1) {
                 if (OVL2_DF0->pollingEnabled != 0)
                     OVL2_DF0->pollStep[port] = 1;
                 else
@@ -6404,33 +6404,33 @@ void updateMenuCardPortPolling(void)
             }
             break;
         case 2:
-            if (OVL2_DF0->f350[port] > 0x10) {
-                OVL2_DF0->f348[port] = 1;
+            if (OVL2_DF0->pollRetryCount[port] > 0x10) {
+                OVL2_DF0->statusReady[port] = 1;
             } else {
-                OVL2_DF0->f348[port] = 0;
-                OVL2_DF0->f350[port]++;
+                OVL2_DF0->statusReady[port] = 0;
+                OVL2_DF0->pollRetryCount[port]++;
             }
             if (OVL2_DF0->pollingEnabled != 0)
                 OVL2_DF0->pollStep[port] = 1;
             else
                 OVL2_DF0->pollStep[port] = 0;
             OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
-            OVL2_DF0->f34A[port] = 0;
+            OVL2_DF0->fileOpenSucceeded[port] = 0;
             break;
         case 3:
-            OVL2_DF0->f2C[port] = 0;
+            OVL2_DF0->infoOrClearResult[port] = 0;
             drainMenuCardClearEvents();
             _card_clear(port << 4);
             OVL2_DF0->pollStep[port] = 4;
-            OVL2_DF0->f348[port] = 0;
-            OVL2_DF0->f350[port] = 0;
+            OVL2_DF0->statusReady[port] = 0;
+            OVL2_DF0->pollRetryCount[port] = 0;
             break;
         case 1:
-            if (OVL2_DF0->f350[port] > 0x10) {
-                OVL2_DF0->f348[port] = 1;
+            if (OVL2_DF0->pollRetryCount[port] > 0x10) {
+                OVL2_DF0->statusReady[port] = 1;
             } else {
-                OVL2_DF0->f348[port] = 0;
-                OVL2_DF0->f350[port]++;
+                OVL2_DF0->statusReady[port] = 0;
+                OVL2_DF0->pollRetryCount[port]++;
             }
             if (OVL2_DF0->pollingEnabled == 1)
                 OVL2_DF0->pollStep[port] = 1;
@@ -6439,7 +6439,7 @@ void updateMenuCardPortPolling(void)
             OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             break;
         default:
-            OVL2_DF0->f348[port] = 1;
+            OVL2_DF0->statusReady[port] = 1;
             OVL2_DF0->pollStep[port] = 1;
             OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             break;
@@ -6451,7 +6451,7 @@ void updateMenuCardPortPolling(void)
         } while (OVL2_DF0->pollEventResult[port] == 0xFF);
         break;
     case 5:
-        OVL2_DF0->f2C[port] = OVL2_DF0->pollEventResult[port];
+        OVL2_DF0->infoOrClearResult[port] = OVL2_DF0->pollEventResult[port];
         drainMenuCardEvents();
         _card_load(port << 4);
         OVL2_DF0->pollStep[port] = 6;
@@ -6460,35 +6460,35 @@ void updateMenuCardPortPolling(void)
         OVL2_DF0->pollEventResult[port] = pollMenuCardEvent(port, 7);
         break;
     case 7:
-        OVL2_DF0->f30[port] = OVL2_DF0->pollEventResult[port];
-        OVL2_DF0->f348[port] = 1;
-        switch (OVL2_DF0->f30[port]) {
+        OVL2_DF0->loadResult[port] = OVL2_DF0->pollEventResult[port];
+        OVL2_DF0->statusReady[port] = 1;
+        switch (OVL2_DF0->loadResult[port]) {
         case 0:
             OVL2_DF0->pollStep[port] = 8;
             break;
         case 1:
         case 2:
-            if (OVL2_DF0->f350[port] > 0x10) {
-                OVL2_DF0->f348[port] = 1;
+            if (OVL2_DF0->pollRetryCount[port] > 0x10) {
+                OVL2_DF0->statusReady[port] = 1;
             } else {
-                OVL2_DF0->f348[port] = 0;
-                OVL2_DF0->f350[port]++;
+                OVL2_DF0->statusReady[port] = 0;
+                OVL2_DF0->pollRetryCount[port]++;
             }
             OVL2_DF0->pollStep[port] = 1;
             break;
         case 3:
-            OVL2_DF0->f348[port] = 1;
+            OVL2_DF0->statusReady[port] = 1;
             OVL2_DF0->pollStep[port] = 1;
             OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             break;
         }
         break;
     case 8:
-        if ((OVL2_DF0->f3C = open(OVL2_DF0->f2B4[port], 0x8001)) != -1)
-            OVL2_DF0->f34A[port] = 1;
-        close(OVL2_DF0->f3C);
+        if ((OVL2_DF0->fileDescriptor = open(OVL2_DF0->saveFilePaths[port], 0x8001)) != -1)
+            OVL2_DF0->fileOpenSucceeded[port] = 1;
+        close(OVL2_DF0->fileDescriptor);
         OVL2_DF0->pollStep[port] = 1;
-        OVL2_DF0->f348[port] = 1;
+        OVL2_DF0->statusReady[port] = 1;
         OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
         break;
     }
@@ -6505,17 +6505,17 @@ int scanMenuCardDirectory(int idx)
     if (stopMenuCardPollingAndCheckIdle() == 0)
         return -1;
     n = 0;
-    sprintf(name, menuCardDirectoryPattern, (OVL2_DF0->f54[idx] = 0xF, idx));
+    sprintf(name, menuCardDirectoryPattern, (OVL2_DF0->freeBlocks[idx] = 0xF, idx));
     if (firstfile(name, &ent)) {
         do {
-            strcpy(OVL2_DF0->f5C[idx][n], ent.name);
-            OVL2_DF0->f54[idx] -= (ent.size + 0x1FFF) / 0x2000;
+            strcpy(OVL2_DF0->directoryNames[idx][n], ent.name);
+            OVL2_DF0->freeBlocks[idx] -= (ent.size + 0x1FFF) / 0x2000;
             n++;
         } while (nextfile(&ent));
     }
-    OVL2_DF0->f58[idx] = n;
+    OVL2_DF0->directoryEntryCount[idx] = n;
     resetMenuCardPorts();
-    return (short)OVL2_DF0->f54[idx];
+    return (short)OVL2_DF0->freeBlocks[idx];
 }
 
 int stepAccountIndexRead(int a, int b)
@@ -6526,32 +6526,32 @@ int stepAccountIndexRead(int a, int b)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if (OVL2_DF0->f35A == 0) {
-        OVL2_DF0->f35A = 1;
-        OVL2_DF0->f358 = 0;
+    if (OVL2_DF0->retryCountInitialized == 0) {
+        OVL2_DF0->retryCountInitialized = 1;
+        OVL2_DF0->retryCount = 0;
     }
-    if (OVL2_DF0->f336 == 0) {
+    if (OVL2_DF0->transferPending == 0) {
         r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
-        OVL2_DF0->f3C = r;
+        OVL2_DF0->fileDescriptor = r;
         if (r == -1) {
-            if (OVL2_DF0->f358 < 3) {
-                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+            if (OVL2_DF0->retryCount < 3) {
+                OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                 return 0;
             }
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
+            OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
         func_800AF3E8(r, 0x280, 0);
-        read(OVL2_DF0->f3C, OVL2_DF0->accountIndex, sizeof(McAccountIndex));
-        OVL2_DF0->f336 = 1;
+        read(OVL2_DF0->fileDescriptor, OVL2_DF0->accountIndex, sizeof(McAccountIndex));
+        OVL2_DF0->transferPending = 1;
     }
     s = pollMenuCardEvent(a, 0);
     if (s == -1) {
         return 0;
     }
-    close(OVL2_DF0->f3C);
-    OVL2_DF0->f336 = 0;
+    close(OVL2_DF0->fileDescriptor);
+    OVL2_DF0->transferPending = 0;
     seed = 0x41434533;
     q = OVL2_DF0->accountIndex->words;
     q++;
@@ -6561,19 +6561,19 @@ int stepAccountIndexRead(int a, int b)
     } while (--n >= 0);
     if (OVL2_DF0->accountIndex->fields.checksum != seed || OVL2_DF0->accountIndex->fields.tag != 0x990426) {
         resetMenuCardPorts();
-        OVL2_DF0->f35A = 0;
+        OVL2_DF0->retryCountInitialized = 0;
         return 2;
     }
     if (s != 0) {
-        if (OVL2_DF0->f358 < 3) {
-            OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+        if (OVL2_DF0->retryCount < 3) {
+            OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
             return 0;
         }
-        OVL2_DF0->f35A = 0;
+        OVL2_DF0->retryCountInitialized = 0;
         resetMenuCardPorts();
         return -1;
     }
-    OVL2_DF0->f35A = 0;
+    OVL2_DF0->retryCountInitialized = 0;
     if (b == 1) {
         resetMenuCardPorts();
     }
@@ -6588,66 +6588,66 @@ int stepAccountReads(int a, int b)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if ((OVL2_DF0->accountIndex->fields.occupied >> OVL2_DF0->f50) & 1) {
+    if ((OVL2_DF0->accountIndex->fields.occupied >> OVL2_DF0->readSlot) & 1) {
         if (stopMenuCardPollingAndCheckIdle() == 0) {
             return 0;
         }
-        if (OVL2_DF0->f35A == 0) {
-            OVL2_DF0->f35A = 1;
-            OVL2_DF0->f358 = 0;
+        if (OVL2_DF0->retryCountInitialized == 0) {
+            OVL2_DF0->retryCountInitialized = 1;
+            OVL2_DF0->retryCount = 0;
         }
-        if (OVL2_DF0->f336 == 0) {
+        if (OVL2_DF0->transferPending == 0) {
             r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
-            OVL2_DF0->f3C = r;
+            OVL2_DF0->fileDescriptor = r;
             if (r == -1) {
-                if (OVL2_DF0->f358 < 3) {
-                    OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+                if (OVL2_DF0->retryCount < 3) {
+                    OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                     return 0;
                 }
                 resetMenuCardPorts();
-                OVL2_DF0->f35A = 0;
-                OVL2_DF0->f50 = 0;
+                OVL2_DF0->retryCountInitialized = 0;
+                OVL2_DF0->readSlot = 0;
                 return -1;
             }
-            func_800AF3E8(r, OVL2_DF0->f50 * 0x480 + 0x300, 0);
-            read(OVL2_DF0->f3C, OVL2_DF0->accounts[OVL2_DF0->f50], 0x480);
-            OVL2_DF0->f336 = 1;
+            func_800AF3E8(r, OVL2_DF0->readSlot * 0x480 + 0x300, 0);
+            read(OVL2_DF0->fileDescriptor, OVL2_DF0->accounts[OVL2_DF0->readSlot], 0x480);
+            OVL2_DF0->transferPending = 1;
         }
         s = pollMenuCardEvent(a, 0);
         if (s == -1) {
             return 0;
         }
-        close(OVL2_DF0->f3C);
-        OVL2_DF0->f336 = 0;
+        close(OVL2_DF0->fileDescriptor);
+        OVL2_DF0->transferPending = 0;
         if (s != 0) {
-            if (OVL2_DF0->f358 < 3) {
-                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+            if (OVL2_DF0->retryCount < 3) {
+                OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                 return 0;
             }
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
-            OVL2_DF0->f50 = 0;
+            OVL2_DF0->retryCountInitialized = 0;
+            OVL2_DF0->readSlot = 0;
             return -1;
         }
         seed = 0x41434533;
-        q = (int *)OVL2_DF0->accounts[OVL2_DF0->f50];
+        q = (int *)OVL2_DF0->accounts[OVL2_DF0->readSlot];
         q++;
         n = 0x11E;
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        if (OVL2_DF0->accounts[OVL2_DF0->f50]->checksum != seed) {
+        if (OVL2_DF0->accounts[OVL2_DF0->readSlot]->checksum != seed) {
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
-            OVL2_DF0->f50 = 0;
+            OVL2_DF0->retryCountInitialized = 0;
+            OVL2_DF0->readSlot = 0;
             return 2;
         }
     }
-    if (OVL2_DF0->f50 < 2) {
-        OVL2_DF0->f50 = OVL2_DF0->f50 + 1;
+    if (OVL2_DF0->readSlot < 2) {
+        OVL2_DF0->readSlot = OVL2_DF0->readSlot + 1;
         return 0;
     }
-    OVL2_DF0->f50 = 0;
+    OVL2_DF0->readSlot = 0;
     if (b == 1) {
         resetMenuCardPorts();
     }
@@ -6662,72 +6662,72 @@ int stepSaveRecordReads(int a, int b, int c)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if (((short)OVL2_DF0->accounts[b]->f16 >> OVL2_DF0->f50) & 1) {
+    if (((short)OVL2_DF0->accounts[b]->f16 >> OVL2_DF0->readSlot) & 1) {
         if (stopMenuCardPollingAndCheckIdle() == 0) {
             return 0;
         }
-        if (OVL2_DF0->f35A == 0) {
-            OVL2_DF0->f35A = 1;
-            OVL2_DF0->f358 = 0;
+        if (OVL2_DF0->retryCountInitialized == 0) {
+            OVL2_DF0->retryCountInitialized = 1;
+            OVL2_DF0->retryCount = 0;
         }
-        if (OVL2_DF0->f336 == 0) {
+        if (OVL2_DF0->transferPending == 0) {
             r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
-            OVL2_DF0->f3C = r;
+            OVL2_DF0->fileDescriptor = r;
             if (r == -1) {
-                if (OVL2_DF0->f358 < 3) {
-                    OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+                if (OVL2_DF0->retryCount < 3) {
+                    OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                     return 0;
                 }
-                OVL2_DF0->f35A = 0;
+                OVL2_DF0->retryCountInitialized = 0;
                 resetMenuCardPorts();
-                OVL2_DF0->f50 = 0;
+                OVL2_DF0->readSlot = 0;
                 return -1;
             }
-            u = OVL2_DF0->f50 * 0x180;
+            u = OVL2_DF0->readSlot * 0x180;
             t = b * 0x900 + 0x1080;
             func_800AF3E8(r, u + t, 0);
-            read(OVL2_DF0->f3C, OVL2_DF0->f2FC[OVL2_DF0->f50], 0x180);
-            OVL2_DF0->f336 = 1;
+            read(OVL2_DF0->fileDescriptor, OVL2_DF0->f2FC[OVL2_DF0->readSlot], 0x180);
+            OVL2_DF0->transferPending = 1;
         }
         s = pollMenuCardEvent(a, 0);
         if (s == -1) {
             return 0;
         }
-        close(OVL2_DF0->f3C);
-        OVL2_DF0->f336 = 0;
+        close(OVL2_DF0->fileDescriptor);
+        OVL2_DF0->transferPending = 0;
         if (s != 0) {
-            if (OVL2_DF0->f358 < 3) {
-                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+            if (OVL2_DF0->retryCount < 3) {
+                OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                 return 0;
             }
-            OVL2_DF0->f35A = 0;
+            OVL2_DF0->retryCountInitialized = 0;
             resetMenuCardPorts();
-            OVL2_DF0->f50 = 0;
+            OVL2_DF0->readSlot = 0;
             return -1;
         }
         seed = 0x41434533;
-        q = (int *)OVL2_DF0->f2FC[OVL2_DF0->f50];
+        q = (int *)OVL2_DF0->f2FC[OVL2_DF0->readSlot];
         q++;
         n = 0x5E;
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        if (OVL2_DF0->f2FC[OVL2_DF0->f50]->checksum != seed) {
+        if (OVL2_DF0->f2FC[OVL2_DF0->readSlot]->checksum != seed) {
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
-            OVL2_DF0->f50 = 0;
+            OVL2_DF0->retryCountInitialized = 0;
+            OVL2_DF0->readSlot = 0;
             return 2;
         }
     }
-    if (OVL2_DF0->f50 < 6) {
-        OVL2_DF0->f50 = OVL2_DF0->f50 + 1;
+    if (OVL2_DF0->readSlot < 6) {
+        OVL2_DF0->readSlot = OVL2_DF0->readSlot + 1;
         return 0;
     }
     if (c == 1) {
         resetMenuCardPorts();
     }
-    OVL2_DF0->f35A = 0;
-    OVL2_DF0->f50 = 0;
+    OVL2_DF0->retryCountInitialized = 0;
+    OVL2_DF0->readSlot = 0;
     return 1;
 }
 
@@ -6738,37 +6738,37 @@ int stepSaveHeaderWrite(int a, int b)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if (OVL2_DF0->f35A == 0) {
-        OVL2_DF0->f35A = 1;
-        OVL2_DF0->f358 = 0;
+    if (OVL2_DF0->retryCountInitialized == 0) {
+        OVL2_DF0->retryCountInitialized = 1;
+        OVL2_DF0->retryCount = 0;
     }
-    if (OVL2_DF0->f336 == 0) {
+    if (OVL2_DF0->transferPending == 0) {
         r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8002);
-        OVL2_DF0->f3C = r;
+        OVL2_DF0->fileDescriptor = r;
         if (r == -1) {
-            if (OVL2_DF0->f358 < 3) {
-                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+            if (OVL2_DF0->retryCount < 3) {
+                OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                 return 0;
             }
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
+            OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
         write(r, cardHeader, sizeof(CardHeader));
-        OVL2_DF0->f336 = 1;
+        OVL2_DF0->transferPending = 1;
     }
     s = pollMenuCardEvent(a, 0);
     if (s == -1) {
         return 0;
     }
-    close(OVL2_DF0->f3C);
-    OVL2_DF0->f336 = 0;
+    close(OVL2_DF0->fileDescriptor);
+    OVL2_DF0->transferPending = 0;
     if (s != 0) {
-        if (OVL2_DF0->f358 < 3) {
-            OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+        if (OVL2_DF0->retryCount < 3) {
+            OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
             return 0;
         }
-        OVL2_DF0->f35A = 0;
+        OVL2_DF0->retryCountInitialized = 0;
         resetMenuCardPorts();
         return -1;
     }
@@ -6786,11 +6786,11 @@ int stepAccountIndexWrite(int a, int b, int c)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if (OVL2_DF0->f35A == 0) {
-        OVL2_DF0->f35A = 1;
-        OVL2_DF0->f358 = 0;
+    if (OVL2_DF0->retryCountInitialized == 0) {
+        OVL2_DF0->retryCountInitialized = 1;
+        OVL2_DF0->retryCount = 0;
     }
-    if (OVL2_DF0->f336 == 0) {
+    if (OVL2_DF0->transferPending == 0) {
         if (b >= 0) {
             OVL2_DF0->accountIndex->fields.occupied |= 1 << b;
             OVL2_DF0->accountIndex->fields.writeCount = OVL2_DF0->accountIndex->fields.writeCount + 1;
@@ -6806,33 +6806,33 @@ int stepAccountIndexWrite(int a, int b, int c)
             seed ^= *q++;
         } while (--n >= 0);
         r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((OVL2_DF0->accountIndex->fields.checksum = seed), 0x8002));
-        OVL2_DF0->f3C = r;
+        OVL2_DF0->fileDescriptor = r;
         if (r == -1) {
-            if (OVL2_DF0->f358 < 3) {
-                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+            if (OVL2_DF0->retryCount < 3) {
+                OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                 return 0;
             }
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
+            OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
         func_800AF3E8(r, 0x280, 0);
-        write(OVL2_DF0->f3C, OVL2_DF0->accountIndex, sizeof(McAccountIndex));
-        OVL2_DF0->f336 = 1;
+        write(OVL2_DF0->fileDescriptor, OVL2_DF0->accountIndex, sizeof(McAccountIndex));
+        OVL2_DF0->transferPending = 1;
     }
     s = pollMenuCardEvent(a, 0);
     if (s == -1) {
         return 0;
     }
-    close(OVL2_DF0->f3C);
-    OVL2_DF0->f336 = 0;
+    close(OVL2_DF0->fileDescriptor);
+    OVL2_DF0->transferPending = 0;
     if (s != 0) {
-        if (OVL2_DF0->f358 < 3) {
-            OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+        if (OVL2_DF0->retryCount < 3) {
+            OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
             return 0;
         }
         resetMenuCardPorts();
-        OVL2_DF0->f35A = 0;
+        OVL2_DF0->retryCountInitialized = 0;
         return -1;
     }
     if (c == 1) {
@@ -6849,9 +6849,9 @@ int stepAccountWrite(int a, int b, int c, int d)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if (OVL2_DF0->f35A == 0) {
-        OVL2_DF0->f35A = 1;
-        OVL2_DF0->f358 = 0;
+    if (OVL2_DF0->retryCountInitialized == 0) {
+        OVL2_DF0->retryCountInitialized = 1;
+        OVL2_DF0->retryCount = 0;
     }
     if ((unsigned int)c < 6) {
         OVL2_DF0->workingAccount->f14 = c;
@@ -6861,7 +6861,7 @@ int stepAccountWrite(int a, int b, int c, int d)
         OVL2_DF0->workingAccount->f14 = 0;
         OVL2_DF0->workingAccount->f16 = 0;
     }
-    if (OVL2_DF0->f336 == 0) {
+    if (OVL2_DF0->transferPending == 0) {
         seed = 0x41434533;
         q = (int *)OVL2_DF0->workingAccount;
         q++;
@@ -6870,32 +6870,32 @@ int stepAccountWrite(int a, int b, int c, int d)
             seed ^= *q++;
         } while (--n >= 0);
         r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((*(int *)OVL2_DF0->workingAccount = seed), 0x8002));
-        OVL2_DF0->f3C = r;
+        OVL2_DF0->fileDescriptor = r;
         if (r == -1) {
-            if (OVL2_DF0->f358 < 3) {
-                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+            if (OVL2_DF0->retryCount < 3) {
+                OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                 return 0;
             }
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
+            OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
         func_800AF3E8(r, b * 0x480 + 0x300, 0);
-        write(OVL2_DF0->f3C, OVL2_DF0->workingAccount, 0x480);
-        OVL2_DF0->f336 = 1;
+        write(OVL2_DF0->fileDescriptor, OVL2_DF0->workingAccount, 0x480);
+        OVL2_DF0->transferPending = 1;
     }
     s = pollMenuCardEvent(a, 0);
     if (s == -1) {
         return 0;
     }
-    close(OVL2_DF0->f3C);
-    OVL2_DF0->f336 = 0;
+    close(OVL2_DF0->fileDescriptor);
+    OVL2_DF0->transferPending = 0;
     if (s != 0) {
-        if (OVL2_DF0->f358 < 3) {
-            OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+        if (OVL2_DF0->retryCount < 3) {
+            OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
             return 0;
         }
-        OVL2_DF0->f35A = 0;
+        OVL2_DF0->retryCountInitialized = 0;
         resetMenuCardPorts();
         return -1;
     }
@@ -6913,48 +6913,48 @@ int stepSaveRecordWrite(int a, int b, int c, int d)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if (OVL2_DF0->f35A == 0) {
-        OVL2_DF0->f35A = 1;
-        OVL2_DF0->f358 = 0;
+    if (OVL2_DF0->retryCountInitialized == 0) {
+        OVL2_DF0->retryCountInitialized = 1;
+        OVL2_DF0->retryCount = 0;
     }
-    if (OVL2_DF0->f336 == 0) {
+    if (OVL2_DF0->transferPending == 0) {
         seed = 0x41434533;
-        q = (int *)OVL2_DF0->f314;
+        q = (int *)OVL2_DF0->workingSave;
         q++;
         n = 0x5E;
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((OVL2_DF0->f314->checksum = seed), 0x8002));
-        OVL2_DF0->f3C = r;
+        r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((OVL2_DF0->workingSave->checksum = seed), 0x8002));
+        OVL2_DF0->fileDescriptor = r;
         if (r == -1) {
-            if (OVL2_DF0->f358 < 3) {
-                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+            if (OVL2_DF0->retryCount < 3) {
+                OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
                 return 0;
             }
             resetMenuCardPorts();
-            OVL2_DF0->f35A = 0;
+            OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
         u = c * 0x180;
         t = b * 0x900 + 0x1080;
         func_800AF3E8(r, u + t, 0);
-        write(OVL2_DF0->f3C, OVL2_DF0->f314, 0x180);
-        OVL2_DF0->f336 = 1;
+        write(OVL2_DF0->fileDescriptor, OVL2_DF0->workingSave, 0x180);
+        OVL2_DF0->transferPending = 1;
     }
     s = pollMenuCardEvent(a, 0);
     if (s == -1) {
         return 0;
     }
-    close(OVL2_DF0->f3C);
-    OVL2_DF0->f336 = 0;
+    close(OVL2_DF0->fileDescriptor);
+    OVL2_DF0->transferPending = 0;
     if (s != 0) {
-        if (OVL2_DF0->f358 < 3) {
-            OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+        if (OVL2_DF0->retryCount < 3) {
+            OVL2_DF0->retryCount = OVL2_DF0->retryCount + 1;
             return 0;
         }
         resetMenuCardPorts();
-        OVL2_DF0->f35A = 0;
+        OVL2_DF0->retryCountInitialized = 0;
         return -1;
     }
     if (d == 1) {
@@ -7051,7 +7051,7 @@ void beginStageHandoff(void)
     setMenuTrailState(3);
     retractMenuPathSprites();
     playGameSample(0x68);
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x2E] = 0;
     } else {
         ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x2E] = 1;
@@ -7152,9 +7152,9 @@ void selectInitialViewerBank(void)
         OVL2_GS->viewerBank = 5;
         break;
     case 2:
-        if (OVL2_CX->f96C & 0x80) {
+        if (OVL2_CX->menuModeFlags & 0x80) {
             OVL2_GS->viewerBank = 7;
-        } else if (OVL2_CX->f96C & 0x40) {
+        } else if (OVL2_CX->menuModeFlags & 0x40) {
             OVL2_GS->viewerBank = 5;
         } else {
             OVL2_GS->viewerBank = 7;
@@ -7167,10 +7167,10 @@ void selectInitialViewerBank(void)
         OVL2_GS->viewerBank = 7;
         break;
     }
-    if (OVL2_CX->f96C & 0x20) {
+    if (OVL2_CX->menuModeFlags & 0x20) {
         OVL2_GS->viewerBank = 5;
         OVL2_GS->menuStep = 0;
-    } else if (OVL2_CX->f96C & 8) {
+    } else if (OVL2_CX->menuModeFlags & 8) {
         OVL2_GS->viewerBank = 6;
     } else if (OVL2_CX->missionSlot == 0x3B) {
         OVL2_GS->viewerBank = 8;
@@ -7241,13 +7241,13 @@ int selectSaveMenuReturnPage(int a)
     case 1:
         return 0x11;
     case 2:
-        OVL2_CX->f964 &= ~1;
+        OVL2_CX->reopenFlags &= ~1;
         OVL2_GS->f94 = 0x60000004;
         saveMenuState[2] = 1;
         return 0;
     case 3:
         OVL2_CX->f954 = a;
-        OVL2_CX->f96C |= 0x10;
+        OVL2_CX->menuModeFlags |= 0x10;
         saveMenuState[2] = 1;
         return 0x12;
     }
@@ -8818,7 +8818,7 @@ void showSaveCompletion(void)
     saveMenuState[9] = 0;
     ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x44;
     ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x1E] = 0;
-    OVL2_CX->f95D = saveMenuState[6];
+    OVL2_CX->selectedSaveSlot = saveMenuState[6];
 }
 
 void updateSaveCompletion(void)
@@ -8872,7 +8872,7 @@ void updateSaveMenuDiscCheckPrompt(void)
             if (s0 == 2) {
                 setMenuRamp(2, 0, 0, 0);
                 saveMenuState[2] = s0;
-                OVL2_CX->f96C |= 2;
+                OVL2_CX->menuModeFlags |= 2;
             }
         }
     }
@@ -8884,7 +8884,7 @@ int checkStageDisc(void)
     int disc;
     int mask;
 
-    OVL2_CX->f95E = 0;
+    OVL2_CX->pictureListIndex = 0;
     if (stopMenuCardPollingAndCheckIdle()) {
         disc = getDiscStatus();
         if (disc == 0) {
