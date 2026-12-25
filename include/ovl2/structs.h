@@ -470,8 +470,8 @@ typedef struct {
 
 /* The block menuGraphics points to (graphics state: the ordering table, the frame counters). */
 typedef struct {
-    int ot[2];
-    int activeOrderingTable;
+    u_long *ot[2];
+    u_long *activeOrderingTable;
     int sub[2];
     int cur_sub;
     char pad18[4];
@@ -541,7 +541,9 @@ typedef struct {
     int **scripts[3];
     MenuDrawMotion *records[3];
     u32 activeSlots[3];
-    char pad184[0x1A4 - 0x184];
+    struct { short x, y; } pointerOrigins[4];
+    short pointerAngles[4];
+    short pointerAngularSpeeds[4];
     int f1A4;
     char pad1A8[4];
     short *f1AC;
@@ -700,22 +702,37 @@ typedef struct {
 typedef struct { int gate; int p0, p1, p2; } Ovl2GLine3;
 typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;
 
+/* The duplicate-binding scan crosses rows and can reach the reversal flags. */
+typedef struct {
+    u8 bindings[6][4];
+    u8 reversed[6][4];
+} MenuAxisRows;
+
 typedef struct {
     u8 f0, optionsDone;
     char pad2[6];
     void *packetCursor;
     short controlPage, controlRow;
     int bindingEditorActive;
-    char pad14[0xB8 - 0x14];
+    char pad14[8];
+    u8 buttonView, resetSelected;
+    u8 axisRow, buttonRow, axisAction, buttonAction;
+    u8 axisEditStep, buttonEditStep;
+    u8 buttonBindings[6][16];
+    MenuAxisRows axes;
+    u8 tapHold19, tapHold14And15;
+    char padB6[2];
     Ovl2GLine3 *buttonLines[4];
     u8 *buttonRowOrder[4];
-    char padD8[0xE4 - 0xD8];
+    char padD8[8];
+    int deviceCheckPending;
     int pageReloadPending;
-    char padE8[4];
+    int lastDeviceKind;
     u8 axisHigh[4], axisLow[4];
     char padF4[8];
     int calibrationStep;
-    char pad100[0xA];
+    char pad100[6];
+    short savedScreenX, savedScreenY;
     Ovl2PolySrcG4 gradient;
     char pad12A[0x13A - 0x12A];
     u8 options[6];
@@ -733,6 +750,17 @@ _Static_assert(__alignof__(Ovl2PolySrcG3) == 2, "triangle source alignment");
 _Static_assert(__builtin_offsetof(Ovl2PolySrcG3, r0) == 0x10, "triangle colours");
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient) == 0x10A, "ramp origin");
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient.abe) == 0x11D, "ramp blending");
+_Static_assert(__builtin_offsetof(Ovl2Dd, buttonView) == 0x1C, "binding view");
+_Static_assert(__builtin_offsetof(Ovl2Dd, axisRow) == 0x1E, "axis cursor");
+_Static_assert(__builtin_offsetof(Ovl2Dd, buttonAction) == 0x21, "button action");
+_Static_assert(__builtin_offsetof(Ovl2Dd, tapHold19) == 0xB4, "tap and hold options");
+_Static_assert(__builtin_offsetof(Ovl2Dd, buttonBindings) == 0x24, "button rows");
+_Static_assert(__builtin_offsetof(Ovl2Dd, axes) == 0x84, "axis rows");
+_Static_assert(__builtin_offsetof(Ovl2Dd, axes.bindings[3]) == 0x90, "fourth axis row");
+_Static_assert(__builtin_offsetof(Ovl2Dd, axes.reversed) == 0x9C, "axis directions");
+_Static_assert(__builtin_offsetof(Ovl2Dd, axes.reversed[3]) == 0xA8, "fourth axis direction row");
+_Static_assert(__builtin_offsetof(Ovl2Dd, deviceCheckPending) == 0xE0, "device check");
+_Static_assert(__builtin_offsetof(Ovl2Dd, savedScreenX) == 0x106, "saved position");
 _Static_assert(__builtin_offsetof(Ovl2Dd, options) == 0x13A, "options input");
 _Static_assert(__builtin_offsetof(Ovl2Dd, optionMenuStep) == 0x140, "mode tail");
 #endif

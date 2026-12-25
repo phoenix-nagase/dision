@@ -2140,7 +2140,7 @@ void drawGroundSelectionSprites(void)
     sa = (SPRT *)(groundView + (MAP_FRAME * 0x28 + 0x8D4));
     m = (DR_MODE *)(groundView + (MAP_FRAME * 0x24 + 0x924));
     sb = (SPRT *)(groundView + (MAP_FRAME * 0x28 + 0x96C));
-    ot = (u_long *)(menuGraphics[2] + 4);
+    ot = OVL2_GS->activeOrderingTable + 1;
     addPrim(ot, m);
     m++;
     box.r = 0x80;
@@ -2803,7 +2803,7 @@ int stepMapPlayback(void)
             return 0;
         }
     }
-    OVL2_GS->packetCursor = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
+    OVL2_GS->packetCursor = (int)updateAndDrawInputSprites(OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
     if (getStreamPlaybackTicks(getQueuedMenuTrackId()) == -1
         || ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0)) {
         MAP_VIEW->phase = MAP_VIEW->phase + 1;

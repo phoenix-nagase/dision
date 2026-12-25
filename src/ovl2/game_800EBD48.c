@@ -64,7 +64,7 @@ void runMenuPageFrame(void)
     /* The page selects the bank. The PSX call discards any result. */
     ((MenuAction const *)menuPageBanks[SAVE_MENU->page])[SAVE_MENU->step]();
     if (SAVE_MENU->hideRotatingQuads != 1)
-        SAVE_MENU->packetCursor = (int)queueCounterRotatingMenuQuads(0xE3, 0x157, (u_long *)OVL2_GS->activeOrderingTable, (OVL2_CX->vsyncTick % 64) << 6, (POLY_FT4 *)SAVE_MENU->packetCursor);
+        SAVE_MENU->packetCursor = (int)queueCounterRotatingMenuQuads(0xE3, 0x157, OVL2_GS->activeOrderingTable, (OVL2_CX->vsyncTick % 64) << 6, (POLY_FT4 *)SAVE_MENU->packetCursor);
     switch (OVL2_GS->fE0) {
     case 0:
     case 2:
@@ -1141,7 +1141,7 @@ void drawPictureTextProgressBar(void)
     quad->g2 = 0xE5;
     quad->r3 = 0xE5;
     quad->g3 = 0xE5;
-    OVL2_GS->packetCursor = (int)emitMenuGouraudQuad(quad, (POLY_G4 *)OVL2_GS->packetCursor, (u_long *)OVL2_GS->activeOrderingTable);
+    OVL2_GS->packetCursor = (int)emitMenuGouraudQuad(quad, (POLY_G4 *)OVL2_GS->packetCursor, OVL2_GS->activeOrderingTable);
 }
 
 
@@ -1164,7 +1164,7 @@ void stepBriefingToPenultimatePage(void)
     g = VIEW;
     p = (SPRT *)(g + (buf * 0xDC + 0x16B4));
     d = (DR_MODE *)(g + (buf * 0x18 + 0x186C));
-    ot = (u_long *)OVL2_GS->activeOrderingTable;
+    ot = OVL2_GS->activeOrderingTable;
     addPrim(ot, d);
     d++;
     if (pictureRecords[*((BriefingPageView *)g)->current].category != 8) {
@@ -1221,7 +1221,7 @@ void stepBriefingToLastPage(void)
     buf = OVL2_CX->displayBufferIndex;
     p = (SPRT *)(g + (buf * 0xDC + 0x16B4));
     d = (DR_MODE *)(g + (buf * 0x18 + 0x186C));
-    ot = (u_long *)OVL2_GS->activeOrderingTable;
+    ot = OVL2_GS->activeOrderingTable;
     addPrim(ot, d);
     d++;
     for (i = 0, view = g; i < 11; i++) {
@@ -1409,7 +1409,7 @@ int drawPicturePanelsAndStepText(void)
     int ret;
     short x;
 
-    ot = (u_long *)menuGraphics[2];
+    ot = OVL2_GS->activeOrderingTable;
     for (i = 0; i < 16; i++) {
         q = &OVL2_PV->polys[OVL2_CX->displayBufferIndex][i];
         if (PANEL.kind == 0)
@@ -1517,7 +1517,7 @@ int drawPicturePanelsAndStepText(void)
         }
     }
     if (OVL2_PV->textState == 1) {
-        ret = stepViewerText((int)((u_long *)menuGraphics[2] + 2), &OVL2_PV->textStep);
+        ret = stepViewerText((int)(OVL2_GS->activeOrderingTable + 2), &OVL2_PV->textStep);
         if (pictureRecords[*((BriefingPageView *)pictureViewer)->current].category == 0)
             drawPictureTextProgressBar();
     } else if (OVL2_PV->textState == 2) {
@@ -2385,7 +2385,7 @@ void updatePictureDisplay(void *arg)
         if (OVL2_GS->pictureComplete == 0) {
             for (i = 0; i < OVL2_PIC->count; i++) {
                 OVL2_GS->packetCursor = (int)drawPagedTexture(
-                    (POLY_FT4 *)OVL2_GS->packetCursor, (u_long *)(OVL2_GS->activeOrderingTable + 8),
+                    (POLY_FT4 *)OVL2_GS->packetCursor, OVL2_GS->activeOrderingTable + 2,
                     (RECT *)(F1D_VW + 0x1654 + i * 8), (RECT *)(F1D_VW + 0x1674 + i * 8));
             }
         }
@@ -2404,7 +2404,7 @@ void updatePictureDisplay(void *arg)
     }
     if (OVL2_PIC->textState == 1 && (F1D_CX->pressed & 0x10))
         OVL2_PIC->textState = 2;
-    OVL2_GS->packetCursor = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
+    OVL2_GS->packetCursor = (int)updateAndDrawInputSprites(OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
     v = F1D_VW;
     gs = OVL2_GS;
     if (((PictureState *)v)->scriptActive == 0 || gs->pictureComplete == 1) {
@@ -3680,7 +3680,7 @@ void *drawDebriefMarkers(void *p)
         mode.abr = 0;
         mode.x = 0;
         mode.y = 0;
-        p = emitMenuDrawMode(&mode, p, (u_long *)menuGraphics[2]);
+        p = emitMenuDrawMode(&mode, p, OVL2_GS->activeOrderingTable);
         if (m->color == 0) {
             line.r = 255;
             line.g = 255;
@@ -3711,16 +3711,16 @@ void *drawDebriefMarkers(void *p)
         line.y0 = y + 184;
         line.x1 = x + 88;
         line.y1 = y + 200;
-        p = emitMenuLinePacket(&line, p, (u_long *)menuGraphics[2]);
+        p = emitMenuLinePacket(&line, p, OVL2_GS->activeOrderingTable);
         line.x0 = x + 78;
         line.x1 = x + 86;
-        p = emitMenuLinePacket(&line, p, (u_long *)menuGraphics[2]);
+        p = emitMenuLinePacket(&line, p, OVL2_GS->activeOrderingTable);
         line.r <<= 1;
         line.g <<= 1;
         line.b <<= 1;
         line.x0 = x + 79;
         line.x1 = x + 87;
-        p = emitMenuLinePacket(&line, p, (u_long *)menuGraphics[2]);
+        p = emitMenuLinePacket(&line, p, OVL2_GS->activeOrderingTable);
         line.abe = 1;
         line.r >>= 1;
         line.g >>= 1;
@@ -3729,19 +3729,19 @@ void *drawDebriefMarkers(void *p)
         line.y0 = y + 200;
         line.x1 = x + 88;
         line.y1 = y + 184;
-        p = emitMenuLinePacket(&line, p, (u_long *)menuGraphics[2]);
+        p = emitMenuLinePacket(&line, p, OVL2_GS->activeOrderingTable);
         line.x0 = x + 78;
         line.x1 = x + 86;
-        p = emitMenuLinePacket(&line, p, (u_long *)menuGraphics[2]);
+        p = emitMenuLinePacket(&line, p, OVL2_GS->activeOrderingTable);
         line.abe = 1;
         line.r <<= 1;
         line.g <<= 1;
         line.b <<= 1;
         line.x0 = x + 79;
         line.x1 = x + 87;
-        p = emitMenuLinePacket(&line, p, (u_long *)menuGraphics[2]);
+        p = emitMenuLinePacket(&line, p, OVL2_GS->activeOrderingTable);
         mode.abr = 0;
-        p = emitMenuDrawMode(&mode, p, (u_long *)menuGraphics[2]);
+        p = emitMenuDrawMode(&mode, p, OVL2_GS->activeOrderingTable);
     }
     return p;
 }
