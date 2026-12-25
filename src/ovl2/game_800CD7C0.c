@@ -201,13 +201,13 @@ int runMenuSceneFrame(void)
     OVL2_GS->f40 = OVL2_GS->f38[OVL2_CX->displayBufferIndex];
     OVL2_GS->packetCursor = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
     OVL2_GS->activeOrderingTable = OVL2_GS->ot[OVL2_CX->displayBufferIndex];
-    ClearOTagR((unsigned long *)OVL2_GS->activeOrderingTable, 0x10);
-    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->activeOrderingTable + 0x3C);
-    beginOverlayTextFrame((u_long *)OVL2_GS->activeOrderingTable);
-    linkMenuEffectOrderingTable((u_long *)OVL2_GS->activeOrderingTable + 15);
+    ClearOTagR(OVL2_GS->activeOrderingTable, 0x10);
+    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->activeOrderingTable + 15);
+    beginOverlayTextFrame(OVL2_GS->activeOrderingTable);
+    linkMenuEffectOrderingTable(OVL2_GS->activeOrderingTable + 15);
     OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->displayBufferIndex];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
-    setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->activeOrderingTable + 4)), setaddr(OVL2_GS->activeOrderingTable + 4, OVL2_GS->cur_sub + 0x3FC);
+    setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->activeOrderingTable + 1)), setaddr(OVL2_GS->activeOrderingTable + 1, OVL2_GS->cur_sub + 0x3FC);
     stageScene->activeOrderingTable = stageScene->orderingTables[OVL2_CX->displayBufferIndex];
     stageScene->packetCursor = stageScene->packetBuffers[OVL2_CX->displayBufferIndex];
     gte_ctc2(0xC00, 13);
@@ -637,13 +637,8 @@ void initMenuChoice(void)
 }
 
 void dispatchMenuChoiceAndLoad(void) {
-    int *p;
-
-    p = menuGraphics;
-    menuChoiceSteps[*((short *)p + 0xE2)]();
-
-    p = menuGraphics;
-    menuLoadSteps[*((short *)p + 0xE3)](0);
+    menuChoiceSteps[OVL2_GS->choiceStep]();
+    menuLoadSteps[OVL2_GS->loadStep](0);
 }
 
 void uploadSelectedDetailLabel(int a, int b)
@@ -1270,7 +1265,7 @@ void *appendTexturedPanelQuad(int x, int y, Ovl2TexRect *s, int abr, void *buf)
     q->b0 = 0x80;
     q->tpage = getTPage(0, abr, s->x, s->y);
     q->clut = 0x55A;
-    addPrim(OVL2_GS->activeOrderingTable + 4, q);
+    addPrim(OVL2_GS->activeOrderingTable + 1, q);
     return p;
 }
 

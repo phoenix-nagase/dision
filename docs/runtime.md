@@ -6468,6 +6468,11 @@ either as a short literal would change the generated instructions.
 
 ## Overlay 2 draw slot motion and pointers
 
+The first two words of `menuGraphics` point to the two frame ordering
+tables. The word at +0x08 points to the table selected by the display
+buffer index. The menu clears 16 entries and links the frame through
+entry 15. Packet emitters index the table in 32-bit words.
+
 Before reading a bank 0 script, `runDrawScript` steps the slot's motion.
 Slot 1 slides horizontally. Slot 7 waits for slot 5 to reach phase 1
 before moving vertically. During slot 12's opening motion, input masks
@@ -6480,8 +6485,11 @@ the selection byte before reserving a line packet. If the segment
 transform rejects the line, the packet cursor still advances. An
 accepted line adds the slot offsets to both transformed endpoints.
 
-After slot 1 ends, `drawMenuChoicePointers` draws four black quads
-relative to that slot. The selected pointer accelerates up to 128
+The graphics state stores four signed (x, y) origins at +0x184, then
+four angles at +0x194 and four angular speeds at +0x19C. Each angle
+starts at 0xE00 with zero speed. After slot 1 ends, `drawMenuChoicePointers`
+adds that slot's signed displacement to each origin and draws four
+black quads. The selected pointer accelerates up to 128
 angle units per update. A slowing pointer whose speed drops to 5
 subtracts 32 from its angle before adding the remaining speed.
 Below 5 it stops. Slot 12 has its own empty completion callback.
@@ -6548,11 +6556,23 @@ status clear, the menu selects the page and returns. For pages 0 through
 3, a later update uploads the page, clears the binding cursors and
 reloads the profile settings.
 
+In the panel state, +0x1C selects the axis or button view. On control
+row 2, +0x1D selects apply (0) or reset (1). The six 16-byte button
+rows start at +0x24. The six four-byte axis rows start at +0x84 and
+the six reversal rows follow at +0x9C. The two tap/hold flags at
++0xB4 and +0xB5 affect action 19 and actions 14 and 15 respectively.
+
 The axis editor stores twice the chosen action index. Before writing
 the new binding, it replaces matching codes with 12 across 15 bytes
 starting at the current four-byte axis row. On page 3 this scan reaches
 the first three reversal flags of page 0. Choosing action zero replaces
 any zeroes there with 12 and leaves the fourth flag alone.
+
+Leaving the axis list sets the one-based cursor to zero before the
+highlight update. The PS1 reads the preceding byte at panel offset
+`0x83 + 4 * page`. For page 0 this is the last byte in the button
+storage. A native reader should address the full panel here. Indexing
+a four-byte C array at −1 is undefined.
 
 ## Console cursor and preview storage
 
