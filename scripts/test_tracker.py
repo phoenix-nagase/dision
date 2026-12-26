@@ -13,9 +13,9 @@ class TrackerTest(unittest.TestCase):
         view = project(self.raw, self.spans)
         cats = {c["id"]: c["measures"] for c in view["categories"]}
         self.assertEqual(len(set(u["name"] for u in view["units"])), len(view["units"]))
-        self.assertEqual(cats["assets"]["total_data"], 741341)
+        self.assertEqual(cats["assets"]["total_data"], 753506)
         self.assertEqual(cats["assets"]["matched_data"], 0)
-        self.assertEqual(cats["assets"]["total_units"], 34)
+        self.assertEqual(cats["assets"]["total_units"], 73)
         # Three boot BSS units end before the next four-byte boundary.
         # Linker fill at 801CEB7A, 801CEBD5 and 801CEBF2 belongs to no object.
         bss = {u["name"]: part["size"] for u in self.raw["units"]
@@ -50,7 +50,7 @@ class TrackerTest(unittest.TestCase):
         rodata = {u["name"]: part["size"] for u in self.raw["units"]
                   for part in u["sections"] if part["name"] == ".rodata"}
         self.assertEqual(rodata["ace3/game_800257E8"], 17)
-        self.assertEqual(cats["nonasset"]["total_data"], 488726)
+        self.assertEqual(cats["nonasset"]["total_data"], 476561)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])
@@ -82,6 +82,45 @@ class TrackerTest(unittest.TestCase):
         self.assertNotIn("ovl4/data/4D68.data", units)
         self.assertIn("ovl4/console_lines", units)
         self.assertIn("ovl4/purge_names", units)
+
+    def test_text_boundaries(self):
+        view = project(self.raw, self.spans)
+        units = {u["name"]: u for u in view["units"]}
+
+        def sections(unit):
+            return {s["name"]: s["size"] for s in units[unit]["sections"]}
+
+        # The last title label ends three bytes before the next object.
+        self.assertEqual(units["ovl1/assets/800CBFEC"]["measures"]["total_data"], 24)
+        title = units["ovl1/assets/800CC004"]["measures"]
+        self.assertEqual((title["total_data"], title["matched_data"]), (5, 0))
+        # All copies of the initial name occupy complete aligned slots.
+        # The sample player's format templates stay in C between the captions.
+        for program, start, size in (("ovl1", "800CC4BC", 8), ("ovl2", "800CCD6C", 8),
+                                     ("ovl4", "800CD6FC", 8),
+                                     ("ovl4", "800CC0FC", 88), ("ovl4", "800CC1A8", 16),
+                                     ("ovl1", "800CC5B0", 40), ("ace3", "80024548", 36)):
+            asset = units[f"{program}/assets/{start}"]["measures"]
+            self.assertEqual((asset["total_data"], asset["matched_data"]), (size, 0))
+        # Five short titles and the blinking marker precede the next C
+        # object in small data. The other titles share a read-only pool.
+        for start, size in (("80023638", 812), ("800BCBE4", 40), ("800BCC0C", 4)):
+            asset = units[f"ace3/assets/{start}"]["measures"]
+            self.assertEqual((asset["total_data"], asset["matched_data"]), (size, 0))
+        # A rating at the head of a mixed pool ends before two unexplained
+        # bytes and 40 identifiers. Separate captions have nonzero tails.
+        for start, size in (("800CD230", 19), ("800CD66C", 9), ("800CD688", 7)):
+            asset = units[f"ovl2/assets/{start}"]["measures"]
+            self.assertEqual((asset["total_data"], asset["matched_data"]), (size, 0))
+        self.assertEqual(sections("ovl2/game_800F5CA4")[".rodata (assembly)"], 321 + 3 + 1)
+        self.assertEqual(sections("ovl2/game_800D2568")[".rodata (assembly)"], 12 + 28)
+        # C directories retain their own credit, including aliases and nulls.
+        for unit in ("ace3/mission_tables", "ovl2/debrief_labels", "ovl2/menu_bg_names",
+                     "ovl4/console_lines", "ovl4/purge_names"):
+            m = units[unit]["measures"]
+            self.assertGreater(m["total_data"], 0)
+            self.assertEqual(m["matched_data"], m["total_data"])
+        self.assertEqual(sections("ovl4/game_800CD734")[".data"], 34 * (12 + 4))
 
     def test_overlap(self):
         group = next(iter(self.spans.values()))

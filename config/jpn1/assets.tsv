@@ -8,8 +8,40 @@ main/game_801233E8	.rodata	80120038	10448	80122258	80122458	boot upload
 main/game_801233E8	.rodata	80120038	10448	80122468	80122488	boot upload
 main/game_801233E8	.rodata	80120038	10448	80122488	80122908	boot upload
 main/data/16618.data	.data	80136618	378816	80136618	80192DD8	boot VAB
+ace3/game_80032518	.rodata	800234F8	1260	800235F4	80023638	text stage prompts
+ace3/game_80032518	.rodata	800234F8	1260	80023638	80023964	text stage titles
+ace3/game_80032518	.rodata	800234F8	1260	80023964	800239A0	text difficulty captions
+ace3/data/1403C.rodata	.rodata	8002403C	384	8002403C	800241BC	text display messages
+ace3/game_800581C4	.rodata	800243D0	456	80024548	8002456C	text autopilot prompts
 ace3/data/ABC30.data	.data	800BBC30	3620	800BBC34	800BCA41	LIBPRESS compressed VLC table
+ace3/data/ACBE4.sdata	.sdata	800BCBE4	44	800BCBE4	800BCC0C	text stage titles
+ace3/data/ACBE4.sdata	.sdata	800BCBE4	44	800BCC0C	800BCC10	text title marker
+ace3/data/ACC1C.sdata	.sdata	800BCC1C	16	800BCC1C	800BCC2C	text score captions
+ace3/data/ACC90.data	.data	800BCC90	252	800BCC90	800BCD8C	text display messages
+ovl1/data/4.rodata	.rodata	800CBFEC	24	800CBFEC	800CC004	text title menu
+ovl1/data/title_difficulty	.rodata	800CC004	5	800CC004	800CC009	text title menu
+ovl1/game_800D181C	.rodata	800CC00C	1324	800CC038	800CC088	text file selection
+ovl1/game_800D181C	.rodata	800CC00C	1324	800CC088	800CC08D	text file difficulty
+ovl1/game_800D181C	.rodata	800CC00C	1324	800CC090	800CC430	text save missions
+ovl1/game_800D181C	.rodata	800CC00C	1324	800CC430	800CC470	text save units
+ovl1/game_800D181C	.rodata	800CC00C	1324	800CC4BC	800CC4C4	text initial name
+ovl1/game_800D181C	.rodata	800CC00C	1324	800CC508	800CC52C	text save difficulty
+ovl1/game_800D5F6C	.rodata	800CC538	160	800CC5B0	800CC5D8	text account options
 ovl1/data/10E80.data	.data	800DCE68	1056	800DCE68	800DD27C	draw scripts
+ovl2/data/274.rodata	.rodata	800CC25C	1400	800CC25C	800CC63C	text record labels
+ovl2/data/274.rodata	.rodata	800CC25C	1400	800CC63C	800CC7D4	text track names
+ovl2/game_800D2568	.rodata	800CC7D4	1692	800CC914	800CC93C	text account captions
+ovl2/game_800D2568	.rodata	800CC7D4	1692	800CC93C	800CCD1C	text save labels
+ovl2/game_800D2568	.rodata	800CC7D4	1692	800CCD6C	800CCD74	text initial name
+ovl2/game_800D2568	.rodata	800CC7D4	1692	800CCDB8	800CCDDC	text save labels
+ovl2/game_800D2568	.rodata	800CC7D4	1692	800CCE40	800CCE70	text card captions
+ovl2/game_800EBD48	.rodata	800CCE70	764	800CCFCC	800CD14C	text debrief labels
+ovl2/game_800F5CA4	.rodata	800CD16C	1316	800CD224	800CD230	text debrief heading
+ovl2/game_800F5CA4	.rodata	800CD16C	1316	800CD230	800CD243	text rating
+ovl2/game_800F5CA4	.rodata	800CD16C	1316	800CD3E0	800CD66C	text statistics
+ovl2/game_800F5CA4	.rodata	800CD16C	1316	800CD66C	800CD675	text model ID
+ovl2/game_800F5CA4	.rodata	800CD16C	1316	800CD678	800CD688	text connection
+ovl2/game_800F5CA4	.rodata	800CD16C	1316	800CD688	800CD68F	text reboot
 ovl2/data/3FBC8.data	.data	8010BBB0	10672	8010BBF0	8010E554	draw scripts
 ovl2/data/42D30.data	.data	8010ED18	10608	8010ED18	8011167C	draw scripts
 ovl3/game_8011B328	.rodata	800CBFEC	324316	800CBFEC	800CFBEC	upload 1
@@ -31,5 +63,12 @@ ovl3/game_8011B328	.rodata	800CBFEC	324316	801181CC	801189CC	upload 15
 ovl3/game_8011B328	.rodata	800CBFEC	324316	801189CC	801191CC	upload 16
 ovl3/game_8011B328	.rodata	800CBFEC	324316	801191CC	801195CC	upload 17
 ovl3/game_8011B328	.rodata	800CBFEC	324316	801195CC	80119FCC	upload 18
+ovl4/data/4.rodata	.rodata	800CBFEC	360	800CBFEC	800CC0FC	text sample codes
+ovl4/data/4.rodata	.rodata	800CBFEC	360	800CC0FC	800CC154	text player captions
+ovl4/game_800CD734	.rodata	800CC154	149	800CC1A8	800CC1B8	text audio modes
+ovl4/data/204.rodata	.rodata	800CC1EC	5232	800CC1EC	800CC2E0	text console lines
+ovl4/data/204.rodata	.rodata	800CC1EC	5232	800CC2E0	800CD65C	text purge names
+ovl4/game_800CE0C0	.rodata	800CD65C	216	800CD694	800CD6D4	text purge descriptions
+ovl4/game_800CE0C0	.rodata	800CD65C	216	800CD6FC	800CD704	text console fallback
 ovl4/data/34E8.data	.data	800CF4D0	6208	800CF4D0	800D0D10	indexed TIM
 ovl4/data/4D68.data	.data	800D0D50	628	800D0D50	800D0FC4	console script

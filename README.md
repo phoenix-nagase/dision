@@ -19,13 +19,17 @@ zero-initialized storage.
 
 ### Embedded assets
 
-The game stores some sound, graphics and other resources inside its
-executables and overlays. The build takes those bytes from your disc
-and puts them back at their original addresses. We reconstruct the code
-that uses them and give the assets meaningful names and C declarations.
-You don’t need to convert or repack them.
+The game stores graphics, sound and some text inside its executables and
+overlays. The build reads these resources from your disc and puts them
+back at their original addresses. You don’t need to convert or repack them.
 
-The [asset inventory](config/jpn1/assets.tsv) covers 741,341 bytes.
+For [display text](docs/runtime.md#shared-text-and-menu-labels), we recover
+the pointer tables and selection logic in C. The inventory counts verified
+disc text as an asset. Format strings, file paths, diagnostics and keyboard
+input tables stay in C.
+
+The [asset inventory](config/jpn1/assets.tsv) covers 753,506 bytes,
+including 12,165 bytes of display text and its verified alignment.
 [All data](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all)
 includes those bytes. The [asset category](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=assets)
 can show 0% matched even when every asset is present and the build is

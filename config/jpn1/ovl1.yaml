@@ -19,6 +19,7 @@ options:
   base_path: ../..
   target_path: disc/jpn1/ovl1.text
   asm_path: asm/jpn1/ovl1
+  asset_path: asm/jpn1/ovl1/assets
   src_path: src/ovl1
   build_path: build/jpn1
   ld_script_path: config/jpn1/ovl1.ld
@@ -55,7 +56,11 @@ segments:
       # The first word, the overlay's id, stays raw: no code refers to it, so
       # no unit can be shown to own it.
       - [0x0, rodata]
-      - [0x4, .rodata, game_800CC5D8]
+      - [0x4, rodata]
+      # The last title label uses five bytes. Keep the three bytes of
+      # linker fill separate, even though the terminator and fill are zero.
+      - [0x1C, rodatabin, title_difficulty]
+      - [0x21, pad]
       - [0x24, .rodata, game_800D181C]
       - [0x550, .rodata, game_800D5F6C]
 

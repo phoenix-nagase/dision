@@ -38,6 +38,7 @@ typedef struct {
 extern void setOverlayTextTweenTime(int);
 extern void setOverlayTextBlend(short);
 extern void configureOverlayTextTween(int, int, int);
+extern const char linkLostLabel[];
 extern char rebootLabel[];
 extern int syncStreamQueue(int);
 extern void requestStreamMode(int);
@@ -394,6 +395,7 @@ extern u8 menuStreamChoices[240][2];
 
 /* Step of the debriefing screen: run the current phase, start the result
  * stream at phase 7, draw the panels, and leave on a button. */
+extern const char debriefHeading[];
 int runDebriefFrame(void)
 {
     int r;
@@ -448,7 +450,7 @@ int runDebriefFrame(void)
     OVL2_GS->packetCursor = (int)drawDebriefMap((POLY_FT4 *)OVL2_GS->packetCursor);
     OVL2_GS->packetCursor = (int)emitDebriefDrawArea((int *)OVL2_GS->packetCursor, 1);
     setOverlayTextPosition(0x14, 0x29);
-    printOverlayQuadText("DEBRIEFING");
+    printOverlayQuadText(debriefHeading);
     setOverlayTextPosition(0x8B, 0x157);
     printOverlayQuadText(debriefTextPool.rating);
     stepDebriefMode();
@@ -462,6 +464,7 @@ int runDebriefFrame(void)
     return 0;
 }
 
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", debriefHeading);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", debriefTextPool);
 
 void menuMode4NoOp(void) {
@@ -2214,7 +2217,7 @@ int showGroundLoadNotices(void)
     setOverlayTextColor(0x18, 0xB8, 0xD0);
     if (OVL2_CX->f957 == 1) {
         setOverlayTextPosition(0xCA, 0x9B);
-        printOverlayQuadText("CONNECTION LOST");
+        printOverlayQuadText(linkLostLabel);
     }
     if (OVL2_CX->menuModeFlags & 1) {
         setOverlayTextPosition(0xE9, 0x91);
@@ -2232,6 +2235,7 @@ int showGroundLoadNotices(void)
     return 0x4000000;
 }
 
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", linkLostLabel);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", rebootLabel);
 
 int stepGroundLoadingScreen(void)

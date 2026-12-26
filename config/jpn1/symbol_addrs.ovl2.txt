@@ -382,7 +382,8 @@ D_800CC834 = 0x800CC834; // force_not_migration:True
 jtbl_800CC844 = 0x800CC844; // force_not_migration:True
 jtbl_800CC864 = 0x800CC864; // force_not_migration:True
 saveRecordDataFormat = 0x800CCD1C; // force_not_migration:True
-D_800CCD6C = 0x800CCD6C; // force_not_migration:True
+menuInitialName = 0x800CCD6C; // align:4 type:u8 size:0x8 force_not_migration:True
+D_800CCD74 = 0x800CCD74; // force_not_migration:True
 D_800CCDDC = 0x800CCDDC; // force_not_migration:True
 cardSlotNoDataLabel = 0x800CCE48; // force_not_migration:True
 cardSlotLevelLabel = 0x800CCE50; // force_not_migration:True
@@ -1216,3 +1217,7 @@ pictureRampRect = 0x800CCF70;
 modelIdLabel = 0x800CD66C;
 rebootLabel = 0x800CD688;
 groundGridDrawArea = 0x800CD774;
+
+linkLostLabel = 0x800CD678; // type:u8 size:0x10 force_not_migration:True
+
+debriefHeading = 0x800CD224; // type:u8 size:0xC force_not_migration:True

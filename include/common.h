@@ -3,6 +3,17 @@
 
 #include "types.h"
 
+/* GCC may emit more constants without switching sections. Restore the
+ * caller's section after including a disc-backed read-only object. */
+#if !defined(M2CTX) && !defined(PERMUTER)
+#define INCLUDE_RODATA(FOLDER, NAME) \
+    __asm__( /* FAKE(asm): Include disc data and restore the compiler's section. */ \
+        ".pushsection .rodata\n" \
+        "    .include \"" FOLDER "/" #NAME ".s\"\n" \
+        ".popsection" \
+    )
+#endif
+
 /* include_asm.h, macro.inc and labels.inc are splat's, written by the first
    split; the split assembly uses macro.inc's glabel/endlabel/nonmatching
    macros, so the assembly INCLUDE_ASM pulls in needs it. */

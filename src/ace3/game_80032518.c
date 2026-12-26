@@ -1360,6 +1360,14 @@ u_long *drawMissionConfirmPrompt(int a0, u_long *a1)
     return (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x15);
 }
 
+extern char stageRetryPrompt[];
+extern char stageExitPrompt[];
+extern char stageTitleText[];
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageRetryPrompt);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageExitPrompt);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageTitleText);
+
 u_long *drawRetryPrompt(u_long *a0, u_long *a1)
 {
     int x;
@@ -1369,7 +1377,7 @@ u_long *drawRetryPrompt(u_long *a0, u_long *a1)
     x = (short)x >> 2;
     if (x < 0) x = -x;
     y = (x >> 6) << 8;
-    return drawPromptText(a0, a1, 0x28, 0xD4, y, "PRESS START BUTTON TO RETRY");
+    return drawPromptText(a0, a1, 0x28, 0xD4, y, stageRetryPrompt);
 }
 
 extern PauseSprite exitSprites[];
@@ -1391,7 +1399,7 @@ u_long *drawExitPrompt(u_long *ot, u_long *prim)
         if (fade >= 65) {
             fade = 64;
         }
-        prim = drawPromptText(ot, prim, 0x30, 0xD4, fade << 8, "PRESS START BUTTON TO EXIT");
+        prim = drawPromptText(ot, prim, 0x30, 0xD4, fade << 8, stageExitPrompt);
     }
     return prim;
 }
@@ -1422,7 +1430,7 @@ u_long *drawTitleRule(u_long *ot, u_long *prim, int fade)
     color = fade / 64;
     color >>= 1;
     color <<= 8;
-    return drawPromptText(ot, prim, 0xE0, 0xD0, color, "ACECOMBAT3");
+    return drawPromptText(ot, prim, 0xE0, 0xD0, color, stageTitleText);
 }
 
 u_long *drawPromptText(u_long *ot, u_long *p, int x, int y, int color, char *text)
@@ -2034,60 +2042,83 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
 }
 
 /* Display strings in link order. Several stage IDs share a title. */
-static const char stageLabel55[] = "TUNNEL VISION";
-static const char stageLabel53[] = "SOLE SURVIVOR";
-static const char stageLabel51[] = "RADIO SILENCE";
-static const char stageLabel50[] = "RESISTANCE";
-static const char stageLabel49[] = "NO TITLE";
-static const char stageLabel48[] = "SELF AWARENESS";
-static const char stageLabel46[] = "COUNTERREVOLUTION";
-static const char stageLabel45[] = "REALITY DISTORTION";
-static const char stageLabel44[] = "UTOPIAN DREAMS";
-static const char stageLabel43[] = "THE PRIZE";
-static const char stageLabel42[] = "ZERO GRAVITY";
-static const char stageLabel41[] = "GUARDIAN ANGEL";
-static const char stageLabel40[] = "POWER FOR LIFE";
-static const char stageLabel39[] = "ELECTROSPHERE";
-static const char stageLabel38[] = "MEMORY ERROR";
-static const char stageLabel37[] = "ARCHNEMESIS";
-static const char stageLabel36[] = "LIQUIDATION";
-static const char stageLabel35[] = "THE ORIENTATION";
-static const char stageLabel34[] = "GEOPELIA";
-static const char stageLabel33[] = "CASUALTIES OF WAR";
-static const char stageLabel32[] = "GEOFRONT ATTACK";
-static const char stageLabel31[] = "HEART OF THE SERPENT";
-static const char stageLabel30[] = "BETRAYAL";
-static const char stageLabel28[] = "CLAUSTROPHOBIA";
-static const char stageLabel27[] = "TECHNOLOGY TRANSFER";
-static const char stageLabel26[] = "WELCOMING COMMITTEE";
-static const char stageLabel25[] = "STRATOSPHERE";
-static const char stageLabel24[] = "TAINTED PEACE";
-static const char stageLabel23[] = "PARTNERS";
-static const char stageLabel22[] = "TARGET ACQUISITION";
-static const char stageLabel21[] = "MEGAFLOAT";
-static const char stageLabel20[] = "SOLDIER OF FORTUNE";
-static const char stageLabel19[] = "GAME SHOW";
-static const char stageLabel18[] = "A CANOPY OF STARS";
-static const char stageLabel16[] = "BROKEN WINGS";
-static const char stageLabel15[] = "DAMAGE CONTROL";
-static const char stageLabel14[] = "PAWNS IN THE GAME";
-static const char stageLabel13[] = "BUG HUNT";
-static const char stageLabel12[] = "ONE-WAY TICKET";
-static const char stageLabel11[] = "REACHING FOR STARS";
-static const char stageLabel10[] = "FATES INTERTWINED";
-static const char stageLabel9[] = "SCYLLA AND CHARYBDIS";
-static const char stageLabel8[] = "FRAGILE CARGO";
-static const char stageLabel7[] = "NO CLEARANCE";
-static const char stageLabel6[] = "GHOSTS OF THE PAST";
-static const char stageLabel5[] = "BROKEN TRUCE";
-static const char stageLabel4[] = "PAPER TIGER";
-static const char stageLabel3[] = "ENTER DISION";
-static const char stageLabel1[] = "AWAKENING";
-static const char stageLabel0[] = "MISSION CODE";
-static const char levelLabel3[] = "LEVEL: VERY HARD";
-static const char levelLabel2[] = "LEVEL: HARD";
-static const char levelLabel1[] = "LEVEL: NORMAL";
-static const char levelLabel0[] = "LEVEL: EASY";
+extern const char stageLabel55[], stageLabel53[], stageLabel51[];
+extern const char stageLabel50[], stageLabel49[], stageLabel48[];
+extern const char stageLabel46[], stageLabel45[], stageLabel44[];
+extern const char stageLabel43[], stageLabel42[], stageLabel41[];
+extern const char stageLabel40[], stageLabel39[], stageLabel38[];
+extern const char stageLabel37[], stageLabel36[], stageLabel35[];
+extern const char stageLabel34[], stageLabel33[], stageLabel32[];
+extern const char stageLabel31[], stageLabel30[], stageLabel28[];
+extern const char stageLabel27[], stageLabel26[], stageLabel25[];
+extern const char stageLabel24[], stageLabel23[], stageLabel22[];
+extern const char stageLabel21[], stageLabel20[], stageLabel19[];
+extern const char stageLabel18[], stageLabel16[], stageLabel15[];
+extern const char stageLabel14[], stageLabel13[], stageLabel12[];
+extern const char stageLabel11[], stageLabel10[], stageLabel9[];
+extern const char stageLabel8[], stageLabel7[], stageLabel6[];
+extern const char stageLabel5[], stageLabel4[], stageLabel3[];
+extern const char stageLabel1[], stageLabel0[];
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel55);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel53);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel51);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel50);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel49);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel48);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel46);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel45);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel44);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel43);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel42);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel41);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel40);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel39);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel38);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel37);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel36);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel35);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel34);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel33);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel32);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel31);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel30);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel28);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel27);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel26);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel25);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel24);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel23);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel22);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel21);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel20);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel19);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel18);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel16);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel15);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel14);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel13);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel12);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel11);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel10);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel9);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel8);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel7);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel6);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel5);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel4);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel3);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel1);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageLabel0);
+
+extern const char levelLabel0[];
+extern const char levelLabel1[];
+extern const char levelLabel2[];
+extern const char levelLabel3[];
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", levelLabel3);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", levelLabel2);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", levelLabel1);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", levelLabel0);
 
 typedef struct {
     DVECTOR steps[17];
@@ -3083,7 +3114,7 @@ void *readMovieEffectCommand(void *p)
     return (int *)wp + 6;
 }
 
-/* Short titles are in small data. */
+/* The five short titles share small data with the blinking prompt marker. */
 extern const char stageLabel52[];
 extern const char stageLabel47[];
 extern const char stageLabel29[];
@@ -3114,11 +3145,3 @@ const char *levelTitles[] = {
 
 extern FadeState stageFade;
 FadeState *stageFadePtr = &stageFade;
-
-/* Short titles and the prompt marker share the small-data pool. */
-const char stageLabel52[] = "REVENGE";
-const char stageLabel47[] = "PURSUIT";
-const char stageLabel29[] = "DILEMMA";
-const char stageLabel17[] = "SPHYRNA";
-const char stageLabel2[] = "BRAVADO";
-char stageTitleMarker[] = "_";
