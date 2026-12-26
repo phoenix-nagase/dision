@@ -1485,6 +1485,7 @@ updateFrameBlend = 0x8003A2B8; // type:func
 drawTitleRule = 0x80035578; // type:func
 drawPromptText = 0x8003563C; // type:func
 copyDisplayBuffer = 0x80036440; // type:func
+drawStageLoadDotField = 0x800364C4; // type:func
 initStageFade = 0x800369C8; // type:func
 transformLocalPoint = 0x800451AC; // type:func
 attachObjectLink = 0x800463B8; // type:func

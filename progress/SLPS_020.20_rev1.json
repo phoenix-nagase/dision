@@ -14935,7 +14935,7 @@
 }
 },
 {
-"name": "func_800364C4",
+"name": "drawStageLoadDotField",
 "size": 312,
 "fuzzy_match_percent": 0.0,
 "metadata": {
