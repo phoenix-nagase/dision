@@ -197,7 +197,7 @@ void handlePanelMenuInput(void)
         playGameSample(0x3D);
     setDrawSelectionByte(5, ROW_D2568);
     if (ROW_D2568 >= 4 && ROW_D2568 <= 5) {
-        if ((PAD_TRIG_D2568 & 0x40) && !(PAD_HELD_D2568 & 0x2F) && menuGraphics[0x90 / 4] != 5) {
+        if ((PAD_TRIG_D2568 & 0x40) && !(PAD_HELD_D2568 & 0x2F) && OVL2_GS->panelConfirmGuard != 5) {
             panelMenuState[1] = 3;
             panelMenuState[3] = 0;
             setMenuRamp(1, 3, -1, -1);
@@ -208,7 +208,7 @@ void handlePanelMenuInput(void)
             playGameSample(0x5B);
         }
     } else {
-        if ((PAD_TRIG_D2568 & 0x10) && !(PAD_HELD_D2568 & 0x2F) && menuGraphics[0x90 / 4] != 5) {
+        if ((PAD_TRIG_D2568 & 0x10) && !(PAD_HELD_D2568 & 0x2F) && OVL2_GS->panelConfirmGuard != 5) {
             panelMenuState[1] = 3;
             panelMenuState[3] = 0;
             setMenuRamp(1, 3, -1, -1);
@@ -1121,6 +1121,7 @@ void handleButtonTapHoldChoice(void)
     }
     MENU_SELECTION_BYTES[0x21] = 0;
     MENU_SELECTION_BYTES[0x23] = 0;
+    /* Page 1 spans two padding bytes and the first three entries of page 2. */
     for (i = 0; i < 0xF; i++) {
         j = OVL2_DD->buttonBindings[OVL2_DD->controlPage][OVL2_DD->buttonRowOrder[OVL2_DD->controlPage][i]] + 0xA;
         if (j == 0x15) {
@@ -1209,6 +1210,7 @@ void handleControlButtonAssignment(void)
     }
     MENU_SELECTION_BYTES[0x21] = 0;
     MENU_SELECTION_BYTES[0x23] = 0;
+    /* Page 1 spans two padding bytes and the first three entries of page 2. */
     for (i = 0; i < 0xF; i++) {
         j = OVL2_DD->buttonBindings[OVL2_DD->controlPage][OVL2_DD->buttonRowOrder[OVL2_DD->controlPage][i]] + 0xA;
         if (j == 0x15) {
@@ -1774,6 +1776,8 @@ int stepControlBindingEditor(void)
         } else if (OVL2_DD->buttonEditStep == 2) {
             handleButtonTapHoldChoice();
         }
+        /* Steps 0 and 2 share the lookup. On exit, step 0 reads the preceding zero.
+         * The selector is cleared later in the same update. */
         switch (OVL2_DD->buttonEditStep) {
         case 0:
             j = OVL2_DD->buttonBindings[OVL2_DD->controlPage][OVL2_DD->buttonRowOrder[OVL2_DD->controlPage][OVL2_DD->buttonRow - 1]] + 0x30;
@@ -3003,7 +3007,7 @@ int updatePanelScreenPosition(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DBAEC);
+INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", initOptionMenu);
 
 int handleOptionMenuInput(unsigned char *p)
 {
@@ -5995,10 +5999,12 @@ void initializeMenuAccountRecords(void)
             m->bestFrames2[i] = 0;
             m->bestFrames1[i] = 0;
             m->bestFrames0[i] = 0;
-            m->packedBestRank0[i] = 0;
-            m->packedBestRank1[i] = 0;
-            m->packedBestRank2[i] = 0;
-            m->packedBestRank3[i] = 0;
+            /* Each pass clears 60 bytes per 30-byte rank row. The overlapping
+             * stores reach through account byte 0x297, into picture status. */
+            ((u8 *)m + i)[0x202] = 0;
+            ((u8 *)m + i)[0x220] = 0;
+            ((u8 *)m + i)[0x23E] = 0;
+            ((u8 *)m + i)[0x25C] = 0;
         }
         m->totalDebriefEvents = 0;
         m->f2C2 = 0;
