@@ -21864,7 +21864,7 @@
 }
 },
 {
-"name": "func_80084F6C",
+"name": "tryEmitPlayerSpeedTrail",
 "size": 364,
 "fuzzy_match_percent": 0.0,
 "metadata": {
