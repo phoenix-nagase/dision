@@ -112,7 +112,7 @@ extern u_long *drawMissionConfirmPrompt(int, u_long *);
 u_long *drawRetryPrompt(u_long *, u_long *);
 u_long *drawPromptText(u_long *, u_long *, s32, s32, s32, char *);
 extern void setStageHudVisible(s32 arg0);
-extern u_long *func_800364C4(u_long *, u_long *);
+extern u_long *drawStageLoadDotField(u_long *ot, u_long *cursor);
 extern u_long *drawStageTitle(u_long *, u_long *);
 extern u_long *drawStageHudFade(u_long *, u_long *);
 extern u_long *drawStageZoom(u_long *, u_long *);

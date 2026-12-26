@@ -1115,6 +1115,20 @@ eight-byte gap. Each sample consumes two random draws. Only the last
 profile choice per side survives, but skipping the earlier draws would
 change the subsequent random sequence.
 
+If the last roll returns 32767 the profile index is four. At 8005A2C4
+the resulting address is 208 bytes below the incoming stack pointer.
+It aliases the first output row. Side zero reads each byte just before
+writing its new width. Later sides can read those new widths.
+
+The call through `drawStreamEntry` places this row 32 bytes lower than
+the direct call does. At the observed switch, the entry row overlapped
+32 bytes of the old shape and six of the old widths. An immediate
+`LoadImage` also reached the row through `VSync`. The four stores at
+direct offsets 0, 8, 12 and 16 included an HBlank sample at offset 0,
+which also lands at entry offset 32. In a 554-call trace with two
+seeded rolls, reusing just the previous widths failed on eleven calls.
+The unseeded control had no side-zero roll of 32767.
+
 ## Controller interrupt startup
 
 Boot and ACE3 each keep a 16-byte interrupt record followed by two
@@ -2888,6 +2902,15 @@ rotation fields starting at +8.
   two more shaded quads for the head of the trail (72 bytes). This is
   conditional on reaching the end tick. No second leg is established.
 
+  Two interpreter runs starting at scene 7 with no button input exited
+  at elapsed ticks 14938 and 14940, before 0x3AC0. Delaying both the
+  zero-key header and the completion callback let the marker reach
+  the end tick. In this control, 8011DE00 read the previous ready
+  header pointer at 801FFF3C, last stored at 8002BB20. Its value
+  0x80158594 was negative as a signed word. The extra pair was absent.
+  The cursor advanced from +0x60 to +0x770 for the marker and to
+  +0x78C after the picture.
+
 The marker moves from (310, 180) toward (−32, 80) from tick 0x30FC
 through 0x3ABF. The moving tile is 16 by 24 pixels. Its color and code
 come from the four bytes at +0xC. The routine advances past the tile
@@ -4531,6 +4554,15 @@ one for `MoveImage` to (704, 0). The pointer at 800D1518 holds the
 allocated sample player. The console resets `purgeIndex`, `consoleFade`
 and `transitionStep` at 800D1520–800D1528. Keep the words at 800D1514,
 800D151C and 800D152C separate until their ownership is established.
+
+On picture 157 with menu flag 0x20, scene 5 requests a black
+background for stream 29 and selects scene 8 before RGB24 setup. The
+loader retains the interlaced 320 × 480 display. At 800CE9DC the copy
+uses the index toggled at 80026064, including loader polling frames.
+Index 1 reads consecutive rows 0–239. Index 0 reads 256–495. Its last
+16 rows lie outside the shared display and retain the contents of
+that VRAM. Both indices occurred in staged debrief traces. The visible
+display was clear in each run and the extra rows happened to be zero.
 
 
 ## GPU diagnostics
@@ -6628,6 +6660,24 @@ display update. Both paths still consume 2,328 draws in `initEffectNoise`.
 own sequence. On exit they pass that 15-bit result to `srand`. This
 loses the original 32-bit state.
 
+### Stage 58 dot field
+
+In a staged 39 → 58 transition with the first objective completed by
+the diagnostic, command movie 58 left two white pages with background
+clearing off. Tick zero copied the selected draw page to the other page.
+Two zero-intensity additive tiles set mask bits on alternating pages.
+The RGB24 video at stream index 28 comes later, after stage 58. With
+menu flag 0x10 clear it returned to scene 7.
+
+From tick three `drawStageLoadDotField` at 800364C4 uses the preceding
+presentation's VSync sample at display offset 0x20. Each call subtracts
+(3, 3, 1) in RGB555 from one page, then adds single pixels to it.
+Keep the result until that page comes up again. The first point uses
+the wrapped center. Each of 512 projections prepares another random
+XYZ triple, including the last. Surviving points remain in scan order,
+including x = 320 or y = 240 before raster clipping. The final reseed
+also occurs on the step 6 loading draw before `initEffectNoise`.
+
 ## Archive sector bases
 
 The index loader reads two four-sector headers into separate halves
@@ -7649,6 +7699,28 @@ to local Y velocity at 0x4C. Flag 0x4000 rotates the local vector at
 0x48 into world velocity for the next step. On collision the slot saves
 world velocity at 0x8C before clearing it and entering the impact phase.
 
+### Delayed target strike
+
+Weapon 7 at 80071DE4 requires ammunition, a lock and a free timer.
+The player spends one round and arms the timer for 180 ticks before
+allocation. The effect at the locked target starts even if all 32
+projectile slots are occupied.
+
+On success 80068F34 leaves the projectile at the player's position
+with zero velocity and life. At 8006AF20 collision precedes movement,
+phase dispatch and the life decrement. The strike gets one collision
+pass. An object hit can select phase 2 without writing a normal.
+The subsequent bounds or terrain checks can still supply one. The
+handler at 80069E10 copies the pose of the locked target, which
+may differ from the object hit.
+
+Neither pool reset at 8006C530 nor allocation at 800685C0 clears
+the three signed halfwords at slot offset 0x10. Their first value
+can come from stage loading or from an earlier menu allocation.
+Controlled direct hits passed the old normal to 800809F0 and a retry
+retained the last replacement. Those checks supplied the lock and
+overlap. They do not establish contact during ordinary play.
+
 ## Overlay disc and detail callbacks
 
 The picture viewer and stage entry paths use different callback tables.
@@ -8070,6 +8142,101 @@ stage 3 trace the inputs (19112, 11232, 29752) gave 296704 after
 scaling. An integer square root would give 296816. The distance
 stays fixed for the step even if the first marker yields zero motion.
 
+### Where the initial rotation comes from
+
+On a simulator launch the menu group is chosen from the incoming
+aircraft before the player selects a new one. The record file 0x7B
+follows that group. Bank 8 expands a 0x1480-byte preview. Confirmation
+replaces its first 0x940 bytes with a label. At 800FE584 the picker
+reuses the record file's address. It initializes only some fields.
+A single rotation can span surviving and newly written bytes.
+
+The picker puts its second packet buffer at record base +0x8D3C.
+Three 16-byte stat bars precede the palette upload at buffer +0x30.
+At +0x0C a six-byte sample spans the first width and height and the
+low half of the next tag. At +0x12C it spans a cache-clear command
+and an untouched halfword from file 123 at +0x8E6C. Retain gaps
+inside each 0x44-byte palette reservation. Clearing the whole buffer
+would erase the older halfword.
+
+On scene 3 step 4 the splash path at 800FBF70 requires load step zero,
+menu flag 8 clear, record confirmation other than one, picture index
+zero and a slot other than 59. Rewinding to item 1 of file 113 at
+800FB664 retains a 0xF88-byte prefix. Track this at each ground read.
+Stage 1 with aircraft 10 first used viewer base 8016F8B0, then
+8016E928 after the movie entered a fresh scene with index one.
+Stage 34 with aircraft 8 kept the prefix on the account path.
+Entering from results instead retained the 0x23D8-byte debrief
+allocation.
+
+At 80035A38 the loader copies a packed stage prefix ending at file
+offset E to 0x801FB700 − (E − 4), skipping the count word. This copy
+can supersede the menu data. In stage 4 with aircraft 4 the rotation
+at 801C7D5C comes from offset 0x11D0 of stage file 9. With aircraft 3
+the rotation falls below the copy.
+
+Route 5 at `dispatchNextMissionScene` requests 0x02000000. Result
+0x50000000 resets the arena and reloads both files at scene 2 step 0.
+These are the six bytes at the new ring +0x1038 in four diagnostic
+transitions. Aircraft and stage numbers are decimal.
+
+| Stages | Aircraft | Address | Last potential writer |
+| --- | --- | --- | --- |
+| 34 → 54 | 8 → 25 | 801A7808 | Previous replay message buffer +0xE7C, if written |
+| 39 → 58 | 28 | 8016A190 | Previous packet bank 0 +0x12ABC, if reached |
+| 56 → 42 | 24 | 80168EA4 | Previous ordering table 0, entry 0xE03 and the first half of 0xE04 |
+| 57 → 37 | 28 | 801C9964 | Packed prefix of file 42 at file offset 0x1BAC |
+
+For 34 with aircraft 8, the window begins at message word 927. A
+position and rotation record stores its header at 8007E234. It
+preserves the old word's top 17 bits, including the yaw halfword.
+Its three payload words replace all bits. Keep the previous physical
+contents even after logical eviction. A write to an address alone
+does not establish the resulting rotation.
+
+The 34 trace supplied the movie selection after an early failure.
+On 39 the supplied first objective led to a reload with the incoming
+bytes intact. Two other simulator flights ended in failure. Their
+largest sampled bank-zero cursors were +0x7574 and +0xA874. None
+establishes a maximum for every flight.
+
+On disc 2 the full command movie 88 left reverse links in the two
+entries. A skip can change that. Counting `renderStageFrame` calls
+from one, an edge at draw 773 finished on 818 with the links clear.
+An edge at 774 finished on 819. On draw 818 `drawLayeredStageQuads`
+at 8008DD84 had linked a packet into 0xE03. The last draw cleared
+the other bank. In diagnostic replays requested after 48 destination
+draws the even-count floor of 0x31000 hid the difference. After 49
+draws the odd-count distances were 198624 and 186784, and the first
+camera positions differed.
+
+For the full stage 56 movie, cloud links can be overwritten by
+terrain. The terrain table argument is one word beyond the physical
+ordering table base. In the far path, maximum unsigned SZ values
+0x7010–0x7017 select 0xE03 and 0x7018–0x701F select 0xE04. On draw
+850 two cloud links at 0xE04 were followed by a 52-byte GT4 there.
+A 40-byte FT4 linked into 0xE03. Keep both entries in draw order,
+including intervening packets that advance the cursor elsewhere.
+
+### Stage reload and in-place retry
+
+A retry returns 0x10000006 and resumes at step 6. With the layout
+unchanged the controllers can keep their previous contents. Primary
+activation at 8004E124 leaves distance +0xA0 and angle +0xB4 alone.
+The attack pass at 800384C8 precedes the geometry update at 800455B8.
+
+In an interpreter run starting at stage 57 with aircraft 28, the game
+selected stage 37. Primary slot 17 first gained movement on update
+1089, mode 4 tick 818. Task 2 selected slot 6. The gun read +0xA0 at
+80047B64 before the first geometry writes. It failed the unsigned
+range test and cleared the counter. The launcher was absent.
+
+A pause-menu restart reused the controller. On update 1092, mode 4
+tick 834 of the new flight, the gun read both the retained distance
+and the signed angle at +0xB4 before the stores at 800456BC and
+800456D8. It emitted the kind 5 line alone. With that burst count,
+an angle below 0x1000 would also have emitted a projectile.
+
 ## Mission script hit points
 
 The script's hit-point command shares a single saved halfword between
@@ -8176,6 +8343,22 @@ Each 0x40-byte `WideTrailSample` holds four world-space points. The
 centre starts at +0x00 and edges 1, 2 and 3 start at +0x10, +0x20 and
 +0x30. Each point has three signed words in X, Y, Z order. Both queue
 writers leave the fourth word of each group untouched.
+
+At 8007CAA0, 8007CAE0, 8007CB20 and 8007CB60 the guest loads
+only XY. Each rotation uses the signed low half of GTE data register
+1 already in VZ0. The table's Z halfword is never loaded. Neither
+the rotation builder nor the four transforms replace VZ0. Preserve
+this value when appending a sample and when replacing the newest one.
+
+A live launch can leave the selected mount's Z at 800717E8. A later
+terrain cast can leave the zero translation from 80099A74 or IR3
+from the last rotated face normal, including a rejected face. When
+flag 0x200 is set, the second normal supersedes the first. In a
+recorded flight played back by the game and in command movie 72,
+the last writer was instead the preceding frame's last call from
+`projectTargetMarkers` to `RotTransPers`. The load at 800A735C
+precedes the screen and flag checks. Preserve the actual transfer
+order across frames.
 
 Appending a sample sets its age to 0 and countdown to 90. Replacing the
 newest sample changes only its coordinates. The same update then ages
@@ -8490,6 +8673,20 @@ with countdown 62.
 Each 0x20-byte sample stores two XYZ endpoints at offsets 0 and 0x10.
 The renderer tests their midpoint before projecting the endpoints
 separately. Both writers leave the fourth word of each point untouched.
+
+The movie path steps command playback before checking bit 0x20000000
+of the display flags. When clear, it steps playback projectiles and
+updates the channel queues. Drawing uses the active camera and view
+matrix. Near and visible masks start with every bit set. After the
+midpoint tests each keeps its immediate neighbors. The previous row
+supplies the depth for the link. A distant pair contributes two
+20-byte lines, a near pair four 36-byte quads.
+
+In the uninterrupted stage 56 movie, slots 4 and 6 acquired channels
+0 and 1 on draw 40. Slots 3 and 5 acquired 2 and 3 on draw 41.
+At draw 850, scene tick 848, these four channels emitted 0, 16, 60
+and 32 lines respectively. The cursor advanced by 2160 bytes.
+No player slot contributed to this total.
 
 Appending starts the countdown at 63. Replacing the newest pair leaves
 its age and countdown unchanged. An oldest sample at zero still occupies

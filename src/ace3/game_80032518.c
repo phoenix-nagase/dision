@@ -1802,7 +1802,7 @@ u_long *copyDisplayBuffer(u_long *ot, u_long *buf)
     return queueVramCopy(ot, buf, 0, 256, 0, 0, 320, height);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800364C4);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", drawStageLoadDotField);
 
 /* Four gradient quads that close in from the screen edges: n = 0 covers
  * nothing, n = 0x1000 meets in the centre. */
@@ -2199,7 +2199,7 @@ void drawStageLoadDisplay(void)
         gameDisplayState->f14 = drawStageZoom(gameDisplayState->f8, gameDisplayState->f14);
         break;
     case 2:
-        gameDisplayState->f14 = func_800364C4(gameDisplayState->f8, gameDisplayState->f14);
+        gameDisplayState->f14 = drawStageLoadDotField(gameDisplayState->f8, gameDisplayState->f14);
         break;
     }
 }
