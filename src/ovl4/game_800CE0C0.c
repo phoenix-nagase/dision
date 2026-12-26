@@ -78,6 +78,11 @@ void writeConsoleString(u8 *s)
 }
 
 
+extern const char purgeFirstGroupText[];
+extern const char purgeSecondGroupText[];
+extern const char purgeParameterText[];
+extern const char purgeSubsystemText[];
+extern const char purgeLineEndText[];
 extern char *purgeNames[];
 
 int writeConsolePurgeLine(int arg)
@@ -90,14 +95,14 @@ int writeConsolePurgeLine(int arg)
     s = (u8 *)buf;
     strcat((char *)s, purgeNames[arg]);
     if (arg >= 0 && arg < 10)
-        strcat((char *)s, ":especial data");
+        strcat((char *)s, purgeFirstGroupText);
     if (arg >= 10 && arg < 0x53)
-        strcat((char *)s, ":special data");
+        strcat((char *)s, purgeSecondGroupText);
     if (arg >= 0x53 && arg < 0x68)
-        strcat((char *)s, ":parameter");
+        strcat((char *)s, purgeParameterText);
     if (arg >= 0x68)
-        strcat((char *)s, ":subsystem");
-    strcat((char *)s, " purged");
+        strcat((char *)s, purgeSubsystemText);
+    strcat((char *)s, purgeLineEndText);
     s = (u8 *)buf;
     c = *s++;
     if (c != 0) {
@@ -118,6 +123,11 @@ int writeConsolePurgeLine(int arg)
     return purgeNames[arg + 1] == 0;
 }
 
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", purgeFirstGroupText);
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", purgeSecondGroupText);
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", purgeParameterText);
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", purgeSubsystemText);
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", purgeLineEndText);
 #define CONTEXT gameDisplayState
 
 /* The wait belongs to the command about to run. Opcodes 2 and 3
@@ -389,7 +399,10 @@ Ovl4Buffers *consoleDrawBuffers = 0;
 extern u_long overlayTim[];
 extern void *allocResidentBytes(int);
 extern void clearConsoleText(void);
-extern char *strcpy(char *, const char *);
+
+extern const char consoleFallbackName[5] __attribute__((aligned(4)));
+
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", consoleFallbackName);
 
 int initConsoleScene(void)
 {
@@ -413,7 +426,7 @@ int initConsoleScene(void)
     STATE->pc = 0;
     uploadTim(overlayTim);
     if (*((u8 *)CONTEXT + 0x948) == 0)
-        strcpy((char *)CONTEXT + 0x948, "Nemo");
+        memcpy((char *)CONTEXT + 0x948, consoleFallbackName, sizeof(consoleFallbackName));
     purgeIndex = 0;
     consoleFade = 0;
     transitionStep = 0;

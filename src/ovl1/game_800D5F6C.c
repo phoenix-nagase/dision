@@ -2198,6 +2198,16 @@ void setAccountListMode(s32 mode)
     }
 }
 
+extern char emptyAccountLabel[];
+extern char newAccountLabel[];
+extern char downloadAccountLabel[];
+extern char reopenAccountLabel[];
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", emptyAccountLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", newAccountLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", downloadAccountLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", reopenAccountLabel);
+
 /* Draw the three entries of the card list, greyed "empty" where the mask
  * has no bit; arg1 == 1 hides the selected one. */
 void drawAccountList(s32 arg0, s32 arg1)
@@ -2220,7 +2230,7 @@ void drawAccountList(s32 arg0, s32 arg1)
                 printMenuText(getAccountDisplayName(1));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                printMenuText("empty");
+                printMenuText(emptyAccountLabel);
             }
             setMenuTextOrigin(0x6A, 0xCC);
             if ((mask >> 1) & 1) {
@@ -2228,7 +2238,7 @@ void drawAccountList(s32 arg0, s32 arg1)
                 printMenuText(getAccountDisplayName(2));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                printMenuText("empty");
+                printMenuText(emptyAccountLabel);
             }
             setMenuTextOrigin(0x6A, 0x101);
             if ((mask >> 2) & 1) {
@@ -2236,7 +2246,7 @@ void drawAccountList(s32 arg0, s32 arg1)
                 printMenuText(getAccountDisplayName(3));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                printMenuText("empty");
+                printMenuText(emptyAccountLabel);
             }
         }
         if (arg0 == 1) {
@@ -2257,7 +2267,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(2, 1);
-                printMenuText("empty");
+                printMenuText(emptyAccountLabel);
             }
             if (menuDrawContext->accountDrawFlags & 8) {
                 setMenuTextOrigin(0x51, 0xF2);
@@ -2270,7 +2280,7 @@ void drawAccountList(s32 arg0, s32 arg1)
                 printMenuText(getAccountDisplayName(2));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                printMenuText("empty");
+                printMenuText(emptyAccountLabel);
             }
             if (menuDrawContext->accountDrawFlags & 8) {
                 setMenuTextOrigin(0x51, 0x125);
@@ -2285,7 +2295,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(4, 1);
-                printMenuText("empty");
+                printMenuText(emptyAccountLabel);
             }
         }
     }
@@ -2320,24 +2330,24 @@ done:
     setMenuTextRevealTick(getMenuTransitionTick(3));
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(0x6A, 0x96);
-    printMenuText("New Account");
+    printMenuText(newAccountLabel);
     setMenuTextOrigin(0x6A, 0xCC);
     if (a) {
-        printMenuText("Download");
+        printMenuText(downloadAccountLabel);
     } else {
         setMenuTextBlendMode(1);
         setMenuTextColor(8, 0x30, 0x28);
-        printMenuText("Download");
+        printMenuText(downloadAccountLabel);
         setMenuTextBlendMode(2);
         setMenuTextColor(0x80, 0x80, 0x80);
     }
     setMenuTextOrigin(0x6A, 0x101);
     if (b) {
-        printMenuText("re-Open");
+        printMenuText(reopenAccountLabel);
     } else {
         setMenuTextBlendMode(1);
         setMenuTextColor(8, 0x30, 0x28);
-        printMenuText("re-Open");
+        printMenuText(reopenAccountLabel);
         setMenuTextBlendMode(2);
         setMenuTextColor(0x80, 0x80, 0x80);
     }

@@ -6,6 +6,11 @@
 #include "ovl1/functions.h"
 #include "ace3/offset_list.h"
 
+extern char titleLogoutLabel[];
+extern char titleEasyLabel[];
+extern char titleNormalLabel[];
+extern char titleHardLabel[];
+
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(MenuFontState) == 0x24, "small font state");
 _Static_assert(__builtin_offsetof(MenuFontState, sprite) == 8, "sprite cursor");
@@ -307,7 +312,7 @@ s32 pollAccountMenuLoad(void)
     setMenuTextColor(0x18, 0xB8, 0xD0);
     if (gameDisplayState->menuRecordBlock.menuModeFlags & 2) {
         setMenuTextOrigin(0xE9, 0x91);
-        printMenuText("LOG OUT");
+        printMenuText(titleLogoutLabel);
     }
     beginMenuOrderingTable(gameDisplayState->f8);
     drawMenuPagesAndStepTransitions();
@@ -1050,11 +1055,11 @@ void updateDifficultyMenu(void)
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextBlendMode(2);
     setMenuTextOrigin(0x6A, 0xA6);
-    printMenuText("easy");
+    printMenuText(titleEasyLabel);
     setMenuTextOrigin(0x6A, 0xDA);
-    printMenuText("normal");
+    printMenuText(titleNormalLabel);
     setMenuTextOrigin(0x6A, 0x10E);
-    printMenuText("hard");
+    printMenuText(titleHardLabel);
     if (pressed & 0x20) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;

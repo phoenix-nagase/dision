@@ -5237,11 +5237,16 @@ void drawBank1Slot0NoOp(void) {
 void drawBank1Slot4NoOp(void) {
 }
 
-const char accountSlotLevelLabel[] = "level";
-const char accountSlotTimeLabel[] = "time";
-const char accountSlotUnitLabel[] = "unit";
-const char accountSlotControlLabel[] = "control";
-const char accountSlotNoDataLabel[] = "no data";
+extern const char accountSlotLevelLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", accountSlotLevelLabel);
+extern const char accountSlotTimeLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", accountSlotTimeLabel);
+extern const char accountSlotUnitLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", accountSlotUnitLabel);
+extern const char accountSlotControlLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", accountSlotControlLabel);
+extern const char accountSlotNoDataLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", accountSlotNoDataLabel);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText59);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText58);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText57);
@@ -5961,8 +5966,12 @@ typedef struct { short buttons[0x20]; Ovl2SlotTail options; int flags; } Ovl2CxS
 typedef struct { char pad0[0x15C]; Ovl2CxSlot profiles[6]; } Ovl2CxSlots;
 #define CXS ((Ovl2CxSlots *)gameDisplayState)
 
-/* Blank the four save records (accounts[0..2] and workingAccount): the name "Nemo", cleared
- * tables, the six slot blocks copied from the context, and the option bits. */
+extern const char menuInitialName[5] __attribute__((aligned(4)));
+
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", menuInitialName);
+
+/* Initialize the three accounts and the working copy with the default name,
+ * empty tables, six slots copied from the context and the saved options. */
 void initializeMenuAccountRecords(void)
 {
     Ovl2McFull *m;
@@ -5978,7 +5987,7 @@ void initializeMenuAccountRecords(void)
         } else {
             m = (Ovl2McFull *)OVL2_DF0->workingAccount;
         }
-        strcpy((char *)m + 8, "Nemo");
+        memcpy((char *)m + 8, menuInitialName, sizeof(menuInitialName));
         m->selectedSaveSlot = 0;
         m->f16 = 0;
         for (i = 0; i < 0x3C; i++) {
@@ -7209,7 +7218,8 @@ int selectSaveMenuReturnPage(int a)
     return 0;
 }
 
-const char emptyCardLabel[] = "empty";
+extern const char emptyCardLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", emptyCardLabel);
 
 void drawAccountSlotNames(int a, int b)
 {
@@ -7263,11 +7273,16 @@ void drawAccountSlotNames(int a, int b)
     }
 }
 
-const char cardSlotNoDataLabel[] = "no data";
-const char cardSlotLevelLabel[] = "level";
-const char cardSlotTimeLabel[] = "time";
-const char cardSlotUnitLabel[] = "unit";
-const char cardSlotControlLabel[] = "control";
+extern const char cardSlotNoDataLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", cardSlotNoDataLabel);
+extern const char cardSlotLevelLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", cardSlotLevelLabel);
+extern const char cardSlotTimeLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", cardSlotTimeLabel);
+extern const char cardSlotUnitLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", cardSlotUnitLabel);
+extern const char cardSlotControlLabel[];
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", cardSlotControlLabel);
 
 
 void drawSaveSlotDetails(u8 a, u8 b, int c)

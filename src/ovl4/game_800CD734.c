@@ -26,14 +26,22 @@ int sampleRequests[34][3] = {
     {0x826, 0, 0}, {0x846, 0, 0}, {0x844, 0, 0}, {0x845, 0, 0},
 };
 
-char *sampleLabels[34] = {
-    "BGNK01", "BGNK02", "BGNK03", "BGNK04", "BGNK06",
-    "BGNK08", "BGNK09", "BGNK10", "BGNK11", "BGNK13",
-    "BGNK14", "BGNK17", "BGNK18", "BGNK19", "BGNK20",
-    "BGNK21", "BGNK23", "BGNK24", "BGKJ01", "BGKJ02",
-    "BGKJ03", "BGKJ06", "BGKJ07", "BGKJ08", "BGKK01",
-    "BGKK02", "BGKK03", "BGKK04", "BGCN01", "BGCN02",
-    "BGCN03", "BGTT01", "BGOK01", "BGOK02",
+/* The sample label pointers visit the slots in reverse storage order. */
+extern const char sampleTrackCodes[34][8];
+
+const char *sampleLabels[34] = {
+    sampleTrackCodes[33], sampleTrackCodes[32], sampleTrackCodes[31],
+    sampleTrackCodes[30], sampleTrackCodes[29], sampleTrackCodes[28],
+    sampleTrackCodes[27], sampleTrackCodes[26], sampleTrackCodes[25],
+    sampleTrackCodes[24], sampleTrackCodes[23], sampleTrackCodes[22],
+    sampleTrackCodes[21], sampleTrackCodes[20], sampleTrackCodes[19],
+    sampleTrackCodes[18], sampleTrackCodes[17], sampleTrackCodes[16],
+    sampleTrackCodes[15], sampleTrackCodes[14], sampleTrackCodes[13],
+    sampleTrackCodes[12], sampleTrackCodes[11], sampleTrackCodes[10],
+    sampleTrackCodes[9], sampleTrackCodes[8], sampleTrackCodes[7],
+    sampleTrackCodes[6], sampleTrackCodes[5], sampleTrackCodes[4],
+    sampleTrackCodes[3], sampleTrackCodes[2], sampleTrackCodes[1],
+    sampleTrackCodes[0],
 };
 
 extern int getCdRequestFlags(void);
@@ -59,6 +67,24 @@ typedef struct {
 } Transfer;
 
 #define PLAYER samplePlayer
+
+extern char samplePlayerHeading[];
+extern char samplePausedLabel[];
+extern char samplePlayingLabel[];
+extern char sampleSeekingLabel[];
+extern char sampleBlankLabel[];
+extern char sampleStoppedLabel[];
+
+static const char sampleTrackFormat[] = " TRACK %02d %02d:%02d [%s]";
+static const char sampleLineBreak[] = "\n";
+static const char sampleVolumeFormat[] = "VOLUME : %3d%%[%04XH]\n";
+static const char sampleAttenuationFormat[] = "AT-VOL : %3d%%[%02XH] %s\n";
+
+extern char sampleMonoLabel[];
+extern char sampleStereoLabel[];
+
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CD734", sampleMonoLabel);
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CD734", sampleStereoLabel);
 
 void updateSamplePlayer(void)
 {
@@ -131,22 +157,22 @@ void updateSamplePlayer(void)
         PLAYER->flags |= 1;
         PLAYER->flags &= ~2;
     }
-    queueTextf("\n_ MUSIC PLAYER (SAMPLE) _\n");
+    queueTextf(samplePlayerHeading);
     if (PLAYER->flags & 1) {
-        if (PLAYER->flags & 2) queueTextf("PAUSE  :");
-        else if (PLAYER->playing == PLAYER->selected) queueTextf("PLAY   :");
-        else if (gameDisplayState->vsyncTick & 4) queueTextf("SEARCH :");
-        else queueTextf("       :");
-    } else queueTextf("-------:");
+        if (PLAYER->flags & 2) queueTextf(samplePausedLabel);
+        else if (PLAYER->playing == PLAYER->selected) queueTextf(samplePlayingLabel);
+        else if (gameDisplayState->vsyncTick & 4) queueTextf(sampleSeekingLabel);
+        else queueTextf(sampleBlankLabel);
+    } else queueTextf(sampleStoppedLabel);
     if ((~PLAYER->flags & 2) || (gameDisplayState->vsyncTick & 0x10)) {
         time = getCdStreamTicks();
-        queueTextf(" TRACK %02d %02d:%02d [%s]", PLAYER->selected, time / 3600,
+        queueTextf((char *)sampleTrackFormat, PLAYER->selected, time / 3600,
                    time / 60 - (time / 3600) * 60, sampleLabels[PLAYER->playing]);
     }
-    queueTextf("\n");
-    queueTextf("VOLUME : %3d%%[%04XH]\n", PLAYER->volume * 100 / 32767, PLAYER->volume);
-    queueTextf("AT-VOL : %3d%%[%02XH] %s\n", PLAYER->attenuation * 100 / 255, PLAYER->attenuation,
-               PLAYER->mono ? "MONO" : "STREO");
+    queueTextf((char *)sampleLineBreak);
+    queueTextf((char *)sampleVolumeFormat, PLAYER->volume * 100 / 32767, PLAYER->volume);
+    queueTextf((char *)sampleAttenuationFormat, PLAYER->attenuation * 100 / 255, PLAYER->attenuation,
+               PLAYER->mono ? sampleMonoLabel : sampleStereoLabel);
     tr = (Transfer *)getBusyStreamSlot();
     if (tr) {
         queueTextf("TRF : %4d %4d %4d [%2d %2d %2d %2d %2d %2d %2d]\n",

@@ -1662,6 +1662,12 @@ void tickMissionGuidanceExit(void)
 }
 
 
+extern char autopilotStartPrompt[];
+extern char autopilotModePrompt[];
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", autopilotStartPrompt);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", autopilotModePrompt);
+
 void tickMissionGuidance(void)
 {
     MissionActorGroup *entry = &missionActorGroups[missionActorGroupIndex];
@@ -1694,9 +1700,9 @@ void tickMissionGuidance(void)
                 }
                 if (stageScene->sceneTicks & 0x10) {
                     stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor,
-                                                    0x50, 0xD0, 0x8300, "PRESS START BUTTON");
+                                                    0x50, 0xD0, 0x8300, autopilotStartPrompt);
                     stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor,
-                                                    0x60, 0xD8, 0x8300, "FOR AUTO PILOT");
+                                                    0x60, 0xD8, 0x8300, autopilotModePrompt);
                 }
             }
         }

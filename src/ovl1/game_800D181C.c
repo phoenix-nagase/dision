@@ -559,6 +559,26 @@ int hasSimulationRanks(void) {
     return (p[0x2F0] | p[0x32C] | p[0x368] | p[0x3A4]) != 0;
 }
 
+extern char fileNewLabel[];
+extern char fileSimulationLabel[];
+extern char fileLevelLabel[];
+extern char fileTimeLabel[];
+extern char fileUnitLabel[];
+extern char fileControlLabel[];
+extern char fileNoDataLabel[];
+extern char fileEasyLabel[];
+extern char fileNormalLabel[];
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileNewLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileSimulationLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileLevelLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileTimeLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileUnitLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileControlLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileNoDataLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileEasyLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", fileNormalLabel);
+
 void drawFileSelectionDetails(u8 a0, u8 a1)
 {
     selectMenuFont(4);
@@ -571,32 +591,32 @@ void drawFileSelectionDetails(u8 a0, u8 a1)
     selectMenuFont(3);
     if (a1 == 6) {
         setMenuTextOrigin(0x8C, 0x147);
-        printMenuText("new file");
+        printMenuText(fileNewLabel);
     } else if (a1 == 7) {
         setMenuTextOrigin(0x8C, 0x147);
-        printMenuText("simulation");
+        printMenuText(fileSimulationLabel);
     } else if (isTitleAccountSaveSlotOccupied(a0, a1)) {
         setMenuTextOrigin(0x6A, 0x118);
         printMenuText(saveMissionName(a1));
         setMenuTextOrigin(0x6A, 0x140);
-        printMenuText("level");
+        printMenuText(fileLevelLabel);
         setMenuTextOrigin(0x96, 0x140);
         printMenuText(saveDifficultyName(a1));
         setMenuTextOrigin(0x6A, 0x154);
-        printMenuText("time");
+        printMenuText(fileTimeLabel);
         setMenuTextOrigin(0x96, 0x154);
         printMenuText(formatSaveTime(a1));
         setMenuTextOrigin(0x6A, 0x168);
-        printMenuText("unit");
+        printMenuText(fileUnitLabel);
         setMenuTextOrigin(0x96, 0x168);
         printMenuText(saveUnitName(a1));
         setMenuTextOrigin(0x6A, 0x17C);
-        printMenuText("control");
+        printMenuText(fileControlLabel);
         setMenuTextOrigin(0x96, 0x17C);
         printMenuText(saveControlName(a0));
     } else {
         setMenuTextOrigin(0x8C, 0x147);
-        printMenuText("no data");
+        printMenuText(fileNoDataLabel);
     }
 }
 
@@ -808,9 +828,9 @@ void updateNewFileDifficulty(void)
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextBlendMode(2);
     setMenuTextOrigin(0x6A, 0xA6);
-    printMenuText("easy");
+    printMenuText(fileEasyLabel);
     setMenuTextOrigin(0x6A, 0xDA);
-    printMenuText("normal");
+    printMenuText(fileNormalLabel);
     setMenuTextOrigin(0x6A, 0x10E);
     printMenuText(hardDifficultyLabel);
     if (gameDisplayState->input.pressedOrRepeat & 2) {
@@ -862,72 +882,94 @@ void updateNewFileDifficulty(void)
 INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", hardDifficultyLabel);
 
 /* Save-screen labels in disc order. Some missions share a label. */
-static const char missionLabel59[] = "Mission Simulater";
-static const char missionLabel58[] = "electrosphere#1/end-b";
-static const char missionLabel57[] = "last enemy/m3#0";
-static const char missionLabel56[] = "outer space#0";
-static const char missionLabel55[] = "Tunnel Vision";
-static const char missionLabel54[] = "geopelia#1/end-a";
-static const char missionLabel53[] = "Sole Survivor";
-static const char missionLabel52[] = "Revenge";
-static const char missionLabel51[] = "Radio Silence";
-static const char missionLabel50[] = "Resistance";
-static const char missionLabel48[] = "Self Awareness";
-static const char missionLabel47[] = "Pursuit";
-static const char missionLabel46[] = "Counterrevolution";
-static const char missionLabel45[] = "Reality Distortion";
-static const char missionLabel44[] = "Utopian Dreams";
-static const char missionLabel43[] = "The Prize";
-static const char missionLabel42[] = "Zero Gravity";
-static const char missionLabel41[] = "Guardian Angel";
-static const char missionLabel40[] = "Power for Life";
-static const char missionLabel39[] = "Electrosphere";
-static const char missionLabel38[] = "Memory Error";
-static const char missionLabel37[] = "Archnemesis";
-static const char missionLabel36[] = "Liquidation";
-static const char missionLabel35[] = "The Orientation";
-static const char missionLabel34[] = "Geopelia";
-static const char missionLabel33[] = "Casualties of War";
-static const char missionLabel32[] = "Geofront Attack";
-static const char missionLabel31[] = "Heart of the Serpent";
-static const char missionLabel30[] = "Betrayal";
-static const char missionLabel29[] = "Dilemma";
-static const char missionLabel28[] = "Claustrophobia";
-static const char missionLabel27[] = "Technology Transfer";
-static const char missionLabel26[] = "Welcoming Committee";
-static const char missionLabel25[] = "Stratosphere";
-static const char missionLabel24[] = "Tainted Peace";
-static const char missionLabel23[] = "Partners";
-static const char missionLabel22[] = "Target Acquisition";
-static const char missionLabel21[] = "Megafloat";
-static const char missionLabel20[] = "Soldier of Fortune";
-static const char missionLabel19[] = "----";
-static const char missionLabel18[] = "A Canopy of Stars";
-static const char missionLabel17[] = "Sphyrna";
-static const char missionLabel16[] = "Broken Wings";
-static const char missionLabel15[] = "Damage Control";
-static const char missionLabel14[] = "Pawns in the Game";
-static const char missionLabel13[] = "Bug Hunt";
-static const char missionLabel12[] = "One-Way Ticket";
-static const char missionLabel11[] = "Reaching for Stars";
-static const char missionLabel10[] = "Fates Intertwined";
-static const char missionLabel9[] = "Scylla and Charybdis";
-static const char missionLabel8[] = "Fragile Cargo";
-static const char missionLabel7[] = "No Clearance";
-static const char missionLabel6[] = "Ghosts of the Past";
-static const char missionLabel5[] = "Broken Truce";
-static const char missionLabel4[] = "Paper Tiger";
-static const char missionLabel3[] = "Enter Dision";
-static const char missionLabel2[] = "Bravado";
-static const char missionLabel1[] = "Awakening";
-static const char missionLabel0[] = "test map";
-static const char unitLabel5[] = "none";
-static const char unitLabel4[] = "free";
-static const char unitLabel3[] = "ouroboros";
-static const char unitLabel2[] = "neucom";
-static const char unitLabel1[] = "General Resource";
-static const char unitLabel0[] = "UPEO";
+extern const char missionLabel59[], missionLabel58[], missionLabel57[];
+extern const char missionLabel56[], missionLabel55[], missionLabel54[];
+extern const char missionLabel53[], missionLabel52[], missionLabel51[];
+extern const char missionLabel50[], missionLabel48[], missionLabel47[];
+extern const char missionLabel46[], missionLabel45[], missionLabel44[];
+extern const char missionLabel43[], missionLabel42[], missionLabel41[];
+extern const char missionLabel40[], missionLabel39[], missionLabel38[];
+extern const char missionLabel37[], missionLabel36[], missionLabel35[];
+extern const char missionLabel34[], missionLabel33[], missionLabel32[];
+extern const char missionLabel31[], missionLabel30[], missionLabel29[];
+extern const char missionLabel28[], missionLabel27[], missionLabel26[];
+extern const char missionLabel25[], missionLabel24[], missionLabel23[];
+extern const char missionLabel22[], missionLabel21[], missionLabel20[];
+extern const char missionLabel19[], missionLabel18[], missionLabel17[];
+extern const char missionLabel16[], missionLabel15[], missionLabel14[];
+extern const char missionLabel13[], missionLabel12[], missionLabel11[];
+extern const char missionLabel10[], missionLabel9[], missionLabel8[];
+extern const char missionLabel7[], missionLabel6[], missionLabel5[];
+extern const char missionLabel4[], missionLabel3[], missionLabel2[];
+extern const char missionLabel1[], missionLabel0[], unitLabel5[];
+extern const char unitLabel4[], unitLabel3[], unitLabel2[];
+extern const char unitLabel1[], unitLabel0[];
 
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel59);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel58);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel57);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel56);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel55);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel54);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel53);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel52);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel51);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel50);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel48);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel47);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel46);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel45);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel44);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel43);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel42);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel41);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel40);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel39);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel38);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel37);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel36);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel35);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel34);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel33);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel32);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel31);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel30);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel29);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel28);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel27);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel26);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel25);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel24);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel23);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel22);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel21);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel20);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel19);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel18);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel17);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel16);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel15);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel14);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel13);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel12);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel11);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel10);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel9);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel8);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel7);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel6);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel5);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel4);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel3);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel2);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel1);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", missionLabel0);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", unitLabel5);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", unitLabel4);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", unitLabel3);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", unitLabel2);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", unitLabel1);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", unitLabel0);
 
 void initFileDiscCheck(void)
 {
@@ -1593,6 +1635,10 @@ void resetCardIndex(void)
     initializeCardIndex();
 }
 
+extern const char accountInitialName[5] __attribute__((aligned(4)));
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", accountInitialName);
+
 void initializeCardSlots(void)
 {
     Unk800DDA48_Slot *p;
@@ -1607,7 +1653,7 @@ void initializeCardSlots(void)
         } else {
             p = (Unk800DDA48_Slot *)cardState->workingAccount;
         }
-        strcpy(p->playerName, "Nemo");
+        memcpy(p->playerName, accountInitialName, sizeof(accountInitialName));
         p->fileCursor = 0;
         p->saveMask = 0;
         /* Four overlapping 60-byte clears also reach the packed fields at 0x27A. */
@@ -1774,10 +1820,13 @@ char *getAccountDisplayName(s32 arg0)
     return cardState->accounts[arg0 - 1] + 8;
 }
 
-static const char veryHardLabel[] = "very hard";
-static const char hardLabel[] = "hard";
-static const char normalLabel[] = "normal";
-static const char easyLabel[] = "easy";
+extern const char veryHardLabel[], hardLabel[], normalLabel[];
+extern const char easyLabel[];
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", veryHardLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", hardLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", normalLabel);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", easyLabel);
 
 int isTitleAccountSaveSlotOccupied(int idx, int shift)
 {
