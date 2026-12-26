@@ -1,8 +1,7 @@
 #include "common.h"
 #include "vab.h"
 #include "midi_track.h"
-
-extern int SpuSetNoiseClock(int);
+#include "psyq/libspu.h"
 
 void vmNoiseOn(u8 ch)
 {

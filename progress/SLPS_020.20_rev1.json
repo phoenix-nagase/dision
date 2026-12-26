@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 917056,
+"matched_code": 917128,
 "total_data": 1230067,
 "matched_data": 473718,
 "total_functions": 3049,
-"matched_functions": 2826,
-"complete_code": 350248,
+"matched_functions": 2827,
+"complete_code": 350320,
 "complete_data": 160304,
 "total_units": 741,
-"complete_units": 489,
-"fuzzy_match_percent": 93.7761780104712,
-"matched_code_percent": 93.7761780104712,
+"complete_units": 490,
+"fuzzy_match_percent": 93.78354057591623,
+"matched_code_percent": 93.78354057591623,
 "matched_data_percent": 38.51156075238178,
-"matched_functions_percent": 92.68612659888488,
-"complete_code_percent": 35.815608638743456,
+"matched_functions_percent": 92.7189242374549,
+"complete_code_percent": 35.822971204188484,
 "complete_data_percent": 13.032135647895602
 },
 "units": [
@@ -6515,36 +6515,36 @@
 {
 "name": "main/libspu_s_snc",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 72,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 72,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 72,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetNoiseClock",
 "size": 72,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148741192
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -51598,20 +51598,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 58648,
+"matched_code": 58720,
 "total_data": 637889,
 "matched_data": 248045,
 "total_functions": 367,
-"matched_functions": 304,
-"complete_code": 30340,
+"matched_functions": 305,
+"complete_code": 30412,
 "complete_data": 31813,
 "total_units": 217,
-"complete_units": 145,
-"fuzzy_match_percent": 75.41017332716144,
-"matched_code_percent": 75.41017332716144,
+"complete_units": 146,
+"fuzzy_match_percent": 75.50275163297844,
+"matched_code_percent": 75.50275163297844,
 "matched_data_percent": 38.885291955183426,
-"matched_functions_percent": 82.83378746594005,
-"complete_code_percent": 39.01146942344288,
+"matched_functions_percent": 83.10626702997276,
+"complete_code_percent": 39.10404772925989,
 "complete_data_percent": 4.987231320809733
 }
 },

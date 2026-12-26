@@ -93,6 +93,7 @@ extern int SpuReadDecodedData(SpuDecodedData *d_data, int flag);
 extern void SpuSetCommonAttr(SpuCommonAttr *attr);
 extern void SpuSetKey(int on_off, unsigned int voice_bit);
 extern void SpuSetKeyOnWithAttr(SpuVoiceAttr *attr);
+extern int SpuSetNoiseClock(int clock);
 extern SpuTransferCallbackProc SpuSetTransferCallback(SpuTransferCallbackProc func);
 extern unsigned int SpuSetTransferStartAddr(unsigned int addr);
 extern void SpuSetVoiceAttr(SpuVoiceAttr *arg);
