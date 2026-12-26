@@ -499,7 +499,8 @@ typedef struct {
     short menuStep;
     short f88;
     short sceneEntryStep;
-    char pad8C[0x94 - 0x8C];
+    char pad8C[4];
+    int panelConfirmGuard;
     int f94;
     int f98;
     char pad9C[0xA0 - 0x9C];
@@ -577,6 +578,7 @@ typedef struct {
 } Ovl2Gs;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Gs, panelConfirmGuard) == 0x90, "panel confirm guard");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteTo) == 0xD0, "target palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteFrom) == 0xD4, "source palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteRect) == 0xD8, "palette upload");

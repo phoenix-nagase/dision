@@ -1016,6 +1016,7 @@ updateFourAxisCalibration = 0x800D9994; // type:func
 stepSettingsMenuOpening = 0x800DA5EC; // type:func
 updatePanelSoundOptions = 0x800DAA6C; // type:func
 updatePanelScreenPosition = 0x800DB714; // type:func
+initOptionMenu = 0x800DBAEC; // type:func
 handleOptionMenuInput = 0x800DBC94; // type:func
 beginPanelSaveMenu = 0x800DCB5C; // type:func
 stepPanelSaveMenu = 0x800DCBE0; // type:func

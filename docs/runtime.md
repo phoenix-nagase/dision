@@ -153,7 +153,35 @@ The priority command at offset 14C of the record selected by 800BCBBC is service
 
 At 8002D544 the low 24 bits of the little-endian word at input offset 4 test the three held bytes together. The high byte belongs to the previous sample. A host can check the three held bytes directly.
 
-The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both skip the rest of the work when the selector returns FF. On success they narrow the third argument to a byte and add a random pitch offset from -512 through 511. Neither initializes the local distance and angle history before 8002E6DC reads it. Check stack history on hardware before choosing deterministic initial values for a port. No caller examined consumes the return register of 8002E6DC.
+The positional sound wrappers at 8002F3C0 and 8002F460 use different
+voice selectors. A result of FF skips the direction update and pitch
+draw. On success both use the low byte of the third argument for
+attenuation and draw one pitch offset from −512 through 511, even at
+zero gain.
+
+The 12-byte direction starts 32 bytes below the wrapper’s entry SP.
+`updateSoundDirection` reads the old distance to compute a closing
+speed that these two paths ignore. No examined caller uses the return
+register of 8002E6DC. At 8002E7C0 the routine replaces the angle
+at entry SP−24. The adjacent halfword at SP−22 still holds earlier
+stack data. The update adds 256 for nonnegative listener-local Z or
+subtracts 256 for negative Z, stores the low 16 bits, then clamps the
+signed result to −1024 through 1024. After panning, a negative result
+negates only the left level.
+
+An earlier call at the same depth can leave its blend there. Other
+paths leave unrelated values. For example, before the call at
+80047CFC, the store at 80083200 saves a position pointer across both
+halfwords. A port that initializes each temporary blend to zero can
+therefore produce a different sign. Tracked voice slots keep their own
+direction records.
+
+In a jpn1 flight trace, 40 transient starts inherited zero from HUD
+or angle calculations. One start at `8004B854` inherited 192 from a
+projected coordinate written by `RotTransPers` at `800A7368`. With
+negative Z the result was −64. Fresh zero would have produced −256.
+Both values take the left-negation branch. With distance 0x4178
+and shift zero, attenuation had already set both levels to zero.
 
 ## Overlay 2 menu and capture
 
@@ -1044,6 +1072,27 @@ with index 0xFF, which skips the state check. Every untriggered call
 in range draws a pitch offset, even if no sound starts. Selecting a
 sample from 10 through 12 consumes one additional draw first.
 
+### Gameplay voice scans and display timing
+
+Stage setup at `8003278C` selects alternating 320 × 240 buffers
+and `VSync(2)`. Loading uses the same buffers with `VSync(0)`.
+The main loop calls `updateGameVoices` at `80026200` before scene
+dispatch and reads the wait mode afterward. For a saved vertical
+count of 100, `VSync(2)` waits for 101, then waits one tick beyond
+the live count. If that count is already 102 the next target is
+103. A missed deadline produces no extra voice scan.
+
+Pause holds the eight scheduled sound timers. Per-voice key-off
+timers still run and each pass reads all 24 envelopes. Key-on at
+`8002E3D4` precedes the per-voice load at `800A1844`. In one stage 3
+trace, cue 9 requested sample 128 in slot 13. The first scan saw the
+software key mask set with a zero envelope. The next 95 saw a nonzero
+envelope. Eight more with the mask set and a zero envelope expired
+the key-off timer. The following scan found both clear
+and released the slot before the radio script checked it. These
+counts depend on timing. Voice scans can run while the flight
+counter stands still.
+
 ## Position history and profile sampling
 
 The ring at `800C79C8` is independent of the 64 delayed poses.
@@ -1472,8 +1521,21 @@ In the original 80-byte frame, the caller writes RGB at +0x18 through
 at 800F6DC0. Zero selects command 0x40 and any nonzero value selects
 0x42. The zero at menu +0x11D controls only the polygons. Controlled
 calls with both initial stack states confirm the change on all twenty
-lines. The byte has no guaranteed value in a normal menu session or
-in a host build of this source.
+lines.
+
+In two menu traces using emulated neGcon packets, the byte at
+`801FFF33` was the high byte of the HBlank counter sampled by
+`VSync` and stored at `800A20C4`. The word was 6 or 7 at all 159
+handler entries.
+The second trace captured all 1,480 line commands as 0x40. Other
+stack histories can differ. A host must initialize the flag.
+
+The third sample need not fall between the endpoints. With high
+194 and low 58, centers 242 and 20 both survived into the next
+update, leaving the dead zone at 32. `scalePadAxes` clamps the raw
+sample to the endpoints before subtracting the center. It divides
+only after the sample exceeds the dead zone on the chosen side.
+These two profiles give one-sided responses in opposite directions.
 
 ### Overlay scene drawing and the renderer argument
 
@@ -1758,6 +1820,27 @@ little-endian order on a host.
 
 IDs 0 through 47 and 0x70 through 0x74 use separate eight-row lists and distinct sounds. Rows accumulate by ID, so two IDs sharing one of the 48 font strings can produce separate rows. Preserve the font punctuation and the five shared pointers. A host loader should check the event count, coordinate indices and distinct IDs per list before replay. The original assumes those bounds. The two mode thresholds are 15 and 3599 ticks.
 
+### Debrief path length
+
+In stages 1 through 3 the mission clock counts unpaused scene 4
+updates. Goals run before the increment. The timeout test at
+`80037498` runs afterward. For a 27,000-tick limit the last winning
+goal check is at 26,998, giving 26,999 counted ticks. In stages 1 and 2
+the first goal can open another phase through pre-increment clocks
+5,400 and 7,200. The script ceilings are 32,400 and 34,200 ticks.
+Stage 3 checks for timed exits before incrementing at 2,700, 9,000
+and 6,900, for a ceiling of 18,603 ticks. Radio and fade waits in scene 8 add no mission ticks.
+
+Without early dismissal the overlay draws the final whole second.
+Its last center index is the saved unsigned tick count divided by
+120, rounded down. Sampling starts at local tick zero of each combat
+phase. When every phase length is a multiple of 120 the last center
+can equal the number of recorded pairs. Only the trail segment
+endpoints check this count. None of these three success routes reaches
+index 450. At a supplied duration of 54,000 ticks the original center
+lookup would read the first event's ID and color at replay offset
+0x390. A native reader must check the index before accessing a pair.
+
 ### Tracked slot initialization
 
 The two callers of 0x8002F500 request two slots and ignore the return register. The first slot gets channels 6 through 8 and the second gets 9 through 11. Initialization writes 0xFF into all unused channel entries without resetting the unused slot records. The target signature keeps the original scheduling. Use a void initializer and check the count against the four-slot capacity on a host.
@@ -1903,6 +1986,22 @@ entries are valid. On confirmation, 800FE584 reads entry
 `page * 4 + row` into the selected mission at game state +0x38C.
 
 The record block at +0x95C has 60 mission slots per row. The result handler at 800F5CA4 handles four difficulty rows, including index 3. A nonzero time replaces the last time and can lower the best time. Rank updates separately, with zero in a best slot indicating no previous rank. The full save loops at 800E2AB4 and 800E30F4 transfer all four rows of halfword times and four rows of packed ranks. Even slots occupy the low nibble. The last time and rank arrays are separate and travel with McSaveRecord. Retain row 3 even when presenting only three choices.
+
+The stage title and save labels include a fourth difficulty.
+Navigation from 0 through 2 stays within those choices. Loading an
+occupied file at `800D3370` calls `800D4DF4`, which restores the
+difficulty byte without clamping. The record viewer can confirm
+an inherited 3 or decrement it to 2. A normal route to select 3
+from the initial values remains unconfirmed.
+
+Panel mode 5 at `800DC144` collects nonzero last ranks for slots 0
+through 58 and appends the low byte of the current mission at +0x38C,
+including duplicates. Slot 59 fits only as that last entry. The panel
+at `800DC43C` loads a best time for difficulties 0 through 2. On the
+path through `800CE1DC` and `800DE420`, an unhandled difficulty leaves
+s2 holding 0x80110000 from `800CDF54`. The signed test at `800DC540`
+then gives zero frames. The draw selection still receives the low
+difficulty byte. A host must model the register input explicitly.
 
 ### Inputs to check during a host port
 
@@ -2166,6 +2265,14 @@ selects one of two 0x8000-byte packet buffers at +0x278 and +0x27C.
 The word at +0x274 is the moving packet cursor. Reset it from the
 selected buffer before drawing. The same frame index selects the
 ordering tables at +0 and +0xC.
+
+The word `panelConfirmGuard` at +0x90 blocks Start on rows 4 and 5
+and confirmation on the other rows only when it equals 5. Cancel
+is independent. In a trace from the opening movie, the decoder's VLC
+table had occupied the same memory at `80112EC4`. Its value 0x2FFF
+survived allocation and all 123 panel updates through confirmation.
+The guard describes the read at `800D29EC` and `800D2A7C`. There is no
+evidence for initializing it to a specific menu state.
 
 With flag 0x10 at context +0x96C, initStatPanel builds the list of
 page IDs at graphics state +0x1E0 from 64 unlock bytes at context +0x974.
@@ -5229,6 +5336,25 @@ scales the stored level over 64 ticks. When the scaled level falls below
 five, the handler writes silence and starts trying to reset the CD command
 on the next pass.
 
+## Movie command order and first acquisition
+
+At `80026208` the scene runs before `pumpStreamQueue`. Each pump
+dispatches at most one command. Movie startup at `80039430` requests
+a priority reset and queues playback. Reset clears ordinary opcodes
+but preserves both queue indices. For example, normal mission replay
+queues a looping track at `8007F520`. When replay restoration at
+`8007F818` cancels that track immediately before a movie, its queue
+entry still takes one ordinary dispatch after reset.
+
+The sector callback publishes complete chunks directly to the ring.
+`getReadyStreamChunkCount` returns zero outside drive state 0x40.
+At `800398A0`, four ready chunks or read completion prime playback
+and the movie update returns. A fourth chunk arriving after the count
+was sampled cannot satisfy that check. On the 150th failed check,
+`800398E4`–`80039918` requests scene 0x40. After successful priming
+the next update checks for two ready chunks or completion before
+attempting the first acquisition.
+
 ## Resident CD drive and stream ring
 
 The stream queue steps the drive before dispatching a command. Startup and disc recovery both load the game and stream indices, then add each archive’s starting sector to its entries. A missing file returns a lookup failure. A signature or version mismatch sets an error status even though the load step reports completion.
@@ -6025,6 +6151,25 @@ draw for its texture coordinates. A full 320 × 240 pass consumes 50 draws.
 `drawScreenNoise` skips zero intensity and uses the sign to select additive
 or subtractive blending.
 
+## Sortie file read timing
+
+The first file requests a priority stream reset before its read.
+The aircraft file skips that reset. In two sortie traces, counting
+enqueue as update 1, the call to `CdSync` at `8002AC84` returned
+0, 0 and 2 at the successive checks at `8002AC90`.
+Update 3 issued Pause. Update 4 dispatched a cleared opcode at
+`8002BDC4`. Update 5 issued Setloc, Setmode and ReadN. The aircraft
+read issued all three on update 1. The 300-count watchdog monitors
+first data. It does not set the seek duration.
+
+The final sector advances the cursor and issues Pause. Its ACK
+leaves the read pending. In all four transfers, completion reached
+`recordStreamReadResult` at `8002BDB0`. The first queue sample at
+`8002BEA0` that saw the result called `clearStageReadPending`. The
+scene runs before the queue pump, so it advances on the next loading
+update. Full progress can appear during the wait. Capture the ratio
+at `8002CAC8`, since another sector can arrive during a draw.
+
 ## Boot sequence clock
 
 `runChainedSoundTick` invokes the previous interrupt handler when present,
@@ -6788,7 +6933,8 @@ copy in `MenuDrawSelection.view.options`. Other pages reuse those bytes.
 | 1 | Controller effects, +0x120 | 0, 1, 2 encode low bits 3, 1, 0 | 2–4 | 1–2 |
 | 2 | Expanded radar map, +0x95A | 0 allows the held-button map, 1 suppresses it | 5–6 | 3 |
 
-The initializer at `800DBAEC` selects row zero, resets bank 2 slot 16
+The first callback, `initOptionMenu` at `800DBAEC`, remains in assembly.
+It selects row zero, resets bank 2 slot 16
 and replaces that bank's active mask with bit 16. It tests the whole
 input panel byte against 1. A controller setting of binary 10 reads
 as choice 2 because the low bit is clear. Radar values other than 0
@@ -6817,6 +6963,28 @@ that page. For actions 0 through 7 it also clears the axis covering
 that pair of directions. Actions 14 and 15 share a tap and hold switch.
 Action 19 has its own. At that prompt, confirm enables the switch and
 cancel disables it. Both choices keep the new assignment.
+
+The four button lists show 15, 10, 13 and 13 rows. The axis editor
+uses those counts when checking button conflicts. Both button
+assignment and the tap and hold prompt scan 15 order entries on
+every page to mark actions in use. On page 1, indices 10 and 11
+are zero. Indices 12 through 14 read the first three entries of
+page 2 at `8010A7A0`. This includes binding slot 0 even though
+page 1 has no row for it. After a page reset, that slot holds
+the unbound code 20, which sets draw selection byte 30.
+
+The editor checks the edit step again after handling input.
+Steps 0 and 2 look up the current binding. Step 1 uses the action
+being edited. Moving past either end of the list sets the button
+row to zero before the lookup at `800D8308`. The byte before each
+order is zero, so the lookup selects slot 0 on the current page.
+The editor writes the resulting draw selector at `800D8450` and
+clears it at `800D8C88` before the draw scripts run. This lookup
+does not change the action being edited.
+
+A native implementation can use one byte array with a leading zero
+and the four orders including their padding. Starting the orders at
+decimal offsets 1, 17, 29 and 45 keeps both lookups in bounds.
 
 ## Overlay 2 control page refresh and axis assignments
 
@@ -7807,6 +7975,54 @@ Recording compares live slots against `objectBaseline`. A nonnegative
 `recordingTarget` selects a slot for comparison with its low six bits.
 Playback tracks the requested and active targets separately.
 
+### Campaign replay capacity
+
+For live campaign recording, let `E` be `DisplayScene.secondaryEnd`.
+With group, link, primary and secondary counts `G,L,P,S` from the selected
+mission block, the saved draw cursor is
+
+```
+E + 0x3158C + 12*G + 4*L + 64*P + 40*S + 52*(max(P-2,0) + S)
+```
+
+The last term covers marker and slot state. Primary slots 0 and 1 skip
+those allocations. The two draw pairs use 0x3F000 bytes and the replay
+state uses 0x2054 more. The message buffer runs from there to 0x801F3700
+exclusive. Retrying from the same secondary end and counts gives the
+same capacity.
+
+In word offsets, let `W` be the write position and `O` the oldest.
+When a reservation of `n` words wraps, eviction runs if `O >= W` or
+`O == 0`. Otherwise it runs if `W <= O <= W+n` and the retained count
+is nonzero. Both paths discard whole packets totaling at least `n`
+words. The first retained frame can begin partway through its messages
+or consist of the marker alone.
+
+### First replay camera delta
+
+On entry to an automatic replay, `resetReplayPlayback` at 8007F298 computes
+the player's motion before restoring the retained poses. It reads the
+rotation in `playback[0]` at ring offset 0x1038, rotates (0, 0, 0x4800)
+and multiplies each result by eight. It then copies `records` into both
+`playback` and the live slots. The camera receives the restored pose and
+the earlier motion together.
+
+`initReplayRing` leaves that playback storage untouched. The first use
+can therefore depend on a previous allocation at the same guest address.
+For example, the two 52-byte packets per glyph from overlay 2's
+`uploadViewerGlyphs` can leave pixel and cache-flush words there. The
+aircraft allocation size changes which bytes overlap. Preserve the
+guest bytes explicitly on a host. Later resets use the rotation left
+by playback itself.
+
+The first camera update runs at playback frame zero. Mode 5 sends
+the signed low halfwords of motion to `gteVectorLength` at `80083F40`,
+multiplies the result by eight and applies a minimum of 0x4000 on odd
+presentations or 0x31000 on even ones. The lookup matters. In a
+stage 3 trace the inputs (19112, 11232, 29752) gave 296704 after
+scaling. An integer square root would give 296816. The distance
+stays fixed for the step even if the first marker yields zero motion.
+
 ## Mission script hit points
 
 The script's hit-point command shares a single saved halfword between
@@ -8209,6 +8425,21 @@ Ground commands encode X and Z as signed values centered at 128. Each step repre
 
 ## Narrow trail samples
 
+The producer at `8007D7E0` visits object slots 0 through 31 in order.
+Missing either flag in 0x14000 or clearing model bit 3 sets the signed
+channel number to −1. If the flags pass, a signed type outside 0–30
+skips the slot and keeps its channel number. A retained number can
+refer to a reused channel after expiry. This was reproduced with
+synthetic inputs. Its reachability in play is unknown.
+
+Each type selects two consecutive eight-byte offsets. Rotate both
+vectors by the object's Q12 matrix, shift each MAC result left three
+and add the position with 32-bit wraparound. When the tick and slot
+have the same parity, append and store the returned channel number.
+Otherwise replace the newest pair only for a nonnegative channel.
+The narrow tick follows all 32 slots, leaving a new pair at age 1
+with countdown 62.
+
 Each 0x20-byte sample stores two XYZ endpoints at offsets 0 and 0x10.
 The renderer tests their midpoint before projecting the endpoints
 separately. Both writers leave the fourth word of each point untouched.
@@ -8375,6 +8606,25 @@ Icons and regular labels end two pixels left of the anchor. Small labels
 start two pixels to its right. Both label routines skip zero-width entries
 without advancing the sprite count. The icon routine tests the low byte
 of the icon index instead.
+
+## Scaled particle rotation
+
+The routine at `800867E4` writes the nine halfwords of a Y-X-Z rotation
+and leaves translation untouched. Each product has its own Q12 shift.
+At unit scale the 64 combinations of quarter turns agree with
+`Ry × Rx × Rz` acting on column vectors.
+
+The first GPF uses the signed low half of scale through IR0. The CPU
+multiply at `80086884` uses all 32 bits with sin Y. Shift its low word
+right arithmetically by 12 before taking the signed low half at
+`800868C8`. The GPF at `800868DC` uses this value with the Z factors.
+Read the MAC outputs before narrowing.
+
+For a synthetic check set the angles to (0, 1, 0) in 4,096 steps per
+turn and compare scales 0 and 65,536. The first GPF sees identical
+operands, yet matrix element [2][0] changes from 0 to −96. Narrowing
+scale on entry loses this difference. These values test the arithmetic
+independently of the range reached in play.
 
 ## Particle projection scratch
 
