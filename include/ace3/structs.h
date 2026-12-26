@@ -1469,10 +1469,6 @@ typedef struct {
     s16 kind;
 } CamMode;
 
-/* Takeoff placement writes the player pose and flight state through these two views. */
-typedef struct { char pad0[8]; s32 positionX; s32 positionY; s32 positionZ; char pad14[4]; u16 pitch; u16 yaw; u16 roll; } Unk8007599C_A;
-typedef struct { char pad0[0x14]; u16 normalX; u16 normalY; u16 normalZ; char pad1A[2]; s32 contactX; s32 contactY; s32 contactZ; char pad28[4]; s32 surface; char pad30[8]; s16 relativeAimPitch, relativeAimYaw, relativeAimRoll; char pad3E[2]; u16 referencePitch; u16 referenceYaw; u16 referenceRoll; char pad46[2]; s32 speed; } Unk8007599C_B;
-
 /* The 0x20-byte records replayRing holds from +0x818 (one per object), and sceneObjectSlots[i] points to the same shape. */
 typedef struct {
     u32 flags;

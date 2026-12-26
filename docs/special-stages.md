@@ -30,6 +30,15 @@ With no pending flags, 80037E50 copies +0x3BD back to +0x38C and
 80032080 returns 0x50000000. Scene 2 restarts at step 0, now loading
 files 47 and 90. Movie index 42 belongs to stage 34.
 
+During movie 88, primary slots 3 through 6 retain model IDs 4, 4, 3
+and 3. Setup reads the radius from the first directory entry for each
+model. Pose commands 2 and 3 enable drawing. In the plain model path
+at 80067494 the record index changes above 24 and 48 times the projection
+scale. All three choices for these models point to the same record at
+near directory offset 19196 (decimal). Its three mesh pointers also
+coincide. The fourth entry is unused here. Translation and depth shifts
+still change above 6 and 12 times the projection scale.
+
 Stage 42 has a five-entry mission directory. Slot 0 starts at
 (80000, −15000, 80000) in whole units, with yaw 0x2800. Player control
 starts at 2. On an unpaused opening frame, 80032F3C calls 800729DC

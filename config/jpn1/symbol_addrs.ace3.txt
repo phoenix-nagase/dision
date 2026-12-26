@@ -2317,6 +2317,7 @@ emitSparkWithOptionalFlash = 0x80083844; // type:func
 emitSmallSparkWithOptionalFlash = 0x80083A40; // type:func
 updateParticlePool = 0x80084D04; // type:func
 trySpawnZeroGravityParticle = 0x80084E6C; // type:func
+tryEmitPlayerSpeedTrail = 0x80084F6C; // type:func
 drawStageEffects = 0x80085204; // type:func
 drawActivePointEffects = 0x800854B8; // type:func
 drawPointFlash = 0x80085A94; // type:func

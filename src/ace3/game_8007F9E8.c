@@ -2917,7 +2917,7 @@ void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
         emitPresetTrailParticle(p, q, 8);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80084F6C);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", tryEmitPlayerSpeedTrail);
 
 void updateStageEffects(void)
 {
@@ -2927,7 +2927,7 @@ void updateStageEffects(void)
         e = *sceneObjectSlots;
         emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -missionParameters->altitudeOffset);
         if ((*sceneObjectSlots)->hitPoints > 0)
-            func_80084F6C(gameDisplayState->missionSlot, gameDisplayState->stageEntryId);
+            tryEmitPlayerSpeedTrail(gameDisplayState->missionSlot, gameDisplayState->stageEntryId);
     }
     if (gameDisplayState->missionSlot == 0x2A) {
         e = *sceneObjectSlots;

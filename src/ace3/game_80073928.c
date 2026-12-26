@@ -456,7 +456,7 @@ void stepSiteDeceleration(Unk800BCE4C *player, PlayerFlightState *st, s32 fast)
     player->velocity.vx = vx;
     player->velocity.vy = vy;
     player->velocity.vz = vz;
-    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles(player, st);
 }
 
 s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filter, Unk800B3B94 *site)
@@ -535,7 +535,7 @@ s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filte
         break;
     }
     vectorToPitchYaw(&player->velocity, &st->referenceAngles);
-    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles(player, st);
     return 0;
 }
 
@@ -683,7 +683,7 @@ s32 stepObjectApproachAlignment(Unk800BCE4C *player, PlayerFlightState *st, CamP
         }
         break;
     }
-    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles(player, st);
     return 0;
 }
 
@@ -775,43 +775,44 @@ void updateObjectBreakawayAxes(Unk800BCE4C *player, PlayerFlightState *st, AxisS
     out->throttle = p->throttle;
 }
 
-void placePlayerAtTakeoffSite(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
+void placePlayerAtTakeoffSite(Unk800BCE4C *player, PlayerFlightState *st, const Unk800B3B94 *site)
 {
     u16 *t;
     s32 v[3];
     s32 w[3];
 
-    a1->speed = 0;
-    v[0] = a2[0];
-    v[1] = a2[1] - 0x64000;
-    v[2] = a2[2];
-    w[0] = a2[0];
-    w[1] = a2[1] + 0x64000;
-    w[2] = a2[2];
-    if (castTerrainAtStart(v, w, &a1->contactX, 0x1F800000) <= 0x7FFFFFFE) {
+    st->speed = 0;
+    v[0] = site->position.vx;
+    v[1] = site->position.vy - 0x64000;
+    v[2] = site->position.vz;
+    w[0] = site->position.vx;
+    w[1] = site->position.vy + 0x64000;
+    w[2] = site->position.vz;
+    if (castTerrainAtStart(v, w, &st->contact.vx, 0x1F800000) <= 0x7FFFFFFE) {
         t = hitNormal;
-        a1->normalX = t[0];
-        a1->normalY = t[1];
-        a1->normalZ = t[2];
-        a1->surface = hitSurface;
+        st->normal.vx = t[0];
+        st->normal.vy = t[1];
+        st->normal.vz = t[2];
+        st->surface = hitSurface;
     } else {
-        a1->contactX = a2[0];
-        a1->contactY = a2[1];
-        a1->contactZ = a2[2];
+        st->contact.vx = site->position.vx;
+        st->contact.vy = site->position.vy;
+        st->contact.vz = site->position.vz;
     }
-    a0->positionY = a1->contactY - 0x42000;
-    a0->positionX = a1->contactX;
-    a0->positionZ = a1->contactZ;
-    a0->pitch = 0;
-    a0->yaw = ((u16 *)a2)[9];
-    a0->roll = 0;
-    a1->referencePitch = a0->pitch;
-    a1->referenceYaw = a0->yaw;
-    a1->referenceRoll = a0->roll;
-    updateRelativeAimAngles(a0, a1);
+    player->position.vy = st->contact.vy - 0x42000;
+    player->position.vx = st->contact.vx;
+    player->position.vz = st->contact.vz;
+    player->rotation.vx = 0;
+    player->rotation.vy = site->rotation.vy;
+    player->rotation.vz = 0;
+    st->referenceAngles.vx = player->rotation.vx;
+    st->referenceAngles.vy = player->rotation.vy;
+    st->referenceAngles.vz = player->rotation.vz;
+    updateRelativeAimAngles(player, st);
 }
 
-s32 stepTakeoffRoll(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
+s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
+                    AxisFilter *filter, const Unk800B3B94 *site, s32 late)
 {
     SVECTOR rot;
     MATRIX m;
@@ -820,63 +821,63 @@ s32 stepTakeoffRoll(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     s32 t;
     s32 lim; /* FAKE(var): -0x1000 loaded once, right after the call, for both stores */
 
-    switch (b[2]) {
+    switch (st->modeStep) {
     case 0:
-        placePlayerAtTakeoffSite((Unk8007599C_A *)a0, (Unk8007599C_B *)b, a4);
+        placePlayerAtTakeoffSite(player, st, site);
         lim = -0x1000;
-        b[0x12] = 0;
-        a0->velocity.vx = 0;
-        a0->velocity.vy = 0;
-        a0->velocity.vz = 0;
-        ((s16 *)b)[0x18] = 0;
-        ((s16 *)b)[0x19] = 0;
-        ((s16 *)b)[0x1A] = 0;
-        ((s16 *)b)[0x1C] = 0;
-        ((s16 *)b)[0x1D] = 0;
-        ((s16 *)b)[0x1E] = 0;
-        ((s16 *)b)[0x26] = 0;
-        /* FAKE(dead): both arms are the same; a5 read after the call above keeps
+        st->speed = 0;
+        player->velocity.vx = 0;
+        player->velocity.vy = 0;
+        player->velocity.vz = 0;
+        st->retainedPitchRate = 0;
+        st->retainedYawRate = 0;
+        st->retainedRollRate = 0;
+        st->relativeAimPitch = 0;
+        st->relativeAimYaw = 0;
+        st->relativeAimRoll = 0;
+        st->controlAuthority = 0;
+        /* FAKE(dead): both arms are the same; late read after the call above keeps
            it in a saved register (s5), and the test itself leaves no code. */
-        if (a5) {
-            a2[2] = 0;
-            a2[3] = 0;
-            a2[4] = 0;
-            a2[5] = 0;
-            a2[6] = 0;
-            a2[7] = lim;
-            a3[0] = 0;
-            a3[1] = 0;
-            a3[2] = 0;
-            a3[3] = lim;
-            a3[4] = 0;
-            b[3] = 0;
-            b[2] = 1;
+        if (late) {
+            outAxes->x = 0;
+            outAxes->y = 0;
+            outAxes->z = 0;
+            outAxes->fA = 0;
+            outAxes->fC = 0;
+            outAxes->throttle = lim;
+            filter->z = 0;
+            filter->x = 0;
+            filter->y = 0;
+            filter->throttle = lim;
+            filter->brake = 0;
+            st->stepProgress = 0;
+            st->modeStep = 1;
         } else {
-            a2[2] = 0;
-            a2[3] = 0;
-            a2[4] = 0;
-            a2[5] = 0;
-            a2[6] = 0;
-            a2[7] = lim;
-            a3[0] = 0;
-            a3[1] = 0;
-            a3[2] = 0;
-            a3[3] = lim;
-            a3[4] = 0;
-            b[3] = 0;
-            b[2] = 1;
+            outAxes->x = 0;
+            outAxes->y = 0;
+            outAxes->z = 0;
+            outAxes->fA = 0;
+            outAxes->fC = 0;
+            outAxes->throttle = lim;
+            filter->z = 0;
+            filter->x = 0;
+            filter->y = 0;
+            filter->throttle = lim;
+            filter->brake = 0;
+            st->stepProgress = 0;
+            st->modeStep = 1;
         }
         break;
     case 1:
-        a2[7] = (b[3] << 13) / 90 - 0x1000;
-        if (a2[7] > 0x1000) {
-            a2[7] = 0x1000;
+        outAxes->throttle = (st->stepProgress << 13) / 90 - 0x1000;
+        if (outAxes->throttle > 0x1000) {
+            outAxes->throttle = 0x1000;
         }
-        a3[3] = a2[7];
-        b[3]++;
-        if (b[3] >= 0x5B) {
-            b[2] = 2;
-            b[3] = 0;
+        filter->throttle = outAxes->throttle;
+        st->stepProgress++;
+        if (st->stepProgress >= 0x5B) {
+            st->modeStep = 2;
+            st->stepProgress = 0;
             if (playerFlightState->takeoffVoice >= 0) {
                 requestGameVoiceKeyOff(playerFlightState->takeoffVoice);
             }
@@ -885,28 +886,28 @@ s32 stepTakeoffRoll(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
         break;
     case 2:
         t = 0x30C;
-        if (a5 == 0) {
+        if (late == 0) {
             t = 0x11C;
         }
-        b[0x12] += t;
+        st->speed += t;
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = t;
         pm = &m;
-        buildYxzRotationQ12(&a0->rotation, pm);
+        buildYxzRotationQ12(&player->rotation, pm);
         gte_SetRotMatrix(pm);
         gte_ldv0(&rot);
         gte_rtv0();
         gte_stlvnl(&out);
-        a0->velocity.vx += out.vx;
-        a0->velocity.vy += out.vy;
-        a0->velocity.vz += out.vz;
-        a0->position.vx += a0->velocity.vx;
-        a0->position.vy += a0->velocity.vy;
-        a0->position.vz += a0->velocity.vz;
-        if (b[0x12] > 0xF000) {
-            b[2] = 3;
-            b[3] = 0;
+        player->velocity.vx += out.vx;
+        player->velocity.vy += out.vy;
+        player->velocity.vz += out.vz;
+        player->position.vx += player->velocity.vx;
+        player->position.vy += player->velocity.vy;
+        player->position.vz += player->velocity.vz;
+        if (st->speed > 0xF000) {
+            st->modeStep = 3;
+            st->stepProgress = 0;
             if (playerFlightState->takeoffVoice >= 0) {
                 requestGameVoiceKeyOff(playerFlightState->takeoffVoice);
             }
@@ -915,11 +916,12 @@ s32 stepTakeoffRoll(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     case 3:
         return 1;
     }
-    updateRelativeAimAngles((Unk8007599C_A *)a0, (Unk8007599C_B *)b);
+    updateRelativeAimAngles(player, st);
     return 0;
 }
 
-void initAirborneTakeoffPose(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
+void initAirborneTakeoffPose(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
+                             AxisFilter *filter, const Unk800B3B94 *site, s32 late)
 {
     SVECTOR sv;
     MATRIX m;
@@ -927,33 +929,33 @@ void initAirborneTakeoffPose(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a
     MATRIX *pm;
     s32 one; /* FAKE(var): 0x1000 for the three stores; the vector's own 0x1000 is loaded again */
 
-    placePlayerAtTakeoffSite((Unk8007599C_A *)a0, (Unk8007599C_B *)a1, a4);
+    placePlayerAtTakeoffSite(player, st, site);
     one = 0x1000;
-    ((PlayerFlightState *)a1)->retainedPitchRate = 0;
-    ((PlayerFlightState *)a1)->retainedYawRate = 0;
-    ((PlayerFlightState *)a1)->retainedRollRate = 0;
-    ((PlayerFlightState *)a1)->relativeAimPitch = 0;
-    ((PlayerFlightState *)a1)->relativeAimYaw = 0;
-    ((PlayerFlightState *)a1)->relativeAimRoll = 0;
-    ((PlayerFlightState *)a1)->controlAuthority = one;
-    a2[2] = 0;
-    a2[3] = 0;
-    a2[4] = 0;
-    a2[5] = 0;
-    a2[6] = 0;
-    a2[7] = one;
-    a3[3] = one;
-    a3[0] = 0;
-    a3[1] = 0;
-    a3[2] = 0;
-    a3[4] = 0;
-    ((PlayerFlightState *)a1)->speed = 0x20000;
-    ((PlayerFlightState *)a1)->stepProgress = 0;
+    st->retainedPitchRate = 0;
+    st->retainedYawRate = 0;
+    st->retainedRollRate = 0;
+    st->relativeAimPitch = 0;
+    st->relativeAimYaw = 0;
+    st->relativeAimRoll = 0;
+    st->controlAuthority = one;
+    outAxes->x = 0;
+    outAxes->y = 0;
+    outAxes->z = 0;
+    outAxes->fA = 0;
+    outAxes->fC = 0;
+    outAxes->throttle = one;
+    filter->throttle = one;
+    filter->z = 0;
+    filter->x = 0;
+    filter->y = 0;
+    filter->brake = 0;
+    st->speed = 0x20000;
+    st->stepProgress = 0;
     sv.vx = 0;
     sv.vy = 0;
     sv.vz = 0x1000;
     pm = &m;
-    buildYxzRotationQ12(&a0->rotation, pm);
+    buildYxzRotationQ12(&player->rotation, pm);
     gte_SetRotMatrix(pm);
     gte_ldv0(&sv);
     gte_rtv0();
@@ -961,10 +963,10 @@ void initAirborneTakeoffPose(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a
     v.vx <<= 5;
     v.vy <<= 5;
     v.vz <<= 5;
-    a0->velocity.vx = v.vx;
-    a0->velocity.vy = v.vy;
-    a0->velocity.vz = v.vz;
-    if (a5) {
+    player->velocity.vx = v.vx;
+    player->velocity.vy = v.vy;
+    player->velocity.vz = v.vz;
+    if (late) {
         sv.vy = -0x7D0;
         sv.vx = 0;
         sv.vz = 0x1388;
@@ -979,10 +981,10 @@ void initAirborneTakeoffPose(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a
     v.vx <<= 12;
     v.vy <<= 12;
     v.vz <<= 12;
-    a0->position.vx += v.vx;
-    a0->position.vy += v.vy;
-    a0->position.vz += v.vz;
-    updateRelativeAimAngles((Unk8007599C_A *)a0, (Unk8007599C_B *)a1);
+    player->position.vx += v.vx;
+    player->position.vy += v.vy;
+    player->position.vz += v.vz;
+    updateRelativeAimAngles(player, st);
 }
 
 void stepZeroGravityDescent(Unk800BCE4C *player, PlayerFlightState *st)
@@ -1016,7 +1018,7 @@ void stepZeroGravityDescent(Unk800BCE4C *player, PlayerFlightState *st)
         }
         saved = player->velocity;
         player->velocity.vy = speed;
-        updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+        updateRelativeAimAngles(player, st);
         st->speed = gteVectorLength(-player->velocity.vx >> 6, -player->velocity.vy >> 6,
                                 -player->velocity.vz >> 6) << 6;
         player->velocity = saved;
@@ -1276,19 +1278,20 @@ s32 checkObjectApproachAlignment(Unk800BCE4C *player, Unk800B3E6C *target, Unk80
     return ret;
 }
 
-int isOutsideTakeoffBounds(int *p, int *q) {
-    int x = p[0];
-    int t = q[6];
-    int h = q[8];
-    int y = p[2];
-    int r = 0;
+int isOutsideTakeoffBounds(const VECTOR *p, const Unk800B3B94 *site)
+{
+    int x = p->vx;
+    int left = site->preferred.x;
+    int width = site->preferred.width;
+    int z = p->vz;
+    int outside = 0;
 
-    if (x < t) r = 1;
-    if (t + h < x) r = 1;
-    if (y < q[7]) r = 1;
-    if (q[7] + q[9] < y) r = 1;
-    if (p[1] - q[1] < -0x64000) r = 1;
-    return r;
+    if (x < left) outside = 1;
+    if (left + width < x) outside = 1;
+    if (z < site->preferred.z) outside = 1;
+    if (site->preferred.z + site->preferred.depth < z) outside = 1;
+    if (p->vy - site->position.vy < -0x64000) outside = 1;
+    return outside;
 }
 
 /* The player rotation follows the position vector. */

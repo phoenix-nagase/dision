@@ -937,6 +937,13 @@ and resumes at phase 2. The console record layout assumes 32-bit pointers.
 
 ## Mission radio timing
 
+The jpn1 scripts request cue 0 in slot 39 and cues 0 through 2 in
+slot 53. In both slots an extra descriptor refers to stream index 1
+beyond a one-record list. The next record belongs to another slot.
+The second queue producer uses a transition cue at tick 30. The
+commands that set that cue occur only in slots 6 and 9. Slots 0 and
+59 have empty radio directories and a shared sample bank.
+
 The mission update at 800540E0 calls 8005628C when the scene mode has
 any bit in 0x102C0E. The entry gate at 800371C4 reads `radioCueState`
 through 8005650C alongside its own clock and mission checks.
@@ -5828,6 +5835,23 @@ and 3 draw four axis pairs each. Page 1 draws only the fourth pair and
 takes its reversal flag from the first axis. Page 2 has no axis display.
 Only pairs starting at rectangle 0, 6 or 8 can reverse.
 
+## Stage 13 secondary model selection
+
+On an unpaused start, scene state 2 updates secondary motion before
+drawing. Movement kind 9 writes the model byte at 80052CD8. Slot 32
+selects a counter shared by four objects. On tick zero the player is
+outside the acceleration radius, so the counter remains at 0x4000.
+The resulting model IDs are 254, 6, 14 and 22. The first odd tick
+decrements the counters, giving IDs 0, 8, 16 and 24 with interpolation
+fraction 4095. Entering state 4 resets the clock and keeps the counters.
+
+Each camera-relative coordinate difference is shifted right by ten
+with sign extension before taking its absolute value. A sum above
+0x22018 skips the object at 800675D0. All four fail this distance test
+on the first update. The far model pointer read at 800681A0 comes after
+that test and before depth and screen clipping. No special mapping for
+254 is needed on this path.
+
 ## Scripted steering and secondary object updates
 
 Task 5 loads the first steering row and returns before requesting action 13.
@@ -5943,6 +5967,29 @@ also skips that voice when clearing flags across the active range, then
 writes the selected noise voice separately. The mask ends at 801946BC.
 
 ## Trail particles and terrain-clipped lines
+
+With scene flag 2 set, the surface wake runs first. If the player still
+has positive HP, `tryEmitPlayerSpeedTrail` tests the filtered throttle
+and `gteVectorLength` of the velocity components shifted right by 12.
+Both thresholds include equality. The slot 58 rule takes precedence.
+
+| Condition | Minimum throttle | Minimum speed | Preset |
+| --- | ---: | ---: | ---: |
+| Mission slot 58 | 1920 | 30 | 5 |
+| Other slot, entry 25 | 3072 | 60 | 6 |
+| Other slot, entry 26 | 3072 | 60 | 7 |
+
+All other combinations return. The entry is the aircraft selection.
+For example, route 5 can restore slot 54 and assign entry 25. The
+ordinary stage lists contain neither 25 nor 26.
+
+Entries 25 through 27 use the player position directly. For other
+entries, subtract `v - (v >> 2)` on each axis before recording packed
+effect 6. A full particle pool still leaves the replay event in place.
+On success the emitter subtracts `v + (v >> 2)` from that input, stores
+`v >> 8`, and uses one random value for size. Presets 6 and 7 share the
+same parameters but keep distinct replay IDs. The particle update runs
+later in the same frame.
 
 Packed effect 6 records the selected trail preset after remapping preset
 1 to 10 outside stage 0x2A. Playback uses the stored index directly.
@@ -8531,6 +8578,14 @@ the count to −1, which fails the release test.
 `placePlayerAtTakeoffSite` casts vertically from site Y minus `0x64000` to site Y plus `0x64000`. A hit supplies the contact point, normal and surface. On a miss the routine copies the site coordinates into the contact point and leaves the normal and surface unchanged.
 
 The aircraft starts at contact Y minus `0x42000` with zero speed. Both the aircraft and its reference angles start with the site yaw and zero pitch and roll.
+
+The roll clears the retained rates and relative aim, then starts both
+throttles at −4096. The axis output stores X, Y, Z from offset 4. The
+filter stores Z, X, Y from offset 0 and holds the throttle at offset 6.
+The airborne path sets both throttles and control authority to 4096.
+The roll leaves the pilot in takeoff mode at the exact boundaries of
+the preferred rectangle and the height limit. The larger allowed
+rectangle does not participate in that test.
 
 ## Movie line widths and color
 

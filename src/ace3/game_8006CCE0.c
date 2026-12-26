@@ -766,7 +766,7 @@ extern SVECTOR targetForward[];
 /* Aims a1 at where a0 faces: a0's rotation (transposed) times a1's own gives
    the matrix that turns the constant direction into a1's frame; the two
    angles of the result go to a1 + 0x38 and + 0x3A, and + 0x3C is cleared. */
-void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
+void updateRelativeAimAngles(Unk800BCE4C *player, PlayerFlightState *st)
 {
     MATRIX m1;
     MATRIX m2;
@@ -774,16 +774,16 @@ void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
     SVECTOR v;
 
     v = targetForward[0];
-    buildTransposedYxzRotationQ12((SVECTOR *)&a0->pitch, &m1);
-    buildYxzRotationQ12((SVECTOR *)&a1->referencePitch, &m2);
+    buildTransposedYxzRotationQ12(&player->rotation, &m1);
+    buildYxzRotationQ12(&st->referenceAngles, &m2);
     MulMatrix(&m1, &m2);
     gte_SetRotMatrix(&m1);
     gte_ldv0(&v);
     gte_rtv0();
     gte_stlvnl(&out);
-    a1->relativeAimPitch = angleAtan2(-out.vy, out.vz);
-    a1->relativeAimYaw = angleAtan2(out.vx, out.vz);
-    a1->relativeAimRoll = 0;
+    st->relativeAimPitch = angleAtan2(-out.vy, out.vz);
+    st->relativeAimYaw = angleAtan2(out.vx, out.vz);
+    st->relativeAimRoll = 0;
 }
 
 void playFlightPadEffect(int);
@@ -1251,37 +1251,9 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
     player->orientationDelta.vy = sv.vy;
     player->orientationDelta.vz = sv.vz;
     applyOrientationDelta(&player->rotation, &player->orientationDelta);
-    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    updateRelativeAimAngles(player, st);
     playFlightPadEffect(0x1000 - ctl);
 }
-
-/* The four blocks stepZeroGravityFlight works on, as far as it reads them: the body
-   it moves, the control input, the per-craft limits and the flight state. */
-typedef struct {
-    char pad0[0x18];
-    SVECTOR rot;
-    char pad20[0x10];
-    SVECTOR turn;
-    VECTOR velocity;
-} FlightBody;
-
-typedef struct {
-    char pad0[4];
-    s16 pitch;
-    s16 yaw;
-    s16 roll;
-    char padA[4];
-    s16 throttle;
-} FlightInput;
-
-typedef struct {
-    char pad0[0x30];
-    s16 turn[3];
-    char pad36[0xA];
-    SVECTOR referenceAngles;
-    s32 speed;
-    s16 controlAuthority;
-} FlightState;
 
 /* One step of flight control. The three stick axes scaled by their rate
    limits are added to the running turn rates, which are clamped, applied to
@@ -1289,7 +1261,7 @@ typedef struct {
    itself). The throttle gives a thrust along the nose, cut when it would
    push past the speed range; with a drag of 1/256 it changes the velocity,
    which is clamped per axis to 0xB4000. */
-void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightState *st)
+void stepZeroGravityFlight(Unk800BCE4C *body, AxisOutput *in, FlightLimits *lim, PlayerFlightState *st)
 {
     SVECTOR sv;
     VECTOR acc;
@@ -1313,19 +1285,19 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
     s32 k;
     SVECTOR *rot;
 
-    rot = &body->rot;
+    rot = &body->rotation;
     memset(&acc, 0, sizeof(acc));
-    dx = in->pitch;
-    dy = in->yaw;
-    dz = in->roll;
+    dx = in->x;
+    dy = in->y;
+    dz = in->z;
     k = 0xF7F;
     l = lim->pitchRate;
     dx = dx * l / 4096;
     dy = dy * lim->yawRate / 4096;
     dz = dz * lim->rollRate / 4096;
-    x = st->turn[0] + dx;
-    y = st->turn[1] + dy;
-    z = st->turn[2] + dz;
+    x = st->retainedPitchRate + dx;
+    y = st->retainedYawRate + dy;
+    z = st->retainedRollRate + dz;
     x = x >= -l ? (l < x ? l : x) : -l;
     l = lim->yawRate;
     y = y >= -l ? (l < y ? l : y) : -l;
@@ -1356,13 +1328,13 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
             z = dz;
         }
     }
-    st->turn[0] = x;
-    st->turn[1] = y;
-    st->turn[2] = z;
-    body->turn.vx = sv.vx;
-    body->turn.vy = sv.vy;
-    body->turn.vz = sv.vz;
-    applyOrientationDelta(&body->rot, &body->turn);
+    st->retainedPitchRate = x;
+    st->retainedYawRate = y;
+    st->retainedRollRate = z;
+    body->orientationDelta.vx = sv.vx;
+    body->orientationDelta.vy = sv.vy;
+    body->orientationDelta.vz = sv.vz;
+    applyOrientationDelta(&body->rotation, &body->orientationDelta);
     speed = gteVectorLength(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
     buildTransposedYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
@@ -1421,7 +1393,7 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
     }
     st->speed = speed;
     vectorToPitchYaw(&body->velocity, &st->referenceAngles);
-    updateRelativeAimAngles((Unk8007599C_A *)body, (Unk8007599C_B *)st);
+    updateRelativeAimAngles(body, st);
     st->controlAuthority = 0x1000;
 }
 
@@ -2359,7 +2331,7 @@ void resetPlayerFlightAtPose(ObjectPose *pose)
     player->velocity.vz = velocity.vz;
     playerFlightState->flightEventFlags = 0;
     playerFlightOutput->damageAndAuthorityFlags = 0;
-    updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)p);
+    updateRelativeAimAngles(player, p);
 }
 
 void selectWingedFlightControls(Unk800BCE4C *player, s32 *rates)
@@ -2384,10 +2356,10 @@ s32 isZeroGravityDescentAligned(VECTOR *, Unk800B3B94 *);
 void stepSiteDeceleration(Unk800BCE4C *, PlayerFlightState *, s32);
 s32 stepSiteLaunch(Unk800BCE4C *, PlayerFlightState *, AxisFilter *, Unk800B3B94 *);
 void initObjectApproachPose(Unk800BCE4C *, s32 *, s16 *, s32 *);
-void placePlayerAtTakeoffSite(Unk8007599C_A *, Unk8007599C_B *, s32 *);
-s32 stepTakeoffRoll(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
-int isOutsideTakeoffBounds(int *, int *);
-void initAirborneTakeoffPose(Unk800BCE4C *, char *, s16 *, s16 *, s32 *, s32);
+void placePlayerAtTakeoffSite(Unk800BCE4C *, PlayerFlightState *, const Unk800B3B94 *);
+s32 stepTakeoffRoll(Unk800BCE4C *, PlayerFlightState *, AxisOutput *, AxisFilter *, const Unk800B3B94 *, s32);
+int isOutsideTakeoffBounds(const VECTOR *, const Unk800B3B94 *);
+void initAirborneTakeoffPose(Unk800BCE4C *, PlayerFlightState *, AxisOutput *, AxisFilter *, const Unk800B3B94 *, s32);
 void setCrashCameraPreset(s32);
 
 /* The control block's fields this function reads that PlayerFlightState keeps as padding. */
@@ -2441,19 +2413,19 @@ void updatePlayerFlight(void)
     case 0x1000000:
         updateZeroGravityAxes(&gameDisplayState->input, flightAxisState, flightAxisOutput, flightAxisFilter);
         scaleFilteredAxesBySpeed(playerFlightState->speed, (s16 *)flightAxisFilter);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityFlight(player, flightAxisOutput, (FlightLimits *)rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x53);
         break;
     case 0x2000000:
         updateZeroGravityAxes(&gameDisplayState->input, flightAxisState, flightAxisOutput, flightAxisFilter);
         scaleFilteredAxesBySpeed(playerFlightState->speed, (s16 *)flightAxisFilter);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityFlight(player, flightAxisOutput, (FlightLimits *)rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x4000000:
         updateZeroGravityAxes(&gameDisplayState->input, flightAxisState, flightAxisOutput, flightAxisFilter);
         scaleFilteredAxesBySpeed(playerFlightState->speed, (s16 *)flightAxisFilter);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityFlight(player, flightAxisOutput, (FlightLimits *)rates, playerFlightState);
         stepZeroGravityDescent(player, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         {
@@ -2491,7 +2463,7 @@ void updatePlayerFlight(void)
             flightAxisState->throttle = 0;
         }
         scaleFilteredAxesBySpeed(playerFlightState->speed, (s16 *)flightAxisFilter);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityFlight(player, flightAxisOutput, (FlightLimits *)rates, playerFlightState);
         stepZeroGravityDescent(player, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
@@ -2502,7 +2474,7 @@ void updatePlayerFlight(void)
         flightAxisOutput->throttle = 0;
         flightAxisOutput->fC = 0;
         flightAxisOutput->fA = 0;
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityFlight(player, flightAxisOutput, (FlightLimits *)rates, playerFlightState);
         stepZeroGravityDescent(player, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
@@ -2691,7 +2663,7 @@ void updatePlayerFlight(void)
         updatePlayerDamageContactAndWeapons(4);
         break;
     case 0x2000:
-        placePlayerAtTakeoffSite((Unk8007599C_A *)player, (Unk8007599C_B *)playerFlightState, (s32 *)selectedTargetSite);
+        placePlayerAtTakeoffSite(player, playerFlightState, selectedTargetSite);
         scaleFilteredAxesBySpeed(playerFlightState->speed, (s16 *)flightAxisFilter);
         playerFlightOutput->groundClearance = 0;
         playerFlightState->speed = 0;
@@ -2705,13 +2677,13 @@ void updatePlayerFlight(void)
 
             flightAxisState->throttle = 0x1000;
             late = playerFlightState->flightMode == 0x8000;
-            if (stepTakeoffRoll(player, (s32 *)playerFlightState, (s16 *)flightAxisOutput, (s16 *)flightAxisFilter, (s32 *)selectedTargetSite, late)) {
+            if (stepTakeoffRoll(player, playerFlightState, flightAxisOutput, flightAxisFilter, selectedTargetSite, late)) {
                 selectWingedFlightControls(player, rates);
                 scaleOutputAxesBySpeed(playerFlightState->speed, (short *)flightAxisOutput);
                 scaleFilteredAxesBySpeed(playerFlightState->speed, (s16 *)flightAxisFilter);
                 stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
                 updatePlayerDamageContactAndWeapons(-0x29);
-                if (isOutsideTakeoffBounds((int *)&player->position, (int *)selectedTargetSite)) {
+                if (isOutsideTakeoffBounds(&player->position, selectedTargetSite)) {
                     setTakeoffControl(late, 2);
                 }
             } else {
@@ -2720,7 +2692,7 @@ void updatePlayerFlight(void)
         }
         break;
     case 0x10000:
-        initAirborneTakeoffPose(player, (char *)playerFlightState, (s16 *)flightAxisOutput, (s16 *)flightAxisFilter, (s32 *)selectedTargetSite, 0);
+        initAirborneTakeoffPose(player, playerFlightState, flightAxisOutput, flightAxisFilter, selectedTargetSite, 0);
         setTakeoffControl(0, 2);
         break;
     case 0x20000000:
