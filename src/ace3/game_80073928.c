@@ -3626,16 +3626,16 @@ int appendWideChannelMessage(int ch, WideTrailSample *m)
     WideTrailSample *e;
     s32 h;
     if (ch == -1) {
-        if (mask == -1) return -1;
+        if (mask == ~0U) return -1;
         ch = 0;
-        while (mask & (1 << ch)) ch++;
-        mask |= 1 << ch;
+        while (mask & (1U << ch)) ch++;
+        mask |= 1U << ch;
         c = &messageChannels->wideChannels[ch];
         c->oldestSample = 0;
         c->nextSample = 0;
         messageChannels->wideChannelMask = mask;
     } else {
-        if (~mask & (1 << ch)) return -1;
+        if (~mask & (1U << ch)) return -1;
         c = &messageChannels->wideChannels[ch];
     }
     if (c->nextSample - c->oldestSample >= 0x20) return ch;
@@ -4184,16 +4184,16 @@ int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
     Unk800BD0B0_Msg *e;
     s32 h;
     if (ch == -1) {
-        if (mask == -1) return -1;
+        if (mask == ~0U) return -1;
         ch = 0;
-        while (mask & (1 << ch)) ch++;
-        mask |= 1 << ch;
+        while (mask & (1U << ch)) ch++;
+        mask |= 1U << ch;
         c = &messageChannels->narrowChannels[ch];
         c->oldestSample = 0;
         c->nextSample = 0;
         messageChannels->narrowChannelMask = mask;
     } else {
-        if (~mask & (1 << ch)) return -1;
+        if (~mask & (1U << ch)) return -1;
         c = &messageChannels->narrowChannels[ch];
     }
     if (c->nextSample - c->oldestSample >= 0x20) return ch;
@@ -4580,7 +4580,7 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
 #undef TRAIL_XY
 #undef TRAIL_ROWS
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007D7E0);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", updateNarrowEffectTrails);
 
 void resetMessageChannels(void)
 {
@@ -4603,7 +4603,7 @@ void initMessageChannels(void)
 void updateMessageChannels(void) {
     updateWideEffectTrails();
     tickWideChannels();
-    func_8007D7E0();
+    updateNarrowEffectTrails();
     tickNarrowChannels();
 }
 

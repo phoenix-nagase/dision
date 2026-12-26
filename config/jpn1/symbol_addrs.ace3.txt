@@ -2283,6 +2283,7 @@ updateReplayCameraPose = 0x8007AFFC; // type:func
 updateCameraPose = 0x8007B438; // type:func
 drawWideChannelTrails = 0x8007C00C; // type:func
 updateWideEffectTrails = 0x8007C9E8; // type:func
+updateNarrowEffectTrails = 0x8007D7E0; // type:func
 bindReplayRing = 0x8007DBC4; // type:func
 applyReplayObjectState = 0x8007DC3C; // type:func
 queueReplayObjectState = 0x8007DFC4; // type:func

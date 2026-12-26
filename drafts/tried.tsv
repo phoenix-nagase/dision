@@ -8,7 +8,6 @@ ace3	game_8002A2C0	func_8002DBE0	z-ai/glm-5.3-flash	5	29 word(s) differ
 ace3	game_8002A2C0	func_8002F2CC	claude-sonnet-5-5	5	size differs: retail 244, built 240 (41 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002F2CC	z-ai/glm-5.3-flash	5	size differs: retail 244, built 248 (59 word(s) differ word by word)
 ace3	game_800581C4	func_8006EA88	claude-sonnet-5-5	4	size differs: retail 488, built 480 (118 word(s) differ word by word)
-ace3	game_80073928	func_8007D7E0	claude-sonnet-5-5	7	size differs: retail 572, built 584 (142 word(s) differ word by word)
 ace3	game_8007F9E8	func_800867E4	claude-sonnet-5-5	7	size differs: retail 356, built 324 (87 word(s) differ word by word)
 ace3	game_8007F9E8	func_8008B7AC	claude-sonnet-5-5	6	size differs: retail 736, built 764 (181 word(s) differ word by word)
 ace3	libapi_pad	func_800AFA4C	claude-opus-5-5	2	size differs: retail 120, built 128 (15 word(s) differ word by word)
