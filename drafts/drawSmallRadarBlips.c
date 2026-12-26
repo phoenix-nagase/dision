@@ -2,12 +2,12 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
-
 #include "ace3/hud_tables.h"
+
 s32 emitRadarBlip(RadarBlip *blip);
 s32 drawSpecialRadarPoint(RadarPoint *pose);
 
-void func_8003DE5C(void)
+void drawSmallRadarBlips(void)
 {
     s32 i;
     RadarPoint tbl;

@@ -892,32 +892,6 @@ u8 radarLabelU[4] = { 124, 136, 148, 160 };
 u16 radarWingAngles[2] = { 0xfd00, 0x300 };
 u8 radarWingShifts[4] = { 10, 10, 0, 0 };
 
-/* The PKT packets radarPacketBase points to: one 0x1080-byte set per draw buffer. */
-typedef struct {
-    DR_AREA smallDrawAreas[2];
-    SPRT blipSprites[0x40];
-    TILE mapMarkerTiles[0x40];
-    LINE_F2 smallLines[8];
-    LINE_F3 smallPolylines[8];
-    DR_MODE smallMaskModes[5];
-    DR_TPAGE smallTexturePages[2];
-    POLY_FT4 smallMapQuad;
-    POLY_FT4 smallQuadrants[8];
-    SPRT smallOverlaySprites[2];
-    TILE smallBlackTiles[2];
-    LINE_F2 specialPointWingLines[2];
-    POLY_F3 specialPointTriangles[3];
-    DR_MODE mapMaskModes[3];
-    POLY_FT4 mapQuads[7];
-    POLY_FT4 mapCornerQuads[4];
-    TILE mapCornerTiles[4];
-    LINE_F3 mapBracketLines[4];
-    LINE_F2 mapTickLines[10];
-    POLY_F4 mapHeadingQuads[2];
-    SPRT mapPlayerSprite;
-    SPRT mapLabelSprites[4];
-    DR_TPAGE mapTexturePages[4];
-} RadarDrawPage;
 #define PKT ((RadarDrawPage *)radarPacketBase)
 
 void initSmallRadarPackets(void);
@@ -1213,10 +1187,10 @@ void drawRadarHud(Unk80063E4C *arg0)
     prepareRadarView(arg0);
     updateRadarDistances();
     updateRadarRange();
-    func_8003D458();
+    prepareSmallRadarOverlay();
     mapRadarQuad(arg0);
     projectRadarBlips();
-    func_8003DE5C();
+    drawSmallRadarBlips();
     linkRadarPackets();
     if (gameDisplayState->f95A == 0 && (gameDisplayState->input.held & 0x8000)) {
         drawRadarMap();
@@ -1435,7 +1409,7 @@ void updateRadarRange(void)
     sharedHudState.radarRange = dist;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D458);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", prepareSmallRadarOverlay);
 
 void mapRadarQuad(Unk80063E4C *arg0)
 {
@@ -1489,7 +1463,7 @@ void projectRadarBlips(void)
 {
     projectObjectRadarBlips();
     if (sharedHudState.radarRange <= 0x8000)
-        func_8003DCF0();
+        projectWeaponRadarBlips();
 }
 
 void projectObjectRadarBlips(void)
@@ -1574,12 +1548,12 @@ void projectObjectRadarBlips(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DCF0);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", projectWeaponRadarBlips);
 
 /* Mission slots 0x12 and 0x25 copy this position when sceneArgument is 1. */
 const RadarPoint specialRadarPoint = { -0x4C00000, -0x600000, -0x5B00000, {0} };
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DE5C);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", drawSmallRadarBlips);
 
 s32 emitRadarBlip(RadarBlip *blip)
 {

@@ -1362,8 +1362,6 @@ _Static_assert(__builtin_offsetof(RadarTransform, heading) == 0x10, "radar headi
 /* The 0x14-byte records radarPacketBase holds from +0xC0C (and panelPacketBase from +0): three bytes, two shorts and one more. */
 typedef struct { char pad0[4]; u8 r0; u8 g0; u8 b0; char pad7; s16 x0; s16 y0; u8 u0; u8 fD; s16 fE; s16 f10; s16 f12; } Unk800BCFAC_C0C;
 
-/* What radarPacketBase holds: 0x10-byte records from +0x918. */
-typedef struct { char pad0[0x918]; HudLineOrTile f918[1]; } Unk800BCFAC;
 
 /* The word is cleared on reset and when the panel finishes opening. */
 typedef struct {
@@ -1660,6 +1658,13 @@ typedef struct {
 _Static_assert(sizeof(ParticleRequest) == 16, "particle request stride");
 _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect slot stride");
 _Static_assert(__builtin_offsetof(Unk800BD080_C8, positionX) == 0x1C, "effect position");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, normal) == 0x10, "retained projectile normal");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, sourceFlags) == 0x6C, "projectile source");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, targetSlotOrFlags) == 0x70, "projectile target");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, targetPosition) == 0x74, "projectile position pointer");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, targetVelocity) == 0x78, "projectile velocity pointer");
+_Static_assert(__builtin_offsetof(ParticlePools, weaponProjectiles) == 0xC8, "weapon projectile array");
+_Static_assert(__builtin_offsetof(ParticlePools, weaponProjectileMask) == 0x1548, "weapon projectile mask");
 _Static_assert(__builtin_offsetof(Unk800BD080_C8, fA0) == 0xA0, "delay divisor");
 _Static_assert(__builtin_offsetof(ParticlePools, delayedEffects) == 0x33E4, "delayed effects");
 _Static_assert(__builtin_offsetof(ParticlePools, requestCount) == 0x154C, "request count");

@@ -1078,7 +1078,7 @@ s32 readMenuFileIntoArena(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     return (s32)ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8BA8);
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", uploadTitleMenuTimList);
 
 void uploadMenuTimList(int *list)
 {
@@ -1409,6 +1409,11 @@ typedef struct {
     s16 w, h;
     u16 cx, cy;
 } Quad800D9A08;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Quad800D9A08, semi) == 0x13, "rotating quad blend flag");
+_Static_assert(__builtin_offsetof(Quad800D9A08, cy) == 0x2A, "rotating quad palette row");
+#endif
 
 /* A point (px, py) turned by the angle a; x is halved for the screen's pixel shape. */
 #define TURN_X(a, px, py) ((rcos(a) * (px) / 4096 + rsin(a) * (py) / 4096) / 2)

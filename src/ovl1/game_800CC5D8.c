@@ -288,7 +288,7 @@ int installAccountMenuAssets(void)
     menuDrawContext->scriptHeader = *items[0];
     menuDrawContext->pageScripts = relocateOffsetList(items[0]);
     buildCardHeader(&items[1], items[2]);
-    func_800D8BA8(items[4]);
+    uploadTitleMenuTimList(items[4]);
     uploadTitleMenuTim((s32)items[6]);
     setResidentArenaCursor((u32)items[4]);
     initMenuHistory((s32)items[3]);
@@ -1142,6 +1142,8 @@ extern void applyStreamMix(void);
 extern s32 measureTitleMenuCdLevel(void);
 extern s32 soundOptionLine; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
 
+/* On page 4, the rotating quads leave zero at both MenuBox.semi
+ * addresses before every update. The handler leaves both flags untouched. */
 void updateSoundOptions(void)
 {
     MenuBox bar;
