@@ -4115,8 +4115,17 @@ ID for replies with high nibble 0xF. For ordinary replies it copies bytes
 can override the load-information handlers. Preserve the order of the
 reset callback and the later phase checks.
 
+On the boot program's sequence tick, `_SsSeqPlay` compares the pending
+delta to the tick length. For a longer delta, a positive countdown drops
+by one. At zero the countdown reloads and the delta drops by one. A
+negative countdown subtracts the full tick from the delta instead.
+When the event is due, the loop consumes zero-delta events together and
+uses the current tick length after event callbacks to carry the remainder.
+
 The boot MIDI end handler distinguishes unlimited repeats from counted
-loops. Only the counted repeat also updates the saved cursor. At the
+loops. Only the counted repeat also updates the saved cursor. It reads the
+selected pointer twice (0x8012E2D0 and 0x8012E2D4 for the alternate,
+0x8012E2E0 and 0x8012E2E4 for the start). At the
 limit, a next-sequence ID other than -1 starts that sequence and issues
 a key-off before the common key-off. Keep both calls when chaining.
 
@@ -8559,6 +8568,18 @@ the count on the quiet path and after reporting the timeout.
 The SPU transfer code keeps the main memory address and the number
 of 64-byte blocks in separate words. These are the saved transfer
 parameters. The DMA register pointers refer to hardware.
+
+In both programs, `_spu_t` consumes 32-bit argument words. Mode 2 shifts the
+SPU byte address to register units and writes its low halfword. Modes 0
+and 1 select read and write respectively after waiting for that address.
+Mode 3 waits for the direction bits, sets the bus delay, then reads the
+RAM address and byte count. It rounds the count up to 64-byte blocks
+and programs 16 words per block. It checks the direction again for the
+final DMA command. A wait that fails 0xF01 times returns −2.
+
+The CDK implementation reads the argument slots saved by the o32 prologue.
+Native callers must pass the emulated RAM address as a 32-bit word. A host
+pointer can be wider than the guest address.
 
 ## Point allocation and movie frame cleanup
 
