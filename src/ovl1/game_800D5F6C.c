@@ -1078,7 +1078,7 @@ s32 readMenuFileIntoArena(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     return (s32)ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8BA8);
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", uploadTitleMenuTimList);
 
 void uploadMenuTimList(int *list)
 {

@@ -2170,12 +2170,21 @@ into a1 at the call. Their local declarations preserve this extra
 register write. The resident code overwrites a1, so a host caller
 must derive the count from the header.
 
-The overlay 1 texture loader at 0x800D8BA8 reserves 0x30000 bytes even
-for uncompressed lists. The call at 0x800D8BF8 relocates the list in
+Overlay 1's `uploadTitleMenuTimList` (0x800D8BA8) reserves 0x30000 bytes
+even for uncompressed lists. The call at 0x800D8BF8 relocates the list in
 place. Its loop leaves the unsigned 16-bit count in a1 and returns the
 entries in v0. The next call passes v0 in a0 and consumes a1 directly.
 A host implementation must pass that count explicitly. The loader
 waits for the draw to finish before rewinding to the scratch allocation.
+
+On a jpn1 disc 1 cold boot, file 112 item 4 expanded to 0x50680 bytes at
+0x80171BD0. The 0x30000-byte cursor advance does not bound the write.
+Of 474 image transfers, 156 read from addresses beyond the advanced
+cursor. The final pixel transfer ended at 0x801C2250. The header and
+the count in a1 both equaled 237. Relocation cleared a1 and counted
+back up to 237, changing only the 237 offsets in the list. The expanded
+list still matched byte for byte at a separate title-exit checkpoint,
+before overlay 2 loaded.
 
 In overlay 2, graphics state +0x20 points to the ground bundle. Entry 3
 supplies a texture list to 0x800ECEC8 during map setup. The debriefing
@@ -8290,6 +8299,43 @@ usable length from 0xDD40 to 0xDDB5 words.
 The trace used a staged entry. For another history, follow the last
 writes at each incoming address across all earlier layouts.
 
+### Projectile fields that survive a retry
+
+For the stage 8 allocations above, projectile `i` starts at pool +
+0xC8 + 0xA4 × i. The normal occupies six bytes at +0x10. Two changes
+of layout place those bytes over the previous shot's targeting data.
+
+| Layout change | Incoming normal | Previous projectile | Three halfwords, in memory order |
+| --- | --- | --- | --- |
+| 0 → 2 | i, 0–31 | i at +0x6C | Source low, source high, target low |
+| 2 → 1 | i + 4, i = 0–27 | i at +0x70 | Target low, target high, position pointer low |
+
+`allocateWeaponProjectile` stores the full source and target words.
+The target store at 80068740 runs in the delay slot even for −1. In
+that case both pointers at +0x74 and +0x78 refer to the shot's own
+position at +0x1C. Otherwise the low six target bits select an object.
+Its position and velocity are at +8 and +0x38. Release leaves these
+fields in memory. A successful reuse of the slot can replace them.
+
+For these loads the first object starts at 0x80149460 + 0x3BC. Slots
+0–1 have stride 0x58, 2–31 have stride 0x5C and 32–63 have stride
+0x94. Use the guest position address at allocation time. In two 2 → 1
+retries, locking onto slot 32 and later reusing the shot for slot 33
+gave position low halves 0xA39C and 0xA430 respectively. Selecting 33
+without a lock left the target at −1 and the low half at 0x7CE0 even
+after release. A forced NPC launch targeting the player retained the
+full target flags 0x0001E240 and position low half 0x9824.
+
+The first load also depends on earlier writes. A shortcut before the
+title retained the startup image. At title exit all 96 candidate
+normal locations fell in the pixel data of TIM 2 in file 112 item 4.
+Two assisted campaign routes retained file 117 instead, based at
+0x801705E0 after the loading screen or 0x80171A30 after results.
+Previewing aircraft 12 and returning to 10 on the first route changed
+layout 2 slot 25. Relocation at 80027364 wrote 0x8017B0AC to 0x80178C34,
+replacing X and Y while preserving Z. The setup trace establishes the
+initial bytes only. It does not establish a collision using slot 25.
+
 ## Mission script hit points
 
 The script's hit-point command shares a single saved halfword between
@@ -8973,19 +9019,29 @@ while the older missile is still active.
 
 ## Small radar draw order and range limits
 
-After the range update, `8003D458` appends two horizontal lines to the
-selected page’s `smallLines` list. They use half the bright HUD color.
+After the range update, `prepareSmallRadarOverlay` (8003D458) appends
+two horizontal lines to the selected page’s `smallLines` list. They
+use half the bright HUD color.
 The two fixed overlay sprites use the dim color and half the dim color,
 respectively. The second sprite’s U coordinate is 24 through range
 0x4000, 12 through 0x8000 and zero above that.
 
-`8003DE5C` visits object slots 2 through 63 with status bit 0x2000 twice,
-first for color zero and then for other colors. At ranges through 0x8000
-it next visits all 32 projectile records. This is the order of calls to
-`emitRadarBlip`. Only records with flag bit 0 set consume a sprite.
-`8003DCF0` clears each projectile record’s flags before testing occupancy.
-It accepts both projected offsets from −31 through 31, adds (44, 46)
-and selects a one-pixel gray marker.
+`drawSmallRadarBlips` (8003DE5C) visits object slots 2 through 63 with
+status bit 0x2000 twice, first for color zero and then for other colors.
+At ranges through 0x8000 it next visits all 32 projectile records.
+This is the order of calls to `emitRadarBlip`. Only records with flag
+bit 0 set consume a sprite.
+
+`projectWeaponRadarBlips` (8003DCF0) clears each projectile record’s
+flags before testing occupancy. It takes the low 32 bits of each
+rotated dot product, shifts right arithmetically by 12, multiplies by
+32 and divides by the radar range with truncation toward zero. It
+accepts offsets from −31 through 31 on both axes, adds (44, 46) and
+selects a one-pixel gray marker. The width matters at the extremes.
+For example, at heading zero and range 8192, whole X coordinates
+−524288 and 522240 with equal Z produce (36, 46). Keeping the full
+product would clip this synthetic example. Normal flight has not
+been shown to reach those coordinates.
 
 The special point uses separate packets. After the range and window
 checks, `drawSpecialRadarPoint` writes two red wing lines and sets the list word at

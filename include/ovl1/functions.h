@@ -76,7 +76,7 @@ extern void beginMenuText(u_long *);
 extern s32 appendMenuTextGlyph(u8);
 extern void drawMenuTextBuffer(u8 *str);
 extern void printMenuText(char *);
-extern int func_800D8BA8(int *list);
+extern int uploadTitleMenuTimList(int *list);
 extern s32 getMenuTransitionPhase(int idx);
 extern void uploadTitleMenuTim(s32);
 extern void *emitTitleMenuLine(LineQ *q, void *p, u_long *ot);

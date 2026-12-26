@@ -288,7 +288,7 @@ int installAccountMenuAssets(void)
     menuDrawContext->scriptHeader = *items[0];
     menuDrawContext->pageScripts = relocateOffsetList(items[0]);
     buildCardHeader(&items[1], items[2]);
-    func_800D8BA8(items[4]);
+    uploadTitleMenuTimList(items[4]);
     uploadTitleMenuTim((s32)items[6]);
     setResidentArenaCursor((u32)items[4]);
     initMenuHistory((s32)items[3]);

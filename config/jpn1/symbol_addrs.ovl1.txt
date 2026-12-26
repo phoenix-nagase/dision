@@ -128,6 +128,7 @@ setMenuTextOrigin = 0x800D7C40; // type:func
 setMenuTextColor = 0x800D7C60; // type:func
 setMenuTextRevealTick = 0x800D7CD4; // type:func
 readMenuFileIntoArena = 0x800D8AF0; // type:func
+uploadTitleMenuTimList = 0x800D8BA8; // type:func
 uploadTitleMenuTim = 0x800D8CEC; // type:func
 resumeMenuDiscCheck = 0x800DA6B8; // type:func
 getMenuOrderingTable = 0x800DA6FC; // type:func

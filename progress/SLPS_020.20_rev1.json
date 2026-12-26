@@ -15615,7 +15615,7 @@
 }
 },
 {
-"name": "func_8003D458",
+"name": "prepareSmallRadarOverlay",
 "size": 360,
 "fuzzy_match_percent": 0.0,
 "metadata": {
@@ -15647,7 +15647,7 @@
 }
 },
 {
-"name": "func_8003DCF0",
+"name": "projectWeaponRadarBlips",
 "size": 364,
 "fuzzy_match_percent": 0.0,
 "metadata": {
@@ -15655,7 +15655,7 @@
 }
 },
 {
-"name": "func_8003DE5C",
+"name": "drawSmallRadarBlips",
 "size": 412,
 "fuzzy_match_percent": 0.0,
 "metadata": {
@@ -40740,7 +40740,7 @@
 }
 },
 {
-"name": "func_800D8BA8",
+"name": "uploadTitleMenuTimList",
 "size": 136,
 "fuzzy_match_percent": 0.0,
 "metadata": {

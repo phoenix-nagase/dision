@@ -63,9 +63,6 @@ main	libsnd_midiread	_SsSeqPlay	claude-sonnet-5-5	4	size differs: retail 252, bu
 main	libsnd_midiread	_SsSeqPlay	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 252, built 256 (63 word(s) differ word by word)
 main	libspu_s_snc	SpuSetNoiseClock	claude-sonnet-5-5	4	size differs: retail 80, built 68 (20 word(s) differ word by word) (retail has 8
 main	libspu_s_snc	SpuSetNoiseClock	deepseek/deepseek-v4.1-flash-1214	5	9 word(s) differ
-ovl1	game_800D5F6C	func_800D8BA8	claude-opus-5-5	2	size differs: retail 136, built 132 (11 word(s) differ word by word)
-ovl1	game_800D5F6C	func_800D8BA8	claude-sonnet-5-5	5	size differs: retail 136, built 132 (3 word(s) differ word by word)
-ovl1	game_800D5F6C	func_800D8BA8	z-ai/glm-5.3-flash	6	size differs: retail 136, built 132 (27 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC7AC	claude-opus-5-5	2	size differs: retail 100, built 96 (16 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC7AC	claude-sonnet-5-5	4	size differs: retail 100, built 96 (16 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC7AC	z-ai/glm-5.3-flash	4	size differs: retail 100, built 96 (16 word(s) differ word by word)
