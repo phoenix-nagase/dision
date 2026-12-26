@@ -2124,10 +2124,11 @@ position and bits 20–31 for velocity. Scale both by 4096. A host reader
 should decode these fields explicitly because C bitfield order depends
 on the compiler.
 
-`dispatchReplayMessage` routes class 3 to 8007F048. The low four
-bits of the header give the word count. This count selects the layout.
-The routine replaces its second argument with the message pointer
-before reading the header. It uses no playback object slot.
+`dispatchReplayMessage` routes class 3 to `applyReplayEffectMessage`
+at 8007F048. The low four bits of the header select the layout by
+word count. The handler ignores the playback array. For a three-word
+record it reads the selector from the second word and forwards the
+original base so the handler can still recover the first coordinate.
 
 | Words | Selector | Effect |
 | --- | --- | --- |
