@@ -380,6 +380,7 @@ extern u_long *drawStageEffects(u_long *, u_long *);
 extern void emitShotImpact(void *, int);
 extern void emitSurfaceShotImpact(void *, int, int);
 extern void recordAndEmitSurfaceShotImpact(VECTOR *, int, int);
+void dispatchRecordedPositionEffect(u32 selector, s32 *record);
 void dispatchPackedEffect(u32, PackedEffect *);
 void dispatchExtendedEffect(u32, ExtendedEffect *);
 void emitPlayerCrashTrail(s32 *, s32 *, int);

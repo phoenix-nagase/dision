@@ -5373,7 +5373,39 @@ void queueReplayGunEffect(int a0, int a1)
     p->e = a1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F048);
+void applyReplayGunEffect(short kind, short duration);
+
+/* Dispatch a class 3 replay message by its length in words. */
+void applyReplayEffectMessage(int *cursor, char *records)
+{
+    int header = *cursor;
+
+    switch (header & 15) {
+    case 1: {
+        u32 kind = (u32)header >> 9;
+        u32 duration = (u32)header >> 17;
+
+        kind &= 0xFF;
+        duration &= 0xFFF;
+
+        applyReplayGunEffect(kind, duration);
+        break;
+    }
+    case 3: {
+        /* Read the selector from word two and pass all three words to the handler. */
+        s32 *record = cursor++;
+
+        dispatchRecordedPositionEffect(*(u8 *)cursor, record);
+        break;
+    }
+    case 4:
+        dispatchPackedEffect(((u8 *)cursor)[3], (PackedEffect *)cursor);
+        break;
+    case 5:
+        dispatchExtendedEffect(((u8 *)cursor)[3], (ExtendedEffect *)cursor);
+        break;
+    }
+}
 
 void recordReplayFrame(void)
 {
@@ -5403,8 +5435,6 @@ void recordReplayFrame(void)
     b[0] = b[0] + 1;
 }
 
-extern void func_8007F048(int *, char *);
-
 /* Dispatches one queued message on its class and returns the next one (the low four bits are its length in words). */
 int *dispatchReplayMessage(int *arg)
 {
@@ -5422,7 +5452,7 @@ int *dispatchReplayMessage(int *arg)
         applyReplayParticleMessage(arg, recs);
         break;
     case 3:
-        func_8007F048(arg, recs);
+        applyReplayEffectMessage(arg, recs);
         break;
     case 4:
         applyReplayTerrainCellChange(arg);

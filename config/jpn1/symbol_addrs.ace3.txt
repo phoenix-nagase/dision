@@ -870,6 +870,7 @@ setMovieCameraMode = 0x800798EC; // type:func
 setMissionTransitionCameraMode = 0x80079924; // type:func
 scanReplayTerrainMessage = 0x8007EBB4; // type:func
 queueReplayGunEffect = 0x8007EFBC; // type:func
+applyReplayEffectMessage = 0x8007F048; // type:func
 recordReplayFrame = 0x8007F0F8; // type:func
 updateReplayScene = 0x8007F8E4; // type:func
 softenPadAxisResponse = 0x80028B1C; // type:func
