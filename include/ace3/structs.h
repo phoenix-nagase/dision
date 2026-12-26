@@ -1502,19 +1502,33 @@ typedef struct {
     u32 bytes;
 } ReplayRing;
 
-/* A message queued on a Unk800BD0B0_Chan: the words appendNarrowChannelMessage copies (fC and f1C are left alone). */
-typedef struct { s32 point0X; s32 point0Y; s32 point0Z; s32 fC; s32 point1X; s32 point1Y; s32 point1Z; s32 f1C; } Unk800BD0B0_Msg;
+/* Narrow trails store two endpoints. Neither writer touches fC or f1C. */
+typedef struct {
+    s32 point0X, point0Y, point0Z, fC;
+    s32 point1X, point1Y, point1Z, f1C;
+} Unk800BD0B0_Msg;
 
-/* One 0x508-byte channel of MessageChannels: a ring of 32 messages with a head and tail count. */
-typedef struct { s32 nextSample; s32 oldestSample; s32 sampleAges[32]; s32 sampleCountdowns[32]; Unk800BD0B0_Msg samples[32]; } Unk800BD0B0_Chan;
+typedef struct {
+    s32 nextSample, oldestSample;
+    s32 sampleAges[32], sampleCountdowns[32];
+    Unk800BD0B0_Msg samples[32];
+} Unk800BD0B0_Chan;
 
-/* The 0x40-byte messages of a Unk800BD0B0_Chan2 (appendWideChannelMessage copies twelve of the sixteen words). */
-typedef struct { s32 centerX; s32 centerY; s32 centerZ; s32 fC; s32 edge1X; s32 edge1Y; s32 edge1Z; s32 f1C; s32 edge2X; s32 edge2Y; s32 edge2Z; s32 f2C; s32 edge3X; s32 edge3Y; s32 edge3Z; s32 f3C; } WideTrailSample;
+/* Wide trails store the center and three edges. Each fourth word is retained. */
+typedef struct {
+    s32 centerX, centerY, centerZ, fC;
+    s32 edge1X, edge1Y, edge1Z, f1C;
+    s32 edge2X, edge2Y, edge2Z, f2C;
+    s32 edge3X, edge3Y, edge3Z, f3C;
+} WideTrailSample;
 
-/* One 0x908-byte channel of the first kind in MessageChannels: the same ring as Unk800BD0B0_Chan, with 0x40-byte messages. */
-typedef struct { s32 nextSample; s32 oldestSample; s32 sampleAges[32]; s32 sampleCountdowns[32]; WideTrailSample samples[32]; } Unk800BD0B0_Chan2;
+typedef struct {
+    s32 nextSample, oldestSample;
+    s32 sampleAges[32], sampleCountdowns[32];
+    WideTrailSample samples[32];
+} Unk800BD0B0_Chan2;
 
-/* What messageChannels points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
+/* Each mask tracks allocated channels. Each object slot holds a channel or -1. */
 typedef struct {
     u32 wideChannelMask;
     Unk800BD0B0_Chan2 wideChannels[32];
@@ -1532,6 +1546,12 @@ _Static_assert(__builtin_offsetof(ReplayRing, targetDelta) == 0x1830, "replay ta
 _Static_assert(__builtin_offsetof(ReplayRing, requestedTarget) == 0x1840, "replay requestedTarget");
 _Static_assert(__builtin_offsetof(ReplayRing, activeTarget) == 0x1844, "replay activeTarget");
 _Static_assert(__builtin_offsetof(ReplayRing, targetDelay) == 0x1848, "replay targetDelay");
+_Static_assert(sizeof(Unk800BD0B0_Msg) == 0x20, "narrow sample");
+_Static_assert(sizeof(WideTrailSample) == 0x40, "wide sample");
+_Static_assert(sizeof(Unk800BD0B0_Chan) == 0x508, "narrow channel");
+_Static_assert(sizeof(Unk800BD0B0_Chan2) == 0x908, "wide channel");
+_Static_assert(__builtin_offsetof(MessageChannels, narrowChannelMask) == 0x12124, "narrow mask");
+_Static_assert(__builtin_offsetof(MessageChannels, narrowChannels) == 0x12128, "narrow channels");
 _Static_assert(__builtin_offsetof(MessageChannels, wideSlots) == 0x12104, "wide channel slots");
 _Static_assert(__builtin_offsetof(MessageChannels, narrowSlots) == 0x1C228, "narrow channel slots");
 _Static_assert(sizeof(MessageChannels) == 0x1C248, "channel allocation");

@@ -351,7 +351,7 @@ extern u_long *drawWideChannelTrails(u_long *, u_long *);
 extern void updateWideEffectTrails(void);
 extern void tickNarrowChannels(void);
 extern u_long *drawNarrowChannelTrails(u_long *, u_long *);
-extern void func_8007D7E0(void);
+extern void updateNarrowEffectTrails(void);
 extern void resetMessageChannels(void);
 extern void initReplayRing(void);
 extern struct BF *reserveObjectMessage(int);

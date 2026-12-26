@@ -6701,9 +6701,24 @@ The four corners use ±442 in each transverse direction before rotation.
 The point masks at +0x600 are separate. Keep the original two-word
 copies of the endpoint vectors, including their fourth halfwords.
 
-The flare can set bit 1 and supply a gradient strength. Other passes
-also write the flags. Bit 2 selects the GPU mask setting for several
-draws, including the burst pass. Keep the flags live across passes.
+The flare can set bit 1 and supply a gradient strength. Bit 2 controls
+GPU masking for several draws, including the burst pass. With a nonzero
+signed halfword at environment +0x6C and a nonzero word at +0x70,
+`drawStageEffects` chooses between two paths. For entry 25 and camera
+mode exactly 2 it sets bit 2 at 800853A0. Otherwise it draws the
+mirrored fan. Entry 25 is the aircraft selection, separate from the
+stage number.
+
+In a stage 54 trace with entry 25, the player model reached
+`drawMaskedPartFan` before `drawGradientSky` cleared the flags.
+The fan reads the first row of the model's light matrix. Take the
+signed low and high halves of GTE control 8 and the low half of
+control 9 in that order. The other half belongs to the next row.
+The same scratch space then holds pitch, yaw and zero, followed by
+(0, 0, 240) for the in-place rotation. Preserve the three E6 mask
+commands even when all triangles are rejected. Steering in chase
+view produced two triangles on the first draw that passed clipping.
+The cockpit control followed the mirrored path.
 
 ## Credits stream startup and shutdown
 
@@ -8132,8 +8147,8 @@ can therefore depend on a previous allocation at the same guest address.
 For example, the two 52-byte packets per glyph from overlay 2's
 `uploadViewerGlyphs` can leave pixel and cache-flush words there. The
 aircraft allocation size changes which bytes overlap. Preserve the
-guest bytes explicitly on a host. Later resets use the rotation left
-by playback itself.
+guest bytes explicitly on a host. Later resets within that allocation use
+the rotation left by playback itself.
 
 The first camera update runs at playback frame zero. Mode 5 sends
 the signed low halfwords of motion to `gteVectorLength` at `80083F40`,
@@ -8237,6 +8252,43 @@ tick 834 of the new flight, the gun read both the retained distance
 and the signed angle at +0xB4 before the stores at 800456BC and
 800456D8. It emitted the kind 5 line alone. With that burst count,
 an angle below 0x1000 would also have emitted a projectile.
+
+### A retry that changes the layout
+
+At step 6 the stage table can select a new layout. For stage 8 and
+aircraft 10, five scripted pause retries with the original random
+sequence selected layouts 1, 2, 1, 1, 0, 1 including the initial load.
+Each selection used the three-way choice at 80038B54. The game reused
+the loaded data and allocated the controllers, projectiles and replay
+ring again.
+
+| Layout | Links | Secondary actors | Controller base | Projectile pool | Replay ring | Message bytes |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| 0 | 4 | 13 | 8014C838 | 80177AFC | 801BA16C | 0x37540 |
+| 1 | 2 | 8 | 8014C830 | 80177928 | 801B9F98 | 0x37714 |
+| 2 | 4 | 14 | 8014C838 | 80177B58 | 801BA1C8 | 0x374E4 |
+
+With seven primary actors and no groups, each link adds four bytes
+before the controllers. Each secondary adds another 0x5C bytes before
+the projectile pool. On 0 → 1 the controllers moved back eight bytes.
+The pool and replay ring moved back 0x1D4. The message buffer starts
+at ring +0x2054. Its wrap limit stayed at 801F36C0, changing the
+usable length from 0xDD40 to 0xDDB5 words.
+
+* The six rotation bytes at the new ring +0x1038 came from the old
+  ring +0xE64, within the recording baseline for object 50. The first
+  copy at 8007F170 supplied zero Y and the low half of Z. A diagnostic
+  playback request after 46 updates confirmed that 8007F2F0 used those
+  bytes before the playback copy.
+* Controller distance +0xA0 and angle +0xB4 inherited old +0x98 and
+  the low half of +0xAC. No firing decision read those fields before
+  the first refresh in this trace.
+* The six-byte normals start at pool +0xD8 with stride 0xA4.
+  Slots 2 and 3 retained zeros written by the user and owner array
+  resets on different attempts. Slot 3 still held bytes from layout 2.
+
+The trace used a staged entry. For another history, follow the last
+writes at each incoming address across all earlier layouts.
 
 ## Mission script hit points
 
@@ -8656,14 +8708,16 @@ Ground commands encode X and Z as signed values centered at 128. Each step repre
 
 ## Narrow trail samples
 
-The producer at `8007D7E0` visits object slots 0 through 31 in order.
+`updateNarrowEffectTrails` visits object slots 0 through 31 in order.
 Missing either flag in 0x14000 or clearing model bit 3 sets the signed
 channel number to −1. If the flags pass, a signed type outside 0–30
 skips the slot and keeps its channel number. A retained number can
 refer to a reused channel after expiry. This was reproduced with
 synthetic inputs. Its reachability in play is unknown.
 
-Each type selects two consecutive eight-byte offsets. Rotate both
+Each type selects two consecutive eight-byte offsets. The scratchpad
+holds the rotation matrix at +0, the sample at +0x20 and a vector at
++0x40 reused for both sets of unscaled rotation results. Rotate both
 vectors by the object's Q12 matrix, shift each MAC result left three
 and add the position with 32-bit wraparound. When the tick and slot
 have the same parity, append and store the returned channel number.
