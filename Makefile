@@ -258,6 +258,10 @@ VOICE_OBJS := $(BUILD)/src/ace3/libspu_s_sva.c.o $(BUILD)/src/libspu_s_sva.c.o
 $(VOICE_OBJS): CC1FLAGS += -mmips-as
 $(VOICE_OBJS): ASSEMBLER := gas
 
+# The noise clock clamp uses the same address form and store delay slot.
+$(BUILD)/src/libspu_s_snc.c.o: CC1FLAGS += -mmips-as
+$(BUILD)/src/libspu_s_snc.c.o: ASSEMBLER := gas
+
 # Preserve the compiler's return delay slot and natural wrapper sizes.
 $(BUILD)/src/ace3/libsn_divdi3.c.o $(BUILD)/src/ace3/libsn_udivdi3.c.o: GAS_CFLAGS := $(filter-out -O2,$(GAS_CFLAGS)) -O1 -no-pad-sections
 

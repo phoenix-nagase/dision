@@ -8045,6 +8045,12 @@ envelope into `envelopeLevel`. The driver uses `keyState` values 1 for
 ordinary key-on, 2 for noise and 0 for inactive. Explicit key-off clears
 `keyState`, `pitch` and `sample` together.
 
+The boot driver calls `SpuSetNoiseClock` with the low six bits of the
+difference between the note and its center. The setter itself clamps
+a signed input to 0 through 63 and returns the clamped value. It replaces
+bits 8 through 13 of the SPU control halfword at 0x1F801DAA, preserving
+the other bits. The clock is shared by all noise voices.
+
 ## Slot identity and script triggers
 
 A primary binding occupies 0x40 bytes and uses the scene slot as its index.
