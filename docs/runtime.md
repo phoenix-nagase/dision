@@ -6988,6 +6988,28 @@ mean of 100 absolute sample values for each CD channel, dropping each
 remainder before averaging the two means. The result narrows to a signed
 halfword, so a full window of −32768 on both channels yields −32768.
 
+The gauge, both volume markers and both fills use opaque tiles
+(command 0x60) on the title route. Although `updateSoundOptions`
+never initializes either `MenuBox.semi`, `dispatchMenuPage` calls
+`queueCounterRotatingTitleMenuQuads` at 800D1930 before dispatching
+page 4 at 800D1978. Both calls start with the same stack pointer.
+
+| Byte read | Sound frame (−0x60) | Quad frame (−0x68) | Last write |
+| --- | --- | --- | --- |
+| Gauge flag | +0x33 | +0x3B | High byte of palette row 10 at 800D9A74 |
+| Shared bar flag | +0x1B | +0x23 | Zero blend flag at 800D9A8C |
+
+The second quad keeps both values. Each update repeats these stores
+before the gauge and four bar draws, including after a volume change
+or a return to page 4. `drawMenuBox` reads byte 11 at 800D941C. Any
+nonzero value selects 0x62. A host implementation of this page can set
+both flags to zero explicitly. Other callers can still request blending.
+
+In a jpn1 disc 1 title run, all 175 tiles in 35 updates were opaque.
+The two volume fills changed width independently, each from 180 to
+166 on the update after the button press. Both retained their new
+widths after canceling and reopening the page.
+
 ### Menu text and resident strings
 
 The second overlay keeps separate label arrays for the account summary and

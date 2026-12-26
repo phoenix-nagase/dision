@@ -1142,6 +1142,8 @@ extern void applyStreamMix(void);
 extern s32 measureTitleMenuCdLevel(void);
 extern s32 soundOptionLine; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
 
+/* On page 4, the rotating quads leave zero at both MenuBox.semi
+ * addresses before every update. The handler leaves both flags untouched. */
 void updateSoundOptions(void)
 {
     MenuBox bar;

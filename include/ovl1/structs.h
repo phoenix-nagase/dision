@@ -113,6 +113,8 @@ typedef struct {
 } TitleMenuState;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuBox) == 12, "menu box stride");
+_Static_assert(__builtin_offsetof(MenuBox, semi) == 11, "menu box blend flag");
 _Static_assert(__builtin_offsetof(TitleMenuState, group) == 0xC, "menu group");
 _Static_assert(__builtin_offsetof(TitleMenuState, groupStep) == 0xE, "group step");
 _Static_assert(__builtin_offsetof(TitleMenuState, page) == 0x4C, "menu page");

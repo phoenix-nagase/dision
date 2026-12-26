@@ -1410,6 +1410,11 @@ typedef struct {
     u16 cx, cy;
 } Quad800D9A08;
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Quad800D9A08, semi) == 0x13, "rotating quad blend flag");
+_Static_assert(__builtin_offsetof(Quad800D9A08, cy) == 0x2A, "rotating quad palette row");
+#endif
+
 /* A point (px, py) turned by the angle a; x is halved for the screen's pixel shape. */
 #define TURN_X(a, px, py) ((rcos(a) * (px) / 4096 + rsin(a) * (py) / 4096) / 2)
 #define TURN_Y(a, px, py) (-rsin(a) * (px) / 4096 + rcos(a) * (py) / 4096)
