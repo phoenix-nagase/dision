@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/libspu.h"
+#include "spu_transfer.h"
 
 extern int spuReverbStarts[];
 extern int spuAddressShift;
@@ -8,7 +9,6 @@ extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern u_long spuZeroBlock[];
 extern int spuDmaEvent;
 extern int _SpuIsInAllocateArea_(u32);
-extern int _spu_t(int, ...);
 extern int WaitEvent(int);
 
 long SpuClearReverbWorkArea(long mode)
@@ -49,7 +49,7 @@ long SpuClearReverbWorkArea(long mode)
         }
         _spu_t(2, addr);
         _spu_t(1);
-        _spu_t(3, spuZeroBlock, chunk);
+        _spu_t(3, (unsigned int)(unsigned long)spuZeroBlock, (unsigned int)chunk);
         WaitEvent(spuDmaEvent);
         size -= 0x400;
         addr += 0x400;

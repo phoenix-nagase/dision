@@ -9,6 +9,7 @@
 #include "psyq/libpress.h"
 #include "psyq/stdio.h"
 #include "sdk_internal.h"
+#include "spu_transfer.h"
 
 unsigned int _spu_FgetRXXa(int i, int shift);
 void setSpuReadDelay(void);   /* _spu_FsetDelayR */
@@ -23,7 +24,6 @@ extern volatile unsigned int *spuBusDelay;   /* _spu_delay */
 extern int spuAddressShift;
 int _spu_Fr(int a, int b);   /* _spu_read */
 extern volatile unsigned int *spuDmaPriority;   /* _spu_sys_pcr */
-int _spu_t(int mode, ...);
 extern int spuTransferMode;
 extern unsigned short spuTransferStartUnits;
 int _spu_Fw(int a, int b);   /* _spu_write */
@@ -39,6 +39,8 @@ extern volatile int spuIrqCallback;
 extern unsigned short spuInitBlock[];
 extern volatile unsigned short spuRequests[10];
 extern int spuDmaReading;
+extern unsigned int spuDmaBufferAddress;
+extern unsigned int spuDmaBlockCount;
 void _spu_Fw1ts(void);
 
 const char spuTimeoutFormat[] = "SPU:T/O [%s]\n";
@@ -218,14 +220,80 @@ void _spu_Fr_(void *dest, int start, int blocks)
     *spuDmaControlReg = 0x01000200;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", _spu_t);
+int _spu_t(int mode, ...)
+{
+    SpuArgs ap;
+    unsigned int polls;
+    unsigned short transferBits;
+    unsigned int arg, command;
+
+    SPU_START(ap, mode);
+    switch (mode) {
+    case 2:
+        arg = SPU_ARG(ap);
+        spuTransferStartUnits = arg >> spuAddressShift;
+        spuRegs[0xD3] = spuTransferStartUnits;
+        break;
+    case 1:
+        spuDmaReading = 0;
+        polls = 0;
+        while (spuRegs[0xD3] != spuTransferStartUnits) {
+            if (++polls > 0xF00) {
+                SPU_END(ap);
+                return -2;
+            }
+        }
+        spuRegs[0xD5] = (spuRegs[0xD5] & 0xFFCF) | 0x20;
+        break;
+    case 0:
+        spuDmaReading = 1;
+        polls = 0;
+        while (spuRegs[0xD3] != spuTransferStartUnits) {
+            if (++polls > 0xF00) {
+                SPU_END(ap);
+                return -2;
+            }
+        }
+        spuRegs[0xD5] |= 0x30;
+        break;
+    case 3:
+        transferBits = (spuDmaReading == 1) ? 0x30 : 0x20;
+        polls = 0;
+        while ((spuRegs[0xD5] & 0x30) != transferBits) {
+            if (++polls > 0xF00) {
+                SPU_END(ap);
+                return -2;
+            }
+        }
+        if (spuDmaReading == 1)
+            setSpuReadDelay();
+        else
+            setSpuWriteDelay();
+
+        arg = SPU_ARG(ap);
+        spuDmaBufferAddress = arg;
+        arg = SPU_ARG(ap);
+        spuDmaBlockCount = arg / 64 + (arg % 64 != 0);
+
+        *spuDmaAddressReg = spuDmaBufferAddress;
+        *spuDmaBlockReg = (spuDmaBlockCount << 16) | 0x10;
+        if (spuDmaReading == 1)
+            command = 0x01000200;
+        else
+            command = 0x01000201;
+        *spuDmaControlReg = command;
+        break;
+    }
+    SPU_END(ap);
+    return 0;
+}
 
 /* Passes (a, b) to _spu_t in mode 3 after setting the transfer address, or to writeSpuFifo when spuTransferMode is set; returns b. */
 int _spu_Fw(int a, int b) {
     if (spuTransferMode == 0) {
-        _spu_t(2, spuTransferStartUnits << spuAddressShift);
+        _spu_t(2, (unsigned int)spuTransferStartUnits << spuAddressShift);
         _spu_t(1);
-        _spu_t(3, a, b);
+        _spu_t(3, (unsigned int)a, (unsigned int)b);
     } else {
         writeSpuFifo((unsigned short *)a, b);
     }
@@ -233,9 +301,9 @@ int _spu_Fw(int a, int b) {
 }
 
 int _spu_Fr(int a, int b) {
-    _spu_t(2, spuTransferStartUnits << spuAddressShift);
+    _spu_t(2, (unsigned int)spuTransferStartUnits << spuAddressShift);
     _spu_t(0);
-    _spu_t(3, a, b);
+    _spu_t(3, (unsigned int)a, (unsigned int)b);
     return b;
 }
 

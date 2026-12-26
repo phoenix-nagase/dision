@@ -1,9 +1,38 @@
 #include "common.h"
 #include "midi_track.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_midiread", _SsSeqPlay);
+int _SsGetSeqData(short, short);
+
+void _SsSeqPlay(short seq, short track)
+{
+    MidiTrack *p = sequenceTracks[seq] + track;
+    short tick = p->tick;
+    int remaining = p->delta - tick;
+    int sum;
+
+    if (remaining > 0) {
+        if (p->countdown > 0)
+            p->countdown--;
+        else if (p->countdown == 0) {
+            p->countdown = tick;
+            p->delta--;
+        } else {
+            p->delta = remaining;
+        }
+    } else if (p->delta <= p->tick) {
+        sum = p->delta;
+        do {
+            do {
+                _SsGetSeqData(seq, track);
+            } while (!p->delta);
+            sum += p->delta;
+        } while (sum < p->tick);
+        p->delta = sum - p->tick;
+    }
+}
 
 #define TRACK_FLAGS(seq, track) (sequenceTracks[seq][track].flags)
+#define SEQ_TRACK(seq, track) ((u16)(seq) | (((unsigned)(track) << 8) & 0xff00))
 
 void _SsVmSeqKeyOff(short);
 void _SsSndNextSep(short, short);
@@ -23,15 +52,19 @@ void _SsSeqGetEof(short seq, short track, u8 event)
         else
             p->cursor = p->start;
     } else if (p->loops < p->limit) {
+        /* The counted loop reads the selected pointer twice, once for
+         * the live cursor and once for the saved cursor. */
+        const volatile MidiTrack *loop = p;
+
         p->elapsed = 0;
         p->f1C = 0;
         p->delta = 0;
         if (TRACK_FLAGS(seq, track) & 0x400) {
-            p->cursor = p->alternate;
-            p->saved = p->alternate;
+            p->cursor = loop->alternate;
+            p->saved = loop->alternate;
         } else {
-            p->cursor = p->start;
-            p->saved = p->start;
+            p->cursor = loop->start;
+            p->saved = loop->start;
         }
     } else {
         TRACK_FLAGS(seq, track) &= ~1;
@@ -44,12 +77,18 @@ void _SsSeqGetEof(short seq, short track, u8 event)
             p->saved = p->alternate;
         else
             p->saved = p->start;
-        if (p->nextSeq != -1) {
+
+        if (p->nextSeq == -1) {
+            _SsVmSeqKeyOff((short)SEQ_TRACK(seq, track));
+        } else {
+            unsigned seqTrack;
+
             p->playing = 0;
             _SsSndNextSep(p->nextSeq, p->nextTrack);
-            _SsVmSeqKeyOff((short)(seq | ((u16)track << 8)));
+            seqTrack = SEQ_TRACK(seq, track);
+            _SsVmSeqKeyOff((short)seqTrack);
+            _SsVmSeqKeyOff((short)SEQ_TRACK(seq, track));
         }
-        _SsVmSeqKeyOff((short)(seq | ((u16)track << 8)));
         p->delta = p->tick;
     }
 }

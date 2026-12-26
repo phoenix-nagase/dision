@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/libspu.h"
+#include "spu_transfer.h"
 
 extern int spuTransferMode;
 extern unsigned short spuTransferStartUnits;
@@ -7,7 +8,6 @@ extern int spuAddressShift;
 extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern u_long spuZeroBlock[];
 extern int spuDmaEvent;
-extern int _spu_t(int, ...);
 extern int WaitEvent(int);
 
 u32 SpuWrite0(u32 size)
@@ -46,7 +46,7 @@ u32 SpuWrite0(u32 size)
         }
         _spu_t(2, addr);
         _spu_t(1);
-        _spu_t(3, spuZeroBlock, n);
+        _spu_t(3, (unsigned int)(unsigned long)spuZeroBlock, (unsigned int)n);
         WaitEvent(spuDmaEvent);
         size -= 0x400;
         addr += 0x400;
