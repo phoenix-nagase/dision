@@ -13,7 +13,7 @@ ace3/game_80032518	.rodata	800234F8	1260	80023638	80023964	text stage titles
 ace3/game_80032518	.rodata	800234F8	1260	80023964	800239A0	text difficulty captions
 ace3/data/1403C.rodata	.rodata	8002403C	384	8002403C	800241BC	text display messages
 ace3/game_800581C4	.rodata	800243D0	456	80024548	8002456C	text autopilot prompts
-ace3/data/ABC30.data	.data	800BBC30	3620	800BBC34	800BCA41	LIBPRESS compressed VLC table
+ace3/data/ABC30.data	.data	800BBC30	3604	800BBC34	800BCA41	LIBPRESS compressed VLC table
 ace3/data/ACBE4.sdata	.sdata	800BCBE4	44	800BCBE4	800BCC0C	text stage titles
 ace3/data/ACBE4.sdata	.sdata	800BCBE4	44	800BCC0C	800BCC10	text title marker
 ace3/data/ACC1C.sdata	.sdata	800BCC1C	16	800BCC1C	800BCC2C	text score captions

@@ -54,7 +54,7 @@ segments:
       # to the next unit's. What stays raw has the reason above it.
       # The first word, the overlay's id: no code refers to it, so no unit can
       # be shown to own it.
-      - [0x0, rodata]
+      - [0x0, .rodata, overlay_tag]
       - [0x4, .rodata, game_8011B328]
       - [0x4F2E0, .rodata, game_8011BB7C]
       - [0x4F2E8, .rodata, game_8011BD94]

@@ -70,3 +70,5 @@ creditsImage15Pixels = 0x801189CC;
 creditsImage16Pixels = 0x801191CC;
 creditsImage17Pixels = 0x801195CC;
 creditsPalette = 0x800F900C;
+
+overlayTag = 0x800CBFE8; // size:0x4

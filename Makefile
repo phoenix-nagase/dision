@@ -152,7 +152,9 @@ $(BUILD)/src/ace3/format_fallback.c.o: SDATA_ALIGN := 4
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
 # Shared GP variables need global .bss labels from maspsx. Build only
 # their storage with -G0 and keep the calling units at -G8.
-ACE3_G0 := startup_return startup_stack gte_init_return gte_patch_return card_patch_return \
+ACE3_G0 := cd_fallback psyq_stamp_02 psyq_stamp_03 psyq_stamp_04 psyq_stamp_06 \
+           psyq_stamp_07 psyq_stamp_0c psyq_stamp_0e psyq_stamp_11 \
+           startup_return startup_stack gte_init_return gte_patch_return card_patch_return \
            display_control display_scene frame_pointer deferred_sector \
            object_tail stage_pointer object_table display_state \
            input_pointer input_codes sound_queue_indices engine_voices \

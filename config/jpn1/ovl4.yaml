@@ -53,7 +53,7 @@ segments:
       # `.rodata`: a piece runs from the first object the unit's functions use
       # to the next unit's. What stays raw has the reason above it.
       # The overlay ID precedes 34 track labels in reverse order, then six captions.
-      - [0x0, rodata]
+      - [0x0, .rodata, overlay_tag]
       - [0x4, rodata]
       - [0x16C, .rodata, game_800CD734]
       # The pointer at 800D0D4C starts a separate string block. Retain it raw.

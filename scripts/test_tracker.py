@@ -50,7 +50,14 @@ class TrackerTest(unittest.TestCase):
         rodata = {u["name"]: part["size"] for u in self.raw["units"]
                   for part in u["sections"] if part["name"] == ".rodata"}
         self.assertEqual(rodata["ace3/game_800257E8"], 17)
-        self.assertEqual(cats["nonasset"]["total_data"], 476561)
+        # Three bytes of linker fill follow each CD fallback and two
+        # follow each SDK notice. Neither object owns that alignment.
+        for program in ("main", "ace3"):
+            self.assertEqual(rodata[program + "/cd_fallback"], 5)
+            self.assertEqual(data[program + "/psyq_notice"], 86)
+        for index in range(1, 5):
+            self.assertEqual(rodata[f"ovl{index}/overlay_tag"], 4)
+        self.assertEqual(cats["nonasset"]["total_data"], 476551)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])

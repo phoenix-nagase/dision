@@ -1,0 +1,3 @@
+#include "psyq/stamp.h"
+
+PsyqStamp psyqStamp06 = {{'P', 's'}, 0x06, {0x25, 0x9B, 0x52}, 0x43, 0};

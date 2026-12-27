@@ -98,6 +98,27 @@ holds the return address while `InitGeom` calls `_patch_gte`.
 
 For the packed table, the low halfword is sine and the high halfword is cosine. The symbol `anglePairCos` at 800B7106 points into the first pair. A host implementation should preserve the signed interpretation of each halfword and the low/high order of packed reads. At index 0 the packed value is 0x10000000 and at index 1024 it is 0x00001000.
 
+## Image and SDK records
+
+The first word of each Japanese overlay at `800CBFE8` is its image tag.
+Archive entries 1 through 4 carry 4 through 7 respectively on both discs
+of both Japanese revisions. The four bytes following the tag vary by
+image. The tag alone does not establish a runtime dispatch mechanism.
+
+Both executables contain eight-byte Psy-Q records in initialized data.
+The `Ps` signature and library number agree across six pairs of records.
+The boot records have two different three-byte marks and release 0x43.
+The resident records have a zero mark and release 0x45. Only the resident
+record for library 0x0E ends in 1. The meaning of that variant and the
+marks remains open. These records exclude neighboring storage.
+
+Each SDK notice starts eight bytes after the preceding VSYNC storage.
+The CD BIOS debug record points at the revision string between the
+`CD_cw` and initialization messages. The command and interrupt name
+lookups both return the same `none` string for out-of-range indices.
+The eight bytes between its aligned end and the SYS name pool remain
+unassigned in each executable.
+
 ## Resident startup and scene changes
 
 The controller state at 800C0418 spans D0 hex bytes. The first 68 decimal bytes are two direct input buffers. The eight slots at offset 44 use port IDs 0 through 3 and 16 through 19. Their input pointers advance by 26 decimal bytes through the shared state from offset 50 up to, but excluding, offset 120. The map has two three-byte records. Initialization starts communication before enabling both ports. The display reset at 80025DDC writes 11 to the control flags before applying them and starting the counter.
