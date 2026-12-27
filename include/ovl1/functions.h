@@ -106,7 +106,7 @@ extern void setAccountNameDisplay(s32, s32, s32, s32);
 extern void drawWorkingAccountNameIfVisible(void);
 extern void setAccountListMode(s32);
 extern void drawAccountList(s32, s32);
-extern void func_800DC7AC(void);
+extern void drawActiveMenuPages(void);
 extern void initMenuDrawContext(void);
 extern s32 (*menuDiscCheckSteps[])(void);
 extern void beginMenuOrderingTable(u_long *);

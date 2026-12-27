@@ -2438,7 +2438,22 @@ void drawMenuPage(int idx)
     menuPageCallbacks[idx]();
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC7AC);
+void drawActiveMenuPages(void)
+{
+    unsigned int bits;
+    int i;
+
+    bits = menuDrawContext->pageMask;
+    for (i = 0; i < 0x20; i++) {
+        if (bits == 0)
+            break;
+        /* FAKE(asm): keep the bit test out of the empty-mask branch delay slot. */
+        __asm__ volatile("" : : : "memory");
+        if (bits & 1)
+            drawMenuPage(i);
+        bits >>= 1;
+    }
+}
 
 void initMenuDrawContext(void)
 {
@@ -2495,7 +2510,7 @@ void drawMenuPagesAndStepTransitions(void)
 {
     VSync((menuScratchRect = (RECT *)0x1F800000, 1));
     menuDrawContext->packetCursor = menuDrawContext->packetBuffers[gameDisplayState->displayBufferIndex];
-    func_800DC7AC();
+    drawActiveMenuPages();
     stepMenuTransitions();
 }
 

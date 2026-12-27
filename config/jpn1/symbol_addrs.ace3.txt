@@ -2102,6 +2102,7 @@ updateGameVoices = 0x8002E1F4; // type:func
 resetGameVoices = 0x8002E604; // type:func
 attenuateGameVoiceByDistance = 0x8002E84C; // type:func
 queueDelayedSound = 0x8002F294; // type:func
+stepSoundQueue = 0x8002F2CC; // type:func
 playGameSampleAtPosition = 0x8002F3C0; // type:func
 assignTrackedSlots = 0x8002F770; // type:func
 updateTrackedVoices = 0x8002F9AC; // type:func
