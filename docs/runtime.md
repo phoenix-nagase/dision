@@ -7831,13 +7831,42 @@ object section, the first controller is at
 
 For slots 2 through P−1 the stores at 8004DA50–8004DB0C cover 75 bytes
 per controller. They leave the weapon counters at +0x5C, goal distance
-at +0x88, local delta at +0x8C and angle at +0x9C untouched. These fields
-can overlap the decoded texture page. Its first pixel lies at the original
-section 3 address plus the first TIM offset, eight header bytes, the CLUT
-block length and twelve image header bytes. Check each field against the
-page bounds. Activation at 8004E124 leaves these fields alone. A return
-directly to stage step 6 reuses the arena without decoding the aircraft
-again.
+at +0x88, local delta at +0x8C and angle at +0x9C untouched. Check the
+whole extent of each field against the decoded TIM, starting at the
+original section 3 address plus the first TIM offset. Include the eight
+header bytes, the CLUT block if present and the twelve image header
+bytes before the first pixel. Account for intervening stores. Activation
+at 8004E124 leaves these fields alone. A return directly to stage step 6
+reuses the arena without decoding the aircraft again.
+
+#### First use of slot 2
+
+Two controlled emulator loads used the retail loader with stage and
+aircraft selected at 8003593C and neutral input afterward. Aircraft
+index 5 uses pack 71. Its first pixel is 0xE0 bytes into the TIM.
+For both loads the four fields above still held the decoded bytes at
+8004DB10 and on entry to 8004E124.
+
+| Stage | Slot 2 base | First pixel | Address of +0x5C | Source |
+| --- | --- | --- | --- | --- |
+| 13 | 801357A8 | 8013580C | 80135804 | Image rectangle, 8 bytes before pixels |
+| 39 | 8012242C | 801224D0 | 80122488 | CLUT, 72 bytes before pixels |
+
+On stage 39 the first active update read the inherited angle at 80049650
+and local Y, Z and X at 800441F0, 800441F4 and 80044204. It replaced the
+goal distance at 80045654 before reading it. The first observed accesses
+to +0x5C and +0x5E were zero stores at 80047D2C and 80047F2C on update
+63. On stage 13 the first update replaced the goal distance, local delta
+and angle before their first reads. Neither counter was accessed in the
+observed stage 13 window. Preserving bytes through activation does not
+imply that the weapon code reads them before writing.
+
+With aircraft index 7 the decoded layout gives 0x80000000 for stage 16
+slot 8 local X at 801467A4 and stage 20 slot 9 local Y at 8014B0B8.
+The SUBU negations at 80030DC4, 80030DD8, 800441FC and 80044254 wrap
+modulo 2^32, leaving this bit pattern unchanged. Use unsigned arithmetic
+to model that behavior in portable C. These are layout examples only.
+They do not establish that either value reaches a negation unchanged.
 
 ## Player flight state and output
 
