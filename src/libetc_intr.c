@@ -108,7 +108,42 @@ const char interruptTimeoutFormat[] = "intr timeout(%04x:%04x)\n";
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CBB4);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CD84);
+extern void ChangeClearRCnt(int, int);
+
+/* setIntr returns the old handler and changes the mask only while started. */
+InterruptHandler func_8012CD84(int index, InterruptHandler func) {
+    InterruptHandler prev;
+    int mask;
+    /* FAKE(asm): keep the updated interrupt mask in s3 across the counter calls. */
+    register int updated __asm__("$19");
+
+    prev = intrEnv.handlers[index];
+    if (func != prev && intrEnv.started) {
+        mask = *intrIMask;
+        *intrIMask = 0;
+        if (func) {
+            intrEnv.handlers[index] = func;
+            updated = mask | (1 << index);
+            intrEnv.enMask |= 1 << index;
+        } else {
+            intrEnv.handlers[index] = 0;
+            updated = mask & ~(1 << index);
+            intrEnv.enMask &= ~(1 << index);
+        }
+        if (index == 0) {
+            ChangeClearPAD(func == 0);
+            ChangeClearRCnt(3, func == 0);
+        }
+        if (index == 4)
+            ChangeClearRCnt(0, func == 0);
+        if (index == 5)
+            ChangeClearRCnt(1, func == 0);
+        if (index == 6)
+            ChangeClearRCnt(2, func == 0);
+        *intrIMask = updated;
+    }
+    return prev;
+}
 
 /* stopIntr: unhooks the handler and masks every interrupt, saving the
    masks for restartIntr. */

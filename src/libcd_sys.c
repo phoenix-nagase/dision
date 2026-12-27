@@ -46,7 +46,11 @@ int CdReset(int mode)
     if (CD_init() != 0)
         return 0;
     if (mode == 1) {
-        if (CD_initvol() != 0)
+        /* FAKE(asm): the SDK copies the volume result to v1 before branching. */
+        register int status __asm__("$3") = CD_initvol();
+        /* FAKE(asm): consume v1 here so PSX GCC retains the copy. */
+        __asm__ volatile("" : : "r"(status));
+        if (status != 0)
             return 0;
     }
     return 1;
@@ -146,11 +150,46 @@ CdlCB CdReadyCallback(CdlCB value) {
     return previous;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdControl);
+extern int cdNeedsSetloc[32];
+int CD_cw(u_char com, u_char *param, u_char *result, int mode);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdControlF);
+/* Keep setup commands from calling the client's sync handler. A failed
+   Setloc consumes the attempt without issuing the requested command. */
+static inline int cdIssueCommand(u_char com, u_char *param, u_char *result, int mode)
+{
+    int count;
+    CdlCB old = cdSyncHandler;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdControlB);
+    for (count = 4; count--;) {
+        cdSyncHandler = 0;
+        if (com != 1 && (cdDriveStatus.byte & 0x10))
+            CD_cw(1, 0, 0, 0);
+        if (!param || !cdNeedsSetloc[com] || CD_cw(2, param, result, 0) == 0) {
+            cdSyncHandler = old;
+            if (CD_cw(com, param, result, mode) == 0)
+                return 0;
+        }
+    }
+    cdSyncHandler = old;
+    return -1;
+}
+
+int CdControl(u_char com, u_char *param, u_char *result)
+{
+    return cdIssueCommand(com, param, result, 0) + 1;
+}
+
+int CdControlF(u_char com, u_char *param)
+{
+    return cdIssueCommand(com, param, 0, 1) + 1;
+}
+
+int CdControlB(u_char com, u_char *param, u_char *result)
+{
+    if (cdIssueCommand(com, param, result, 0))
+        return 0;
+    return CD_sync(0, result) == 2;
+}
 
 int CdMix(CdlATV *vol) {
     CD_vol((unsigned char *)vol);

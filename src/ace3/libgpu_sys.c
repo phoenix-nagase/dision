@@ -127,7 +127,38 @@ int DrawSync(int mode)
 
 extern void func_800A81FC(const char *, RECT *);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A81FC);
+void func_800A81FC(const char *name, RECT *r)
+{
+    switch (gpuEnv.debug) {
+    case 1:
+        if (r->w > gpuEnv.w || r->w + r->x > gpuEnv.w ||
+            r->y > gpuEnv.h || r->y + r->h > gpuEnv.h ||
+            r->w <= 0 || r->x < 0 || r->y < 0 || r->h <= 0) {
+            gpuDebugPrint(gpuBadRectFormat, name);
+            /* FAKE(goto): both debug levels share the coordinate print tail. */
+            goto report;
+        }
+        return;
+    case 2:
+        gpuDebugPrint(gpuLabelPrefixFormat, name);
+        break;
+    default:
+        return;
+    }
+report:
+    {
+        /* FAKE(asm): keep the SDK coordinate loads in a1, a2, a3, v1 order. */
+        register int x __asm__("$5");
+        register int y __asm__("$6");
+        register int w __asm__("$7");
+        register int h __asm__("$3");
+        x = r->x;
+        y = r->y;
+        w = r->w;
+        h = r->h;
+        gpuDebugPrint(gpuRectCoordsFormat, x, y, w, h);
+    }
+}
 
 int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
 {

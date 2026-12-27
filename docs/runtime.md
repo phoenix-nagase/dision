@@ -696,6 +696,11 @@ That offset reproduces all 1,025 halfwords, including the endpoint at
 index 1024. The original generation method is unknown. The resident
 game's separate arctangent table uses 16,384 units per turn.
 
+The SDK routine returns zero for the zero vector. It divides the smaller
+absolute coordinate by the larger, scaling the numerator by 1024 or
+shifting the denominator down for large inputs. It reflects the result
+across the quadrant boundaries using the two original signs.
+
 ## LIBPRESS video lookup table
 
 `DecDCTvlcBuild` expands a fixed stream at `800BBC34`. The terminal
@@ -9336,3 +9341,22 @@ word to 1, as does `finishPictureMovie`. In `updatePictureDisplay`, text result
 2 restores the arena cursor and sets the word to 1. An inactive script
 or a completion value of 1 advances to step 12. The display context
 uses the same offset for held buttons in a separate allocation.
+
+
+## SDK command retries and callbacks
+
+Both CD SYS objects attempt a command up to four times. Each attempt
+temporarily clears the sync handler for the optional Nop and Setloc
+commands. A failed Setloc consumes the attempt. The original handler is
+back in place for the requested command and on final failure. CdControlF
+uses mode 1 with a null result buffer. CdControlB also waits for CD_sync
+and requires status 2.
+
+The interrupt installer returns the previous handler. A stopped dispatcher
+or an unchanged handler leaves the hardware mask alone. Otherwise it
+temporarily clears the mask while updating the table, the software enable
+bits and the relevant pad or counter settings, then restores the other bits.
+
+The GPU rectangle diagnostic at 80125D2C and 800A81FC reads all four
+coordinates after the first print callback. Level 1 reports a bad rectangle
+only when its checks fail. Level 2 always prints the label and coordinates.
