@@ -1078,7 +1078,32 @@ s32 readMenuFileIntoArena(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     return (s32)ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", uploadTitleMenuTimList);
+int uploadTitleMenuTimList(int *list)
+{
+    int *scratch = allocResidentBytes(0x30000);
+    int count = *list;
+    int *source;
+    int **items;
+
+    if (count == 0x1A7A6C55) {
+        func_800AFD08(list, (int)scratch);
+        source = scratch;
+        count = *scratch;
+    } else {
+        source = list;
+    }
+    items = relocateOffsetList(source, count);
+    {
+        /* FAKE(asm): jpn1 relocateOffsetList leaves its final loop count in
+         * a1. Capture it after the call, alongside the list returned in v0. */
+        register s32 relocatedCount __asm__("$5");
+        __asm__ volatile("" : "=r"(relocatedCount) : "r"(items));
+        uploadTimList(items, relocatedCount);
+    }
+    DrawSync(0);
+    setResidentArenaCursor((u32)scratch);
+    return 1;
+}
 
 void uploadMenuTimList(int *list)
 {

@@ -3007,7 +3007,58 @@ int updatePanelScreenPosition(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", initOptionMenu);
+int initOptionMenu(unsigned char *p)
+{
+    int flags;
+    int t;
+
+    if (((GameDisplayState *)gameDisplayState)->f39C == 1) {
+        p[0] = 0;
+    } else {
+        p[0] = 1;
+    }
+    flags = ((GameDisplayState *)gameDisplayState)->input.flags;
+    if (flags & 1) {
+        if (flags & 2) {
+            p[1] = 0;
+        } else {
+            p[1] = 1;
+        }
+    } else {
+        p[1] = 2;
+    }
+
+    /* Other stored values leave the previous choice in place. */
+    t = ((GameDisplayState *)gameDisplayState)->f95A;
+    if (t == 0) {
+        p[2] = 0;
+    } else if (t == 1) {
+        p[2] = t;
+    }
+    p[3] = 0;
+    resetDrawSlotOffset(2, 0x10);
+    setActiveDrawSlotMask(2, 0x10000);
+
+    t = p[3];
+    if (t == 0) {
+        OVL2_DC0->selection->view.options.highlight = p[0];
+    } else if (t == 1) {
+        OVL2_DC0->selection->view.options.highlight = p[1] + 2;
+    } else if (t == 2) {
+        OVL2_DC0->selection->view.options.highlight = p[2] + 5;
+    }
+    OVL2_DC0->selection->view.options.direction = 0;
+    OVL2_DC0->selection->view.options.inputPanel = p[0];
+    OVL2_DC0->selection->view.options.padEffect = p[1];
+    OVL2_DC0->selection->view.options.radarMap = p[2];
+    t = p[3];
+    {
+        /* FAKE(var): GCC 2.8.1 reuses a0 for the final row store once p is dead. */
+        register MenuDrawSelection *sel __asm__("$4") = OVL2_DC0->selection;
+        sel->view.options.row = t;
+    }
+    return 1;
+}
 
 int handleOptionMenuInput(unsigned char *p)
 {

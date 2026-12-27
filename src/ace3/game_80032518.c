@@ -6,6 +6,7 @@
 #include "ace3/packets.h"
 #include "ace3/chase_view.h"
 #include "psyq/string.h"
+#include "psyq/inline_c.h"
 
 FadeState *stageFadePtr;
 #if defined(__clang__) && defined(__mips__)
@@ -1802,7 +1803,35 @@ u_long *copyDisplayBuffer(u_long *ot, u_long *buf)
     return queueVramCopy(ot, buf, 0, 256, 0, 0, 320, height);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", drawStageLoadDotField);
+u_long *drawStageLoadDotField(u_long *ot, u_long *cursor)
+{
+    SVECTOR rotation;
+    MATRIX matrix;
+    u32 tick;
+    s16 angle;
+    s32 distance;
+
+    tick = gameDisplayState->vsyncTick;
+    angle = angleSinTable[(tick << 1) & 0x3FFF];
+    rotation.vx = angle;
+    rotation.vy = angle;
+    rotation.vz = angle;
+    buildYxzRotationQ12(&rotation, &matrix);
+    gte_SetRotMatrix(&matrix);
+
+    rotation.vx = angleSinTable[(tick << 3) & 0x3FFF] >> 1;
+    rotation.vy = angle >> 1;
+    rotation.vz = angleSinTable[(tick << 4) & 0x3FFF] >> 1;
+    gte_ctc2(rotation.vx, 5);
+    gte_ctc2(rotation.vy, 6);
+    gte_ctc2(rotation.vz, 7);
+    distance = (rcos(tick << 4) >> 6) + 300;
+    gte_ctc2(distance, 26);
+    SetGeomOffset(160, 120);
+    /* FAKE(asm): keep cursor in s4 and ot in s5 across the setup calls. */
+    __asm__ volatile("" : : "r"(cursor));
+    return drawProjectedDotField(ot, cursor);
+}
 
 /* Four gradient quads that close in from the screen edges: n = 0 covers
  * nothing, n = 0x1000 meets in the centre. */
