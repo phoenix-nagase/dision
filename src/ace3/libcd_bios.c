@@ -152,6 +152,7 @@ const char cdReadyName[] = "CD_ready";
 const char cdCommandTraceFormat[] = "%s...\n";
 const char cdCommandMissingParam[] = "%s: no param\n";
 const char cdCwName[] = "CD_cw";
+const char cdBiosRevision[] = "$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $";
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_sync);
 
