@@ -6362,6 +6362,15 @@ one-based, with zero suppressing the extra sprite. The bytes at 0x800BCE8C,
 has no established role. The sound queue uses separate byte indices at
 0x800BCE98 and 0x800BCE99, both advancing modulo 32.
 
+`stepSoundQueue` visits only the head entry on each voice update. A live
+voice holds the slot until it stops. The next visit clears that slot
+and advances the read index, even with display flag 0x20000000 set.
+That flag pauses the countdown for entries still waiting to start.
+At zero the game attempts playback, stores the returned voice and
+decrements the countdown to −1. An entry with voice 0xFF and countdown
+−1 resets the write index to the read index, including after a failed
+playback attempt.
+
 ## Replay frames and stage effects
 
 During recording, a target change enters the ring before `recordReplayFrame` compares the 64 object slots and writes the frame marker. The first frame resets both ring cursors and copies each slot into two snapshots. One advances as old messages leave the ring. The other supplies the comparison state for recording. Position comparisons discard 12 low bits and angle comparisons discard two.

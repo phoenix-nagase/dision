@@ -2148,7 +2148,7 @@ void applyGameVoiceAttributes(s32 idx)
 void updateGameVoices(void)
 {
     void tickSoundTimers(void);
-    void func_8002F2CC(void);
+    void stepSoundQueue(void);
     char status[24];
     s32 i;
     u32 keys;
@@ -2168,7 +2168,7 @@ void updateGameVoices(void)
     if (~gameDisplayState->flags & 0x20000000) {
         tickSoundTimers();
     }
-    func_8002F2CC();
+    stepSoundQueue();
     keys = 0;
     for (i = 0; i < 24; i++) {
         if (gameVoices[i].flags & 1) {
@@ -2690,7 +2690,30 @@ void queueDelayedSound(s32 delay, s32 sound)
     soundQueueWriteIndex = (soundQueueWriteIndex + 1) & 31;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F2CC);
+void stepSoundQueue(void)
+{
+    QueuedSound *p = &queuedSounds[soundQueueReadIndex];
+    s16 *frames = &p->frames;
+
+    if (p->voice != 0xFF) {
+        if (!gameVoices[p->voice].state) {
+            /* FAKE(asm): keep the -1 load out of the active-voice branch delay slot. */
+            __asm__ volatile("" : : : "memory");
+            p->voice = 0xFF;
+            p->sound = 0xFF;
+            *frames = -1;
+            soundQueueReadIndex = (soundQueueReadIndex + 1) & 31;
+        }
+    } else if (*frames != -1) {
+        if (~gameDisplayState->flags & 0x20000000) {
+            if (*frames == 0)
+                p->voice = playGameSample(p->sound);
+            (*frames)--;
+        }
+    } else {
+        soundQueueWriteIndex = soundQueueReadIndex;
+    }
+}
 
 void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 {

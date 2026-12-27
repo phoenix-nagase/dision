@@ -187,6 +187,7 @@ emitTitleMenuThreePointLine = 0x800D9140; // type:func
 measureTitleMenuCdLevel = 0x800DA340; // type:func
 menuHistoryNoOp = 0x800DA484; // type:func
 drawMenuPage = 0x800DC6C4; // type:func
+drawActiveMenuPages = 0x800DC7AC; // type:func
 emitTitleMenuThreePointLinePair = 0x800D9230; // type:func
 emitTitleMenuFourPointLinePair = 0x800D939C; // type:func
 menuDumpNameFormat = 0x800CC594; // force_not_migration:True
