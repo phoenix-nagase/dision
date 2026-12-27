@@ -1409,7 +1409,50 @@ void updateRadarRange(void)
     sharedHudState.radarRange = dist;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", prepareSmallRadarOverlay);
+void prepareSmallRadarOverlay(void)
+{
+    RadarDrawPage *base = PKT;
+    LINE_F2 *q = &base->smallLines[radarPacketLists[4]];
+    SharedHudState *p = &sharedHudState;
+    SPRT *r;
+    s32 v;
+
+    q->r0 = p->brightRed >> 1;
+    q->g0 = p->brightGreen >> 1;
+    q->b0 = p->brightBlue >> 1;
+    q->x0 = 0;
+    q->y0 = 0x2D;
+    q->x1 = 5;
+    q->y1 = 0x2D;
+    radarPacketLists[4]++;
+    q++;
+    q->r0 = p->brightRed >> 1;
+    q->g0 = p->brightGreen >> 1;
+    q->b0 = p->brightBlue >> 1;
+    q->x0 = 0x56;
+    q->y0 = 0xE;
+    q->x1 = 0x140;
+    q->y1 = 0xE;
+    radarPacketLists[4]++;
+    r = &PKT->smallOverlaySprites[0];
+    r->r0 = p->dimRed;
+    r->g0 = p->dimGreen;
+    r->b0 = p->dimBlue;
+    r = &PKT->smallOverlaySprites[1];
+    r->r0 = p->dimRed >> 1;
+    r->g0 = p->dimGreen >> 1;
+    r->b0 = p->dimBlue >> 1;
+    v = p->radarRange;
+    if (v < 0x4001) {
+        r->u0 = 0x18;
+    } else if (v <= 0x8000) {
+        /* FAKE(asm): keep the 0xC load out of the branch delay slot on PSX. */
+        __asm__ volatile("" : : : "memory");
+        r->u0 = 0xC;
+    } else {
+        r->u0 = 0;
+    }
+}
 
 void mapRadarQuad(Unk80063E4C *arg0)
 {
@@ -1548,12 +1591,82 @@ void projectObjectRadarBlips(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", projectWeaponRadarBlips);
+void projectWeaponRadarBlips(void)
+{
+    s32 range = sharedHudState.radarRange;
+    s32 i = 0;
+    u32 dx;
+    ParticlePools *objects;
+    u32 flags;
+    u32 bit;
+    u32 dz;
+    s32 x;
+    s32 y;
+    Unk800BD080_C8 *e;
+    RadarBlip *q;
+
+    for (; i < 0x20; i++) {
+        q = &particleRadarBlips[i];
+        q->flags = 0;
+        objects = particlePools;
+        flags = ~objects->weaponProjectileMask;
+        bit = 1u << i;
+        if ((flags & bit) == 0) {
+            u32 rotatedX, rotatedZ;
+
+            /* FAKE(asm): keep the inactive path's branch delay slot empty. */
+            __asm__ volatile("" : : : "memory");
+            e = &objects->weaponProjectiles[i];
+            dx = (u32)(e->positionX >> 12) - radarTransform->worldX;
+            dz = (u32)radarTransform->worldZ - (e->positionZ >> 12);
+            /* Keep the low word of each dot product before the signed shift. */
+            rotatedX = dx * radarTransform->cosHeading + dz * radarTransform->sinHeading;
+            x = (s32)((u32)((s32)rotatedX >> 12) << 5) / range;
+            rotatedZ = -dx * radarTransform->sinHeading + dz * radarTransform->cosHeading;
+            y = (s32)((u32)((s32)rotatedZ >> 12) << 5) / range;
+            if ((u32)(x + 0x1F) < 0x3F && (u32)(y + 0x1F) < 0x3F) {
+                dx = x + 0x2C;
+                dz = y + 0x2E;
+                q->x = dx;
+                q->y = dz;
+                q->style = 2;
+                q->color = 0;
+                q->flags = q->flags | 1;
+            }
+        }
+    }
+}
 
 /* Mission slots 0x12 and 0x25 copy this position when sceneArgument is 1. */
 const RadarPoint specialRadarPoint = { -0x4C00000, -0x600000, -0x5B00000, {0} };
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", drawSmallRadarBlips);
+s32 emitRadarBlip(RadarBlip *blip);
+s32 drawSpecialRadarPoint(RadarPoint *pose);
+
+void drawSmallRadarBlips(void)
+{
+    s32 i;
+    RadarPoint tbl;
+
+    for (i = 2; i < 0x40; i++) {
+        if (!(~objectSlotFlags[i] & 0x2000) && radarBlips[i].color == 0)
+            emitRadarBlip(&radarBlips[i]);
+    }
+    for (i = 2; i < 0x40; i++) {
+        if (!(~objectSlotFlags[i] & 0x2000) && radarBlips[i].color != 0)
+            emitRadarBlip(&radarBlips[i]);
+    }
+    if (sharedHudState.radarRange <= 0x8000) {
+        for (i = 0; i < 0x20; i++)
+            emitRadarBlip(&particleRadarBlips[i]);
+    }
+    if ((gameDisplayState->missionSlot == 0x12 || gameDisplayState->missionSlot == 0x25) && stageScene->sceneArgument == 1) {
+        /* FAKE(asm): keep address setup for the copy after the scene check. */
+        __asm__ volatile("" : : : "memory");
+        tbl = specialRadarPoint;
+        drawSpecialRadarPoint(&tbl);
+    }
+}
 
 s32 emitRadarBlip(RadarBlip *blip)
 {

@@ -1414,7 +1414,7 @@ The two name-entry keyboard pages each contain 51 eight-byte records. Each recor
 
 Menu audio reads decoded CD samples with flag 5 and waits for the transfer. The reader returns a window starting at sample 100 when the read result is zero, otherwise at sample 0. The level calculation averages the absolute values of 100 samples per channel. Only channels 0 and 1 return usable pointers.
 
-The menu TIM list uploader passes the count twice, once in the list and once as a separate argument ignored by the resident relocation routine. It reuses a 64 KiB scratch buffer for compressed entries and waits for drawing to finish after each upload. The palette path preserves eight words from the TIM at byte 20 and fills the replacement buffer with 0xCE73CE73 before uploading a 16 by 8 rectangle. Preserve the buffer lifetime through DrawSync.
+`uploadMenuTimList` passes the count twice, once in the list and once as a separate argument ignored by the resident relocation routine. It reuses a 64 KiB scratch buffer for compressed entries and waits for drawing to finish after each upload. The palette path preserves eight words from the TIM at byte 20 and fills the replacement buffer with 0xCE73CE73 before uploading a 16 by 8 rectangle. Preserve the buffer lifetime through DrawSync.
 
 Overlay 2 uses four entries per page. The row uploader clears all four flags
 at offset 0x35 in the menu flag record, then sets each loaded row to 2.
@@ -2195,7 +2195,8 @@ Overlay 1's `uploadTitleMenuTimList` (0x800D8BA8) reserves 0x30000 bytes
 even for uncompressed lists. The call at 0x800D8BF8 relocates the list in
 place. Its loop leaves the unsigned 16-bit count in a1 and returns the
 entries in v0. The next call passes v0 in a0 and consumes a1 directly.
-A host implementation must pass that count explicitly. The loader
+The empty assembly constraint captures that count without a reload.
+A host can pass the low halfword of the header explicitly. The loader
 waits for the draw to finish before rewinding to the scratch allocation.
 
 On a jpn1 disc 1 cold boot, file 112 item 4 expanded to 0x50680 bytes at
@@ -7107,10 +7108,9 @@ copy in `MenuDrawSelection.view.options`. Other pages reuse those bytes.
 | 1 | Controller effects, +0x120 | 0, 1, 2 encode low bits 3, 1, 0 | 2–4 | 1–2 |
 | 2 | Expanded radar map, +0x95A | 0 allows the held-button map, 1 suppresses it | 5–6 | 3 |
 
-The first callback, `initOptionMenu` at `800DBAEC`, remains in assembly.
-It selects row zero, resets bank 2 slot 16
-and replaces that bank's active mask with bit 16. It tests the whole
-input panel byte against 1. A controller setting of binary 10 reads
+The first callback, `initOptionMenu` at `800DBAEC`, selects row zero,
+resets bank 2 slot 16 and replaces that bank's active mask with bit 16.
+It tests the whole input panel byte against 1. A controller setting of binary 10 reads
 as choice 2 because the low bit is clear. Radar values other than 0
 or 1 leave the editor's third byte untouched.
 
