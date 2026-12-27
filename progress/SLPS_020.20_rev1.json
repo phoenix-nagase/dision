@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 921012,
+"matched_code": 924520,
 "total_data": 1230057,
 "matched_data": 474148,
 "total_functions": 3049,
-"matched_functions": 2838,
-"complete_code": 401708,
-"complete_data": 161462,
+"matched_functions": 2849,
+"complete_code": 405564,
+"complete_data": 164144,
 "total_units": 758,
-"complete_units": 516,
-"fuzzy_match_percent": 94.18071007853403,
-"matched_code_percent": 94.18071007853403,
+"complete_units": 519,
+"fuzzy_match_percent": 94.53943062827226,
+"matched_code_percent": 94.53943062827226,
 "matched_data_percent": 38.54683156959393,
-"matched_functions_percent": 93.07969826172516,
-"complete_code_percent": 41.07779777486911,
-"complete_data_percent": 13.126383574094534
+"matched_functions_percent": 93.44047228599541,
+"complete_code_percent": 41.47210405759162,
+"complete_data_percent": 13.344422250351
 },
 "units": [
 {
@@ -2574,22 +2574,22 @@
 {
 "name": "main/libcd_sys",
 "measures": {
-"fuzzy_match_percent": 50.6198347107438,
+"fuzzy_match_percent": 100.0,
 "total_code": 1936,
-"matched_code": 980,
-"matched_code_percent": 50.6198347107438,
+"matched_code": 1936,
+"matched_code_percent": 100.0,
 "total_data": 316,
 "matched_data": 316,
 "matched_data_percent": 100.0,
 "total_functions": 23,
-"matched_functions": 20,
-"matched_functions_percent": 86.95652173913044,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 23,
+"matched_functions_percent": 100.0,
+"complete_code": 1936,
+"complete_code_percent": 100.0,
+"complete_data": 316,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -2706,7 +2706,7 @@
 {
 "name": "CdControl",
 "size": 316,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148702052
 }
@@ -2714,7 +2714,7 @@
 {
 "name": "CdControlF",
 "size": 308,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148702368
 }
@@ -2722,7 +2722,7 @@
 {
 "name": "CdControlB",
 "size": 332,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148702676
 }
@@ -2785,7 +2785,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -2796,16 +2796,16 @@
 {
 "name": "main/libetc_intr",
 "measures": {
-"fuzzy_match_percent": 54.166666666666664,
+"fuzzy_match_percent": 73.14814814814815,
 "total_code": 1728,
-"matched_code": 936,
-"matched_code_percent": 54.166666666666664,
+"matched_code": 1264,
+"matched_code_percent": 73.14814814814815,
 "total_data": 160,
 "matched_data": 160,
 "matched_data_percent": 100.0,
 "total_functions": 16,
-"matched_functions": 14,
-"matched_functions_percent": 87.5,
+"matched_functions": 15,
+"matched_functions_percent": 93.75,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2925,7 +2925,7 @@
 {
 "name": "func_8012CD84",
 "size": 328,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148715908
 }
@@ -3317,16 +3317,16 @@
 {
 "name": "main/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 63.20754716981132,
+"fuzzy_match_percent": 65.51724137931035,
 "total_code": 12296,
-"matched_code": 7772,
-"matched_code_percent": 63.20754716981132,
+"matched_code": 8056,
+"matched_code_percent": 65.51724137931035,
 "total_data": 608,
 "matched_data": 608,
 "matched_data_percent": 100.0,
 "total_functions": 60,
-"matched_functions": 52,
-"matched_functions_percent": 86.66666666666667,
+"matched_functions": 53,
+"matched_functions_percent": 88.33333333333333,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -3406,7 +3406,7 @@
 {
 "name": "func_80125D2C",
 "size": 284,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148687148
 }
@@ -26484,22 +26484,22 @@
 {
 "name": "ace3/libcd_sys",
 "measures": {
-"fuzzy_match_percent": 38.24289405684755,
+"fuzzy_match_percent": 100.0,
 "total_code": 1548,
-"matched_code": 592,
-"matched_code_percent": 38.24289405684755,
+"matched_code": 1548,
+"matched_code_percent": 100.0,
 "total_data": 316,
 "matched_data": 316,
 "matched_data_percent": 100.0,
 "total_functions": 21,
-"matched_functions": 18,
-"matched_functions_percent": 85.71428571428571,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 21,
+"matched_functions_percent": 100.0,
+"complete_code": 1548,
+"complete_code_percent": 100.0,
+"complete_data": 316,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -26616,7 +26616,7 @@
 {
 "name": "CdControl",
 "size": 316,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148151380
 }
@@ -26624,7 +26624,7 @@
 {
 "name": "CdControlF",
 "size": 308,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148151696
 }
@@ -26632,7 +26632,7 @@
 {
 "name": "CdControlB",
 "size": 332,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148152004
 }
@@ -26679,7 +26679,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -26690,16 +26690,16 @@
 {
 "name": "ace3/libetc_intr",
 "measures": {
-"fuzzy_match_percent": 54.166666666666664,
+"fuzzy_match_percent": 73.14814814814815,
 "total_code": 1728,
-"matched_code": 936,
-"matched_code_percent": 54.166666666666664,
+"matched_code": 1264,
+"matched_code_percent": 73.14814814814815,
 "total_data": 160,
 "matched_data": 160,
 "matched_data_percent": 100.0,
 "total_functions": 16,
-"matched_functions": 14,
-"matched_functions_percent": 87.5,
+"matched_functions": 15,
+"matched_functions_percent": 93.75,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -26819,7 +26819,7 @@
 {
 "name": "func_800A26E4",
 "size": 328,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148148964
 }
@@ -27379,16 +27379,16 @@
 {
 "name": "ace3/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 62.53726399470023,
+"fuzzy_match_percent": 64.88903610467042,
 "total_code": 12076,
-"matched_code": 7552,
-"matched_code_percent": 62.53726399470023,
+"matched_code": 7836,
+"matched_code_percent": 64.88903610467042,
 "total_data": 608,
 "matched_data": 608,
 "matched_data_percent": 100.0,
 "total_functions": 56,
-"matched_functions": 48,
-"matched_functions_percent": 85.71428571428571,
+"matched_functions": 49,
+"matched_functions_percent": 87.5,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -27468,7 +27468,7 @@
 {
 "name": "func_800A81FC",
 "size": 284,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148172284
 }
@@ -28252,22 +28252,22 @@
 {
 "name": "ace3/libgte_ratan",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 372,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 372,
+"matched_code_percent": 100.0,
 "total_data": 2050,
 "matched_data": 2050,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 372,
+"complete_code_percent": 100.0,
+"complete_data": 2050,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -28280,14 +28280,14 @@
 {
 "name": "ratan2",
 "size": 372,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148170680
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52207,21 +52207,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 59612,
+"matched_code": 61180,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 307,
-"complete_code": 33280,
-"complete_data": 32040,
+"matched_functions": 312,
+"complete_code": 35216,
+"complete_data": 32356,
 "total_units": 225,
-"complete_units": 156,
-"fuzzy_match_percent": 76.64969397726688,
-"matched_code_percent": 76.64969397726688,
+"complete_units": 157,
+"fuzzy_match_percent": 78.66584374839273,
+"matched_code_percent": 78.66584374839273,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 83.65122615803814,
-"complete_code_percent": 42.79175024430386,
-"complete_data_percent": 5.022856820362323
+"matched_functions_percent": 85.01362397820164,
+"complete_code_percent": 45.28107802293885,
+"complete_data_percent": 5.07239560797888
 }
 },
 {
@@ -52229,21 +52229,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 529160,
+"matched_code": 531100,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1576,
-"complete_code": 269480,
-"complete_data": 107829,
+"matched_functions": 1582,
+"complete_code": 271400,
+"complete_data": 110195,
 "total_units": 403,
-"complete_units": 267,
-"fuzzy_match_percent": 93.34010682358586,
-"matched_code_percent": 93.34010682358586,
+"complete_units": 269,
+"fuzzy_match_percent": 93.68230919571859,
+"matched_code_percent": 93.68230919571859,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 91.30938586326766,
-"complete_code_percent": 47.534378990891064,
-"complete_data_percent": 53.333696050015334
+"matched_functions_percent": 91.65701042873697,
+"complete_code_percent": 47.873053503517276,
+"complete_data_percent": 54.50395196312161
 }
 },
 {
