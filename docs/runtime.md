@@ -9500,3 +9500,17 @@ eight separators. The directory scan examines at most 64 cached names,
 stopping at the first empty slot. On a match the caller gets a copy,
 while the return value points into the cache. Later directory reads can
 replace that record. Keep these lifetimes distinct in host code.
+
+### Memory card formatting
+
+The resident formatter at 800AD808 submits 15 directory frames (1–15),
+20 replacement frames (16–35), then the MC header (0). It clears each
+128-byte frame before filling it and stores the XOR of bytes 0–126 at
+byte 127. Directory entries have status 0xA0, zero size and link 0xFFFF.
+Replacement entries start with a word of all ones.
+
+A submitted operation must return 1. The formatter then polls status bit
+zero on the channel shifted right four. The header attempt test against
+eight survives in the executable, but the first failure returns immediately.
+The read of frame zero checks completion only. No header bytes are compared
+before the final load request. Use simulated media for tests.
