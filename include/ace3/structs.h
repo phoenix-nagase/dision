@@ -4,6 +4,7 @@
 /* Structures of the game program (ACE3.BIN in jpn1) only;
    shared ones are in include/structs.h. */
 
+#include "ace3/viewport.h"
 #include "../psyq/libgpu.h"
 #include "../structs.h"
 #include "../movie_stream.h"
@@ -227,10 +228,10 @@ enum { PLAIN_SETUP_3_ID = 61, PLAIN_SETUP_4_ID = 50, PLAIN_SETUP_5_ID = 51, PART
 enum { PLAIN_SETUP_3_ID = 43, PLAIN_SETUP_4_ID = 35, PLAIN_SETUP_5_ID = 36, PART_SETUP_2_ID = 25 };
 #endif
 
-#ifdef REGION_EUR
-enum { RENDER_CENTER_Y = 128 };
+#ifdef REGION_INTERNATIONAL
+enum { TRAIL_HALF_WIDTH = 0x60, TRAIL_OFFSET_COUNT = 96 };
 #else
-enum { RENDER_CENTER_Y = 120 };
+enum { TRAIL_HALF_WIDTH = 0xC0, TRAIL_OFFSET_COUNT = 62 };
 #endif
 
 typedef struct { u8 modelIndex; u8 modelFlags; u16 modelFrameQ12; u8 drawListMask; u8 cameraSelected; u8 plainSetupIndex; u8 partSetupIndex; void *pose; s32 objectFlags; } Unk80067380;

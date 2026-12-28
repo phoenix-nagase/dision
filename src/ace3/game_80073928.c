@@ -30,7 +30,57 @@ SVECTOR wideChannelOffsets[4] = {
     {2560, 2560, -2560, 0},
 };
 
-SVECTOR narrowChannelOffsets[31][2] = {
+SVECTOR narrowChannelOffsets[TRAIL_OFFSET_COUNT / 2][2] = {
+#ifdef REGION_INTERNATIONAL
+    {{16384, 512, -4096, 0}, {-16384, 512, -4096, 0}},
+    {{13760, 1344, -7232, 0}, {-13760, 1344, -7232, 0}},
+    {{14272, -64, -9472, 0}, {-14272, -64, -9472, 0}},
+    {{16960, 128, -6848, 0}, {-16960, 128, -6848, 0}},
+    {{12096, 0, -6784, 0}, {-12096, 0, -6784, 0}},
+    {{16448, 1856, -9216, 0}, {-16448, 1856, -9216, 0}},
+    {{27008, 704, -1664, 0}, {-27008, 704, -1664, 0}},
+    {{12096, 0, -12992, 0}, {-12096, 0, -12992, 0}},
+    {{16768, -576, -7616, 0}, {-16768, -576, -7616, 0}},
+    {{16448, 0, -5120, 0}, {-16448, 0, -5120, 0}},
+    {{13568, 832, -13056, 0}, {-13568, 832, -13056, 0}},
+    {{18944, 0, -8768, 0}, {-18944, 0, -8768, 0}},
+    {{16768, 1344, -10432, 0}, {-16768, 1344, -10432, 0}},
+    {{14144, 0, -10624, 0}, {-14144, 0, -10624, 0}},
+    {{19520, 0, 3072, 0}, {-19520, 0, 3072, 0}},
+    {{18048, 1856, -19008, 0}, {-18048, 1856, -19008, 0}},
+    {{13312, 0, -11776, 0}, {-13312, 0, -11776, 0}},
+    {{19648, 0, -27456, 0}, {-19648, 0, -27456, 0}},
+    {{13952, -6464, -1728, 0}, {-13952, -6464, -1728, 0}},
+    {{32767, 3648, -20928, 0}, {-32768, 3648, -20928, 0}},
+    {{32767, 2944, -12992, 0}, {-32768, 2944, -12992, 0}},
+    {{18176, 0, -17856, 0}, {-18176, 0, -17856, 0}},
+    {{16960, 128, -6848, 0}, {-16960, 128, -6848, 0}},
+    {{12096, 0, -6784, 0}, {-12096, 0, -6784, 0}},
+    {{12096, 0, -12992, 0}, {-12096, 0, -12992, 0}},
+    {{16768, -576, -7616, 0}, {-16768, -576, -7616, 0}},
+    {{16448, 0, -5120, 0}, {-16448, 0, -5120, 0}},
+    {{13568, 832, -13056, 0}, {-13568, 832, -13056, 0}},
+    {{13312, 0, -11776, 0}, {-13312, 0, -11776, 0}},
+    {{19648, 0, -27456, 0}, {-19648, 0, -27456, 0}},
+    {{18176, 0, -11008, 0}, {-18176, 0, -11008, 0}},
+    {{16448, 1856, -9216, 0}, {-16448, 1856, -9216, 0}},
+    {{27008, 704, -1664, 0}, {-27008, 704, -1664, 0}},
+    {{16768, 1344, -10432, 0}, {-16768, 1344, -10432, 0}},
+    {{14144, 0, -10624, 0}, {-14144, 0, -10624, 0}},
+    {{18048, 1856, -19008, 0}, {-18048, 1856, -19008, 0}},
+    {{13952, -6464, -1728, 0}, {-13952, -6464, -1728, 0}},
+    {{7680, 1024, -15808, 0}, {-7680, 1024, -15808, 0}},
+    {{16448, 1856, -9216, 0}, {-16448, 1856, -9216, 0}},
+    {{27008, 704, -1664, 0}, {-27008, 704, -1664, 0}},
+    {{13312, 0, -11776, 0}, {-13312, 0, -11776, 0}},
+    {{19520, 0, -3072, 0}, {-19520, 0, -3072, 0}},
+    {{18048, 1856, -19008, 0}, {-18048, 1856, -19008, 0}},
+    {{16768, -576, -7616, 0}, {-16768, -576, -7616, 0}},
+    {{16448, 0, -5120, 0}, {-16448, 0, -5120, 0}},
+    {{18944, 0, -8768, 0}, {-18944, 0, -8768, 0}},
+    {{16768, 1344, -10432, 0}, {-16768, 1344, -10432, 0}},
+    {{18048, 1856, -19008, 0}, {-18048, 1856, -19008, 0}},
+#else
     {{16384, 512, -4096, 0}, {-16384, 512, -4096, 0}},
     {{16960, 128, -6848, 0}, {-16960, 128, -6848, 0}},
     {{12096, 0, -6784, 0}, {-12096, 0, -6784, 0}},
@@ -62,18 +112,27 @@ SVECTOR narrowChannelOffsets[31][2] = {
     {{13312, 0, -11776, 0}, {-13312, 0, -11776, 0}},
     {{19520, 0, -3072, 0}, {-19520, 0, -3072, 0}},
     {{18048, 1856, -19008, 0}, {-18048, 1856, -19008, 0}},
+#endif
 };
 
 /* Default track followed by six fallbacks. Each repeats independently. */
 Track replayTracks[7] = {
-    {0x843, 0, 0, 0, &replayTracks[0]},
-    {0x836, 0, 0, 0, &replayTracks[1]},
-    {0x838, 0, 0, 0, &replayTracks[2]},
-    {0x839, 0, 0, 0, &replayTracks[3]},
-    {0x829, 0, 0, 0, &replayTracks[4]},
-    {0x82B, 0, 0, 0, &replayTracks[5]},
-    {0x82E, 0, 0, 0, &replayTracks[6]},
+#if defined(REGION_USA)
+#define REPLAY_TRACK(id) ((id) - 0x1A)
+#elif defined(REGION_EUR)
+#define REPLAY_TRACK(id) ((id) - 0x21)
+#else
+#define REPLAY_TRACK(id) (id)
+#endif
+    {REPLAY_TRACK(0x843), 0, 0, 0, &replayTracks[0]},
+    {REPLAY_TRACK(0x836), 0, 0, 0, &replayTracks[1]},
+    {REPLAY_TRACK(0x838), 0, 0, 0, &replayTracks[2]},
+    {REPLAY_TRACK(0x839), 0, 0, 0, &replayTracks[3]},
+    {REPLAY_TRACK(0x829), 0, 0, 0, &replayTracks[4]},
+    {REPLAY_TRACK(0x82B), 0, 0, 0, &replayTracks[5]},
+    {REPLAY_TRACK(0x82E), 0, 0, 0, &replayTracks[6]},
 };
+#undef REPLAY_TRACK
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Track) == 12, "stream track stride");
@@ -584,7 +643,7 @@ void initObjectApproachPose(Unk800BCE4C *a0, PlayerFlightState *flight, s16 *a2,
     sv.vy = 0;
     sv.vz = r >> 5;
     flight->speed = r;
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
     flight->controlAuthority = 0x1000;
 #endif
     gte_ldv0(psv);
@@ -675,9 +734,15 @@ s32 stepObjectApproachAlignment(Unk800BCE4C *player, PlayerFlightState *st, CamP
         player->velocity.vz = target->vz - dz;
         if (AXIS_ABS(dx) + AXIS_ABS(dy) + AXIS_ABS(dz) < 0x3000) {
             if (st->stepProgress == 0x96) {
+#ifdef REGION_EUR
+                id = 0x37;
+                if (flightTargetMode == 2)
+                    id = 0x61;
+#else
                 id = 0x5F;
                 if (flightTargetMode == 2)
                     id = 0x5E;
+#endif
                 playGameSample(id);
             }
             st->stepProgress++;
@@ -814,6 +879,9 @@ void placePlayerAtTakeoffSite(Unk800BCE4C *player, PlayerFlightState *st, const 
     updateRelativeAimAngles(player, st);
 }
 
+#ifdef REGION_EUR
+INCLUDE_ASM(RESIDENT_ASM "/game_80073928", stepTakeoffRoll);
+#else
 s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
                     AxisFilter *filter, const Unk800B3B94 *site, s32 late)
 {
@@ -922,6 +990,7 @@ s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outA
     updateRelativeAimAngles(player, st);
     return 0;
 }
+#endif
 
 void initAirborneTakeoffPose(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
                              AxisFilter *filter, const Unk800B3B94 *site, s32 late)
@@ -1651,9 +1720,9 @@ void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg
     arg0->fC4 = 0;
     arg0->fC8 = 0;
     arg0->f1C = -0xA0;
-    arg0->f1E = -0x78;
+    arg0->f1E = -RENDER_CENTER_Y;
     arg0->screenWidth = 0x140;
-    arg0->screenHeight = 0xF0;
+    arg0->screenHeight = RENDER_HEIGHT;
     arg0->depthCueNear = arg2;
     arg0->depthCueFar = arg3;
     arg0->f2C = arg4->vx << 6;
@@ -2623,7 +2692,7 @@ void tryStartTargetTrackingCamera(s32 arg0)
     if (arg0 < 0)
         return;
     idx = arg0 & 0x3F;
-    if (((u8 *)gameDisplayState)[0x39D] == 0)
+    if (gameDisplayState->f39D == 0)
         return;
     tbl = sceneObjectSlots;
     if (~tbl[idx]->flags & 0x4000)
@@ -3335,10 +3404,15 @@ extern CamMode replayModes[6];
 extern CamMode replayTargetModes[2];
 extern CamMode replayAltModes[3];
 CamMode pairedReplayMode = {stepReplayOffset, 390, 1};
+#ifndef REGION_INTERNATIONAL
 static CamMode *selectedReplayMode;
+#endif
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80073928", updateReplayCameraPose);
+#else
 void updateReplayCameraPose(Unk800BCE54_28 *arg0)
 {
     CamInput input;
@@ -3442,11 +3516,15 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
     }
     *(CamPose *)&arg0->positionX = *(CamPose *)arg0->sourcePose;
 }
+#endif
 
 
 /* The pad word at 0x5E of the game state, still padding in GameDisplayState. */
 #define PAD_WORD() (*(u16 *)((char *)gameDisplayState + 0x5E))
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80073928", updateCameraPose);
+#else
 void updateCameraPose(Unk800BCE54_28 *arg0)
 {
     CamPose old;
@@ -3621,6 +3699,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     if (gameDisplayState->flags & 1)
         queueCameraDebugValues((char *)arg0);
 }
+#endif
 
 int appendWideChannelMessage(int ch, WideTrailSample *m)
 {
@@ -4511,32 +4590,32 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
                     prim += 36;
                     gte_ctc2(x1, 21);
                     gte_ctc2(y1, 22);
-                    TRAIL_EDGE(TRAIL_QUAD(0), 0, -0xC0, x0, y0);
+                    TRAIL_EDGE(TRAIL_QUAD(0), 0, -TRAIL_HALF_WIDTH, x0, y0);
                     TRAIL_QUAD(0).x1 = x0;
                     TRAIL_QUAD(0).y1 = y0;
                     TRAIL_QUAD(1).x0 = x0;
                     TRAIL_QUAD(1).y0 = y0;
-                    TRAIL_EDGE(TRAIL_QUAD(1), 1, 0xC0, x0, y0);
-                    TRAIL_EDGE(TRAIL_QUAD(2), 0, 0xF40, x0, y0);
+                    TRAIL_EDGE(TRAIL_QUAD(1), 1, TRAIL_HALF_WIDTH, x0, y0);
+                    TRAIL_EDGE(TRAIL_QUAD(2), 0, 0x1000 - TRAIL_HALF_WIDTH, x0, y0);
                     TRAIL_QUAD(2).x1 = x1;
                     TRAIL_QUAD(2).y1 = y1;
                     TRAIL_QUAD(3).x0 = x1;
                     TRAIL_QUAD(3).y0 = y1;
-                    TRAIL_EDGE(TRAIL_QUAD(3), 1, 0x10C0, x0, y0);
+                    TRAIL_EDGE(TRAIL_QUAD(3), 1, 0x1000 + TRAIL_HALF_WIDTH, x0, y0);
                     gte_ctc2(nx1, 21);
                     gte_ctc2(ny1, 22);
-                    TRAIL_EDGE(TRAIL_QUAD(0), 2, -0xC0, nx0, ny0);
+                    TRAIL_EDGE(TRAIL_QUAD(0), 2, -TRAIL_HALF_WIDTH, nx0, ny0);
                     TRAIL_QUAD(0).x3 = nx0;
                     TRAIL_QUAD(0).y3 = ny0;
                     TRAIL_QUAD(1).x2 = nx0;
                     TRAIL_QUAD(1).y2 = ny0;
-                    TRAIL_EDGE(TRAIL_QUAD(1), 3, 0xC0, nx0, ny0);
-                    TRAIL_EDGE(TRAIL_QUAD(2), 2, 0xF40, nx0, ny0);
+                    TRAIL_EDGE(TRAIL_QUAD(1), 3, TRAIL_HALF_WIDTH, nx0, ny0);
+                    TRAIL_EDGE(TRAIL_QUAD(2), 2, 0x1000 - TRAIL_HALF_WIDTH, nx0, ny0);
                     TRAIL_QUAD(2).x3 = nx1;
                     TRAIL_QUAD(2).y3 = ny1;
                     TRAIL_QUAD(3).x2 = nx1;
                     TRAIL_QUAD(3).y2 = ny1;
-                    TRAIL_EDGE(TRAIL_QUAD(3), 3, 0x10C0, nx0, ny0);
+                    TRAIL_EDGE(TRAIL_QUAD(3), 3, 0x1000 + TRAIL_HALF_WIDTH, nx0, ny0);
                     TRAIL_COLOR(TRAIL_QUAD(0), 0) = 0x3A000000;
                     TRAIL_COLOR(TRAIL_QUAD(0), 1) = col;
                     TRAIL_COLOR(TRAIL_QUAD(0), 2) = 0;
@@ -4614,7 +4693,7 @@ void updateNarrowEffectTrails(void)
         if ((p->flags & 0x14000) == 0x14000 && (p->modelFlags & 8)) {
             s = p->objectTypeId;
             b = (NarrowTrailScratch *)0x1F800000;
-            if (s * 2 >= 0x3E)
+            if (s * 2 >= TRAIL_OFFSET_COUNT)
                 continue;
             rot = &p->rotation;
 
@@ -5596,6 +5675,10 @@ void resetReplayPlayback(void)
     setReplayTarget(0, 0, 0);
 }
 
+#ifdef REGION_INTERNATIONAL
+void beginReplayScene(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_80073928", beginReplayScene);
+#else
 void beginReplayScene(void)
 {
     Track *p;
@@ -5630,6 +5713,7 @@ void beginReplayScene(void)
     stageScene->flags &= ~0x10000000;
     requestSceneChange(0x100, stageScene->sceneArgument);
 }
+#endif
 
 int advanceReplayFrame(void)
 {
@@ -5696,9 +5780,14 @@ int advanceReplayFrame(void)
         if (k >= 0) {
             Unk800BCE4C *q = sceneObjectSlots[k];
             target = (T_796B8 *)&q->position;
-            if (k < 0x20 || q->objectTypeId == 0x23 || q->objectTypeId == 0x24 || q->objectTypeId == 0x2B)
+            if (k < 0x20 || q->objectTypeId == PLAIN_SETUP_4_ID ||
+                q->objectTypeId == PLAIN_SETUP_5_ID || q->objectTypeId == PLAIN_SETUP_3_ID)
                 mode = 1;
+#ifdef REGION_INTERNATIONAL
+            else if (q->objectTypeId == 0x4D)
+#else
             else if (q->objectTypeId == 0x3D)
+#endif
                 mode = 1;
             else
                 mode = 2;
@@ -5727,6 +5816,9 @@ void restoreReplayObjects(void)
         dispatchNextMissionScene();
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80073928", updateReplayScene);
+#else
 void updateReplayScene(void)
 {
     s32 r;
@@ -5755,6 +5847,7 @@ void updateReplayScene(void)
         }
     }
 }
+#endif
 
 
 void applyReplayGunEffect(short a, short b)
