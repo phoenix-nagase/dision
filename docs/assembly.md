@@ -1,4 +1,6 @@
-# Assembly inventory for Japanese Rev 1
+# Assembly inventory
+
+## Japanese Rev 1
 
 The linked images contain **977,920 tracked code bytes** in 3,049 entries.
 Matching C accounts for 967,616 bytes in 2,914 entries. The remaining
@@ -128,3 +130,32 @@ Check the program, name, address and size against the
 stay unmatched. A stale or duplicate record fails report generation.
 The tracker tests reconcile the two groups with total code coverage.
 C coverage and non-asset data progress remain separate measures.
+
+## International releases
+
+The US and European inventories describe the same set of retained spans
+at different addresses. They use the same evidence rules as the Japanese
+inventory. The local tracker counts these spans separately from matching C.
+
+| Program | US | Europe | Entries per release | Bytes per release |
+| --- | --- | --- | ---: | ---: |
+| Boot | [US boot](../config/usa/hasm.main.tsv) | [European boot](../config/eur/hasm.main.tsv) | 27 | 424 |
+| Resident | [US resident](../config/usa/hasm.ace3.tsv) | [European resident](../config/eur/hasm.ace3.tsv) | 104 | 9,688 |
+
+The boot group contains 22 BIOS trampolines, two critical section traps,
+the API library record and both context routines. Two trampolines select
+A0 services 51 and 71 (hexadecimal). The boot API record ends in 0x45.
+The boot startup code still needs separate review.
+
+In the resident program the startup labels, vector normalization paths,
+adjacent BIOS calls and API record have distinct boundaries. Intervening
+alignment words stay outside the inventory. The resident copy of the
+context pair, both rotation routines and the card exit patch are standalone
+spans here. The Japanese build includes these in C units.
+
+Comparing each resident inventory with Japanese Rev 1 leaves 106 changed
+words per release. They resolve to 37 jumps or calls, 66 address operands
+and three ULZ dispatch entries. Each dispatch entry still points to the
+same offset within the decoder. The projection distance accessors and the
+decoder keep their shared Japanese symbol names. Use the address column
+for their local addresses.

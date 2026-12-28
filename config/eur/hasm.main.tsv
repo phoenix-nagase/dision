@@ -1,0 +1,28 @@
+address	name	size	evidence
+0x80165B70	Exec	12	vector A0 selector 43 in delay slot
+0x80165B80	FlushCache	12	vector A0 selector 44 in delay slot
+0x80165B90	func_80165B90	12	vector A0 selector 51 in delay slot
+0x80165BA0	func_80165BA0	12	vector A0 selector 71 in delay slot
+0x80165BB0	EnterCriticalSection	16	critical section trap
+0x801665C0	write	12	vector B0 selector 35 in delay slot
+0x80169540	GPU_cw	12	vector A0 selector 49 in delay slot
+0x8016B090	DeliverEvent	12	vector B0 selector 07 in delay slot
+0x8016E650	ChangeClearPAD	12	vector B0 selector 5B in delay slot
+0x8016E660	ChangeClearRCnt	12	vector C0 selector 0A in delay slot
+0x8016ED30	func_8016ED30	8	Ps API library record, version 4.5
+0x8016ED38	_96_remove	12	vector A0 selector 72 in delay slot
+0x8016ED50	ReturnFromException	12	vector B0 selector 17 in delay slot
+0x8016ED60	ResetEntryInt	12	vector B0 selector 18 in delay slot
+0x8016ED70	HookEntryInt	12	vector B0 selector 19 in delay slot
+0x8016ED80	ExitCriticalSection	16	critical section trap
+0x8016ED90	setjmp	60	Save caller registers into jump buffer
+0x8016EDCC	longjmp	60	Restore caller registers and return through saved address
+0x801737C0	OpenEvent	12	vector B0 selector 08 in delay slot
+0x801737D0	EnableEvent	12	vector B0 selector 0C in delay slot
+0x801743D0	CloseEvent	12	vector B0 selector 09 in delay slot
+0x801743E0	DisableEvent	12	vector B0 selector 0D in delay slot
+0x80175040	WaitEvent	12	vector B0 selector 0A in delay slot
+0x80175620	TestEvent	12	vector B0 selector 0B in delay slot
+0x80176390	InitHeap	12	vector A0 selector 39 in delay slot
+0x80177630	SysEnqIntRP	12	vector C0 selector 02 in delay slot
+0x80177640	SysDeqIntRP	12	vector C0 selector 03 in delay slot

@@ -1,0 +1,105 @@
+address	name	size	evidence
+0x80025214	__main	8	startup label or runtime hook in crt0
+0x8002521C	stup2	36	startup label or runtime hook in crt0
+0x80025240	stup1	120	startup label or runtime hook in crt0
+0x800252BC	stup0	28	startup label or runtime hook in crt0
+0x800A4738	func_800A4738	8	Ps library record before InitGeom
+0x800A4740	InitGeom	128	GTE register sequence (ctc2)
+0x800A47C8	SquareRoot0	132	GTE register sequence (mtc2, mfc2)
+0x800A4858	InvSquareRoot	140	GTE register sequence (mtc2, mfc2)
+0x800A48E4	VectorNormalS	20	branch or private register convention into vector normalizer
+0x800A48F8	VectorNormal	48	branch or private register convention into vector normalizer
+0x800A4928	VectorNormalSS	48	branch or private register convention into vector normalizer
+0x800A4958	func_800A4958	192	GTE register sequence (mtc2, sqr, mfc2, gpf)
+0x800A4A18	MatrixNormal	232	GTE register sequence (cfc2, ctc2, mtc2, mfc2)
+0x800A4B08	MulMatrix0	268	GTE register sequence (ctc2, mtc2, mvmva, mfc2, swc2)
+0x800A4C18	CompMatrix	352	GTE register sequence (ctc2, mtc2, mvmva, mfc2, swc2)
+0x800A4D78	ApplyMatrixLV	352	GTE register sequence (ctc2, mtc2, mvmva, mfc2)
+0x800A4ED8	SetMulMatrix	272	GTE register sequence (ctc2, mtc2, mvmva, mfc2)
+0x800A4FE8	ApplyRotMatrixLV	312	GTE register sequence (mtc2, mvmva, mfc2)
+0x800A5128	MulMatrix	268	GTE register sequence (ctc2, mtc2, mvmva, mfc2, swc2)
+0x800A5238	MulMatrix2	268	GTE register sequence (ctc2, mtc2, mvmva, mfc2, swc2)
+0x800A5348	ApplyMatrixSV	92	GTE register sequence (ctc2, lwc2, mvmva, mfc2)
+0x800A5518	SetRotMatrix	48	GTE register sequence (ctc2)
+0x800A5548	SetColorMatrix	48	GTE register sequence (ctc2)
+0x800A5578	SetTransMatrix	32	GTE register sequence (ctc2)
+0x800A5598	ReadGeomOffset	32	GTE register sequence (cfc2)
+0x800A55B8	func_800A70E8	12	GTE register sequence (cfc2)
+0x800A5608	func_800A7138	12	GTE register sequence (ctc2)
+0x800A5618	LightColor	40	GTE register sequence (lwc2, mvmva, swc2)
+0x800A5640	DpqColorLight	40	GTE register sequence (lwc2, mtc2, swc2)
+0x800A5668	DpqColor3	60	GTE register sequence (lwc2, mtc2, swc2)
+0x800A56A4	Intpl	36	GTE register sequence (lwc2, mtc2, swc2)
+0x800A56C8	Square12	40	GTE register sequence (lwc2, sqr, swc2)
+0x800A56F0	Square0	40	GTE register sequence (lwc2, sqr, swc2)
+0x800A5718	AverageZ3	32	GTE register sequence (mtc2, mfc2)
+0x800A5738	AverageZ4	36	GTE register sequence (mtc2, mfc2)
+0x800A575C	OuterProduct12	88	GTE register sequence (cfc2, ctc2, lwc2, swc2)
+0x800A57B4	OuterProduct0	88	GTE register sequence (cfc2, ctc2, lwc2, swc2)
+0x800A580C	Lzc	24	GTE register sequence (mtc2, mfc2)
+0x800A5858	RotTransPers3	84	GTE register sequence (lwc2, rtpt, swc2, cfc2, mfc2)
+0x800A58E8	NormalClip	36	GTE register sequence (mtc2, nclip, mfc2)
+0x800A5958	RotMatrix	652	GTE angle macro with split reads of LO
+0x800A5BE8	RotMatrixYXZ	652	GTE angle macro with split reads of LO
+0x800A5E78	RotMatrix_gte	528	GTE register sequence (mtc2, gpf, mfc2)
+0x800A6208	_patch_gte	172	Firmware patch group in libgte_patchgte (installer, payload or trampoline)
+0x800A62B4	func_800A62B4	48	Firmware patch group in libgte_patchgte (installer, payload or trampoline)
+0x800AB368	DecDCTvlcSize2	48	LIBPRESS explicit signed add and register scheduling
+0x800AB398	DecDCTvlc2	844	LIBPRESS explicit signed add and register scheduling
+0x800AB7D8	_bu_init	12	vector A0 selector 70 in delay slot
+0x800AB7E8	_card_info	12	vector A0 selector AB in delay slot
+0x800AB7F8	_card_load	12	vector A0 selector AC in delay slot
+0x800AB848	_card_write	12	vector B0 selector 4E in delay slot
+0x800AB858	_new_card	12	vector B0 selector 50 in delay slot
+0x800AB968	InitCARD2	12	vector B0 selector 4A in delay slot
+0x800AB978	StartCARD2	12	vector B0 selector 4B in delay slot
+0x800AB988	StopCARD2	12	vector B0 selector 4C in delay slot
+0x800AB998	_patch_card_info	68	Firmware patch group in libcard_patch (installer, payload or trampoline)
+0x800AB9DC	func_800AB9DC	44	Firmware patch group in libcard_patch (installer, payload or trampoline)
+0x800ABA08	func_800ABA08	68	Firmware patch group in libcard_patch (installer, payload or trampoline)
+0x800ABA4C	func_800ABA4C	36	Firmware patch group in libcard_patch (installer, payload or trampoline)
+0x800ABA74	_patch_card	148	Firmware patch group in libcard_patch (installer, payload or trampoline)
+0x800ABB08	_patch_card2	112	Firmware patch group in libcard_patch (installer, payload or trampoline)
+0x800ABB78	_copy_memcard_patch	52	Firmware patch group in libcard_patch (installer, payload or trampoline)
+0x800ABBB8	_ExitCard	112	Firmware patch, global return slot and B0 selector 56
+0x800ABFF8	_card_read	12	vector B0 selector 4F in delay slot
+0x800AC008	_card_status	12	vector B0 selector 5C in delay slot
+0x800AD678	setjmp	60	Save caller registers into jump buffer
+0x800AD6B4	longjmp	60	Restore caller registers and return through saved address
+0x800AD6F8	InitHeap	12	vector A0 selector 39 in delay slot
+0x800AD708	FlushCache	12	vector A0 selector 44 in delay slot
+0x800AD718	GPU_cw	12	vector A0 selector 49 in delay slot
+0x800AD728	func_800AD728	8	Ps library record before _96_remove
+0x800AD730	_96_remove	12	vector A0 selector 72 in delay slot
+0x800AD748	DeliverEvent	12	vector B0 selector 07 in delay slot
+0x800AD758	OpenEvent	12	vector B0 selector 08 in delay slot
+0x800AD768	CloseEvent	12	vector B0 selector 09 in delay slot
+0x800AD778	WaitEvent	12	vector B0 selector 0A in delay slot
+0x800AD788	TestEvent	12	vector B0 selector 0B in delay slot
+0x800AD798	EnableEvent	12	vector B0 selector 0C in delay slot
+0x800AD7A8	DisableEvent	12	vector B0 selector 0D in delay slot
+0x800AD7B8	ReturnFromException	12	vector B0 selector 17 in delay slot
+0x800AD7C8	ResetEntryInt	12	vector B0 selector 18 in delay slot
+0x800AD7D8	HookEntryInt	12	vector B0 selector 19 in delay slot
+0x800AD7E8	EnterCriticalSection	16	critical section trap
+0x800AD7F8	ExitCriticalSection	16	critical section trap
+0x800AD808	open	12	vector B0 selector 32 in delay slot
+0x800AD818	read	12	vector B0 selector 34 in delay slot
+0x800AD828	write	12	vector B0 selector 35 in delay slot
+0x800AD838	close	12	vector B0 selector 36 in delay slot
+0x800AD848	nextfile	12	vector B0 selector 43 in delay slot
+0x800AD858	ChangeClearPAD	12	vector B0 selector 5B in delay slot
+0x800AD868	SysEnqIntRP	12	vector C0 selector 02 in delay slot
+0x800AD878	SysDeqIntRP	12	vector C0 selector 03 in delay slot
+0x800AD888	ChangeClearRCnt	12	vector C0 selector 0A in delay slot
+0x800ADCA8	firstfile2	12	vector B0 selector 42 in delay slot
+0x800ADFB8	InitPAD2	12	vector B0 selector 12 in delay slot
+0x800ADFC8	StartPAD2	12	vector B0 selector 13 in delay slot
+0x800ADFD8	StopPAD2	12	vector B0 selector 14 in delay slot
+0x800ADFE8	PAD_init2	12	vector B0 selector 15 in delay slot
+0x800ADFF8	EnablePAD	20	Firmware patch group in libapi_patch (installer, payload or trampoline)
+0x800AE00C	DisablePAD	20	Firmware patch group in libapi_patch (installer, payload or trampoline)
+0x800AE020	_patch_pad	112	Firmware patch group in libapi_patch (installer, payload or trampoline)
+0x800AE098	_remove_ChgclrPAD	104	Firmware patch group in libapi_chclrpad (installer, payload or trampoline)
+0x800AE108	func_800AE108	16	ULZ prefix with discarded zero and delay-slot return, see docs/assembly.md
+0x800AE118	func_800AFD08	1064	ULZ register dispatch, embedded table and trapping arithmetic
