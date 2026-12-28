@@ -34,6 +34,30 @@ def shared_slots(overlay):
 
 
 class OverlayImports(unittest.TestCase):
+    def test_original_overlay_layouts(self):
+        # Compare local symbols separately from resident imports. The
+        # console's name writer grows by 24 bytes in the first pressing.
+        other = CONFIG.parent / "jpn"
+        for overlay in ("ovl3", "ovl4"):
+            with self.subTest(overlay=overlay):
+                symbols = f"symbol_addrs.{overlay}.txt"
+                labels = f"code_labels.{overlay}.txt"
+                base = bindings(CONFIG / symbols, "")
+                original = bindings(other / symbols, "")
+                imports = bindings(other / symbols, r"[^\n]*\babsolute:True\b")
+                extra = {"strlen"} if overlay == "ovl4" else set()
+                self.assertEqual(imports, bindings(other / labels, ""))
+                self.assertEqual(imports.keys(), bindings(CONFIG / labels, "").keys() | extra)
+                self.assertEqual(original.keys(), base.keys() | extra)
+                for name in base.keys() - imports.keys():
+                    delta = 0x30
+                    if overlay == "ovl4" and base[name] >= base["drawConsoleText"]:
+                        delta += 24
+                    self.assertEqual(original[name], base[name] + delta, name)
+                for name, addr in shared_slots(overlay).items():
+                    delta = 0x2C if name == "menuStreamTable" else 0x30
+                    self.assertEqual(imports[name], addr + delta, name)
+
     def test_resident_slots(self):
         resident = bindings(CONFIG / "symbol_addrs.ace3.txt", "")
         for overlay in ("ovl1", "ovl2", "ovl3", "ovl4"):

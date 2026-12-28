@@ -1,0 +1,10 @@
+# Layered on config/jpn1/main.yaml. Share the split, symbols and boot GP.
+name: ac3_jpn_main
+options:
+  target_path: disc/jpn/main.text
+  asm_path: asm/jpn/main
+  build_path: build/jpn
+  ld_script_path: config/jpn/main.ld
+  elf_path: build/jpn/main.elf
+  undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/jpn/undefined_syms_auto.txt

@@ -1,0 +1,34 @@
+# Initial Japanese split. Offsets are relative to the start of the load image.
+name: ac3_jpn_ovl1
+sha1: 61b631639434df156a9cb96566c621db1f748087
+
+options:
+  platform: psx
+  basename: ovl1
+  base_path: ../..
+  target_path: disc/jpn/ovl1.text
+  asm_path: asm/jpn/ovl1
+  src_path: src/ovl1
+  build_path: build/jpn
+  ld_script_path: config/jpn/ovl1.ld
+  elf_path: build/jpn/ovl1.elf
+  undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.ovl1.txt
+  undefined_syms_auto_path: config/jpn/undefined_syms_auto.ovl1.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x800BCBA0
+
+segments:
+  - name: ovl1
+    type: code
+    start: 0x0
+    vram: 0x800CC018
+    subsegments:
+      - [0x0, rodata]
+      - [0x5D8, asm, ovl1]
+      - [0x10B04, data]
+  - [0x11A84]

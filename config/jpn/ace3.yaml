@@ -1,0 +1,34 @@
+# Initial Japanese split. Offsets are relative to the start of the load image.
+name: ac3_jpn_ace3
+sha1: 27c87d768b6f9d8fff73dcf653aab97946d9e524
+
+options:
+  platform: psx
+  basename: ace3
+  base_path: ../..
+  target_path: disc/jpn/ace3.text
+  asm_path: asm/jpn/ace3
+  src_path: src/ace3
+  build_path: build/jpn
+  ld_script_path: config/jpn/ace3.ld
+  elf_path: build/jpn/ace3.elf
+  undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.ace3.txt
+  undefined_syms_auto_path: config/jpn/undefined_syms_auto.ace3.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x800BCBA0
+
+segments:
+  - name: ace3
+    type: code
+    start: 0x0
+    vram: 0x80010000
+    subsegments:
+      - [0x0, rodata]
+      - [0x15724, asm, ace3]
+      - [0xA0124, data]
+  - [0xAD000]

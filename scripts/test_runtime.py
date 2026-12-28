@@ -33,6 +33,44 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_console_name_terminator(self):
+        source = (ROOT / "src/ovl4/game_800CE0C0.c").read_text()
+        end = source.index("} ConsoleCommand;") + len("} ConsoleCommand;")
+        command = source[source.index("#define CONTEXT"):end]
+        writer = definition(source, "void writeConsolePlayerNameChar(")
+        helpers = """
+#include "ovl4/structs.h"
+#include <string.h>
+static Ovl4Text state, *consoleTextState = &state;
+static int samples;
+static void restartGameSample(int id) { assert(id == 0x3F); ++samples; }
+static void advanceConsoleLine(void) { assert(0); }
+"""
+        check = """
+int main(void) {
+    ConsoleCommand cmd = {0};
+    u8 *name = (u8 *)gameDisplayState + 0x948;
+    name[0] = 'A';
+    name[1] = 0;
+    name[2] = 'B';
+    writeConsolePlayerNameChar(&cmd);
+    assert(state.column == 1 && state.text.cells[0] == 'A' && samples == 1);
+    cmd.index = 1;
+    writeConsolePlayerNameChar(&cmd);
+    assert(state.column == 1 && samples == 1);
+    cmd.index = 2;
+    writeConsolePlayerNameChar(&cmd);
+#ifdef REGION_JPN
+    assert(state.column == 1 && samples == 1);
+#else
+    assert(state.column == 2 && state.text.cells[1] == 'B' && samples == 2);
+#endif
+}
+"""
+        for release in ("REGION_JPN", "REGION_JPN1"):
+            with self.subTest(release=release):
+                run_c(helpers, command, writer, check, flags=("-D" + release,))
+
     def test_camera_offsets(self):
         source = (ROOT / "src/ace3/game_80068454.c").read_text()
         globals_c = """

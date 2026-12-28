@@ -48,6 +48,12 @@ ARCHIVE_MAGIC = b"AC3E"
 # (the overlays reach the game's small data through it) and the region
 # string of the boot file's header.
 RELEASES = {
+    "jpn": {
+        "overlays": {"ovl1": 1, "ovl2": 2, "ovl3": 3, "ovl4": 4},
+        "slot": 0x800CC018,
+        "gp": 0x800BCBA0,
+        "area": "SLPS",
+    },
     "jpn1": {
         "overlays": {"ovl1": 1, "ovl2": 2, "ovl3": 3, "ovl4": 4},
         "slot": 0x800CBFE8,

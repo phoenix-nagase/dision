@@ -1,0 +1,72 @@
+# Original Japanese console. The player name writer adds 24 bytes before drawConsoleText.
+name: ac3_jpn_ovl4
+sha1: 4631e051a286026339348f1fd73fef453c204268
+
+options:
+  platform: psx
+  basename: ovl4
+  base_path: ../..
+  target_path: disc/jpn/ovl4.text
+  asm_path: asm/jpn/ovl4
+  src_path: src/ovl4
+  build_path: build/jpn
+  ld_script_path: config/jpn/ovl4.ld
+  elf_path: build/jpn/ovl4.elf
+
+  compiler: GCC
+  symbol_addrs_path: config/jpn/symbol_addrs.ovl4.txt
+  undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.ovl4.txt
+  undefined_syms_auto_path: config/jpn/undefined_syms_auto.ovl4.txt
+
+  # The code has no padding between objects (each starts where the last
+  # ends), so this finds no edges in it; the read-only data's jump
+  # tables suggest some (the rodata pieces below).
+  find_file_boundaries: true
+  disasm_unknown: true
+  do_c_func_detection: true
+  asm_inc_header: ""
+  subalign: 4
+  # Read-only data precedes code, as Sony's linker laid it out.
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
+  ld_align_section_vram_end: false
+  # The game's $gp, for the link; the overlay's code never uses it.
+  gp_value: 0x800BCBA0
+
+segments:
+  - name: ovl4
+    type: code
+    start: 0x0
+    vram: 0x800CC018
+    subsegments:
+      # Read-only data: strings, constants, jump tables, each unit's its own
+      # `.rodata`: a piece runs from the first object the unit's functions use
+      # to the next unit's. What stays raw has the reason above it.
+      # The overlay ID precedes 34 track labels in reverse order, then six captions.
+      - [0x0, .rodata, overlay_tag]
+      - [0x4, rodata]
+      - [0x16C, .rodata, game_800CD734]
+      # The pointer at 800D0D94 starts a separate string block. Retain it raw.
+      - [0x204, rodata]
+      - [0x1674, .rodata, game_800CE0C0]
+
+      - [0x174C, c, game_800CD734]
+      - [0x20D8, c, game_800CE0C0]
+
+      # Keep the TIM, the script and the string payloads in the input.
+      - [0x32D8, .data, scene_handlers]
+      - [0x32E0, .data, game_800CD734]
+      - [0x3500, data]
+      - [0x4D40, .data, console_lines]
+      - [0x4D80, data]
+      - [0x4FF4, .data, purge_names]
+      - [0x5528, .data, console_track]
+      - [0x5534, .data, frame_rects]
+      # The words between these objects and after the console state are unknown.
+      - [0x5544, data]
+      - [0x5548, .data, sample_player]
+      - [0x554C, data]
+      - [0x5550, .data, console_state]
+      - [0x555C, data]
+      - [0x5560, .data, game_800CE0C0]
+
+  - [0x557C]
