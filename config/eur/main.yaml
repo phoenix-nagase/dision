@@ -9,7 +9,7 @@ options:
   target_path: disc/eur/main.text
   asm_path: asm/eur/main
   asset_path: asm/eur/main/assets
-  src_path: src/international
+  src_path: src
   symbol_addrs_path: config/eur/symbol_addrs.txt
   build_path: build/eur
   ld_script_path: config/eur/main.ld
@@ -32,7 +32,11 @@ segments:
     subsegments:
       - [0x0, rodata]
       - [0x356C, asm, main]
-      - [0x41E4, c, psy]
+      - [0x41E4, c, international/psy]
       - [0x43C8, asm, boot_tail]
+      - [0x6310, c, libc2_memchr]
+      - [0x6360, asm, boot_after_memchr]
+      - [0xD860, c, libc2_strncmp]
+      - [0xD8E0, asm, boot_after_strncmp]
       - [0x18940, data]
   - [0x77800]

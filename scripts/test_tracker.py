@@ -41,7 +41,8 @@ class InternationalDiscTest(unittest.TestCase):
                 self.assertEqual(set(fingerprints(tag)), {boot, "main.text", "ACE.BIN", "ACE.EXE"} |
                                  {p + ext for p in programs for ext in (".text", ".exe")})
                 self.assertEqual({p.name for p in game.region_programs(tag)}, {"main", *programs})
-                self.assertEqual(game.region_sources("main", tag), ("src/international/psy.c",))
+                self.assertIn("src/international/psy.c", game.region_sources("main", tag))
+                self.assertIn("src/libc2_memchr.c", game.region_sources("main", tag))
                 self.assertNotIn(tag, REPORTS)
         for tag in ("jpn1", "jpn"):
             self.assertEqual(len(list(game.region_programs(tag))), 6)

@@ -122,6 +122,8 @@ an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 
 The US (`usa`, SLUS-00972) and European (`eur`, SCES-02066) releases share
 the boot program's [PS-Y decoder, word sum and launch routine](src/international/psy.c).
+The boot programs also build [memchr](src/libc2_memchr.c) and
+[strncmp](src/libc2_strncmp.c) from the same files as Japan.
 The remaining code builds from split assembly. Both targets have independent
 link maps. Public progress reports are pending separate inventories.
 See the [regional differences](docs/international.md) for timing, overlays

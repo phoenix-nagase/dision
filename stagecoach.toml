@@ -186,7 +186,7 @@ ovl5 = [0x800CAB28, 0x800CB998]
 
 # Exact C inputs. An empty list keeps the program in assembly.
 [releases.sources]
-main = ["src/international/psy.c"]
+main = ["src/international/psy.c", "src/libc2_memchr.c", "src/libc2_strncmp.c"]
 ace3 = []
 aux = []
 ovl1 = []
@@ -222,7 +222,7 @@ ovl5 = [0x800C9FE0, 0x800CAE54]
 
 # Exact C inputs. An empty list keeps the program in assembly.
 [releases.sources]
-main = ["src/international/psy.c"]
+main = ["src/international/psy.c", "src/libc2_memchr.c", "src/libc2_strncmp.c"]
 ace3 = []
 aux = []
 ovl1 = []

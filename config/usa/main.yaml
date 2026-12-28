@@ -9,7 +9,7 @@ options:
   target_path: disc/usa/main.text
   asm_path: asm/usa/main
   asset_path: asm/usa/main/assets
-  src_path: src/international
+  src_path: src
   symbol_addrs_path: config/usa/symbol_addrs.txt
   build_path: build/usa
   ld_script_path: config/usa/main.ld
@@ -32,7 +32,11 @@ segments:
     subsegments:
       - [0x0, rodata]
       - [0x356C, asm, main]
-      - [0x41D0, c, psy]
+      - [0x41D0, c, international/psy]
       - [0x43B4, asm, boot_tail]
+      - [0x62F8, c, libc2_memchr]
+      - [0x6348, asm, boot_after_memchr]
+      - [0xD848, c, libc2_strncmp]
+      - [0xD8C8, asm, boot_after_strncmp]
       - [0x18928, data]
   - [0x77800]
