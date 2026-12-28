@@ -1,80 +1,130 @@
 # Assembly inventory for Japanese Rev 1
 
-At `6a2a68f`, the tracker counts 231 entries without matching C.
-This inventory covers **128 entries totaling 8,648 bytes** in the
-assembly category. The other 103 entries are pending game and SDK
-functions tracked separately.
+The linked images contain **977,920 tracked code bytes** in 3,049 entries.
+Matching C accounts for 967,616 bytes in 2,914 entries. The remaining
+**10,304 bytes in 135 entries** are preserved as assembly and records
+embedded in the code region. The tracker credits both groups. An entry
+may be an internal label or a record, so these counts do not describe
+3,049 separate source functions.
 
-The boot program (`main`) accounts for 27 of the 128 entries and 472
-bytes. The resident game (`ace3`) accounts for 101 entries and 8,176
-bytes. None of these entries belong to the overlays.
+The classifications below are reconstruction decisions based on the
+retail instructions. Original source listings could establish whether
+a particular sequence came from an assembly file or an inline macro.
+The build still takes retained bytes from the user's own images.
 
-An entry can be a label inside a routine or even data. The groups
-below describe the evidence for each span. They give no credit toward
-matching C and leave open which routines were originally handwritten.
+## Standalone assembly
 
-## What the entries contain
+The [boot inventory](../config/jpn1/hasm.main.tsv) and
+[resident inventory](../config/jpn1/hasm.ace3.tsv) identify each span by
+program, linked address, name and size. The boot program contributes
+472 bytes, and the resident program contributes 8,176 bytes. All overlay
+code is in C.
 
-| Group | `main` entries | `ace3` entries | Total entries | Bytes |
+| Group | Boot | Resident | Entries | Bytes |
 | --- | ---: | ---: | ---: | ---: |
 | BIOS trampolines | 20 | 40 | 60 | 720 |
 | Critical section traps | 2 | 2 | 4 | 64 |
 | Startup labels | 4 | 4 | 8 | 384 |
 | Patch routines and fragments | 0 | 13 | 13 | 1,004 |
-| Geometry Transformation Engine (GTE) routines | 0 | 36 | 36 | 4,480 |
+| Geometry Transformation Engine routines | 0 | 36 | 36 | 4,480 |
 | LIBPRESS variable-length decoding | 0 | 2 | 2 | 892 |
-| Dispatch with inline table | 0 | 1 | 1 | 1,064 |
-| Possible SDK metadata | 1 | 2 | 3 | 24 |
-| Unresolved | 0 | 1 | 1 | 16 |
+| ULZ decoder and embedded dispatch table | 0 | 1 | 1 | 1,064 |
+| ULZ block prefix | 0 | 1 | 1 | 16 |
+| SDK identification records | 1 | 2 | 3 | 24 |
 | **Total** | **27** | **101** | **128** | **8,648** |
 
 Each 12-byte BIOS trampoline jumps to vector `A0`, `B0` or `C0` and sets
-the service selector in the delay slot. `EnterCriticalSection` and
-`ExitCriticalSection` use `syscall` in both programs. Each program also
-has four `crt0` labels (`__main`, `stup2`, `stup1` and `stup0`).
-The patch group includes installers, code they copy and firmware
-trampolines for memory cards, controllers and the GTE.
+the selector in the delay slot. The critical section services use
+`syscall`. Startup labels cover the runtime hook, initialization and
+transfer of control. The patch group contains firmware calls, installers
+and the fragments they copy.
 
-The GTE group includes direct coprocessor register access and the
-`VectorNormal` family, which passes values between routines in registers.
-At `800A70E8` and `800A7138`, a pair of short routines reads and writes
-the GTE projection distance register `H`. The two LIBPRESS entries,
-`DecDCTvlcSize2` and `DecDCTvlc2`, use signed `addi` instructions.
+The geometry routines use direct coprocessor register transfers,
+explicit instruction spacing and private register conventions. The
+`VectorNormal` family shares a register-based core. The pair at
+`800A70E8` and `800A7138` reads and writes projection distance register
+`H`. The two LIBPRESS entries use trapping signed additions and explicit
+register scheduling in the variable-length decoder.
 
-In `ace3`, the dispatch routine at `800AFD08` jumps through an embedded
-pointer table at `800AFD30`. Its 1,064 bytes include that table. Direct
-calls come from `ace3`, `ovl1` and `ovl2`.
+### SDK records
 
-## Four entries with uncertain roles
+Three eight-byte records begin with `Ps`. Each starts an SDK object
+before its first callable entry. The identifier following the prefix
+is 9 for the geometry library and 0 for the API library. The last
+halfword is 0x45 in the resident program and 0x43 in the boot program.
+The same layout and library identifiers occur in Ace Combat 2. The
+intervening fields are left uninterpreted.
 
-Three eight-byte spans begin with `Ps` at SDK object boundaries. Each
-precedes a known callable entry and has no return instruction. They may
-be SDK identification records.
-
-| Program | Candidate address | Following entry |
+| Program | Record | Following entry |
 | --- | --- | --- |
-| `ace3` | `800A6268` | `InitGeom` at `800A6270` |
-| `ace3` | `800AF2F8` | `_96_remove` at `800AF300` |
-| `main` | `8012D008` | `_96_remove` at `8012D010` |
+| Resident | `800A6268` | `InitGeom` at `800A6270` |
+| Resident | `800AF2F8` | `_96_remove` at `800AF300` |
+| Boot | `8012D008` | `_96_remove` at `8012D010` |
 
-The 16 bytes at `800AFCF8` in `ace3` remain unresolved. The code loads a
-word through the first argument into `v1` without using it locally. It
-sets `v0` to zero, then overwrites it with −1 in the return delay slot.
-Its purpose and relationship to the following dispatch routine are unknown.
+These records have no return sequence. No direct jump, call or literal
+pointer to any of the three was found in the six images. They remain in
+the original code denominator and receive no additional data credit.
 
-A search of all six program images found no literal pointers or direct
-`j` or `jal` instructions targeting any of these four addresses. Indirect
-access is still possible.
+### ULZ block
 
-## Checking an entry
+The [resident decoder](runtime.md#resident-ulz-decompression) at
+`800AFD08` dispatches through the inline table at `800AFD30`. Its handlers
+use trapping arithmetic, register-based dispatch and explicit delays.
+The same object contains the incremental decoding entries.
 
-Look up `main/asm` or `ace3/asm` in the [progress report](../progress/SLPS_020.20_rev1.json).
-Each function record gives the name, byte size and virtual address in
-decimal. The [boot split](../config/jpn1/main.yaml) and
-[resident split](../config/jpn1/ace3.yaml) identify the assembly objects
-by file offset. After `make split`, search for the label in the generated
-assembly under `asm/jpn1/main` or `asm/jpn1/ace3`.
+The preceding 16 bytes at `800AFCF8` are the least certain classification.
+The entry reads a word through `a0` into `v1`, writes zero to `v0`, then
+overwrites that zero with −1 in the return delay slot. Its zero assignment
+uses the same immediate form as the end of this block at `800B0124`.
+Across all six images the only other occurrence of that instruction with
+the same destination is in `SquareRoot0`. The unused write has no alternate
+entry established by a direct jump or literal pointer.
 
-For this inventory, each label's program, address, name and length were
-checked against the report and its bytes against the linked text image.
-The grouping uses object boundaries, instructions and register usage.
+In the earlier Japanese release and the US and European releases, this
+sequence occurs once and travels with the entire 1,080-byte block.
+All 14 changed words in each comparison resolve to internal jumps, table
+addresses or the decoder's shared context. The instruction pattern,
+discarded result and consistent placement support retaining the prefix
+with the assembly decoder. Its original purpose and callers remain
+unknown. Revisit this decision if an object boundary, caller or credible
+compiler output points to an independent C routine.
+
+## Assembly retained in SDK source units
+
+Seven additional entries are marked `HASM` at their inclusion sites.
+Their [review records](../drafts/parked.txt) identify the owning program.
+
+| Routine | Entries | Bytes | Evidence |
+| --- | ---: | ---: | --- |
+| `setjmp`, `longjmp` | 4 | 240 | Mirrored transfer of 12 caller registers |
+| `_ExitCard` | 1 | 112 | Firmware patch convention with a global return slot |
+| `RotMatrix`, `RotMatrixYXZ` | 2 | 1,304 | Shared angle sequence and split reads of the multiply result |
+| **Total** | **7** | **1,656** | |
+
+Both context pairs match the corresponding Ace Combat 2 instructions
+byte for byte. They save or restore the stack pointer and return address
+along with the saved registers. The restore path returns the supplied
+value even when zero.
+
+`_ExitCard` saves the return address through `800CBC88`, calls BIOS vector
+`B0` with selector `56` and copies 12 bytes. The save and restore patterns
+also occur in the card and GTE patch installers. The corresponding AC2
+routine uses different scheduling.
+
+Each rotation matches its AC2 counterpart after accounting for six
+table references and three jumps. Together they contain all six branches
+in the tracked code that test a just-negated angle for nonnegativity
+and target the instruction immediately after the delay slot. Both
+paths reach the same instruction after masking the angle. Each routine
+has 14 multiplies and 15 static reads of LO because the last result can
+be consumed on different paths. This supports a shared assembly macro.
+It does not establish the language of the surrounding source file.
+
+## Verification
+
+Run `make split`, `make` and `make progress` with the local reference disc.
+Check the program, name, address and size against the
+[report](../progress/SLPS_020.20_rev1.json). Unlisted standalone symbols
+stay unmatched. A stale or duplicate record fails report generation.
+The tracker tests reconcile the two groups with total code coverage.
+C coverage and non-asset data progress remain separate measures.

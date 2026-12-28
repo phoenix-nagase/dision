@@ -13,9 +13,17 @@ copy of the game.
 |---|---|---|
 | Japan Rev 1 (SLPS-02020, `jpn1`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=nonasset) |
 
-The badges track how much of the compiled code and program data we’ve
-reconstructed in C. Program data includes tables, variables and
-zero-initialized storage.
+The code badge counts matching C and [reviewed assembly](docs/assembly.md).
+For Japanese Rev 1, C accounts for **967,616 of 977,920 code bytes
+(98.946%)**. The other 10,304 bytes are retained assembly and embedded
+records in the code region. Together they cover **100% of tracked code**.
+`make progress` prints C coverage by program, then the tracker totals.
+The badge uses `matched_code_percent`. The report's separate
+`complete_code_percent` counts only units whose code **and** data are
+both complete.
+
+Non-asset data includes tables, variables and zero-initialized storage.
+It has its own completion measure. **2,383 bytes** remain unresolved.
 
 ### Embedded assets
 
@@ -100,13 +108,13 @@ tools/          the toolkit (Stagecoach), as a submodule
 ```
 
 Stagecoach documents the method and tools in
-[`tools/docs/new-game.md`](https://github.com/phoenix-nagase/stagecoach/blob/40a8ab8fe63ba10537902f61381c0b2029a2c27e/docs/new-game.md) and
-[`tools/docs/workflow.md`](https://github.com/phoenix-nagase/stagecoach/blob/40a8ab8fe63ba10537902f61381c0b2029a2c27e/docs/workflow.md).
+[`tools/docs/new-game.md`](https://github.com/phoenix-nagase/stagecoach/blob/92e62e609d8b60a0ab72ce57280a4d5fc9b2dac2/docs/new-game.md) and
+[`tools/docs/workflow.md`](https://github.com/phoenix-nagase/stagecoach/blob/92e62e609d8b60a0ab72ce57280a4d5fc9b2dac2/docs/workflow.md).
 
 ## Roadmap
 
 - [x] The Japanese (Rev 1) release rebuilds byte-identical
-- [ ] Every compiled function in C
+- [x] Japanese Rev 1 code accounted for in matching C and reviewed assembly
 - [ ] Non-asset data in C, with types and names
 - [ ] The other releases (Japan, USA, Europe) from the same source
 
@@ -128,4 +136,4 @@ reproduces the retail bytes.
 ## Licence
 
 *Ace Combat 3: Electrosphere* is © Namco. The tools in `tools/` are
-MIT-licensed ([`tools/LICENSE`](https://github.com/phoenix-nagase/stagecoach/blob/40a8ab8fe63ba10537902f61381c0b2029a2c27e/LICENSE)).
+MIT-licensed ([`tools/LICENSE`](https://github.com/phoenix-nagase/stagecoach/blob/92e62e609d8b60a0ab72ce57280a4d5fc9b2dac2/LICENSE)).

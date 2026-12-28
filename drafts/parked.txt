@@ -1,1 +1,8 @@
-# Drafts that do not match yet: <function> <program>: what still differs.
+# Retained SDK assembly. See docs/assembly.md for the matching evidence.
+main libc2_setjmp setjmp  save caller registers into the jump buffer [asm:handwritten]
+main libc2_setjmp longjmp  restore the stack and return through the saved address [asm:handwritten]
+ace3 libc2_setjmp setjmp  save caller registers into the jump buffer [asm:handwritten]
+ace3 libc2_setjmp longjmp  restore the stack and return through the saved address [asm:handwritten]
+ace3 libcard_end _ExitCard  firmware patch with a global return slot [asm:handwritten]
+ace3 libgte_fgo_01 RotMatrix  shared angle macro and split LO reads [asm:handwritten]
+ace3 libgte_fgo_02 RotMatrixYXZ  shared angle macro and split LO reads [asm:handwritten]

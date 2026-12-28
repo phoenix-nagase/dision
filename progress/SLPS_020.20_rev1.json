@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 967616,
+"matched_code": 977920,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2914,
-"complete_code": 672800,
+"matched_functions": 3049,
+"complete_code": 683104,
 "complete_data": 250507,
 "total_units": 758,
-"complete_units": 555,
-"fuzzy_match_percent": 98.94633507853403,
-"matched_code_percent": 98.94633507853403,
+"complete_units": 562,
+"fuzzy_match_percent": 100.0,
+"matched_code_percent": 100.0,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 95.5723187930469,
-"complete_code_percent": 68.79908376963351,
+"matched_functions_percent": 100.0,
+"complete_code_percent": 69.85274869109948,
 "complete_data_percent": 20.365478998127728
 },
 "units": [
@@ -1990,29 +1990,29 @@
 {
 "name": "main/libc2_setjmp",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 120,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 120,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 120,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "setjmp",
 "size": 60,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716648
 }
@@ -2020,14 +2020,14 @@
 {
 "name": "longjmp",
 "size": 60,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716708
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -8859,29 +8859,29 @@
 {
 "name": "main/asm",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 472,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 472,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 27,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 27,
+"matched_functions_percent": 100.0,
+"complete_code": 472,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "__main",
 "size": 8,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685220
 }
@@ -8889,7 +8889,7 @@
 {
 "name": "stup2",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685228
 }
@@ -8897,7 +8897,7 @@
 {
 "name": "stup1",
 "size": 120,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685264
 }
@@ -8905,7 +8905,7 @@
 {
 "name": "stup0",
 "size": 28,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685388
 }
@@ -8913,7 +8913,7 @@
 {
 "name": "InitHeap",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685416
 }
@@ -8921,7 +8921,7 @@
 {
 "name": "Exec",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685432
 }
@@ -8929,7 +8929,7 @@
 {
 "name": "FlushCache",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685448
 }
@@ -8937,7 +8937,7 @@
 {
 "name": "EnterCriticalSection",
 "size": 16,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148685464
 }
@@ -8945,7 +8945,7 @@
 {
 "name": "GPU_cw",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148698456
 }
@@ -8953,7 +8953,7 @@
 {
 "name": "write",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148701096
 }
@@ -8961,7 +8961,7 @@
 {
 "name": "DeliverEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148701608
 }
@@ -8969,7 +8969,7 @@
 {
 "name": "ChangeClearPAD",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148714792
 }
@@ -8977,7 +8977,7 @@
 {
 "name": "ChangeClearRCnt",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148714808
 }
@@ -8985,7 +8985,7 @@
 {
 "name": "func_8012D008",
 "size": 8,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716552
 }
@@ -8993,7 +8993,7 @@
 {
 "name": "_96_remove",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716560
 }
@@ -9001,7 +9001,7 @@
 {
 "name": "ReturnFromException",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716584
 }
@@ -9009,7 +9009,7 @@
 {
 "name": "ResetEntryInt",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716600
 }
@@ -9017,7 +9017,7 @@
 {
 "name": "HookEntryInt",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716616
 }
@@ -9025,7 +9025,7 @@
 {
 "name": "ExitCriticalSection",
 "size": 16,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148716632
 }
@@ -9033,7 +9033,7 @@
 {
 "name": "OpenEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148735608
 }
@@ -9041,7 +9041,7 @@
 {
 "name": "EnableEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148735624
 }
@@ -9049,7 +9049,7 @@
 {
 "name": "CloseEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148738696
 }
@@ -9057,7 +9057,7 @@
 {
 "name": "DisableEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148738712
 }
@@ -9065,7 +9065,7 @@
 {
 "name": "WaitEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148741736
 }
@@ -9073,7 +9073,7 @@
 {
 "name": "TestEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148743240
 }
@@ -9081,7 +9081,7 @@
 {
 "name": "SysEnqIntRP",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148750824
 }
@@ -9089,14 +9089,14 @@
 {
 "name": "SysDeqIntRP",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148750840
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -25497,29 +25497,29 @@
 {
 "name": "ace3/libc2_setjmp",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 120,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 120,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 120,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "setjmp",
 "size": 60,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201032
 }
@@ -25527,14 +25527,14 @@
 {
 "name": "longjmp",
 "size": 60,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201092
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -25876,36 +25876,36 @@
 {
 "name": "ace3/libcard_end",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 112,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 112,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 112,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_ExitCard",
 "size": 112,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148194184
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -28004,36 +28004,36 @@
 {
 "name": "ace3/libgte_fgo_01",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 652,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 652,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 652,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "RotMatrix",
 "size": 652,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168840
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -28044,36 +28044,36 @@
 {
 "name": "ace3/libgte_fgo_02",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 652,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 652,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 652,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "RotMatrixYXZ",
 "size": 652,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148169496
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -34868,29 +34868,29 @@
 {
 "name": "ace3/asm",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 8176,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 8176,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 101,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 101,
+"matched_functions_percent": 100.0,
+"complete_code": 8176,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "__main",
 "size": 8,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147637028
 }
@@ -34898,7 +34898,7 @@
 {
 "name": "stup2",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147637036
 }
@@ -34906,7 +34906,7 @@
 {
 "name": "stup1",
 "size": 120,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147637072
 }
@@ -34914,7 +34914,7 @@
 {
 "name": "stup0",
 "size": 28,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147637196
 }
@@ -34922,7 +34922,7 @@
 {
 "name": "func_800A6268",
 "size": 8,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164200
 }
@@ -34930,7 +34930,7 @@
 {
 "name": "InitGeom",
 "size": 128,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164208
 }
@@ -34938,7 +34938,7 @@
 {
 "name": "SquareRoot0",
 "size": 132,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164344
 }
@@ -34946,7 +34946,7 @@
 {
 "name": "InvSquareRoot",
 "size": 140,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164488
 }
@@ -34954,7 +34954,7 @@
 {
 "name": "VectorNormalS",
 "size": 20,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164628
 }
@@ -34962,7 +34962,7 @@
 {
 "name": "VectorNormal",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164648
 }
@@ -34970,7 +34970,7 @@
 {
 "name": "VectorNormalSS",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164696
 }
@@ -34978,7 +34978,7 @@
 {
 "name": "func_800A6488",
 "size": 192,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164744
 }
@@ -34986,7 +34986,7 @@
 {
 "name": "MatrixNormal",
 "size": 232,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148164936
 }
@@ -34994,7 +34994,7 @@
 {
 "name": "MulMatrix0",
 "size": 268,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148165176
 }
@@ -35002,7 +35002,7 @@
 {
 "name": "CompMatrix",
 "size": 352,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148165448
 }
@@ -35010,7 +35010,7 @@
 {
 "name": "ApplyMatrixLV",
 "size": 352,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148165800
 }
@@ -35018,7 +35018,7 @@
 {
 "name": "SetMulMatrix",
 "size": 272,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148166152
 }
@@ -35026,7 +35026,7 @@
 {
 "name": "ApplyRotMatrixLV",
 "size": 312,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148166424
 }
@@ -35034,7 +35034,7 @@
 {
 "name": "MulMatrix",
 "size": 268,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148166744
 }
@@ -35042,7 +35042,7 @@
 {
 "name": "MulMatrix2",
 "size": 268,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167016
 }
@@ -35050,7 +35050,7 @@
 {
 "name": "ApplyMatrixSV",
 "size": 92,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167288
 }
@@ -35058,7 +35058,7 @@
 {
 "name": "SetRotMatrix",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167752
 }
@@ -35066,7 +35066,7 @@
 {
 "name": "SetColorMatrix",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167800
 }
@@ -35074,7 +35074,7 @@
 {
 "name": "SetTransMatrix",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167848
 }
@@ -35082,7 +35082,7 @@
 {
 "name": "ReadGeomOffset",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167880
 }
@@ -35090,7 +35090,7 @@
 {
 "name": "func_800A70E8",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167912
 }
@@ -35098,7 +35098,7 @@
 {
 "name": "func_800A7138",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148167992
 }
@@ -35106,7 +35106,7 @@
 {
 "name": "LightColor",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168008
 }
@@ -35114,7 +35114,7 @@
 {
 "name": "DpqColorLight",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168048
 }
@@ -35122,7 +35122,7 @@
 {
 "name": "DpqColor3",
 "size": 60,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168088
 }
@@ -35130,7 +35130,7 @@
 {
 "name": "Intpl",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168148
 }
@@ -35138,7 +35138,7 @@
 {
 "name": "Square12",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168184
 }
@@ -35146,7 +35146,7 @@
 {
 "name": "Square0",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168224
 }
@@ -35154,7 +35154,7 @@
 {
 "name": "AverageZ3",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168264
 }
@@ -35162,7 +35162,7 @@
 {
 "name": "AverageZ4",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168296
 }
@@ -35170,7 +35170,7 @@
 {
 "name": "OuterProduct12",
 "size": 88,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168332
 }
@@ -35178,7 +35178,7 @@
 {
 "name": "OuterProduct0",
 "size": 88,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168420
 }
@@ -35186,7 +35186,7 @@
 {
 "name": "Lzc",
 "size": 24,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168508
 }
@@ -35194,7 +35194,7 @@
 {
 "name": "RotTransPers3",
 "size": 84,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168584
 }
@@ -35202,7 +35202,7 @@
 {
 "name": "NormalClip",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148168728
 }
@@ -35210,7 +35210,7 @@
 {
 "name": "RotMatrix_gte",
 "size": 528,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148170152
 }
@@ -35218,7 +35218,7 @@
 {
 "name": "_patch_gte",
 "size": 172,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148171064
 }
@@ -35226,7 +35226,7 @@
 {
 "name": "func_800A7DE4",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148171236
 }
@@ -35234,7 +35234,7 @@
 {
 "name": "DecDCTvlcSize2",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148192040
 }
@@ -35242,7 +35242,7 @@
 {
 "name": "DecDCTvlc2",
 "size": 844,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148192088
 }
@@ -35250,7 +35250,7 @@
 {
 "name": "_bu_init",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193192
 }
@@ -35258,7 +35258,7 @@
 {
 "name": "_card_info",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193208
 }
@@ -35266,7 +35266,7 @@
 {
 "name": "_card_load",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193224
 }
@@ -35274,7 +35274,7 @@
 {
 "name": "_card_write",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193304
 }
@@ -35282,7 +35282,7 @@
 {
 "name": "_new_card",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193320
 }
@@ -35290,7 +35290,7 @@
 {
 "name": "InitCARD2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193592
 }
@@ -35298,7 +35298,7 @@
 {
 "name": "StartCARD2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193608
 }
@@ -35306,7 +35306,7 @@
 {
 "name": "StopCARD2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193624
 }
@@ -35314,7 +35314,7 @@
 {
 "name": "_patch_card_info",
 "size": 68,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193640
 }
@@ -35322,7 +35322,7 @@
 {
 "name": "func_800AD5AC",
 "size": 44,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193708
 }
@@ -35330,7 +35330,7 @@
 {
 "name": "func_800AD5D8",
 "size": 68,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193752
 }
@@ -35338,7 +35338,7 @@
 {
 "name": "func_800AD61C",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193820
 }
@@ -35346,7 +35346,7 @@
 {
 "name": "_patch_card",
 "size": 148,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148193860
 }
@@ -35354,7 +35354,7 @@
 {
 "name": "_patch_card2",
 "size": 112,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148194008
 }
@@ -35362,7 +35362,7 @@
 {
 "name": "_copy_memcard_patch",
 "size": 52,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148194120
 }
@@ -35370,7 +35370,7 @@
 {
 "name": "_card_read",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148195272
 }
@@ -35378,7 +35378,7 @@
 {
 "name": "_card_status",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148195288
 }
@@ -35386,7 +35386,7 @@
 {
 "name": "InitHeap",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201160
 }
@@ -35394,7 +35394,7 @@
 {
 "name": "FlushCache",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201176
 }
@@ -35402,7 +35402,7 @@
 {
 "name": "GPU_cw",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201192
 }
@@ -35410,7 +35410,7 @@
 {
 "name": "func_800AF2F8",
 "size": 8,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201208
 }
@@ -35418,7 +35418,7 @@
 {
 "name": "_96_remove",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201216
 }
@@ -35426,7 +35426,7 @@
 {
 "name": "DeliverEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201240
 }
@@ -35434,7 +35434,7 @@
 {
 "name": "OpenEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201256
 }
@@ -35442,7 +35442,7 @@
 {
 "name": "CloseEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201272
 }
@@ -35450,7 +35450,7 @@
 {
 "name": "WaitEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201288
 }
@@ -35458,7 +35458,7 @@
 {
 "name": "TestEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201304
 }
@@ -35466,7 +35466,7 @@
 {
 "name": "EnableEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201320
 }
@@ -35474,7 +35474,7 @@
 {
 "name": "DisableEvent",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201336
 }
@@ -35482,7 +35482,7 @@
 {
 "name": "ReturnFromException",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201352
 }
@@ -35490,7 +35490,7 @@
 {
 "name": "ResetEntryInt",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201368
 }
@@ -35498,7 +35498,7 @@
 {
 "name": "HookEntryInt",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201384
 }
@@ -35506,7 +35506,7 @@
 {
 "name": "EnterCriticalSection",
 "size": 16,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201400
 }
@@ -35514,7 +35514,7 @@
 {
 "name": "ExitCriticalSection",
 "size": 16,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201416
 }
@@ -35522,7 +35522,7 @@
 {
 "name": "open",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201432
 }
@@ -35530,7 +35530,7 @@
 {
 "name": "lseek",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201448
 }
@@ -35538,7 +35538,7 @@
 {
 "name": "read",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201464
 }
@@ -35546,7 +35546,7 @@
 {
 "name": "write",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201480
 }
@@ -35554,7 +35554,7 @@
 {
 "name": "close",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201496
 }
@@ -35562,7 +35562,7 @@
 {
 "name": "nextfile",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201512
 }
@@ -35570,7 +35570,7 @@
 {
 "name": "Krom2RawAdd",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201528
 }
@@ -35578,7 +35578,7 @@
 {
 "name": "ChangeClearPAD",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201544
 }
@@ -35586,7 +35586,7 @@
 {
 "name": "SysEnqIntRP",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201560
 }
@@ -35594,7 +35594,7 @@
 {
 "name": "SysDeqIntRP",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201576
 }
@@ -35602,7 +35602,7 @@
 {
 "name": "ChangeClearRCnt",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201592
 }
@@ -35610,7 +35610,7 @@
 {
 "name": "firstfile2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148202648
 }
@@ -35618,7 +35618,7 @@
 {
 "name": "InitPAD2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203432
 }
@@ -35626,7 +35626,7 @@
 {
 "name": "StartPAD2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203448
 }
@@ -35634,7 +35634,7 @@
 {
 "name": "StopPAD2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203464
 }
@@ -35642,7 +35642,7 @@
 {
 "name": "PAD_init2",
 "size": 12,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203480
 }
@@ -35650,7 +35650,7 @@
 {
 "name": "EnablePAD",
 "size": 20,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203496
 }
@@ -35658,7 +35658,7 @@
 {
 "name": "DisablePAD",
 "size": 20,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203516
 }
@@ -35666,7 +35666,7 @@
 {
 "name": "_patch_pad",
 "size": 112,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203536
 }
@@ -35674,7 +35674,7 @@
 {
 "name": "_remove_ChgclrPAD",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203656
 }
@@ -35682,7 +35682,7 @@
 {
 "name": "func_800AFCF8",
 "size": 16,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203768
 }
@@ -35690,14 +35690,14 @@
 {
 "name": "func_800AFD08",
 "size": 1064,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203784
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52207,20 +52207,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 77180,
+"matched_code": 77772,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 338,
-"complete_code": 68544,
+"matched_functions": 367,
+"complete_code": 69136,
 "complete_data": 33948,
 "total_units": 225,
-"complete_units": 171,
-"fuzzy_match_percent": 99.23880059661575,
-"matched_code_percent": 99.23880059661575,
+"complete_units": 173,
+"fuzzy_match_percent": 100.0,
+"matched_code_percent": 100.0,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 92.09809264305177,
-"complete_code_percent": 88.13454713778738,
+"matched_functions_percent": 100.0,
+"complete_code_percent": 88.89574654117163,
 "complete_data_percent": 5.321970765844574
 }
 },
@@ -52229,20 +52229,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 557204,
+"matched_code": 566916,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1620,
-"complete_code": 500764,
+"matched_functions": 1726,
+"complete_code": 510476,
 "complete_data": 194946,
 "total_units": 403,
-"complete_units": 290,
-"fuzzy_match_percent": 98.28687142363242,
-"matched_code_percent": 98.28687142363242,
+"complete_units": 295,
+"fuzzy_match_percent": 100.0,
+"matched_code_percent": 100.0,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 93.85863267670915,
-"complete_code_percent": 88.33125189622449,
+"matched_functions_percent": 100.0,
+"complete_code_percent": 90.04438047259205,
 "complete_data_percent": 96.42295403060669
 }
 },
