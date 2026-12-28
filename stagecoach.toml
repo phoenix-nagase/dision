@@ -129,4 +129,15 @@ tag = "jpn"
 boot = "SLPS_020.20"
 date = "19990520"
 version = "SLPS_020.20"
+# Count changed program images. Only the boot image is identical.
+pieces = 5
 macros = ["REGION_JAPAN"]
+
+# Original Disc 1 text ranges, exclusive of data and cleared storage.
+# The boot executable is identical and inherits the reference range.
+[releases.text]
+ace3 = [0x80025724, 0x800B0124]
+ovl1 = [0x800CC5F0, 0x800DCB1C]
+ovl2 = [0x800CD7D0, 0x8010984C]
+ovl3 = [0x8011B358, 0x8011E884]
+ovl4 = [0x800CD764, 0x800CF2F0]

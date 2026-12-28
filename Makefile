@@ -452,11 +452,11 @@ endif
 
 ## progress: report how much is real C rather than included assembly
 progress:
-ifeq ($(REGION),jpn1)
+ifneq ($(filter jpn1 jpn,$(REGION)),)
 	@$(PYTHON) tools/progress.py $(REGION)
-	@$(PYTHON) scripts/tracker.py --live
+	@$(PYTHON) scripts/tracker.py --region $(REGION) --live
 else
-	@echo "Progress uses the Rev 1 address ranges. Run make progress REGION=jpn1." >&2; exit 1
+	@echo "No verified report layout for $(REGION)." >&2; exit 1
 endif
 
 ## diff: show where the rebuilt images diverge

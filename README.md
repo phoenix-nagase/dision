@@ -12,18 +12,21 @@ copy of the game.
 | Release | Code | Non-asset data |
 |---|---|---|
 | Japan Rev 1 (SLPS-02020, `jpn1`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=nonasset) |
+| Japan original (SLPS-02020, `jpn`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20&category=nonasset) |
 
 The code badge counts matching C and [reviewed assembly](docs/assembly.md).
-For Japanese Rev 1, C accounts for **967,616 of 977,920 code bytes
-(98.946%)**. The other 10,304 bytes are retained assembly and embedded
-records in the code region. Together they cover **100% of tracked code**.
+C accounts for **967,616 of 977,920 code bytes** in Rev 1 and **967,780
+of 978,084** in the original. Both retain 10,304 bytes of assembly and
+embedded records. Together they cover **100% of tracked code**.
 `make progress` prints C coverage by program, then the tracker totals.
 The badge uses `matched_code_percent`. The report's separate
 `complete_code_percent` counts only units whose code **and** data are
 both complete.
 
 Non-asset data includes tables, variables and zero-initialized storage.
-It has its own completion measure. **2,382 bytes** remain unresolved.
+Rev 1 has **2,382 unresolved bytes** and the original has **2,390**.
+The original includes two additional four-byte gaps in the resident
+and title images.
 
 ### Original Japanese release
 
@@ -32,7 +35,7 @@ releases now use the same source tree for the boot program, the resident
 game and all four overlays. The [resident game](docs/runtime.md#japanese-resident-revisions),
 [menus](docs/runtime.md#japanese-menu-revisions) and
 [console](docs/runtime.md#console-player-names) preserve their release-specific
-behavior. The progress figures above cover Rev 1 only.
+behavior. Each report uses its own linked addresses and unit sizes.
 
 ### Embedded assets
 
@@ -45,7 +48,8 @@ the pointer tables and selection logic in C. The inventory counts verified
 disc text as an asset. Format strings, file paths, diagnostics and keyboard
 input tables stay in C.
 
-The [asset inventory](config/jpn1/assets.tsv) covers 753,506 bytes,
+The [Rev 1](config/jpn1/assets.tsv) and [original](config/jpn/assets.tsv)
+inventories each cover 753,506 bytes,
 including 12,165 bytes of display text and its verified alignment.
 [All data](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all)
 includes those bytes. The [asset category](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=assets)
@@ -54,7 +58,10 @@ byte-identical.
 
 Run `python3 scripts/tracker.py` with Python 3.12 and the tools submodule
 to inspect the committed totals without a disc. Pass an output path to
-write the tracker JSON. `make progress` uses the local build.
+write the tracker JSON. Select the original with `--region jpn`.
+Use `make progress` or `make progress REGION=jpn` for the local build.
+After verifying a new original build, refresh its raw report with
+`python3 tools/objdiff_report.py jpn -o progress/SLPS_020.20.json`.
 
 ### Running checks without a disc
 

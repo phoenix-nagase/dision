@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 
 from check_images import check_images, fingerprints
-from tracker import RAW, inventory, project
+from tracker import RAW, REPORTS, inventory, project, selected_report
 from project import load
 from ac3disc import RELEASES
 
@@ -28,10 +28,24 @@ class TrackerTest(unittest.TestCase):
             "ovl3": "b897aae2bc60c8821401394eadc7d2457b88c550f0c5f74c556e32ac35d98f75",
             "ovl4": "4c707d18a805ea6f39a008ed0a902744bd24cdc60be854ceaab7367fb86ec345",
         }
+        self.check_layout(self.raw, expected)
+
+    def test_original_layout(self):
+        # The original uses a different text end in five programs.
+        self.check_layout(selected_report("jpn"), {
+            "main": "e33abab5d89afbab20a304db383d466bbdabc8240aefaf804ab9e58a851779f2",
+            "ace3": "a9c0bcc2d66a1cc0a01fb739ea418fdbc10c81e1236d4183aa04e5e3ddd7f8c8",
+            "ovl1": "a84194673222d2291db59ae8d5e3ed248da35541046c3b0e48de1c8f35cb4bc2",
+            "ovl2": "f87167f09398ec17a8c64e262f067372a02a6cdd88b555cb2f4b3a03377f4c88",
+            "ovl3": "b5b89944ef8e50aaf9f4a23194647661393a684bb192cc79cfcba8972b91abc8",
+            "ovl4": "c0e58f1b2f40e9be1fd6878a832d6d1892501e50553632881b69728ef5e4ff1d",
+        })
+
+    def check_layout(self, report, expected):
         for prog, digest in expected.items():
             with self.subTest(program=prog):
                 spans = sorted((f["metadata"]["virtual_address"], f["size"])
-                               for u in self.raw["units"] if u["metadata"]["module_name"] == prog
+                               for u in report["units"] if u["metadata"]["module_name"] == prog
                                for f in u["functions"])
                 data = b"".join(struct.pack("<II", *span) for span in spans)
                 self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
@@ -68,17 +82,35 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(RELEASES["jpn"]["slot"], 0x800CC018)
         self.assertEqual(RELEASES["jpn"]["gp"], 0x800BCBA0)
 
+    def test_original_counts(self):
+        self.assertEqual(REPORTS["jpn"].name, "SLPS_020.20.json")
+        self.assertEqual(REPORTS["jpn1"].name, "SLPS_020.20_rev1.json")
+        original = selected_report("jpn")
+        cats = {c["id"]: c["measures"] for c in original["categories"]}
+        self.assertEqual(cats["assets"]["total_data"], 753506)
+        self.assertEqual(cats["assets"]["matched_data"], 0)
+        self.assertEqual(cats["assets"]["total_units"], 73)
+        self.assertEqual(cats["nonasset"]["total_data"], 476559)
+        self.assertGreaterEqual(cats["nonasset"]["matched_data"], 474169)
+        self.assertEqual(len({u["name"] for u in original["units"]}), len(original["units"]))
+        with self.assertRaises(ValueError):
+            project(self.raw, inventory(RAW.parents[1] / "config/jpn/assets.tsv"))
+
     def test_retained_code(self):
+        self.check_retained("jpn1", self.raw, 0, 967616)
+        self.check_retained("jpn", selected_report("jpn"), -12, 967780)
+
+    def check_retained(self, region, report, sdk_delta, c_bytes):
         # Keep the C and retained assembly counts independent of the badge.
         reviewed = set()
         for prog in ('main', 'ace3'):
-            with (RAW.parents[1] / 'config' / 'jpn1' / f'hasm.{prog}.tsv').open() as stream:
+            with (RAW.parents[1] / 'config' / region / f'hasm.{prog}.tsv').open() as stream:
                 for row in csv.DictReader(stream, delimiter='\t'):
                     self.assertTrue(row['evidence'].strip())
                     span = (prog, row['name'], int(row['address'], 0), int(row['size']))
                     self.assertNotIn(span, reviewed)
                     reviewed.add(span)
-        units = self.raw['units']
+        units = report['units']
         def identity(u, f):
             return (u['metadata']['module_name'], f['name'],
                     f['metadata']['virtual_address'], f['size'])
@@ -92,15 +124,17 @@ class TrackerTest(unittest.TestCase):
             ('ace3', '_ExitCard', 0x800AD788, 112),
             ('ace3', 'RotMatrix', 0x800A7488, 652), ('ace3', 'RotMatrixYXZ', 0x800A7718, 652),
         }
+        retained = {(prog, name, addr + (sdk_delta if prog == "ace3" else 0), size)
+                    for prog, name, addr, size in retained}
         matched = {identity(u, f) for u in units for f in u['functions']
                    if f['fuzzy_match_percent'] == 100}
         self.assertTrue(retained <= matched)
         c = matched - reviewed - retained
-        self.assertEqual((len(c), sum(r[3] for r in c)), (2914, 967616))
-        m = self.raw['measures']
+        self.assertEqual((len(c), sum(r[3] for r in c)), (2914, c_bytes))
+        m = report['measures']
         self.assertEqual((len(matched), sum(r[3] for r in matched)),
                          (m['matched_functions'], m['matched_code']))
-        self.assertEqual((m['total_functions'], m['total_code']), (3049, 977920))
+        self.assertEqual((m['total_functions'], m['total_code']), (3049, c_bytes + 10304))
 
     def test_voice_cleanup_storage(self):
         unit, = (u for u in self.raw["units"] if u["name"] == "main/voice_cleanup")
