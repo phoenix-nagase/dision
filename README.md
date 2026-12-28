@@ -25,6 +25,14 @@ both complete.
 Non-asset data includes tables, variables and zero-initialized storage.
 It has its own completion measure. **2,382 bytes** remain unresolved.
 
+### Original Japanese release
+
+The first Japanese pressing (`jpn`) also rebuilds byte for byte. It shares
+the boot program, credits (`ovl3`) and console (`ovl4`) sources with Rev 1.
+The console has a [revision-specific name check](docs/runtime.md#console-player-names).
+The resident game (`ace3`) and overlays 1 and 2 assemble from your disc. The
+progress figures above cover Rev 1 only.
+
 ### Embedded assets
 
 The game stores graphics, sound and some text inside its executables and
@@ -79,6 +87,18 @@ make                # build and verify
 `make` ends with `Ace Combat 3: Electrosphere [jpn1] rebuilds byte-identical.`
 `make diff` shows where a build diverges and `make progress` prints
 detailed counts.
+
+Both Japanese releases use the same boot filename. `make setup` selects the
+release by the creation date of the Disc 1 volume. For the original Japanese
+release, use the same toolchain and run these commands in the checkout.
+
+```sh
+make setup DISC="/path/to/Ace Combat 3 - Electrosphere (Japan) (Disc 1).bin"
+make split REGION=jpn
+make REGION=jpn
+```
+
+You can keep both extractions in one checkout. The default remains `jpn1`.
 
 Verification requires all six programs. The [Rev 1 baseline](config/jpn1/images.sha256)
 pins the six images and their executable forms, including the synthetic overlay

@@ -123,3 +123,10 @@ boot = "SLPS_020.20"
 date = "19990527"
 version = "SLPS_020.20_rev1"
 macros = ["REGION_JAPAN"]
+
+[[releases]]
+tag = "jpn"
+boot = "SLPS_020.20"
+date = "19990520"
+version = "SLPS_020.20"
+macros = ["REGION_JAPAN"]

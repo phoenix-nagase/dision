@@ -8,6 +8,8 @@ import unittest
 
 from check_images import check_images, fingerprints
 from tracker import RAW, inventory, project
+from project import load
+from ac3disc import RELEASES
 
 
 class TrackerTest(unittest.TestCase):
@@ -50,6 +52,21 @@ class TrackerTest(unittest.TestCase):
             blob.write_bytes(b"different")
             with self.assertRaisesRegex(ValueError, "main.text"):
                 check_images(root, expected)
+
+    def test_japanese_releases(self):
+        game = load()
+        boot = "SLPS_020.20"
+        self.assertEqual(game.release_of(boot, "19990520120000"), "jpn")
+        self.assertEqual(game.release_of(boot, "19990527"), "jpn1")
+        self.assertIsNone(game.release_of(boot, "19990526"))
+        self.assertIsNone(game.release_of(boot))
+        original, rev1 = fingerprints("jpn"), fingerprints("jpn1")
+        self.assertEqual(original.keys(), rev1.keys())
+        self.assertEqual({k for k in original if original[k] == rev1[k]},
+                         {"main.text", boot})
+        self.assertEqual(RELEASES["jpn"]["overlays"], RELEASES["jpn1"]["overlays"])
+        self.assertEqual(RELEASES["jpn"]["slot"], 0x800CC018)
+        self.assertEqual(RELEASES["jpn"]["gp"], 0x800BCBA0)
 
     def test_retained_code(self):
         # Keep the C and retained assembly counts independent of the badge.

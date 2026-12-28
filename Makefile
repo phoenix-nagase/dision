@@ -72,7 +72,10 @@ ASFLAGS      = -EL -march=r3000 -mabi=32 -I. -Iinclude -no-pad-sections -O0 -G0
 GAS_CFLAGS   = -EL -march=r3000 -mabi=32 -I. -Iinclude -O2 -G0
 GASPREPFLAGS := --binutils-2.8-div
 
-CONFIG      := config/$(REGION)/main.yaml
+# Share the boot layout only when the two releases have the same boot file.
+BOOT_LAYOUT ?= $(REGION)
+BOOT_BASE   := $(if $(filter-out $(REGION),$(BOOT_LAYOUT)),config/$(BOOT_LAYOUT)/main.yaml)
+CONFIG      := $(BOOT_BASE) config/$(REGION)/main.yaml
 LD_SCRIPT   := config/$(REGION)/main.ld
 BUILD       := build/$(REGION)
 TARGET      := disc/$(REGION)/main.text
@@ -80,7 +83,7 @@ ELF         := $(BUILD)/main.elf
 IMAGE       := $(BUILD)/main.text
 EXE         := $(BUILD)/$(VERSION)
 UNDEF_LD    := $(BUILD)/undefined.ld
-GP_LD       := config/$(REGION)/gp.ld
+GP_LD       := config/$(BOOT_LAYOUT)/gp.ld
 
 # Only top-level asm counts as a source; nonmatchings/ is pulled in by
 # INCLUDE_ASM from the C files. The other programs have their own trees
@@ -370,7 +373,7 @@ $(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx
 	    $(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm)
 
 $(UNDEF_LD): config/$(REGION)/undefined_funcs_auto.txt config/$(REGION)/undefined_syms_auto.txt \
-             $(wildcard config/$(REGION)/code_labels.txt)
+             $(wildcard config/$(BOOT_LAYOUT)/code_labels.txt)
 	@mkdir -p $(dir $@)
 	cat $^ > $@
 
@@ -404,7 +407,7 @@ $(foreach p,ovl1 ovl2 ovl3 ovl4,$(eval $(p)_ADDR := $(OVL_ADDR))$(eval $(p)_ENTR
     $(eval $(p)_GP := $(OVL_GP))$(eval $(p)_PAD :=))
 
 define PROGRAM
-$(1)_C := $$(shell find src/$(1) -name '*.c' 2>/dev/null | sort)
+$(1)_C := $(if $(filter $(1),$(ASM_PROGRAMS)),,$(shell find src/$(1) -name '*.c' 2>/dev/null | sort))
 $(1)_O := $$(addprefix $(BUILD)/,$$(addsuffix .o,$$(filter-out $$(call OWNED_RODATA,$(1),$$($(1)_C)),\
               $$(shell find asm/$(REGION)/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null | sort)) \
               $$($(1)_C)))
@@ -449,7 +452,11 @@ endif
 
 ## progress: report how much is real C rather than included assembly
 progress:
+ifneq ($(strip $(ASM_PROGRAMS)),)
+	@echo "No progress report for $(REGION) during the assembly split of $(ASM_PROGRAMS)." >&2; exit 1
+else
 	@$(PYTHON) tools/progress.py $(REGION)
+endif
 ifeq ($(REGION),jpn1)
 	@$(PYTHON) scripts/tracker.py --live
 endif
@@ -459,8 +466,8 @@ diff: $(IMAGE) $(PROGRAM_EXES)
 	@$(PYTHON) tools/verify.py $(REGION) --verbose
 
 clean:
-	rm -rf build
+	rm -rf $(BUILD)
 
 distclean: clean
-	rm -rf asm disc config/*/main.ld config/*/ace3.ld config/*/ovl?.ld \
+	rm -rf build asm disc config/*/main.ld config/*/ace3.ld config/*/ovl?.ld \
 	       config/*/undefined_*_auto*.txt

@@ -1,0 +1,57 @@
+# Credits share the Rev 1 C units at the same file offsets. The slot moves by 0x30.
+name: ac3_jpn_ovl3
+sha1: dbac5d8e1e415545c4dccf503fcb556bd438a129
+
+options:
+  platform: psx
+  basename: ovl3
+  base_path: ../..
+  target_path: disc/jpn/ovl3.text
+  asm_path: asm/jpn/ovl3
+  src_path: src/ovl3
+  build_path: build/jpn
+  ld_script_path: config/jpn/ovl3.ld
+  elf_path: build/jpn/ovl3.elf
+
+  compiler: GCC
+  symbol_addrs_path: config/jpn/symbol_addrs.ovl3.txt
+  undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.ovl3.txt
+  undefined_syms_auto_path: config/jpn/undefined_syms_auto.ovl3.txt
+
+  # The code has no padding between objects (each starts where the last
+  # ends), so this finds no edges in it; the read-only data's jump
+  # tables suggest some (the rodata pieces below).
+  find_file_boundaries: true
+  disasm_unknown: true
+  do_c_func_detection: true
+  asm_inc_header: ""
+  subalign: 4
+  # Read-only data precedes code, as Sony's linker laid it out.
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
+  ld_align_section_vram_end: false
+  # The game's $gp, for the link; the overlay's code never uses it.
+  gp_value: 0x800BCBA0
+
+segments:
+  - name: ovl3
+    type: code
+    start: 0x0
+    vram: 0x800CC018
+    subsegments:
+      - [0x0, .rodata, overlay_tag]
+      - [0x4, .rodata, game_8011B328]
+      - [0x4F2E0, .rodata, game_8011BB7C]
+      - [0x4F2E8, .rodata, game_8011BD94]
+
+      - [0x4F340, c, game_8011B328]
+      - [0x4FB94, c, game_8011BB7C]
+      - [0x4FDAC, c, game_8011BD94]
+
+      - [0x5286C, .data, scene_handlers]
+      - [0x52874, .data, game_8011B328]
+      - [0x529A4, .data, game_8011BD94]
+      - [0x529B4, .data, upload_rects]
+      - [0x52A4C, data]
+      - [0x52A54, .data, page_uploads]
+
+  - [0x52AE0]

@@ -151,7 +151,17 @@ void writeConsolePlayerNameChar(ConsoleCommand *script)
     u8 *ctx;
 
     ctx = (u8 *)CONTEXT;
+#ifdef REGION_JPN
+    /* The original release reads the character before checking the name length. */
+    {
+        u8 index = script->index;
+        c = *(ctx + index + 0x948);
+        if (strlen((char *)ctx + 0x948) < index)
+            return;
+    }
+#else
     c = *(ctx + script->index + 0x948);
+#endif
     if (c == 0)
         return;
     if (c >= 0x20) {

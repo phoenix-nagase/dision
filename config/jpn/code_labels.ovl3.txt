@@ -1,0 +1,21 @@
+pumpStreamQueue = 0x8002C55C;
+LoadImage = 0x800A8434;
+DrawSync = 0x800A8188;
+VSync = 0x800A208C;
+ClearImage = 0x800A830C;
+StoreImage = 0x800A8494;
+ClearOTagR = 0x800A8674;
+DrawOTag = 0x800A877C;
+allocResidentBytes = 0x80027410;
+peekResidentArena = 0x80027478;
+releaseStreamChunk = 0x8002BC60;
+requestStreamReset = 0x8002C728;
+enqueueStreamPlayback = 0x8002C9A8;
+acquireStreamChunk = 0x8002BA6C;
+
+/* Shared pointer slots owned by the resident image. */
+gameDisplayState = 0x800BCE90;
+displayControl = 0x800BCE78;
+menuStreamTable = 0x800BCDC0;
+movieDisplayState = 0x800BD080;
+movieStreamState = 0x800BD084;

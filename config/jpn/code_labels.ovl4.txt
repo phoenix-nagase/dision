@@ -1,0 +1,30 @@
+uploadTim = 0x800271A0;
+memset = 0x800ADD0C;
+queueTextf = 0x80027AE0;
+GetTPage = 0x800AC6BC;
+SetDrawMode = 0x800AC7EC;
+rsin = 0x800A60EC;
+MoveImage = 0x800A84F4;
+strcat = 0x800ADD7C;
+allocResidentBytes = 0x80027410;
+setStreamMono = 0x8002BDA8;
+setStreamVolume = 0x8002BDB4;
+applyStreamMix = 0x8002BDDC;
+getStreamMono = 0x8002BE08;
+getStreamVolume = 0x8002BE1C;
+syncStreamQueue = 0x8002C600;
+requestStreamReset = 0x8002C728;
+requestStreamMode = 0x8002C774;
+requestStreamFadeOut = 0x8002C79C;
+enqueueStreamTrackList = 0x8002C958;
+getCdRequestFlags = 0x8002B608;
+getCdStreamTicks = 0x8002B61C;
+getBusyStreamSlot = 0x8002B630;
+
+/* Shared pointer slots owned by the resident image. */
+gameDisplayState = 0x800BCE90;
+setGameCdVolume = 0x8002D8C4;
+drawSignedFadeRect = 0x80093C58;
+displayControl = 0x800BCE78;
+restartGameSample = 0x8002DC60;
+strlen = 0x800ADEEC;

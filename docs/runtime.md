@@ -4699,6 +4699,19 @@ that VRAM. Both indices occurred in staged debrief traces. The visible
 display was clear in each run and the extra rows happened to be zero.
 
 
+## Console player names
+
+Overlay 4 script opcode 3 reads a byte at the command index in the
+player name (display state + 0x948). In the original Japanese release,
+`writeConsolePlayerNameChar` at 0x800CE4C8 loads that byte before calling
+`strlen`. It returns if the index exceeds the length. At the terminator
+the byte is zero and both revisions return.
+
+Rev 1 at 0x800CE498 omits the length check. A printable byte after the
+first zero can therefore reach the console and trigger sample 0x3F.
+This describes a difference on synthetic input. It does not establish
+that a retail script encounters such a name.
+
 ## GPU diagnostics
 
 Each 64-byte `gpuDriverTable` has a revision pointer and fifteen
