@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [SLPS_020.20_rev1]
+        version: [SLPS_020.20_rev1, SLPS_020.20]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -27,7 +27,7 @@ jobs:
         run: |
           python scripts/test_tracker.py
           mkdir -p build
-          python scripts/tracker.py build/${{ matrix.version }}.json
+          python scripts/tracker.py --version ${{ matrix.version }} build/${{ matrix.version }}.json
 
       # decmp.dev's uploader as a plain script (the upload action's own
       # action.yml does not load): a fixed release, checked against its

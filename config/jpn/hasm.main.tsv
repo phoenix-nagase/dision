@@ -1,0 +1,28 @@
+address	name	size	evidence
+0x801255A4	__main	8	startup label or runtime hook in crt0
+0x801255AC	stup2	36	startup label or runtime hook in crt0
+0x801255D0	stup1	120	startup label or runtime hook in crt0
+0x8012564C	stup0	28	startup label or runtime hook in crt0
+0x80125668	InitHeap	12	vector A0 selector 39 in delay slot
+0x80125678	Exec	12	vector A0 selector 43 in delay slot
+0x80125688	FlushCache	12	vector A0 selector 44 in delay slot
+0x80125698	EnterCriticalSection	16	critical section trap
+0x80128958	GPU_cw	12	vector A0 selector 49 in delay slot
+0x801293A8	write	12	vector B0 selector 35 in delay slot
+0x801295A8	DeliverEvent	12	vector B0 selector 07 in delay slot
+0x8012C928	ChangeClearPAD	12	vector B0 selector 5B in delay slot
+0x8012C938	ChangeClearRCnt	12	vector C0 selector 0A in delay slot
+0x8012D008	func_8012D008	8	Ps library record before _96_remove
+0x8012D010	_96_remove	12	vector A0 selector 72 in delay slot
+0x8012D028	ReturnFromException	12	vector B0 selector 17 in delay slot
+0x8012D038	ResetEntryInt	12	vector B0 selector 18 in delay slot
+0x8012D048	HookEntryInt	12	vector B0 selector 19 in delay slot
+0x8012D058	ExitCriticalSection	16	critical section trap
+0x80131A78	OpenEvent	12	vector B0 selector 08 in delay slot
+0x80131A88	EnableEvent	12	vector B0 selector 0C in delay slot
+0x80132688	CloseEvent	12	vector B0 selector 09 in delay slot
+0x80132698	DisableEvent	12	vector B0 selector 0D in delay slot
+0x80133268	WaitEvent	12	vector B0 selector 0A in delay slot
+0x80133848	TestEvent	12	vector B0 selector 0B in delay slot
+0x801355E8	SysEnqIntRP	12	vector C0 selector 02 in delay slot
+0x801355F8	SysDeqIntRP	12	vector C0 selector 03 in delay slot

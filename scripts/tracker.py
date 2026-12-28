@@ -1,4 +1,5 @@
-"""Partition the full jpn1 report into native objdiff progress categories."""
+"""Partition the selected Japanese report into native objdiff progress categories."""
+import argparse
 import csv
 import json
 from collections import defaultdict
@@ -8,9 +9,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from objdiff_report import add, measures, report as build_report
+from objdiff_report import P, add, measures, report as build_report
 
-RAW = ROOT / "progress/SLPS_020.20_rev1.json"
+REPORTS = {tag: ROOT / "progress" / (P.release(tag).version + ".json")
+           for tag in ("jpn1", "jpn")}
+RAW = REPORTS["jpn1"]
 ASSETS = ROOT / "config/jpn1/assets.tsv"
 
 
@@ -92,10 +95,32 @@ def project(report, spans):
     return dict(report, units=units, categories=categories, measures=total)
 
 
-if __name__ == "__main__":
-    live = sys.argv[1:] == ["--live"]
-    raw = build_report("jpn1") if live else json.loads(RAW.read_text())
-    result = project(raw, inventory())
+def selected_report(region, live=False):
+    raw = build_report(region) if live else json.loads(REPORTS[region].read_text())
+    expected = {name: bounds for name, bounds, _ in P.program_ranges(region)}
+    if {c["id"] for c in raw["categories"]} != set(expected):
+        raise ValueError(f"incomplete program set for {region}")
+    for unit in raw["units"]:
+        start, end = expected[unit["metadata"]["module_name"]]
+        for f in unit["functions"]:
+            addr = f["metadata"]["virtual_address"]
+            if not start <= addr < addr + f["size"] <= end:
+                raise ValueError(f"{region} function outside text range in {unit['name']}")
+    return project(raw, inventory(ROOT / "config" / region / "assets.tsv"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--region", choices=REPORTS, default="jpn1")
+    versions = {P.release(tag).version: tag for tag in REPORTS}
+    source.add_argument("--version", choices=versions, help="select the CI upload by version")
+    parser.add_argument("--live", action="store_true", help="read the linked build")
+    parser.add_argument("output", nargs="?", type=Path)
+    args = parser.parse_args()
+    region = versions[args.version] if args.version else args.region
+    result = selected_report(region, args.live)
+    print(f"{P.release(region).version} ({region})")
     m = result["measures"]
     print(f'Code {m["matched_code"]}/{m["total_code"]} ({m["matched_code_percent"]:.2f}%)')
     print(f'All data {m["matched_data"]}/{m["total_data"]} ({m["matched_data_percent"]:.2f}%)')
@@ -104,8 +129,11 @@ if __name__ == "__main__":
             data = c["measures"]
             print(f'{c["name"]} (data) {data["matched_data"]}/{data["total_data"]} '
                   f'({data["matched_data_percent"]:.2f}%)')
-    if not live and len(sys.argv) == 2:
-        dest = Path(sys.argv[1])
-        if dest.resolve() == RAW.resolve():
-            raise SystemExit("keep the raw report intact")
-        dest.write_text(json.dumps(result, indent=0) + "\n")
+    if args.output:
+        if args.output.resolve() in REPORTS.values():
+            raise SystemExit("keep the raw reports intact")
+        args.output.write_text(json.dumps(result, indent=0) + "\n")
+
+
+if __name__ == "__main__":
+    main()
