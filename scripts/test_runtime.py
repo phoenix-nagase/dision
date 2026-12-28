@@ -36,6 +36,55 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_sound_voice_layout_and_register_masks(self):
+        layout = """
+#include <stddef.h>
+#include "vab.h"
+
+int main(void) {
+    assert(offsetof(SoundVoice, envelopeLevel) == 6);
+    assert(offsetof(SoundVoice, f34) == 52);
+    assert(sizeof(soundVoices) == 24 * EXPECTED_STRIDE);
+    assert(sizeof(voiceRegisters) == 24 * 16);
+#ifdef REGION_INTERNATIONAL
+    assert(offsetof(SoundVoice, f36) == 54);
+#endif
+    return 0;
+}
+"""
+        for release, stride in (("JPN1", 54), ("JPN", 54), ("USA", 56), ("EUR", 56)):
+            with self.subTest(release=release):
+                run_c(layout, flags=("-DREGION_" + release, f"-DEXPECTED_STRIDE={stride}"),
+                      display=False)
+
+        helpers = """
+static volatile unsigned short registers[0xCE];
+volatile unsigned short *spuRegs = registers;
+"""
+        sources = ROOT / "src/international"
+        functions = [definition((sources / f"libspu_s_{unit}.c").read_text(),
+                                f"unsigned long {name}(")
+                     for unit, name in (("gav", "_SpuGetAnyVoice"),
+                                        ("gnv", "SpuGetNoiseVoice"),
+                                        ("grv", "SpuGetReverbVoice"))]
+        check = """
+int main(void) {
+    registers[0xCA] = 0x8001;
+    registers[0xCB] = 0xFF80;
+    registers[0xCC] = 0x4210;
+    registers[0xCD] = 0xAA01;
+    assert(SpuGetNoiseVoice() == 0x808001);
+    assert(SpuGetReverbVoice() == 0x014210);
+    registers[0xCA] = 0;
+    registers[0xCB] = 0xFF00;
+    assert(SpuGetNoiseVoice() == 0);
+    return 0;
+}
+"""
+        for release in ("USA", "EUR"):
+            with self.subTest(release=release):
+                run_c(helpers, *functions, check, flags=("-DREGION_" + release,), display=False)
+
     def test_international_boot_stream(self):
         source = (ROOT / "src/international/psy.c").read_text()
         check = """

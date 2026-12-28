@@ -65,6 +65,19 @@ queues each hold 64 entries of 96 bytes. The CD command tables and register
 pointers live in the loaded image, while the result buffers are cleared at
 startup. The two programs keep separate copies of this state.
 
+## Boot sound voices
+
+The 24 voice records start at `801EB250` in the US and `801EB268` in
+Europe. Allocation and key-on advance 56 bytes per voice. The dirty flags
+follow exactly 1,344 bytes later. The Japanese records use 54 bytes.
+International code stores a sign-extended byte at offset `0x36` before allocation and
+clears it during initialization. Its meaning is still unknown. The separate
+register buffers keep their 16-byte stride on all four discs.
+
+The International noise and reverb getters read pairs of SPU halfwords
+at indices `0xCA–0xCB` and `0xCC–0xCD`. Each reads the upper halfword
+first and keeps its low eight bits for voices 16–23.
+
 ## Controller and CD timing
 
 Both discs use the first Japanese release's third hold counter. A seven-sample
