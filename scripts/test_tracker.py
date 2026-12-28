@@ -47,18 +47,17 @@ class InternationalDiscTest(unittest.TestCase):
             self.assertEqual(len(list(game.region_programs(tag))), 6)
 
     def test_regional_layouts(self):
-        import yaml
+        from batch import subsegments
         game = load()
         for tag in ("usa", "eur"):
             for prog in game.region_programs(tag):
                 with self.subTest(tag=tag, program=prog.name):
                     root = Path(__file__).resolve().parents[1]
-                    cfg = yaml.safe_load((root / "config" / tag / prog.yaml).read_text())
-                    self.assertEqual(cfg["options"]["build_path"], "build/" + tag)
-                    segment = cfg["segments"][0]
-                    self.assertEqual(segment["vram"], prog.load)
-                    rows = segment["subsegments"]
-                    self.assertEqual(prog.text, (prog.load + rows[1][0], prog.load + rows[-1][0]))
+                    cfg = (root / "config" / tag / prog.yaml).read_text().splitlines()
+                    self.assertIn(f"  build_path: build/{tag}", cfg)
+                    self.assertIn(f"    vram: 0x{prog.load:08X}", cfg)
+                    rows = subsegments(prog.name, tag)
+                    self.assertEqual(prog.text, (rows[1][0], rows[-1][0]))
                     self.assertEqual({Path(f).stem for f in game.region_sources(prog.name, tag)},
                                      {r[2] for r in rows if r[1] == "c"})
 
