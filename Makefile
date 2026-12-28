@@ -9,7 +9,7 @@
 # header region string are in config/<release>/region.mk.
 REGION      ?= jpn1
 include config/$(REGION)/region.mk
-LOAD_ADDR   := 0x80120000
+LOAD_ADDR   ?= 0x80120000
 SP_ADDR     := 0x801FFFF0
 # The release as a macro for #if in C: REGION_JPN1, ...
 REGION_DEF  := -DREGION_$(shell echo $(REGION) | tr a-z A-Z)
@@ -89,7 +89,8 @@ GP_LD       := config/$(BOOT_LAYOUT)/gp.ld
 # INCLUDE_ASM from the C files. The other programs have their own trees
 # beside main/ and in src/<program>/, and their own links, below. A piece of
 # data named after a C unit is that unit's own: its C supplies the bytes.
-C_FILES     := $(shell find src -maxdepth 1 -name '*.c' 2>/dev/null | sort)
+BOOT_SOURCES ?= $(shell find src -maxdepth 1 -name '*.c' 2>/dev/null | sort)
+C_FILES     := $(BOOT_SOURCES)
 OWNED_RODATA = $(foreach c,$(2),$(foreach s,rodata data sdata sbss bss,asm/$(REGION)/$(1)/data/$(basename $(notdir $(c))).$(s).s))
 S_FILES     := $(filter-out $(call OWNED_RODATA,main,$(C_FILES)),\
                $(shell find asm/$(REGION)/main -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null | sort))
@@ -397,13 +398,13 @@ $(EXE): $(IMAGE)
 # this build give the same made-up header). Each has its own split config,
 # link and header; their C is in src/<program>/. They are built once
 # `make setup` has extracted them.
-PROGRAMS    := ace3 ovl1 ovl2 ovl3 ovl4
+PROGRAMS    ?= ace3 ovl1 ovl2 ovl3 ovl4
 ace3_ADDR   := 0x80010000
 ace3_GP     := 0
 # The game program's image is stored in whole sectors, as the boot file's;
 # an overlay's is its exact size.
 ace3_PAD    := 1
-$(foreach p,ovl1 ovl2 ovl3 ovl4,$(eval $(p)_ADDR := $(OVL_ADDR))$(eval $(p)_ENTRY := 0)\
+$(foreach p,$(filter ovl%,$(PROGRAMS)),$(eval $(p)_ADDR := $(OVL_ADDR))$(eval $(p)_ENTRY := 0)\
     $(eval $(p)_GP := $(OVL_GP))$(eval $(p)_PAD :=))
 
 define PROGRAM
@@ -429,14 +430,14 @@ $(BUILD)/$(1).text: $(BUILD)/$(1).elf
 
 $(BUILD)/$(1).exe: $(BUILD)/$(1).text
 	$(PYTHON) tools/mkexe.py $$< $$@ --entry $$($(1)_ENTRY) --addr $$($(1)_ADDR) \
-	          --gp $$($(1)_GP) --sp $(SP_ADDR) --region $(REGION_TAG)
+	          --gp $$($(1)_GP) --sp $(SP_ADDR) --region $(or $($(1)_AREA),$(REGION_TAG))
 endef
 $(foreach p,$(PROGRAMS),$(eval $(call PROGRAM,$(p))))
 PROGRAM_EXES := $(foreach p,$(PROGRAMS),$(BUILD)/$(p).exe)
 
 # Split output for a program is missing until `make split` has run since the
 # program was extracted.
-$(foreach p,ace3 ovl1 ovl2 ovl3 ovl4,config/$(REGION)/$(p).ld \
+$(foreach p,$(PROGRAMS),config/$(REGION)/$(p).ld \
     config/$(REGION)/undefined_funcs_auto.$(p).txt config/$(REGION)/undefined_syms_auto.$(p).txt):
 	@echo "$@ is missing: run make split" >&2; exit 1
 

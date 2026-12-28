@@ -141,3 +141,11 @@ ovl1 = [0x800CC5F0, 0x800DCB1C]
 ovl2 = [0x800CD7D0, 0x8010984C]
 ovl3 = [0x8011B358, 0x8011E884]
 ovl4 = [0x800CD764, 0x800CF2F0]
+
+# US boot, packed game program, auxiliary executable and five overlays.
+# The reference address ranges above are not US progress ranges.
+[[releases]]
+tag = "usa"
+boot = "SLUS_009.72"
+volume_id = "ACE3ES"
+files = ["ACE.BIN", "ACE.EXE", "ACE.BPH", "ACE.BPB"]

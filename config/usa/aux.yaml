@@ -1,0 +1,35 @@
+# US load image. Offsets exclude the executable header.
+name: ac3_usa_aux
+sha1: 54044e938a765c96977905c0744653d5c4226cff
+
+options:
+  platform: psx
+  basename: aux
+  base_path: ../..
+  target_path: disc/usa/aux.text
+  asm_path: asm/usa/aux
+  asset_path: asm/usa/aux/assets
+  src_path: src/aux
+  build_path: build/usa
+  ld_script_path: config/usa/aux.ld
+  elf_path: build/usa/aux.elf
+  undefined_funcs_auto_path: config/usa/undefined_funcs_auto.aux.txt
+  undefined_syms_auto_path: config/usa/undefined_syms_auto.aux.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x8003D9F4
+
+segments:
+  - name: aux
+    type: code
+    start: 0x0
+    vram: 0x80010000
+    subsegments:
+      - [0x0, rodata]
+      - [0x670, asm, aux]
+      - [0x6D6C, data]
+  - [0x2E000]

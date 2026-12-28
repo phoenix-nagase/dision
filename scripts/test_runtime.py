@@ -1,4 +1,4 @@
-"""Run matched camera and mission code on the host with Clang and synthetic state."""
+"""Run matched boot, camera and mission code on the host with Clang and synthetic state."""
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,10 +14,13 @@ def definition(source, signature):
     return source[start:end] + (";" if source.startswith(";", end) else "")
 
 
-def run_c(*parts, flags=()):
+def run_c(*parts, flags=(), display=True):
     headers = """
 #include <assert.h>
 #include "types.h"
+"""
+    if display:
+        headers += """
 #include "ace3/structs.h"
 static GameDisplayState context, *gameDisplayState = &context;
 """
@@ -33,6 +36,27 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_us_boot_stream(self):
+        source = (ROOT / "src/usa/psy.c").read_text()
+        check = """
+int main(void) {
+    /* Two literals, a distance-two overlapping copy, then a new group. */
+    const u8 stream[] = {12, 11, 'A', 'B', 0x60, 2, 3, 'C', 0};
+    const u8 expected[] = "ABABABABC";
+    const u32 words[] = {0xFFFFFFFF, 4, 7};
+    u8 out[sizeof(expected)] = {0};
+    assert(decodePsyStream(stream, out) == out + sizeof(expected) - 1);
+    for (int i = 0; i < sizeof(expected); i++) {
+        assert(out[i] == expected[i]);
+    }
+    assert(sumPsyWords(words, 3) == 10);
+    assert(sumPsyWords(words, 0) == 0);
+    return 0;
+}
+"""
+        run_c(definition(source, "u8 *decodePsyStream("),
+              definition(source, "u32 sumPsyWords("), check, display=False)
+
     def test_weapon_override_and_impact_marker(self):
         source = (ROOT / "src/ace3/game_800399D4.c").read_text()
         helpers = """

@@ -1,0 +1,38 @@
+# US load image. Offsets exclude the executable header.
+name: ac3_usa_main
+sha1: e66b4bb8d664a79551f0207da649e29d1b270143
+
+options:
+  platform: psx
+  basename: main
+  base_path: ../..
+  target_path: disc/usa/main.text
+  asm_path: asm/usa/main
+  asset_path: asm/usa/main/assets
+  src_path: src/usa
+  symbol_addrs_path: config/usa/symbol_addrs.txt
+  build_path: build/usa
+  ld_script_path: config/usa/main.ld
+  elf_path: build/usa/main.elf
+  undefined_funcs_auto_path: config/usa/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/usa/undefined_syms_auto.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x801D7528
+
+segments:
+  - name: main
+    type: code
+    start: 0x0
+    vram: 0x80160000
+    subsegments:
+      - [0x0, rodata]
+      - [0x356C, asm, main]
+      - [0x41D0, c, psy]
+      - [0x43B4, asm, boot_tail]
+      - [0x18928, data]
+  - [0x77800]
