@@ -9480,3 +9480,13 @@ Delay and feedback select register masks `0x0c011c00` and `0x80`.
 signed halfwords in place. The PSX discards HI before the arithmetic
 12-bit shift. The final store covers all four bytes at offset 16,
 including the matrix padding. The translation at offset 20 survives.
+
+### ISO file lookup
+
+Both copies of `CdSearchFile` refresh the path table when the lid count
+changes. A leading backslash selects the root. The fixed component buffer
+holds 32 bytes. Retail has no component length check and stops after
+eight separators. The directory scan examines at most 64 cached names,
+stopping at the first empty slot. On a match the caller gets a copy,
+while the return value points into the cache. Later directory reads can
+replace that record. Keep these lifetimes distinct in host code.

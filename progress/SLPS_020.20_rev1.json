@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 962596,
+"matched_code": 964052,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2907,
-"complete_code": 663596,
-"complete_data": 249259,
+"matched_functions": 2909,
+"complete_code": 668404,
+"complete_data": 250251,
 "total_units": 758,
-"complete_units": 548,
-"fuzzy_match_percent": 98.43300065445027,
-"matched_code_percent": 98.43300065445027,
+"complete_units": 550,
+"fuzzy_match_percent": 98.58188808900523,
+"matched_code_percent": 98.58188808900523,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 95.34273532305674,
-"complete_code_percent": 67.857902486911,
-"complete_data_percent": 20.264020285238814
+"matched_functions_percent": 95.40833060019679,
+"complete_code_percent": 68.3495582460733,
+"complete_data_percent": 20.34466695445821
 },
 "units": [
 {
@@ -2488,22 +2488,22 @@
 {
 "name": "main/libcd_iso9660",
 "measures": {
-"fuzzy_match_percent": 69.7171381031614,
+"fuzzy_match_percent": 100.0,
 "total_code": 2404,
-"matched_code": 1676,
-"matched_code_percent": 69.7171381031614,
+"matched_code": 2404,
+"matched_code_percent": 100.0,
 "total_data": 496,
 "matched_data": 496,
 "matched_data_percent": 100.0,
 "total_functions": 6,
-"matched_functions": 5,
-"matched_functions_percent": 83.33333333333333,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 6,
+"matched_functions_percent": 100.0,
+"complete_code": 2404,
+"complete_code_percent": 100.0,
+"complete_data": 496,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -2516,7 +2516,7 @@
 {
 "name": "CdSearchFile",
 "size": 728,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148709640
 }
@@ -2563,7 +2563,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -26350,22 +26350,22 @@
 {
 "name": "ace3/libcd_iso9660",
 "measures": {
-"fuzzy_match_percent": 69.7171381031614,
+"fuzzy_match_percent": 100.0,
 "total_code": 2404,
-"matched_code": 1676,
-"matched_code_percent": 69.7171381031614,
+"matched_code": 2404,
+"matched_code_percent": 100.0,
 "total_data": 496,
 "matched_data": 496,
 "matched_data_percent": 100.0,
 "total_functions": 6,
-"matched_functions": 5,
-"matched_functions_percent": 83.33333333333333,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 6,
+"matched_functions_percent": 100.0,
+"complete_code": 2404,
+"complete_code_percent": 100.0,
+"complete_data": 496,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -26378,7 +26378,7 @@
 {
 "name": "CdSearchFile",
 "size": 728,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148158504
 }
@@ -26425,7 +26425,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52207,21 +52207,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 75452,
+"matched_code": 76180,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 335,
-"complete_code": 64308,
-"complete_data": 33452,
+"matched_functions": 336,
+"complete_code": 66712,
+"complete_data": 33948,
 "total_units": 225,
-"complete_units": 168,
-"fuzzy_match_percent": 97.01692125700767,
-"matched_code_percent": 97.01692125700767,
+"complete_units": 169,
+"fuzzy_match_percent": 97.95299079360181,
+"matched_code_percent": 97.95299079360181,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 91.28065395095368,
-"complete_code_percent": 82.68785681222033,
-"complete_data_percent": 5.244213681484408
+"matched_functions_percent": 91.55313351498637,
+"complete_code_percent": 85.77894357866585,
+"complete_data_percent": 5.321970765844574
 }
 },
 {
@@ -52229,21 +52229,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 553912,
+"matched_code": 554640,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1616,
-"complete_code": 495796,
-"complete_data": 194194,
+"matched_functions": 1617,
+"complete_code": 498200,
+"complete_data": 194690,
 "total_units": 403,
-"complete_units": 286,
-"fuzzy_match_percent": 97.70618574885874,
-"matched_code_percent": 97.70618574885874,
+"complete_units": 287,
+"fuzzy_match_percent": 97.83459983489618,
+"matched_code_percent": 97.83459983489618,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 93.6268829663963,
-"complete_code_percent": 87.45493159480417,
-"complete_data_percent": 96.05100456033792
+"matched_functions_percent": 93.6848203939745,
+"complete_code_percent": 87.87898030748823,
+"complete_data_percent": 96.29633293434499
 }
 },
 {
