@@ -12,6 +12,8 @@ typedef DmaHandler (*DmaSetter)(int, DmaHandler);
 extern DmaHandler DMACallback(int channel, DmaHandler handler);
 
 /* Prototypes, as the SDK declares them. */
+/* Callers save full words. The interrupt mask port itself is 16 bits. */
+extern int SetIntrMask(int value);
 extern int CheckCallback(void);
 extern int GetVideoMode(void);
 extern void PadInit(int mode);

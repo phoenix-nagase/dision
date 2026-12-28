@@ -10,7 +10,6 @@
 unsigned short GetIntrMask(void);
 void HookEntryInt(int *);
 void ResetEntryInt(void);
-unsigned short SetIntrMask(unsigned short value);
 void VSyncCallbacks(void);
 extern IntrEnv intrEnv;
 extern const char intrRevision[];
@@ -70,7 +69,7 @@ unsigned short GetIntrMask(void) {
     return *intrIMask;
 }
 
-unsigned short SetIntrMask(unsigned short value) {
+int SetIntrMask(int value) {
     unsigned short previous;
 
     previous = *intrIMask;
