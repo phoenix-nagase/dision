@@ -187,6 +187,74 @@ int main(void) {
                 run_c(helpers, definition(source, "void readStreamSector("), check,
                       flags=("-DREGION_" + release, f"-DTICKS={ticks}"), display=False)
 
+    def test_cd_resume_deadline(self):
+        source = (ROOT / "src/ace3/game_8002A2C0.c").read_text()
+        timing = source[source.index("#ifdef REGION_EUR", source.index("/* The drive supplies")):
+                        source.index("/* The stream request")]
+        helpers = """
+#include "ace3/structs.h"
+static CdDriveState drive, *cdDriveStatePtr = &drive;
+static CdReadRequest request, *cdReadRequestPtr = &request;
+"""
+        check = """
+int main(void) {
+    int tick = 100;
+    cdDriveStatePtr->tick = &tick;
+    request.deadlineTick = 17;
+    assert(requestCdStreamPause(0) == -1 && request.deadlineTick == 17);
+    for (int n = 0; n <= 151; ++n) {
+        assert(TICK_SECTORS(n) == n * 150 / TICKS);
+        request.remaining = n;
+        request.flags = 0xC0000000;
+        request.deadlineTick = 17;
+        assert(requestCdStreamPause(1) == 1 && request.deadlineTick == 17);
+        assert(requestCdStreamPause(0) == 1 && (request.flags & 0x40));
+#ifdef REGION_INTERNATIONAL
+        assert(request.deadlineTick == tick + 2 + n * TICKS / 150);
+#else
+        assert(request.deadlineTick == 17);
+#endif
+    }
+}
+"""
+        for release, ticks in (("USA", 60), ("EUR", 50), ("JPN", 60), ("JPN1", 60)):
+            with self.subTest(release=release):
+                run_c(helpers, timing, definition(source, "int requestCdStreamPause("), check,
+                      flags=("-DREGION_" + release, f"-DTICKS={ticks}"), display=False)
+
+    def test_tracked_voice_types(self):
+        source = (ROOT / "src/ace3/game_8002A2C0.c").read_text()
+        tables = (ROOT / "src/ace3/tracked_voices.c").read_text().replace('#include "common.h"', '')
+        helpers = """
+static TrackedSlot trackedSlots[4];
+static Unk800BCE4C object, *sceneObjectSlots[] = {&object};
+"""
+        check = """
+int main(void) {
+    assert(sizeof(trackedVoiceByType) == TYPE_COUNT);
+    for (int i = 0; i <= TYPE_COUNT; ++i) {
+        object.objectTypeId = i;
+        trackedSlots[2].preset = 4;
+        selectTrackedVoicePreset(2, 0);
+        int idx = trackedSlots[2].preset;
+        assert(idx >= 0 && idx < 5);
+        assert(idx == (i < TYPE_COUNT ? trackedVoiceByType[i] : 4));
+    }
+#ifdef REGION_INTERNATIONAL
+    assert(trackedVoiceByType[63] == 3);
+#endif
+#ifdef REGION_EUR
+    assert(trackedVoicePresets[1].samples[0] == 101);
+#else
+    assert(trackedVoicePresets[1].samples[0] == 91);
+#endif
+}
+"""
+        for release, size in (("USA", 64), ("EUR", 64), ("JPN", 48), ("JPN1", 48)):
+            with self.subTest(release=release):
+                run_c(tables, helpers, definition(source, "void selectTrackedVoicePreset("), check,
+                      flags=("-DREGION_" + release, f"-DTYPE_COUNT={size}"), display=False)
+
     def test_third_pad_hold_counter(self):
         source = (ROOT / "src/ace3/game_80028848.c").read_text()
         macros = source[source.index("#define CLEAR_PAD_INPUT"):source.index("void mapPadInput(")]

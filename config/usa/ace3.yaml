@@ -37,7 +37,8 @@ segments:
     subsegments:
       - [0x0, .rodata, game_80026694]
       - [0x32C, .rodata, game_80028848]
-      - [0x378, rodata]
+      - [0x378, .rodata, game_8002A2C0]
+      - [0x134E4, rodata]
       - [0x141D8, .rodata, game_8005F124]
       - [0x14208, .rodata, game_80068454]
       - [0x14270, rodata]
@@ -67,7 +68,8 @@ segments:
       - [0x15458, c, game_800257E8]
       - [0x16348, c, game_80026694]
       - [0x184FC, c, game_80028848]
-      - [0x19FF4, asm, after_game_80028848]
+      - [0x19FF4, c, game_8002A2C0]
+      - [0x2249C, asm, after_game_8002A2C0]
       - [0x4DBFC, c, game_8005F124]
       - [0x56F28, c, game_80068454]
       - [0x5B7B4, asm, after_game_80068454]
@@ -177,7 +179,12 @@ segments:
       - [0x9E914, data]
       - [0x9E9B8, .data, game_pad]
       - [0x9E9D4, .data, game_80028848]
-      - [0x9EB74, data]
+      - [0x9EB74, .data, game_8002A2C0]
+      - [0x9EB84, .data, stream_handlers]
+      - [0x9EBA0, .data, input_layouts]
+      - [0x9ECF4, .data, audio_pitch_curve]
+      - [0x9F0F4, .data, tracked_voices]
+      - [0x9F198, data]
       - [0xA13E8, .data, game_8005F124]
       - [0xA143C, data]
       - [0xA1450, .data, game_80068454]
@@ -268,6 +275,7 @@ segments:
       - {start: 0xAB808, type: bss, vram: 0x800BB82C, name: after_display_state}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB830, name: game_80026694, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BB834, name: after_text_cursor}
+      - {start: 0xAB808, type: .sbss, vram: 0x800BB838, name: game_8002A2C0, linker_section_order: .bss}
       - {start: 0xAB808, type: .bss, vram: 0x800BB848, name: deferred_sector}
       - {start: 0xAB808, type: bss, vram: 0x800BB84C, name: after_deferred_sector}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA50, name: game_8005F124, linker_section_order: .bss}
@@ -276,6 +284,8 @@ segments:
       - {start: 0xAB808, type: .bss, vram: 0x800BED38, name: game_pad}
       - {start: 0xAB808, type: .bss, vram: 0x800BEE08, name: game_80026694}
       - {start: 0xAB808, type: bss, vram: 0x800BFC70, name: after_text_queue}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4330, name: game_8002A2C0}
+      - {start: 0xAB808, type: bss, vram: 0x800C4E70, name: after_sample_descriptors}
       - {start: 0xAB808, type: .bss, vram: 0x800C6518, name: pad_interrupt}
       - {start: 0xAB808, type: bss, vram: 0x800C6530, name: after_pad_interrupt}
       - {start: 0xAB808, type: .bss, vram: 0x800C6538, name: pad_cursor}
