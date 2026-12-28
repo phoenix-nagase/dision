@@ -3,6 +3,7 @@
 
 /* Structures several programs share. */
 
+#include "region.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 
@@ -305,6 +306,9 @@ typedef struct {
     AxisInput input;
     PadProfile profiles[6];
     char pad384[8];
+#ifdef REGION_INTERNATIONAL
+    u32 f38C; /* Cleared separately before startup sets the mission slot. */
+#endif
     s16 missionSlot;
     s16 stageEntryId;
     s16 savedMissionSlot;
@@ -330,6 +334,13 @@ typedef struct {
     s16 f3AC;
     s16 screenEffectFlags;
     s32 f3B0, f3B4;
+#ifdef REGION_INTERNATIONAL
+    /* The menu and replay storage differs from Japan. Only the offsets
+     * confirmed by the resident code are named here. */
+    u8 pad3BC[0x958 - 0x3BC];
+    s16 menuEntryMode;
+    u8 pad95A[0xF7C - 0x95A];
+#else
     ReplayData replay;
     char playerName[12];
     s16 menuEntryMode;
@@ -339,11 +350,16 @@ typedef struct {
     u8 f95A;
     char pad95B;
     MenuRecordBlock menuRecordBlock;
+#endif
     s32 stageIndex;
     s32 stageCountA;
     s32 secondaryRecordCount;
     s32 stageCountB;
+#ifdef REGION_INTERNATIONAL
+    s32 fF8C[12];
+#else
     s32 f1048[12];
+#endif
 } GameDisplayState;
 
 #if defined(__clang__) && defined(__mips__)
@@ -356,19 +372,26 @@ _Static_assert(__builtin_offsetof(McSaveRecord, lastDebriefEventCount) == 0x9A, 
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
 _Static_assert(sizeof(PadProfile) == 0x5C, "controller profile");
 _Static_assert(__builtin_offsetof(GameDisplayState, assetReadPending) == 0x44, "asset read");
+_Static_assert(__builtin_offsetof(GameDisplayState, profiles) == 0x15C, "controller profiles");
+#ifdef REGION_INTERNATIONAL
+_Static_assert(__builtin_offsetof(GameDisplayState, missionSlot) == 0x390, "mission slot");
+_Static_assert(__builtin_offsetof(GameDisplayState, gunId) == 0x3AD, "gun");
+_Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AE, "primary weapon");
+_Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AF, "alternate weapon");
+_Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x398, "active difficulty");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
+_Static_assert(__builtin_offsetof(GameDisplayState, stageIndex) == 0xF7C, "stage index");
+_Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0xF84, "secondary count");
+_Static_assert(__builtin_offsetof(GameDisplayState, fF8C) == 0xF8C, "startup words");
+_Static_assert(sizeof(GameDisplayState) == 0xFBC, "display state extent");
+#else
+_Static_assert(__builtin_offsetof(GameDisplayState, missionSlot) == 0x38C, "mission slot");
+_Static_assert(__builtin_offsetof(GameDisplayState, gunId) == 0x3A9, "gun");
+_Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AA, "primary weapon");
+_Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AB, "alternate weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageIndex) == 0x1038, "stage index");
 _Static_assert(__builtin_offsetof(GameDisplayState, f1048) == 0x1048, "startup words");
-_Static_assert(__builtin_offsetof(GameDisplayState, profiles) == 0x15C, "controller profiles");
 _Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x394, "active difficulty");
-_Static_assert(sizeof(ReplayEvent) == 8, "event stride");
-_Static_assert(__builtin_offsetof(ReplayData, path) == 0xC, "sample path");
-_Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
-_Static_assert(sizeof(ReplayData) == 0x590, "mission replay");
-_Static_assert(sizeof(AxisInput) == 0x3C, "controller state");
-_Static_assert(__builtin_offsetof(GameDisplayState, input.motors) == 0x154, "effect output");
-_Static_assert(__builtin_offsetof(GameDisplayState, input.repeat) == 0x158, "direction repeat");
-_Static_assert(__builtin_offsetof(GameDisplayState, input.axis[4]) == 0x14C, "camera pitch");
-_Static_assert(__builtin_offsetof(GameDisplayState, input.axis[5]) == 0x150, "camera yaw");
 _Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3B8, "mission result");
 _Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x948, "player name");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageCrashCount) == 0x958, "stage crash counter");
@@ -379,11 +402,22 @@ _Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.totalDebrief
 _Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.totalCrashes) == 0x1034, "total crashes");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.saveId) == 0x968, "save identifier");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock) == 0x95C, "menu record block");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.detailStatus) == 0xD48, "detail status in game state");
+_Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0x1040, "secondary count");
+#endif
+_Static_assert(sizeof(ReplayEvent) == 8, "event stride");
+_Static_assert(__builtin_offsetof(ReplayData, path) == 0xC, "sample path");
+_Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
+_Static_assert(sizeof(ReplayData) == 0x590, "mission replay");
+_Static_assert(sizeof(AxisInput) == 0x3C, "controller state");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.motors) == 0x154, "effect output");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.repeat) == 0x158, "direction repeat");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.axis[4]) == 0x14C, "camera pitch");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.axis[5]) == 0x150, "camera yaw");
 _Static_assert(__builtin_offsetof(MenuRecordBlock, bestFrames[3]) == 0x1D0, "fourth time row");
 _Static_assert(__builtin_offsetof(MenuRecordBlock, lastFrames) == 0x248, "last times");
 _Static_assert(__builtin_offsetof(MenuRecordBlock, bestRank) == 0x2C0, "best ranks");
 _Static_assert(__builtin_offsetof(MenuRecordBlock, lastRank) == 0x3B0, "last ranks");
-_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.detailStatus) == 0xD48, "detail status in game state");
 _Static_assert(__builtin_offsetof(MenuRecordBlock, detailStatus) == 0x3EC, "detail status");
 _Static_assert(__builtin_offsetof(MenuRecordBlock, pictureStatus) == 0x43C, "save bytes");
 #endif
@@ -432,7 +466,6 @@ typedef struct {
     s32 pendingState, pendingArgument;
 } DisplayScene;
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0x1040, "secondary count");
 _Static_assert(__builtin_offsetof(DisplayScene, secondary.records) == 8, "secondary records");
 _Static_assert(__builtin_offsetof(DisplayScene, secondaryEnd) == 0x5C, "secondary end");
 _Static_assert(__builtin_offsetof(DisplayScene, stageTables) == 0x18, "stage tables");

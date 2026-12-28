@@ -34,12 +34,13 @@ values before inferring a change in flight behavior.
 
 ## Shared resident code
 
-Two complete game files compile unchanged for all four releases. The addresses
-below are the starts of the linked sections in the resident program.
+All four releases share these resident sources. The addresses below are the
+starts of the linked sections in the International versions.
 
 | Section | US | Europe |
 |---|---|---|
 | Controller input, text formatting and TIM uploads | `80026348` | `800261F4` |
+| Terrain, model and HUD rendering | `8005DBFC` | `8005D958` |
 | Projectile simulation and effect dispatch | `80066F28` | `80066C84` |
 | Controller mode and motor records | `800AE9B8` | `800AE5E4` |
 | Cleared memory | `800BB808` | `800BACB0` |
@@ -51,6 +52,30 @@ before the text queue. The queue and its digit buffer occupy 3,688 bytes.
 Startup clears this memory up to the overlay slot, starting inside the last
 disc sector. The build places cleared storage in a separate `NOLOAD` section
 and pads the stored image to the sector boundary.
+
+## Display state and rendering
+
+Both International releases clear a separate word at `GameDisplayState`
+offset `38C` during startup. The stage counters move by a different amount.
+Offsets below are hexadecimal.
+
+| Field | Japan | International |
+|---|---|---|
+| Mission slot | `38C` | `390` |
+| Primary and alternate weapon IDs | `3AA`, `3AB` | `3AE`, `3AF` |
+| Stage index | `1038` | `F7C` |
+| Startup words | `1048` | `F8C` |
+
+For the ballistic impact marker, Japan checks the mission slot directly.
+International checks the byte that scene setup reads from a table indexed
+by the slot. The US lookup maps `800B0C30[slot]` to `800BBA0C`, and the
+European lookup maps `800B0210[slot]` to `800BAEB4`. A value of 13 allows
+the marker to use target height even when flag `0x400` is set.
+
+The European terrain clip limits and HUD center use 128 in place of 120.
+The object IDs selecting plain draw setups 3, 4 and 5 are 61, 50 and 51
+on both International discs, compared with 43, 35 and 36 in Japan. Part
+setup 2 uses ID 19 in International and 25 in Japan.
 
 ## Overlays and archive
 

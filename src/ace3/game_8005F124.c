@@ -1471,9 +1471,9 @@ int subdivideTerrainQuad(s32 *quad, TerrainDraw *draw, int level, int flags)
             in = 1;
         }
         y = q->sxy[i].vy;
-        if (y < -0x78) {
+        if (y < -RENDER_CENTER_Y) {
             clip |= 0x100 << i;
-        } else if (y > 0x78) {
+        } else if (y > RENDER_CENTER_Y) {
             clip |= 0x1000 << i;
         } else {
             in++;
@@ -3001,7 +3001,7 @@ void drawOrientationMarkerMesh(s32 x, s32 y)
     SetGeomOffset(x, y);
     for (i = 0; i < 4; i++)
         RotTransPers(&orientationMarkerCorners[i], &xy[i], &depth, &flag);
-    SetGeomOffset(160, 120);
+    SetGeomOffset(160, RENDER_CENTER_Y);
     face[0] = NormalClip(xy[0], xy[2], xy[1]);
     face[1] = NormalClip(xy[0], xy[1], xy[3]);
     face[2] = NormalClip(xy[0], xy[3], xy[2]);
@@ -3159,7 +3159,7 @@ void drawHorizonLines(s32 arg0)
     line->b0 = b;
     line->x0 = 0;
     line->x1 = 60;
-    line->y0 = line->y1 = 120;
+    line->y0 = line->y1 = RENDER_CENTER_Y;
     aviDisplay->lines++;
     line++;
 
@@ -3168,7 +3168,7 @@ void drawHorizonLines(s32 arg0)
     line->b0 = b;
     line->x0 = 260;
     line->x1 = 290;
-    line->y0 = line->y1 = 120;
+    line->y0 = line->y1 = RENDER_CENTER_Y;
     aviDisplay->lines++;
     line++;
 
@@ -3177,7 +3177,7 @@ void drawHorizonLines(s32 arg0)
     line->b0 = b;
     line->x0 = 314;
     line->x1 = 320;
-    line->y0 = line->y1 = 120;
+    line->y0 = line->y1 = RENDER_CENTER_Y;
     aviDisplay->lines++;
 }
 
@@ -3492,7 +3492,7 @@ s32 drawTargetDirectionPointer(Unk80063E4C *arg0, s32 arg1)
         if (!screen)
             return 0;
         dx = screen->projectedX - 160;
-        dy = screen->projectedY - 120;
+        dy = screen->projectedY - RENDER_CENTER_Y;
         if (SquareRoot0(dx * dx + dy * dy) < 64)
             return 0;
     }
@@ -3517,7 +3517,7 @@ s32 drawTargetDirectionPointer(Unk80063E4C *arg0, s32 arg1)
     sine = angleSinTable[angle & 0x3FFF];
     cosine = angleSinTable[(angle & 0x3FFF) + 0x1000];
     dx = ((sine * 3) >> 10) + 160;
-    dy = ((cosine * 3) >> 10) + 120;
+    dy = ((cosine * 3) >> 10) + RENDER_CENTER_Y;
     for (i = 0; i < 3; i++) {
         s16 x = scratch.xy[i].vx;
         s16 y = scratch.xy[i].vy;
@@ -3680,6 +3680,11 @@ int drawPredictedAimPoint(void)
 
 s32 countBallisticFallFrames(s32, s32);
 
+#ifdef REGION_INTERNATIONAL
+/* Scene setup maps the selected slot to this byte before rendering. */
+extern u8 activeMissionId;
+#endif
+
 void drawBallisticImpactMarker(Unk80063E4C *ctx)
 {
     SVECTOR point;
@@ -3693,7 +3698,12 @@ void drawBallisticImpactMarker(Unk80063E4C *ctx)
     s32 idx = sharedHudState.targetSlot;
     s32 height, delta, frames;
 
-    if (idx != 0xFF && (gameDisplayState->missionSlot == 13 || (~objectSlotFlags[idx] & 0x400))) {
+#ifdef REGION_INTERNATIONAL
+    if (idx != 0xFF && (activeMissionId == 13 || (~objectSlotFlags[idx] & 0x400)))
+#else
+    if (idx != 0xFF && (gameDisplayState->missionSlot == 13 || (~objectSlotFlags[idx] & 0x400)))
+#endif
+    {
         height = sceneObjectSlots[idx]->position.vy;
         if (height < player->position.vy)
             height = ctx->groundY;
@@ -4097,14 +4107,14 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
         out->plainSetupIndex = 0;
         out->partSetupIndex = 0;
         type = p->objectTypeId;
-        if (type == 0x2B) {
+        if (type == PLAIN_SETUP_3_ID) {
             out->plainSetupIndex = 3;
-        } else if (type == 0x23) {
+        } else if (type == PLAIN_SETUP_4_ID) {
             out->plainSetupIndex = 4;
-        } else if (type == 0x24) {
+        } else if (type == PLAIN_SETUP_5_ID) {
             out->plainSetupIndex = 5;
         }
-        if (type == 0x19) {
+        if (type == PART_SETUP_2_ID) {
             out->partSetupIndex = 2;
         } else {
             out->partSetupIndex = 1;
@@ -4163,11 +4173,11 @@ Unk80067380 *appendExtendedSceneObjects(Unk80067380 *arg0)
             arg0->objectFlags = obj->flags;
             arg0->plainSetupIndex = 0;
             arg0->partSetupIndex = 0;
-            if (obj->objectTypeId == 0x2B) {
+            if (obj->objectTypeId == PLAIN_SETUP_3_ID) {
                 arg0->plainSetupIndex = 3;
-            } else if (obj->objectTypeId == 0x23) {
+            } else if (obj->objectTypeId == PLAIN_SETUP_4_ID) {
                 arg0->plainSetupIndex = 4;
-            } else if (obj->objectTypeId == 0x24) {
+            } else if (obj->objectTypeId == PLAIN_SETUP_5_ID) {
                 arg0->plainSetupIndex = 5;
             }
             if (sel == i) {

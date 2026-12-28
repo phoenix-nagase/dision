@@ -264,6 +264,84 @@ int main(void) {
             with self.subTest(release=release):
                 run_c(helpers, command, writer, check, flags=("-D" + release,))
 
+    def test_regional_rendering(self):
+        source = (ROOT / "src/ace3/game_8005F124.c").read_text()
+        packets = source[source.index("typedef struct {"):source.index("extern AxisFilter")]
+        fixtures = """
+static Unk800BCE54_28 camera;
+static StageScene scene = {.activeCamera = &camera}, *stageScene = &scene;
+static Unk800BCE4C objects[32], *sceneObjectSlots[32], *extendedSceneObjects[32];
+static SharedHudState sharedHudState;
+static s32 objectSlotFlags[64];
+static u8 activeMissionId;
+static SVECTOR projected;
+static int shouldUseAlternateWeapon(void) { return 1; }
+static void buildTransposedYxzRotationQ12(SVECTOR *r, MATRIX *m) {}
+void SetRotMatrix(MATRIX *m) {}
+void SetTransMatrix(MATRIX *m) {}
+int RotTransPers(SVECTOR *point, s32 *screen, long *depth, long *flag) {
+    projected = *point;
+    *screen = 0;
+    return 0;
+}
+"""
+        check = """
+int main(void) {
+    AviDisplay display = {0};
+    AviPackets buffers = {0};
+    aviDisplay = &display;
+    aviPackets = &buffers;
+    drawHorizonLines(0);
+    assert(display.lines == 3);
+    for (int i = 0; i < 3; i++)
+        assert(buffers.lines[i].y0 == CENTER && buffers.lines[i].y1 == CENTER);
+
+    /* The two groups of IDs should only select setups on their own discs. */
+    const int ids[] = {43, 35, 36, 61, 50, 51};
+    Unk80067380 entries[7];
+    for (int i = 0; i < 32; i++)
+        extendedSceneObjects[i] = &objects[i];
+    for (int i = 0; i < 6; i++) {
+        objects[i].flags = 0x14000;
+        objects[i].objectTypeId = ids[i];
+    }
+    assert(appendExtendedSceneObjects(entries) == entries + 6);
+    for (int i = 0; i < 6; i++)
+        assert(entries[i].plainSetupIndex == (i / 3 == INTL ? 3 + i % 3 : 0));
+
+    /* Deliberately disagree about mission 13 and force the height exception. */
+    Unk80063E4C hud = {.groundY = 8192};
+    sceneObjectSlots[0] = &objects[0];
+    sceneObjectSlots[1] = &objects[1];
+    objects[1].position.vy = 4096;
+    objects[0].velocity.vx = 8192;
+    objects[0].velocity.vy = 1024;
+    sharedHudState.targetSlot = 1;
+    objectSlotFlags[1] = 0x400;
+    context.missionSlot = 13;
+    activeMissionId = 1;
+    context.primaryWeaponId = 9;
+    drawBallisticImpactMarker(&hud);
+    assert(projected.vy == (INTL ? 2 : 1) && projected.vx == (INTL ? 6 : 4));
+    context.missionSlot = 1;
+    activeMissionId = 13;
+    context.primaryWeaponId = 0;
+    context.alternateWeaponId = 9;
+    drawBallisticImpactMarker(&hud);
+    assert(projected.vy == (INTL ? 1 : 2) && projected.vx == (INTL ? 4 : 6));
+    return 0;
+}
+"""
+        for region, center, intl in (("JPN1", 120, 0), ("JPN", 120, 0),
+                                     ("USA", 120, 1), ("EUR", 128, 1)):
+            with self.subTest(region=region):
+                run_c(packets, fixtures,
+                      definition(source, "void drawHorizonLines("),
+                      definition(source, "Unk80067380 *appendExtendedSceneObjects("),
+                      definition(source, "int countBallisticFallFrames("),
+                      definition(source, "void drawBallisticImpactMarker("), check,
+                      flags=(f"-DREGION_{region}", f"-DCENTER={center}", f"-DINTL={intl}"))
+
     def test_camera_offsets(self):
         source = (ROOT / "src/ace3/game_80068454.c").read_text()
         globals_c = """

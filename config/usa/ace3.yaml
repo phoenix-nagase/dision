@@ -37,6 +37,7 @@ segments:
     subsegments:
       - [0x0, .rodata, game_80026694]
       - [0x32C, rodata]
+      - [0x141D8, .rodata, game_8005F124]
       - [0x14208, .rodata, game_80068454]
       - [0x14270, rodata]
       - [0x14584, .rodata, libsn_udivmod]
@@ -46,6 +47,7 @@ segments:
       - [0x15394, asm, ace3]
       - [0x16348, c, game_80026694]
       - [0x184FC, asm, after_game_80026694]
+      - [0x4DBFC, c, game_8005F124]
       - [0x56F28, c, game_80068454]
       - [0x5B7B4, asm, after_game_80068454]
       - [0x8D254, c, libsn_divdi3]
@@ -71,6 +73,8 @@ segments:
       - [0x9E914, data]
       - [0x9E9B8, .data, game_pad]
       - [0x9E9D4, data]
+      - [0xA13E8, .data, game_8005F124]
+      - [0xA143C, data]
       - [0xA1450, .data, game_80068454]
       - [0xA14EC, data]
       - [0xA3514, .data, libspu_s_n2p]
@@ -80,11 +84,14 @@ segments:
       - {start: 0xAB454, type: .sdata, name: game_pad, linker_section_order: .data}
       - {start: 0xAB468, type: .sdata, name: game_80026694, linker_section_order: .data}
       - [0xAB47C, data]
+      - {start: 0xAB794, type: .sdata, name: game_8005F124, linker_section_order: .data}
       - {start: 0xAB7A4, type: .sdata, name: game_80068454, linker_section_order: .data}
       - [0xAB7D4, data]
       - {start: 0xAB808, type: bss, vram: 0x800BB808, name: resident_state}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB830, name: game_80026694, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BB834, name: after_text_cursor}
+      - {start: 0xAB808, type: .sbss, vram: 0x800BBA50, name: game_8005F124, linker_section_order: .bss}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA5C, name: after_avi_packets}
       - {start: 0xAB808, type: .bss, vram: 0x800BED38, name: game_pad}
       - {start: 0xAB808, type: .bss, vram: 0x800BEE08, name: game_80026694}
       - {start: 0xAB808, type: bss, vram: 0x800BFC70, name: after_text_queue}

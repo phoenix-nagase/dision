@@ -2,6 +2,7 @@
 #define COMMON_H
 
 #include "types.h"
+#include "region.h"
 
 /* GCC may emit more constants without switching sections. Restore the
  * caller's section after including a disc-backed read-only object. */
@@ -24,15 +25,6 @@
  * The split SDK assembly uses the standard gas encoding of b. */
 #if __GNUC__ == 2 && __GNUC_MINOR__ == 8 && !defined(M2CTX)
 __asm__(".include \"psx_branch.inc\"\n"); /* FAKE(asm): ASPSX branch encoding for compiler-generated shifts. */
-#endif
-
-/* REGION_JAPAN: the Japanese releases, the first (REGION_JPN) and Rev 1
-   (REGION_JPN1, the reference). The Makefile defines REGION_<TAG> for the
-   release it builds. */
-#if defined(REGION_JPN) || defined(REGION_JPN1)
-#define REGION_JAPAN 1
-#elif defined(REGION_USA) || defined(REGION_EUR)
-#define REGION_INTERNATIONAL 1
 #endif
 
 #endif /* COMMON_H */
