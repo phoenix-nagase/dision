@@ -1,4 +1,4 @@
-# Initial Japanese split. Offsets are relative to the start of the load image.
+# Original Japanese overlay 2. Offsets are relative to the overlay slot.
 name: ac3_jpn_ovl2
 sha1: d435df45429c58e5160997de9d956df799bffd13
 
@@ -12,14 +12,24 @@ options:
   build_path: build/jpn
   ld_script_path: config/jpn/ovl2.ld
   elf_path: build/jpn/ovl2.elf
+
+  compiler: GCC
+  symbol_addrs_path: config/jpn/symbol_addrs.ovl2.txt
   undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.ovl2.txt
   undefined_syms_auto_path: config/jpn/undefined_syms_auto.ovl2.txt
-  compiler: GCC
+
+  # The code has no padding between objects (each starts where the last
+  # ends), so this finds no edges in it; the read-only data's jump
+  # tables suggest some (the rodata pieces below).
+  find_file_boundaries: true
   disasm_unknown: true
+  do_c_func_detection: true
   asm_inc_header: ""
   subalign: 4
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  # Read-only data precedes code, as Sony's linker laid it out.
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
   ld_align_section_vram_end: false
+  # The game's $gp, for the link; the overlay's code never uses it.
   gp_value: 0x800BCBA0
 
 segments:
@@ -28,7 +38,96 @@ segments:
     start: 0x0
     vram: 0x800CC018
     subsegments:
-      - [0x0, rodata]
-      - [0x17B8, asm, ovl2]
-      - [0x3D834, data]
+      # Read-only data: strings, constants, jump tables, each unit's its own
+      # `.rodata`: a piece runs from the first object the unit's functions use
+      # to the next unit's. What stays raw has the reason above it.
+      # The first word, the overlay's id: no code refers to it, so no unit can
+      # be shown to own it.
+      - [0x0, .rodata, overlay_tag]
+      - [0x4, .rodata, game_800CD7C0]
+      - [0x64, .rodata, menu_list_steps]
+      - [0x274, rodata]
+      - [0x7EC, .rodata, game_800D2568]
+      - [0xE68, .rodata, game_800EBD48]
+      - [0x1164, .rodata, game_800F5CA4]
+      - [0x1688, .rodata, game_800FD028]
+      - [0x169C, .rodata, game_800FE1E8]
+
+      - [0x17B8, c, game_800CD7C0]
+      - [0x6564, c, game_800D2568]
+      - [0x1FD78, c, game_800EBD48]
+      - [0x29CE4, c, game_800F5CA4]
+      - [0x31060, c, game_800FD028]
+      - [0x32220, c, game_800FE1E8]
+
+      # The original data starts 0xA4 bytes higher in RAM than Rev 1.
+      - [0x3D834, .data, scene_handlers]
+      - [0x3D858, .data, menu_pairs]
+      - [0x3D870, .data, menu_phases]
+      - [0x3D898, .data, menu_pair5]
+      - [0x3D8A0, .data, menu_phase_banks]
+      - [0x3D8B8, .data, game_800CD7C0]
+      - [0x3D910, .data, menu_list_steps]
+      - [0x3DE1C, .data, menu_icons]
+      - [0x3E434, .data, record_labels]
+      - [0x3E594, .data, control_maps]
+      - [0x3E5F4, .data, sound_tracks]
+      - [0x3E678, .data, meter_sounds]
+      - [0x3E810, .data, panel_layouts]
+      - [0x3ECF8, .data, menu_steps]
+      - [0x3ED0C, .data, menu_modes]
+      - [0x3ED30, .data, calibration_steps]
+      - [0x3ED38, .data, option_menu_steps]
+      - [0x3ED44, .data, menu_mode3_steps]
+      - [0x3ED64, .data, results_list_steps]
+      - [0x3ED6C, .data, menu_mode6_steps]
+      - [0x3ED7C, .data, audio_meter_steps]
+      - [0x3ED84, .data, record_confirm_steps]
+      - [0x3ED8C, .data, menu_mode_banks]
+      - [0x3EDB8, .data, menu_grid_masks]
+      - [0x3EE38, .data, menu_timer_bits]
+      - [0x3EF38, .data, segment_transforms]
+      - [0x3EF50, .data, game_800D2568]
+      - [0x3EF6C, .data, draw_completions]
+      - [0x3F0F8, .data, save_labels]
+      - [0x3F25C, .data, menu_banks]
+      - [0x3F274, .data, menu_directory]
+      - [0x3F298, .data, menu_page_steps]
+      - [0x3F3F4, .data, picture_catalog]
+      - [0x3FA0C, .data, game_800EBD48]
+      - [0x3FA7C, .data, menu_actions]
+      - [0x3FAA4, .data, picture_banks]
+      - [0x3FB64, .data, font_advances]
+      - [0x3FC30, .data, font9_advances]
+      - [0x3FC3C, data]
+      - [0x425EC, .data, debrief_labels]
+      - [0x426C4, .data, menu_streams]
+      - [0x42A90, .data, menu_noop_pointers]
+      - [0x42AA8, .data, menu_mode4_steps]
+      - [0x42AAC, .data, menu_bg_names]
+      - [0x42B4C, .data, game_800F5CA4]
+      - [0x42BB0, .data, stat_axes]
+      - [0x42BC8, .data, stat_lines]
+      - [0x42D84, .data, stat_steps]
+      - [0x42DA4, data]
+      - [0x45714, .data, state_steps]
+      - [0x457E4, .data, record_page_steps]
+      - [0x45810, .data, stage_entries]
+      - [0x45C9C, .data, picture_copy]
+      - [0x462B4, .data, detail_sources]
+      - [0x467DC, .data, disc_steps]
+      - [0x4682C, data]
+      - [0x46838, .data, map_tracks]
+      - [0x46C28, .data, ground_commands]
+      - [0x46C50, .data, map_steps]
+      # Three words without known users remain raw between the state blocks.
+      - [0x46E30, data]
+      - [0x46E34, .data, menu_scene_state]
+      - [0x46E58, data]
+      - [0x46E5C, .data, menu_panel_state]
+      - [0x46E80, data]
+      - [0x46E84, .data, menu_media_state]
+      - [0x46EAC, .data, disc_state]
+      - [0x46EB8, .data, game_800FE1E8]
+
   - [0x46EC0]

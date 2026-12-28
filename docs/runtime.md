@@ -4699,6 +4699,34 @@ that VRAM. Both indices occurred in staged debrief traces. The visible
 display was clear in each run and the extra rows happened to be zero.
 
 
+## Japanese menu revisions
+
+The original Japanese release and Rev 1 share the overlay sources.
+The first pressing uses the following behavior under `REGION_JPN`.
+
+* **Title and saves (overlay 1).** Confirming the account name also
+  resets the pad profiles, sets input flag 1, clears flag 4 and updates
+  the bytes at display-state offsets 0x39C and 0x95A. Choosing a new
+  file difficulty clears the total mission frame count. Both overlays
+  pack the same save fields. Only Rev 1 prints a diagnostic with the
+  destination address in each packer.
+* **Graphics (overlay 2).** The map input field at 0x270 shifts the
+  packet cursor from 0x274 to 0x278 and the packet buffers from 0x278
+  to 0x27C. The allocation grows from 0x284 to 0x288 bytes. The two
+  palette buffers are reserved during overlay initialization, before
+  the packet buffers. Rev 1 reserves them during scene buffer setup.
+* **Map transitions.** A value of 1 marks an advance and blocks cancel.
+  A value of 2 marks cancel and blocks the intro skip and playback
+  advance. Map setup clears the field. Rev 1 has no such latch.
+  The map and picture stream countdowns start at 600 in the original
+  and 180 in Rev 1.
+* **Menu details.** The first release previews alternate labels while
+  assigning buttons, waits for the palette upload in the text viewer,
+  and checks ramp 5 before closing the last briefing
+  page. The save menu resets draw slot 12 in bank 1 while waiting for
+  the disc lid. The ground loading indicator caps its width at 115
+  instead of 114.
+
 ## Console player names
 
 Overlay 4 script opcode 3 reads a byte at the command index in the

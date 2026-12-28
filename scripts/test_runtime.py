@@ -33,6 +33,85 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_account_confirmation(self):
+        source = (ROOT / "src/ovl1/game_800CC5D8.c").read_text()
+        update = definition(source, "void updateAccountNameConfirmation(")
+        helpers = """
+#include <string.h>
+static struct { int page, pageStep; } menu, *titleMenuState = &menu;
+static int resets, profiles, sample;
+static char *getAccountDisplayName(int slot) { assert(slot == 0); return "AC"; }
+static void resetNewAccountProgress(void) { ++resets; }
+#ifdef REGION_JPN
+static void resetPadProfiles(PadProfile *p) { assert(p == context.profiles); ++profiles; }
+#endif
+static void playGameSample(int id) { sample = id; }
+"""
+        check = """
+int main(void) {
+    context.input.flags = 0x14;
+    context.input.held = 0x10;
+    context.f39C = context.f95A = 9;
+    context.menuRecordBlock.reopenFlags = 3;
+    updateAccountNameConfirmation();
+    assert(!resets && !profiles && !sample);
+    context.input.pressed = 0x10;
+    updateAccountNameConfirmation();
+    assert(!strcmp(context.playerName, "AC") && menu.page == 2);
+    assert(resets == 1 && sample == 0x59 && context.menuRecordBlock.reopenFlags == 2);
+#ifdef REGION_JPN
+    assert(profiles == 1 && context.input.flags == 0x11);
+    assert(context.f39C == 1 && context.f95A == 0);
+#else
+    assert(!profiles && context.input.flags == 0x14);
+    assert(context.f39C == 9 && context.f95A == 9);
+#endif
+}
+"""
+        for release in ("REGION_JPN", "REGION_JPN1"):
+            with self.subTest(release=release):
+                run_c(helpers, update, check, flags=("-D" + release,))
+
+    def test_map_intro_input(self):
+        source = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
+        intro = definition(source, "void stepMapIntro(")
+        helpers = """
+#include "ovl2/structs.h"
+#ifdef REGION_JPN
+static Ovl2Gs state;
+#endif
+static void updateGroundViewCamera(void) {}
+#define OVL2_GS (&state)
+#define OVL2_CX (&gameDisplayState->input)
+static int menuGraphics[128];
+static unsigned char groundView[0xA00];
+static void resetDrawSlotOffset(int a, int b) {}
+static void setMenuRamp(int a, int b, int c, int d) {}
+static void setDrawSelectionByte(int slot, int value) {}
+"""
+        check = """
+int main(void) {
+    context.input.pressed = 0x10;
+    menuGraphics[0x14] = 1;
+#ifdef REGION_JPN
+    state.mapInput = 2;
+    stepMapIntro();
+    assert(!groundView[0x9D4] && state.mapInput == 2);
+    state.mapInput = 0;
+#endif
+    stepMapIntro();
+    assert(groundView[0x9D4] == 1 && menuGraphics[0x69] == 0x190);
+#ifdef REGION_JPN
+    assert(state.mapInput == 1 && MENU_STREAM_COUNTDOWN == 600);
+#else
+    assert(MENU_STREAM_COUNTDOWN == 180);
+#endif
+}
+"""
+        for release in ("REGION_JPN", "REGION_JPN1"):
+            with self.subTest(release=release):
+                run_c(helpers, intro, check, flags=("-D" + release,))
+
     def test_console_name_terminator(self):
         source = (ROOT / "src/ovl4/game_800CE0C0.c").read_text()
         end = source.index("} ConsoleCommand;") + len("} ConsoleCommand;")

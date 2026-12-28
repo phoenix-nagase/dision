@@ -217,6 +217,17 @@ typedef struct {
 } Ovl2BigHead;
 #define BGH ((Ovl2BigHead *)menuLists)
 
+/* The two releases reserve these buffers at different points in scene setup. */
+static inline void allocateMenuPalettes(void)
+{
+    OVL2_GS->paletteRect.x = 0x3F0;
+    OVL2_GS->paletteRect.y = 0xF8;
+    OVL2_GS->paletteRect.w = 0x10;
+    OVL2_GS->paletteRect.h = 8;
+    OVL2_GS->paletteTo = (int)allocResidentBytes(0x100);
+    OVL2_GS->paletteFrom = (int)allocResidentBytes(OVL2_GS->paletteRect.h << 5);
+}
+
 int initOverlay2Scene(void)
 {
     int i, k;
@@ -230,7 +241,10 @@ int initOverlay2Scene(void)
     displayControl->clearG = 0;
     displayControl->clearB = 0;
     initInputSprites();
-    menuGraphics = (int *)allocResidentBytes(0x284);
+    menuGraphics = (int *)allocResidentBytes(sizeof(Ovl2Gs));
+#ifdef REGION_JPN
+    allocateMenuPalettes();
+#endif
     for (i = 0; i < 2; i++)
         OVL2_GS->packetBuffers[i] = (int)allocResidentBytes(0x8000);
     if (CXB(0x3BC) == 0x36)
@@ -1966,8 +1980,13 @@ int drawGroundLoadProgress(int arg)
     p->b3 = 0xD5;
 
     w = OVL2_GS->f1CC * 115 / OVL2_GS->f1C8;
+#ifdef REGION_JPN
+    if (w >= 0x74)
+        w = 0x73;
+#else
     if (w >= 0x73)
         w = 0x72;
+#endif
     else if (w < 0)
         w = 0;
 
@@ -2280,12 +2299,9 @@ void allocateOverlaySceneBuffers(void)
 {
     int i;
 
-    OVL2_GS->paletteRect.x = 0x3F0;
-    OVL2_GS->paletteRect.y = 0xF8;
-    OVL2_GS->paletteRect.w = 0x10;
-    OVL2_GS->paletteRect.h = 8;
-    OVL2_GS->paletteTo = (int)allocResidentBytes(0x100);
-    OVL2_GS->paletteFrom = (int)allocResidentBytes(OVL2_GS->paletteRect.h << 5);
+#ifndef REGION_JPN
+    allocateMenuPalettes();
+#endif
     for (i = 0; i < 2; i++) {
         stageScene->orderingTables[i] = (int)allocResidentBytes(0x100);
         stageScene->packetBuffers[i] = (int)allocResidentBytes(0x4800);

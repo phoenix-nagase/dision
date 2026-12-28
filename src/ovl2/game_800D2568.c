@@ -1776,6 +1776,57 @@ int stepControlBindingEditor(void)
         } else if (OVL2_DD->buttonEditStep == 2) {
             handleButtonTapHoldChoice();
         }
+        /* The original editor previews all three alternate labels during
+         * assignment. Rev 1 also checks the tap/hold settings in that step. */
+#ifdef REGION_JPN
+        switch (OVL2_DD->buttonEditStep) {
+        case 0:
+            j = OVL2_DD->buttonBindings[OVL2_DD->controlPage][OVL2_DD->buttonRowOrder[OVL2_DD->controlPage][OVL2_DD->buttonRow - 1]] + 0x30;
+            if (j == 0x3E && OVL2_DD->tapHold14And15 == 1) {
+                j = 0x5B;
+            }
+            if (j == 0x3F && OVL2_DD->tapHold14And15 == 1) {
+                j = 0x5C;
+            }
+            if (j == 0x43 && OVL2_DD->tapHold19 == 1) {
+                j = 0x5A;
+            }
+            break;
+        case 1:
+            j = OVL2_DD->buttonAction + 0x30;
+            if (j == 0x3E)
+                j = 0x5B;
+            if (j == 0x3F)
+                j = 0x5C;
+            if (j == 0x43)
+                j = 0x5A;
+            break;
+        case 2:
+            j = OVL2_DD->buttonBindings[OVL2_DD->controlPage][OVL2_DD->buttonRowOrder[OVL2_DD->controlPage][OVL2_DD->buttonRow - 1]] + 0x30;
+            if (j == 0x3E) {
+                j = 0x58;
+                if (OVL2_CX->deviceKind & 0x10) {
+                    j = 0x5D;
+                }
+            }
+            if (j == 0x3F) {
+                j = 0x58;
+                if (OVL2_CX->deviceKind & 0x10) {
+                    j = 0x5D;
+                }
+            }
+            if (j == 0x43) {
+                j = 0x59;
+                if (OVL2_CX->deviceKind & 0x10) {
+                    j = 0x5E;
+                }
+            }
+            break;
+        default:
+            j = 0x30;
+            break;
+        }
+#else
         /* Steps 0 and 2 share the lookup. On exit, step 0 reads the preceding zero.
          * The selector is cleared later in the same update. */
         switch (OVL2_DD->buttonEditStep) {
@@ -1822,6 +1873,7 @@ int stepControlBindingEditor(void)
                 j = 0x5A;
             }
         }
+#endif
         MENU_SELECTION_BYTES[7] = j;
     }
     if ((OVL2_CX->pressed & 0x20) && (OVL2_CX->held & 0x5F) == 0) {
@@ -5741,7 +5793,9 @@ void packAccountRecord(void)
     }
 }
 
+#ifndef REGION_JPN
 const char saveRecordDataFormat[] = "pNetMcrd->my_data : %8x\n";
+#endif
 
 
 void packSaveRecord(void)
@@ -5753,7 +5807,9 @@ void packSaveRecord(void)
 
     dst = OVL2_DF0->workingSave;
     src = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
+#ifndef REGION_JPN
     printf(saveRecordDataFormat, (u32)dst);
+#endif
     dst->frames = src->totalMissionFrames;
     dst->missionSlot = (u8)gameDisplayState[0x38C];
     dst->difficulty = (u8)gameDisplayState[0x394];
@@ -8955,6 +9011,10 @@ int checkStageDisc(void)
 
 int waitForSaveMenuDiscLidOpen(void)
 {
+#ifdef REGION_JPN
+    setActiveDrawSlotMask(1, 0x1C00);
+    resetDrawSlotOffset(1, 12);
+#endif
     if (getCdRecoveryPhase() == 3)
     {
         unsigned char **p = (unsigned char **)&saveMenuState;

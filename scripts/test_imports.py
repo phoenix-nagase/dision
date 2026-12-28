@@ -34,6 +34,32 @@ def shared_slots(overlay):
 
 
 class OverlayImports(unittest.TestCase):
+    def test_original_menu_imports(self):
+        other = CONFIG.parent / "jpn"
+        # These callers still use address aliases from the reference source.
+        aliases = {"func_800AD808", "func_800AF3E8", "func_800AFD08"}
+        extra = {
+            "ovl1": aliases | {"resetPadProfiles"},
+            "ovl2": aliases | {"func_800A6748", "func_800A6ED8", "func_800A7138",
+                               "func_800A79A8", "func_800ADD48"},
+        }
+        resident = {}
+        for overlay in ("ovl1", "ovl2", "ovl3", "ovl4"):
+            labels = f"code_labels.{overlay}.txt"
+            imports = bindings(other / labels, "")
+            for name, address in imports.items():
+                self.assertEqual(resident.setdefault(name, address), address, name)
+            if overlay not in extra:
+                continue
+            symbols = other / f"symbol_addrs.{overlay}.txt"
+            self.assertEqual(imports, bindings(symbols, r"[^\n]*\babsolute:True\b"))
+            # Both save packers gained a diagnostic call in Rev 1.
+            shared = bindings(CONFIG / labels, "").keys() - {"printf"}
+            self.assertEqual(imports.keys(), shared | extra[overlay])
+            self.assertEqual(len(set(imports.values())), len(imports))
+            for name, addr in shared_slots(overlay).items():
+                self.assertEqual(imports[name], addr + 0x30, name)
+
     def test_original_overlay_layouts(self):
         # Compare local symbols separately from resident imports. The
         # console's name writer grows by 24 bytes in the first pressing.

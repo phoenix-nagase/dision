@@ -28,10 +28,11 @@ It has its own completion measure. **2,382 bytes** remain unresolved.
 ### Original Japanese release
 
 The first Japanese pressing (`jpn`) also rebuilds byte for byte. It shares
-the boot program, credits (`ovl3`) and console (`ovl4`) sources with Rev 1.
-The console has a [revision-specific name check](docs/runtime.md#console-player-names).
-The resident game (`ace3`) and overlays 1 and 2 assemble from your disc. The
-progress figures above cover Rev 1 only.
+the boot program and all four overlay sources with Rev 1. These sources
+preserve differences in the [menus](docs/runtime.md#japanese-menu-revisions)
+and the [console](docs/runtime.md#console-player-names). The resident game
+(`ace3`) still assembles from your disc. The progress figures above cover
+Rev 1 only.
 
 ### Embedded assets
 
