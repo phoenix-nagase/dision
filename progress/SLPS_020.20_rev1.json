@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 960616,
+"matched_code": 961852,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2903,
-"complete_code": 660420,
+"matched_functions": 2904,
+"complete_code": 661656,
 "complete_data": 249259,
 "total_units": 758,
-"complete_units": 545,
-"fuzzy_match_percent": 98.23053010471205,
-"matched_code_percent": 98.23053010471205,
+"complete_units": 546,
+"fuzzy_match_percent": 98.35692081151832,
+"matched_code_percent": 98.35692081151832,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 95.21154476877665,
-"complete_code_percent": 67.53313154450262,
+"matched_functions_percent": 95.24434240734666,
+"complete_code_percent": 67.6595222513089,
 "complete_data_percent": 20.264020285238814
 },
 "units": [
@@ -30208,36 +30208,36 @@
 {
 "name": "ace3/libspu_s_srmp",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 1236,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 1236,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 1236,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetReverbModeParam",
 "size": 1236,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148138952
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52229,20 +52229,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 551932,
+"matched_code": 553168,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1612,
-"complete_code": 492620,
+"matched_functions": 1613,
+"complete_code": 493856,
 "complete_data": 194194,
 "total_units": 403,
-"complete_units": 283,
-"fuzzy_match_percent": 97.35692765771296,
-"matched_code_percent": 97.35692765771296,
+"complete_units": 284,
+"fuzzy_match_percent": 97.57494937521608,
+"matched_code_percent": 97.57494937521608,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 93.39513325608343,
-"complete_code_percent": 86.89470750516831,
+"matched_functions_percent": 93.45307068366165,
+"complete_code_percent": 87.11272922267143,
 "complete_data_percent": 96.05100456033792
 }
 },

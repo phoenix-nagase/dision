@@ -9462,3 +9462,14 @@ bits and the relevant pad or counter settings, then restores the other bits.
 The GPU rectangle diagnostic at 80125D2C and 800A81FC reads all four
 coordinates after the first print callback. Level 1 reports a bad rectangle
 only when its checks fail. Level 2 always prints the label and coordinates.
+
+### SPU reverb mode and partial updates
+
+`SpuSetReverbModeParam` takes a depth prefix. Delay and feedback updates
+for modes 7 and 8 read the two extra words in `SpuReverbParam`. A zero
+mask selects all fields. A mode write rejects an invalid index or an
+allocated work area before mutating the SPU state. It mutes both depths,
+applies the preset, optionally clears the work area for bit 8 of the
+mode, writes the start register, then restores a previously enabled
+reverb bit. Without a mode write, depth changes go directly to the SPU.
+Delay and feedback select register masks `0x0c011c00` and `0x80`.
