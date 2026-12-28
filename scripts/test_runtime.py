@@ -33,6 +33,96 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_weapon_override_and_impact_marker(self):
+        source = (ROOT / "src/ace3/game_800399D4.c").read_text()
+        helpers = """
+static SharedHudState sharedHudState;
+static s32 objectSlotFlags[64], alternate;
+static int shouldUseAlternateWeapon(void) { return alternate; }
+static void updateTargetMarkerStates(void) {}
+static void updateLockReticle(void) {}
+"""
+        check = """
+int main(void) {
+    sharedHudState.targetSlot = 3;
+    sharedHudState.lockedTargetSlot = 4;
+    context.missionSlot = 0x16;
+    context.primaryWeaponId = 5;
+    objectSlotFlags[3] = 0x100;
+    updateTargetHud();
+#ifdef REGION_JPN
+    assert(getPlayerWeaponOverride() == 11 && !sharedHudState.showBallisticImpact);
+#else
+    assert(getPlayerWeaponOverride() == -1 && sharedHudState.showBallisticImpact);
+#endif
+    objectSlotFlags[3] |= 0x400;
+    assert(getPlayerWeaponOverride() == -1);
+    alternate = 1;
+    context.alternateWeaponId = 1;
+    updateTargetHud();
+#ifdef REGION_JPN
+    assert(!sharedHudState.showBallisticImpact);
+#else
+    assert(sharedHudState.showBallisticImpact);
+#endif
+    context.alternateWeaponId = 9;
+    updateTargetHud();
+    assert(sharedHudState.showBallisticImpact);
+}
+"""
+        for release in ("REGION_JPN", "REGION_JPN1"):
+            with self.subTest(release=release):
+                run_c(helpers, definition(source, "s32 getPlayerWeaponOverride(void)\n{"),
+                      definition(source, "void updateTargetHud(void)\n{"), check,
+                      flags=("-D" + release,))
+
+    def test_third_pad_hold_counter(self):
+        source = (ROOT / "src/ace3/game_80028848.c").read_text()
+        macros = source[source.index("#define CLEAR_PAD_INPUT"):source.index("void mapPadInput(")]
+        helpers = """
+static int padMotorPatterns[16];
+static void scalePadAxes(short *p, unsigned char *v) { assert(0); }
+static int boostPadAxisResponse(int x) { return x; }
+static int softenPadAxisResponse(int x) { return x; }
+static void mixPadEffects(u8 *p) {}
+"""
+        check = """
+int main(void) {
+    PadSample pad = {0};
+    PadProfile profiles[5] = {0};
+    AxisInput st = {0};
+    profiles[0].flags = 0x10;
+    profiles[0].buttons[21] = 1;
+    profiles[0].buttons[22] = 2;
+    pad.device = 0x41;
+    pad.held = 2;
+    for (int i = 1; i <= 7; ++i) {
+        mapPadInput(&pad, &st, profiles);
+#ifdef REGION_JPN
+        assert(st.held == (i == 7 ? 0x2000 : 0));
+#else
+        assert(st.held == 0x400000);
+#endif
+    }
+    pad.held = 0;
+    mapPadInput(&pad, &st, profiles);
+#ifdef REGION_JPN
+    assert(st.held == 0x400000 && !st.holdC);
+    st.holdA = 7;
+    st.holdC = 1;
+    pad.held = 1;
+    mapPadInput(&pad, &st, profiles);
+    assert(st.held == 0x2000 && !st.holdC);
+#else
+    assert(st.held == 0);
+#endif
+}
+"""
+        for release in ("REGION_JPN", "REGION_JPN1"):
+            with self.subTest(release=release):
+                run_c(helpers, macros, definition(source, "void mapPadInput("),
+                      check, flags=("-D" + release,))
+
     def test_account_confirmation(self):
         source = (ROOT / "src/ovl1/game_800CC5D8.c").read_text()
         update = definition(source, "void updateAccountNameConfirmation(")

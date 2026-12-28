@@ -5803,6 +5803,32 @@ typedef struct {
     a = (s32)((char *)nb + e->normalOffset); \
     w = e->surfaceFlags
 
+/* The first pressing tests the previous edge before issuing the next
+ * NCLIP. Rev 1 issues it unconditionally with two pipeline delay slots. */
+#ifdef REGION_JPN
+#define CLIP_AHEAD()
+#define CLIP_AFTER() gte_nclip_b()
+#define SECOND_VERTEX_9A944(NEGL) \
+    t = w & 0xFF; \
+    p1 = VERT_9A944(t); \
+    w >>= 8; \
+    NEGL(p1) \
+    t = w & 0xFF; \
+    w >>= 8; \
+    gte_llv0_b()
+#else
+#define CLIP_AHEAD() gte_nclip()
+#define CLIP_AFTER()
+#define SECOND_VERTEX_9A944(NEGL) \
+    NEGL(p1) \
+    t = w & 0xFF; \
+    w >>= 8; \
+    p1 = VERT_9A944(t); \
+    gte_llv0_b(); \
+    t = w & 0xFF; \
+    w >>= 8
+#endif
+
 #define FACES_9A944(q, n, f, e, list, STEP, K, NEGL) \
     i = 0; \
     q = (list); \
@@ -5833,14 +5859,16 @@ typedef struct {
                 gte_nclip_b(); \
                 gte_mfc2(z, 24); \
                 gte_lwc2o(a, 12, 0); \
-                gte_nclip(); \
+                CLIP_AHEAD(); \
                 if (z >= 0) \
                 { \
+                    CLIP_AFTER(); \
                     gte_mfc2(z, 24); \
                     gte_lwc2o(p0, 13, 0); \
-                    gte_nclip(); \
+                    CLIP_AHEAD(); \
                     if (z <= 0) \
                     { \
+                        CLIP_AFTER(); \
                         gte_mfc2_n(z, 24); \
                         if (z >= 0) \
                         { \
@@ -5860,13 +5888,7 @@ typedef struct {
             { \
                 continue; \
             } \
-            NEGL(p1) \
-            t = w & 0xFF; \
-            w >>= 8; \
-            p1 = VERT_9A944(t); \
-            gte_llv0_b(); \
-            t = w & 0xFF; \
-            w >>= 8; \
+            SECOND_VERTEX_9A944(NEGL); \
             a = (s32)VERT_9A944(t); \
             w = (u32)VERT_9A944(w); \
             gte_lwc2o(p1, 12, 0); \
@@ -5875,18 +5897,20 @@ typedef struct {
             gte_nclip_b(); \
             gte_mfc2(z, 24); \
             gte_lwc2o(w, 12, 0); \
-            gte_nclip(); \
+            CLIP_AHEAD(); \
             if (z > 0) \
             { \
                 continue; \
             } \
+            CLIP_AFTER(); \
             gte_mfc2(z, 24); \
             gte_lwc2o(p1, 13, 0); \
-            gte_nclip(); \
+            CLIP_AHEAD(); \
             if (z < 0) \
             { \
                 continue; \
             } \
+            CLIP_AFTER(); \
             gte_mfc2_n(z, 24); \
             if (z > 0) \
             { \
@@ -5924,18 +5948,20 @@ typedef struct {
                 gte_nclip_b(); \
                 gte_mfc2(z, 24); \
                 gte_lwc2o(a, 12, 0); \
-                gte_nclip(); \
+                CLIP_AHEAD(); \
                 if (z < 0) \
                 { \
                     continue; \
                 } \
+                CLIP_AFTER(); \
                 gte_mfc2(z, 24); \
                 gte_lwc2o(p0, 13, 0); \
-                gte_nclip(); \
+                CLIP_AHEAD(); \
                 if (z > 0) \
                 { \
                     continue; \
                 } \
+                CLIP_AFTER(); \
                 gte_mfc2_n(z, 24); \
                 if (z < 0) \
                 { \
@@ -5947,25 +5973,28 @@ typedef struct {
                 gte_nclip_b(); \
                 gte_mfc2(z, 24); \
                 gte_lwc2o(w, 12, 0); \
-                gte_nclip(); \
+                CLIP_AHEAD(); \
                 if (z < 0) \
                 { \
                     continue; \
                 } \
+                CLIP_AFTER(); \
                 gte_mfc2(z, 24); \
                 gte_lwc2o(a, 13, 0); \
-                gte_nclip(); \
+                CLIP_AHEAD(); \
                 if (z > 0) \
                 { \
                     continue; \
                 } \
+                CLIP_AFTER(); \
                 gte_mfc2(z, 24); \
                 gte_lwc2o(p0, 12, 0); \
-                gte_nclip(); \
+                CLIP_AHEAD(); \
                 if (z < 0) \
                 { \
                     continue; \
                 } \
+                CLIP_AFTER(); \
                 gte_mfc2_n(z, 24); \
                 if (z > 0) \
                 { \
@@ -6271,10 +6300,15 @@ int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, v
     }
     else
     {
+#ifndef REGION_JPN
         hitNormal = 0;
+#endif
         out->vz = 0;
         out->vy = 0;
         out->vx = 0;
+#ifdef REGION_JPN
+        hitNormal = 0;
+#endif
     }
     return best;
 }

@@ -214,7 +214,7 @@ extern const u8 displayText60[];
 extern const u8 displayText61[];
 extern const u8 displayText62[];
 
-DisplayMessage displayMessages[52] = {
+DisplayMessage displayMessages[DISPLAY_MESSAGE_COUNT] = {
     {1, 150, 0, 2, {{98, 100, displayText62}, {48, 120, displayText30}}, 77},
     {1, 150, 1, 2, {{98, 100, displayText62}, {120, 120, displayText61}}, 78},
     {1, 150, 2, 2, {{98, 100, displayText62}, {106, 120, displayText60}}, 79},
@@ -267,6 +267,10 @@ DisplayMessage displayMessages[52] = {
     {1, 60, 1, 1, {{88, 100, displayText23}, {0, 0, displayText57}}, 112},
     {0, 60, 1, 2, {{56, 100, displayText31}, {106, 120, displayText00}}, 0},
     {1, 60, 1, 2, {{96, 100, displayText38}, {82, 120, displayText20}}, 98},
+#ifdef REGION_JPN
+    {1, 60, 0, 1, {{102, 100, displayText53}, {0, 0, displayText57}}, 99},
+    {1, 60, 0, 1, {{122, 100, displayText35}, {0, 0, displayText57}}, 100},
+#endif
 };
 
 u8 objectEventMasks[4] = {

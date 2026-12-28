@@ -242,7 +242,7 @@ typedef struct {
     s32 axis[6]; /* Flight axes, then camera pitch and yaw. */
     u8 motors[2];
     u16 status;
-    u8 repeat, holdA, holdB, f3B;
+    u8 repeat, holdA, holdB, holdC;
 } AxisInput;
 
 enum { PAD_CAMERA_PITCH = 4, PAD_CAMERA_YAW = 5 };

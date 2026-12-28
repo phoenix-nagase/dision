@@ -1,7 +1,7 @@
 #ifndef ACE3_FUNCTIONS_H
 #define ACE3_FUNCTIONS_H
 
-/* Prototypes of the functions of the game program (ACE3.BIN in jpn1). */
+/* Prototypes of the functions of the game program (ACE3.BIN). */
 
 #include "structs.h"
 #include "ace3/resident.h"
@@ -332,6 +332,7 @@ void updateRelativeAimAngles(Unk800BCE4C *player, PlayerFlightState *st);
 extern void updatePlayerFlight(void);
 void enterArmedFlight(void);
 extern void enterWeaponInhibitedFlight(void);
+void initObjectApproachPose(Unk800BCE4C *, PlayerFlightState *, s16 *, s32 *);
 s32 stepObjectApproachAlignment(Unk800BCE4C *, PlayerFlightState *, CamPose *, VECTOR *);
 s32 checkObjectApproachAlignment(Unk800BCE4C *, Unk800B3E6C *, Unk800B3EBC *, TargetView *);
 void measureOffsetPoseDelta(CamPose *, VECTOR *, CamPose *, VECTOR *, TargetView *);

@@ -401,7 +401,11 @@ s32 getPlayerGunOverride(void)
 
 s32 getPlayerWeaponOverride(void)
 {
+#ifdef REGION_JPN
+    s32 i = sharedHudState.targetSlot;
+#else
     s32 i = sharedHudState.lockedTargetSlot;
+#endif
     s32 v;
 
     if (gameDisplayState->missionSlot == 0x16) {
@@ -2093,8 +2097,22 @@ void initTargetHudPackets(void)
 
 void updateTargetHud(void)
 {
+#ifdef REGION_JPN
+    s32 override = getPlayerWeaponOverride();
+    s32 alternate = shouldUseAlternateWeapon();
+    s32 weapon;
+
+    if (override != -1)
+        weapon = override;
+    else if (!alternate)
+        weapon = gameDisplayState->primaryWeaponId;
+    else
+        weapon = gameDisplayState->alternateWeaponId;
+    if (weapon == 5 || weapon == 6 || weapon == 9) {
+#else
     if (gameDisplayState->primaryWeaponId == 5 || gameDisplayState->primaryWeaponId == 6 || gameDisplayState->primaryWeaponId == 9
         || (shouldUseAlternateWeapon() == 1 && (gameDisplayState->alternateWeaponId == 5 || gameDisplayState->alternateWeaponId == 6 || gameDisplayState->alternateWeaponId == 9))) {
+#endif
         sharedHudState.showBallisticImpact = 1;
     } else {
         sharedHudState.showBallisticImpact = 0;

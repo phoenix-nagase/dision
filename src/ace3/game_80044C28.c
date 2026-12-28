@@ -578,7 +578,19 @@ void applyObjectHits(void)
             if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->hitPoints <= 0) {
                 requestPanelCue(4, 0, primaryObjectBindings[src].kindParams->panelCueSelector);
             }
+#ifdef REGION_JPN
+            if (gameDisplayState->missionSlot == 9) {
+                if (o->flags & 0x40) {
+                    if (o->hitPoints <= 70) {
+                        selectDisplayMessage(52);
+                    } else if (o->hitPoints < 300) {
+                        selectDisplayMessage(53);
+                    }
+                }
+            } else if (gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
+#else
             if (gameDisplayState->missionSlot == 9 || gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
+#endif
                 if (o->flags & 0x40) {
                     if (o->hitPoints <= 20) {
                         selectDisplayMessage(8);

@@ -2353,6 +2353,9 @@ s32 updateMissionScene(void)
                 missionPhaseState->route = 9;
                 requestSceneChange(8, 1);
                 gameDisplayState->flags |= 0x10000000;
+#ifdef REGION_JPN
+                requestStreamFadeOut(0);
+#endif
                 missionPhaseState->blendActive = 0;
                 cancelRadioCues();
                 missionPhaseState->pendingFlags = 5;

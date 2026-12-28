@@ -439,6 +439,11 @@ extern u_long cdArchiveSizes[4];
  * and turns the entries' sectors into absolute ones. Returns 1 when done. */
 s32 loadCdArchiveIndices(void)
 {
+#ifdef REGION_JPN
+    enum { CD_GAME_VERSION = 0x510, CD_STREAM_VERSION = 0x19990510 };
+#else
+    enum { CD_GAME_VERSION = 0x427, CD_STREAM_VERSION = 0x19990427 };
+#endif
     /* The drive state fields this function fills. */
     typedef struct {
         char pad0[0xC];
@@ -500,13 +505,13 @@ s32 loadCdArchiveIndices(void)
     if (cdSecondRead->status != 0) {
         CDS->status = cdSecondRead->status;
     }
-    if (cdFirstRead->version != 0x427) {
+    if (cdFirstRead->version != CD_GAME_VERSION) {
         CDS->status = 5;
-        printf(cdBadGameCode, 0x427);
+        printf(cdBadGameCode, CD_GAME_VERSION);
     }
-    if (cdSecondRead->version != 0x19990427) {
+    if (cdSecondRead->version != CD_STREAM_VERSION) {
         CDS->status = 5;
-        printf(cdBadStreamCode, 0x19990427);
+        printf(cdBadStreamCode, CD_STREAM_VERSION);
     }
     return 1;
 #undef CDS

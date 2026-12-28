@@ -703,7 +703,7 @@ field at offset `0x4E`.
 
 ## Resident message display
 
-The resident table at `800B1A10` contains 52 records of 28 bytes. Each
+The Rev 1 table at `800B1A10` contains 52 records of 28 bytes. Each
 holds up to two lines with unsigned coordinates and a 32-bit pointer to
 zero-terminated text. In this image 23 records use one line and 29 use
 both. Follow the count even when the unused line has a non-null pointer.
@@ -718,7 +718,7 @@ order of first use within their size class.
 IDs before indexing on a host. `appendMessageLine` advances ten pixels
 for a space without allocating a glyph. Unsupported characters end that
 line. The longest observed message needs 21 of the 32 glyph slots across
-both lines. Keep the text and its records in the disc input.
+both lines. The records use pointers to text extracted from the disc.
 
 ## Pitch and SDK angle lookups
 
@@ -2580,7 +2580,8 @@ context offset 0x120 and the profiles at 0x15C to 80028C24. The state
 contains six consecutive signed axis words starting at 0x13C. The
 camera subtracts slot 4 from pitch and adds slot 5 to yaw. The motor
 pair at 0x154 feeds the pad output, followed by status at 0x156 and
-repeat and hold counters at 0x158 through 0x15A.
+repeat and hold counters at 0x158 through 0x15A. The first Japanese
+pressing also uses the counter at 0x15B during input mapping.
 
 `resetPadProfiles` clears the effect timers even with a null profile
 pointer. With storage it initializes the first five profiles for masks
@@ -4698,6 +4699,48 @@ Index 1 reads consecutive rows 0–239. Index 0 reads 256–495. Its last
 that VRAM. Both indices occurred in staged debrief traces. The visible
 display was clear in each run and the extra rows happened to be zero.
 
+
+## Japanese resident revisions
+
+Both Japanese releases load `ACE3.BIN` at `0x80010000`. The first
+pressing (`REGION_JPN`) uses a different scene table, global pointer
+and cleared data range. Use the table for the selected build when
+following a scene into an overlay.
+
+| Resident field | Original | Rev 1 |
+|---|---|---|
+| End of code (exclusive) | `800B0124` | `800B0130` |
+| Global pointer | `800BCBA0` | `800BCB74` |
+| Cleared range (end exclusive) | `800BCE70–800CC018` | `800BCE40–800CBFE8` |
+| Game and stream index versions | `510`, `19990510` | `427`, `19990427` |
+
+The archive versions are hexadecimal. The original checks both values
+in `loadCdArchiveIndices`. The version words do not follow the order
+of the pressing dates.
+
+* **Input.** With profile flag `0x10`, the original also delays mapped
+  bit 22 until release or the seventh sample. A hold emits `0x2000`.
+  Releasing it with a nonzero third counter tests the **first** counter
+  against seven before emitting bit 22. Rev 1 passes bit 22 through.
+* **Weapons.** In slot `0x16` the original override reads the current
+  target. Rev 1 reads the locked target. The original impact marker
+  checks the override first, then the selected primary or alternate
+  weapon. Rev 1 checks the primary even when the alternate is selected.
+* **Damage messages.** The original has 54 records at `800B1A04`.
+  In mission slot 9 the hit handler checks object flag `0x40` and
+  selects ID 52 at 70 hit points or below, or ID 53 at 71–299.
+  Rev 1 shares the thresholds and messages of slots 41 and 43.
+  The two extra records reuse strings from the same text pools.
+* **Mission state.** The original requests a stream fade on the route 9
+  exit from the mission scene. In scene state 2 it copies elapsed frames
+  into the timer when timer mode is zero and otherwise clamps a negative
+  timer to zero. The formation hazard resets blend strength on the first
+  tick of state 4. Approach setup sets control authority to `0x1000`.
+* **Collision.** Both face walkers in the original check the preceding
+  edge before issuing the next GTE `NCLIP`. Rev 1 issues it before the
+  test with two delay slots. The second triangle also prepares its
+  vertex pointer in a different order. The original clears the output
+  vector before clearing the hit normal on a model miss.
 
 ## Japanese menu revisions
 

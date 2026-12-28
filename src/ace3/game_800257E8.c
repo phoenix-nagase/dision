@@ -149,7 +149,7 @@ void initResidentDisplayState(void)
     gameDisplayState->input.repeat = 0;
 
     state = gameDisplayState;
-    state->input.f3B = 0;
+    state->input.holdC = 0;
     state->input.holdB = 0;
     state->input.holdA = 0;
     gameDisplayState->f1048[0] = 0;
