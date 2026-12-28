@@ -252,7 +252,7 @@ $(BUILD)/src/ace3/libgte_ratan.c.o: GAS_TEXT_ALIGN := 16
 
 # LIBGTE MTX_07 uses the PSX instruction order but the same 16-byte
 # object rounding as the other SDK units (0x24 bytes occupy 0x30).
-$(BUILD)/src/ace3/libgte_mtx_07.c.o: ASFLAGS := $(filter-out -no-pad-sections,$(ASFLAGS))
+$(BUILD)/src/ace3/libgte_mtx_07.c.o $(BUILD)/src/ace3/libgte_mtx_08.c.o: ASFLAGS := $(filter-out -no-pad-sections,$(ASFLAGS))
 
 # These integer loops need the SDK hard-float register allocation.
 $(BUILD)/src/libsnd_vm_init.c.o $(BUILD)/src/libsnd_vm_seq.c.o $(BUILD)/src/libsnd_vm_f.c.o: CC1FLAGS += -mhard-float

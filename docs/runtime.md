@@ -9473,3 +9473,10 @@ applies the preset, optionally clears the work area for bit 8 of the
 mode, writes the start register, then restores a previously enabled
 reverb bit. Without a mode write, depth changes go directly to the SPU.
 Delay and feedback select register masks `0x0c011c00` and `0x80`.
+
+### LIBGTE packed scale
+
+`ScaleMatrix` snapshots the three column factors and updates the nine
+signed halfwords in place. The PSX discards HI before the arithmetic
+12-bit shift. The final store covers all four bytes at offset 16,
+including the matrix padding. The translation at offset 20 survives.
