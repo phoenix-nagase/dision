@@ -14,6 +14,29 @@ from ac3disc import RELEASES, unpack_psy
 
 
 class InternationalDiscTest(unittest.TestCase):
+    def test_international_retained_assembly(self):
+        root = RAW.parents[1] / 'config'
+        for tag in ('usa', 'eur'):
+            for prog in ('main', 'ace3'):
+                with self.subTest(tag=tag, prog=prog):
+                    config = root / tag
+                    table = 'symbol_addrs.txt' if prog == 'main' else 'symbol_addrs.ace3.txt'
+                    symbols = {name: int(address, 16) for name, address in re.findall(
+                        r'^(\w+) = (0x[0-9A-Fa-f]+);.*type:func', (config / table).read_text(), re.M)}
+                    with (config / f'hasm.{prog}.tsv').open() as stream:
+                        spans = list(csv.DictReader(stream, delimiter='\t'))
+                    end = total = 0
+                    for row in spans:
+                        address, size = int(row['address'], 16), int(row['size'])
+                        self.assertEqual(symbols[row['name']], address)
+                        self.assertGreaterEqual(address, end)
+                        self.assertGreater(size, 0)
+                        self.assertEqual((address | size) % 4, 0)
+                        self.assertTrue(row['evidence'].strip())
+                        end = address + size
+                        total += size
+                    self.assertEqual((len(spans), total), (27, 424) if prog == 'main' else (104, 9688))
+
     @staticmethod
     def packed(stream, image):
         # Synthetic EXEC with a valid checksum, including alignment bytes.

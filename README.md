@@ -127,9 +127,12 @@ All four releases share [resident startup and scene dispatch](src/ace3/game_8002
 [pad effects and CD streaming](src/ace3/game_80028848.c),
 [terrain, models and HUD rendering](src/ace3/game_8005F124.c),
 [projectiles and effects](src/ace3/game_80068454.c),
+[flight and cameras](src/ace3/game_80073928.c),
+[object steering](src/ace3/object_steering.c),
 [controller tables](src/ace3/game_pad.c) and parts of the SDK in both programs.
-The remaining code builds from split assembly. Each release has its own
-link maps. Public progress reports are pending separate inventories.
+The [assembly inventory](docs/assembly.md#international-releases) identifies
+reviewed SDK and startup spans. Remaining code builds from split assembly.
+Each release has its own link maps. Public progress reports are pending separate inventories.
 See the [regional differences](docs/international.md) for timing, overlays
 and archive layout.
 
