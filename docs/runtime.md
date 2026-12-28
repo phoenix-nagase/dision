@@ -4217,6 +4217,15 @@ same for 50 Hz on video mode 1. Modes 2 and 3 use 240 and 120 Hz.
 Modes 0 and 5 follow the display rate. Bit 0x1000 selects the low
 12 bits as the setting and sets a separate flag checked on startup.
 
+In the boot program, the 20 bytes at 801946F8 hold the mode, external
+flag, two callbacks and timer flags. The phase word immediately after
+them belongs to the half-rate handler. Mode 0 leaves the clock off.
+For mode 5, SsStart uses counter 3 with a period of one and chains the
+old channel 0 handler before the sequence tick. SsStart2 registers the
+sequence callback with VSync instead. For custom rates below 70, the
+counter fires twice per tick and the half-rate handler skips its first
+call when the phase starts at zero.
+
 _SsVmVSetUp selects the header, program and tone tables for a ready
 bank. The selected program's byte at +8 identifies the block of tones.
 The driver checks the bank range and the program upper bound. It assumes

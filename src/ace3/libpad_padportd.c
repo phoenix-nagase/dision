@@ -1,7 +1,68 @@
 #include "common.h"
 #include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", PadInitDirect);
+extern int padCommunicationActive, padMultitapEnabled;
+extern void (*padSerialResultHook)(int);
+extern void (*padPortResetHook)(void *);
+extern int (*padTransmitByteHook)(PadPort *, int);
+extern void (*padPrepareDataHook)(PadPort *);
+extern int (*padPortCodeHook)(PadPort *);
+extern PadPort *(*padPortLookupHook)(int);
+extern void (*padFinishReplyHook)(PadPort *);
+extern PadPort *padPorts;
+extern PadPort directPadPorts[2];
+extern u8 padAuxBuffers[2][35], padStatusBuffers[2][35];
+
+void func_8009DF98(int);
+void resetDirectPadPort(void *);
+int func_8009E09C(PadPort *, int);
+void func_8009E158(PadPort *);
+int directPadPortCode(PadPort *);
+PadPort *lookupDirectPadPort(int);
+void latchDirectPadCommand(PadPort *);
+void _padInitDirSeq(void);
+char *bzero(char *, int);
+void _padSetVsyncParam(void);
+
+int PadInitDirect(u8 *firstBuffer, u8 *secondBuffer)
+{
+    PadPort *p;
+    /* FAKE(asm): retain both caller buffers in s1 and s2 across setup. */
+    register u8 *first __asm__("$17") = firstBuffer;
+    register u8 *second __asm__("$18") = secondBuffer;
+    u8 *q;
+    int i, j;
+
+    padCommunicationActive = 0;
+    padMultitapEnabled = 0;
+    _padInitDirSeq();
+    p = directPadPorts;
+    padSerialResultHook = func_8009DF98;
+    padPortResetHook = resetDirectPadPort;
+    padTransmitByteHook = func_8009E09C;
+    padPrepareDataHook = func_8009E158;
+    padPortCodeHook = directPadPortCode;
+    padPortLookupHook = lookupDirectPadPort;
+    padPorts = p;
+    padFinishReplyHook = latchDirectPadCommand;
+    bzero((char *)p, sizeof(directPadPorts));
+    p[0].field30 = first;
+    p[1].field30 = second;
+    for (i = 0; i < 2; i++, p++) {
+        p->slots = 0;
+        p->field10 = p;
+        p->field30[0] = 0xFF;
+        p->field30[1] = 0;
+        p->status = padStatusBuffers[i];
+        p->txBuffer = padAuxBuffers[i];
+        q = p->mapping;
+        for (j = 0; j < 6; j++)
+            *q++ = 0xFF;
+    }
+    _padSetVsyncParam();
+    padCommunicationActive = 1;
+    return 1;
+}
 
 void resetDirectPadPort(void *arg)
 {
@@ -42,7 +103,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", func_8009E09C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", func_8009E158);
 
-extern PadPort directPadPorts[2];
 
 int directPadPortCode(PadPort *p)
 {

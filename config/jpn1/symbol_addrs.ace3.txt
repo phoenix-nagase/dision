@@ -2713,3 +2713,4 @@ restartGameSample = 0x8002DBE0; // type:func
 rasterizeTerrainGrid = 0x80060CB8; // type:func
 buildScaledParticleRotation = 0x800867E4; // type:func
 emitFlareLayers = 0x8008B7AC; // type:func
+trapIntr = 0x800A2514; // type:func
