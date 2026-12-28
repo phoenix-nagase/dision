@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 965124,
+"matched_code": 966064,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2912,
-"complete_code": 669476,
+"matched_functions": 2913,
+"complete_code": 671248,
 "complete_data": 250251,
 "total_units": 758,
-"complete_units": 553,
-"fuzzy_match_percent": 98.6915085078534,
-"matched_code_percent": 98.6915085078534,
+"complete_units": 554,
+"fuzzy_match_percent": 98.78763089005236,
+"matched_code_percent": 98.78763089005236,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 95.50672351590686,
-"complete_code_percent": 68.45917866492147,
+"matched_functions_percent": 95.53952115447687,
+"complete_code_percent": 68.64037958115183,
 "complete_data_percent": 20.34466695445821
 },
 "units": [
@@ -4454,22 +4454,22 @@
 {
 "name": "main/libsnd_midiread",
 "measures": {
-"fuzzy_match_percent": 46.95259593679458,
+"fuzzy_match_percent": 100.0,
 "total_code": 1772,
-"matched_code": 832,
-"matched_code_percent": 46.95259593679458,
+"matched_code": 1772,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 3,
-"matched_functions": 2,
-"matched_functions_percent": 66.66666666666667,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 3,
+"matched_functions_percent": 100.0,
+"complete_code": 1772,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
@@ -4492,14 +4492,14 @@
 {
 "name": "_SsGetSeqData",
 "size": 940,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148721704
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -52207,20 +52207,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 76240,
+"matched_code": 77180,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 337,
-"complete_code": 66772,
+"matched_functions": 338,
+"complete_code": 68544,
 "complete_data": 33948,
 "total_units": 225,
-"complete_units": 170,
-"fuzzy_match_percent": 98.03013938178265,
-"matched_code_percent": 98.03013938178265,
+"complete_units": 171,
+"fuzzy_match_percent": 99.23880059661575,
+"matched_code_percent": 99.23880059661575,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 91.82561307901908,
-"complete_code_percent": 85.85609216684668,
+"matched_functions_percent": 92.09809264305177,
+"complete_code_percent": 88.13454713778738,
 "complete_data_percent": 5.321970765844574
 }
 },

@@ -5,7 +5,7 @@
 
 typedef struct {
     u8 *cursor, *start, *saved, *alternate;
-    u8 pad10[4];
+    u8 *eventBoundary;
     u8 playing;
     u8 f15, runningStatus, statusLowNibble, f18, f19, f1A, f1B;
     u8 f1C;
@@ -32,6 +32,7 @@ typedef struct {
 } MidiTrack;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(MidiTrack, eventBoundary) == 0x10, "sequence boundary");
 _Static_assert(__builtin_offsetof(MidiTrack, cursor) == 0, "sequence cursor");
 _Static_assert(__builtin_offsetof(MidiTrack, elapsed) == 0x88, "elapsed sequence time");
 _Static_assert(__builtin_offsetof(MidiTrack, bank) == 0x26, "voice bank");
@@ -51,6 +52,26 @@ _Static_assert(__builtin_offsetof(MidiTrack, limit) == 0x20, "loop limit");
 _Static_assert(__builtin_offsetof(MidiTrack, tick) == 0x54, "tick interval");
 _Static_assert(__builtin_offsetof(MidiTrack, flags) == 0x98, "playback flags");
 #endif
+
+/* The boot sequence reader calls the first five slots. The remaining
+ * SDK slots are guest addresses with no established boot handlers. */
+typedef struct {
+    void (*noteOn)(s16, s16, u8, u8);
+    void (*programChange)(s16, s16, u8);
+    void (*pitchBend)(s16, s16);
+    void (*metaEvent)(s16, s16, u8);
+    void (*controlChange)(s16, s16, u8);
+    u32 otherControls[12];
+    u32 dataEntry[20];
+} MidiCallbacks;
+
+#if defined(__clang__) && __SIZEOF_POINTER__ == 4
+_Static_assert(__builtin_offsetof(MidiCallbacks, controlChange) == 0x10, "control dispatch");
+_Static_assert(__builtin_offsetof(MidiCallbacks, dataEntry) == 0x44, "data entry dispatch");
+_Static_assert(sizeof(MidiCallbacks) == 0x94, "MIDI callback storage");
+#endif
+
+extern MidiCallbacks SsFCALL;
 
 extern int soundManagerBusy;
 extern u32 activeSequenceMask;
