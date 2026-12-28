@@ -785,3 +785,5 @@ psyqStamp11 = 0x80194858; // size:0x8
 psyqStamp0C = 0x80194EA0; // size:0x8
 trapIntr = 0x8012CBB4; // type:func
 startSoundTick = 0x8012D718; // type:func
+cdReadReady = 0x8012BF68; // type:func
+cdStartRead = 0x8012C2B4; // type:func
