@@ -197,7 +197,7 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # These units own their tentative definitions in BSS.
 SDK_STORAGE := startup_return ace3/startup_return ace3/gte_patch_return ace3/card_patch_return \
                ace3/first_handler ace3/pad_patch ace3/pad_hooks \
-               gpu_clear ace3/gpu_clear gpu_restore ace3/gpu_restore ace3/card_return ace3/gpu_cursors cd_results ace3/cd_results ace3/card_format_state ace3/card_frame ace3/game_rand voice_selection vab_tables vab_tones vab_selection voice_masks voice_key_off boot_reverb midi_callbacks sequence_state sequence_limits sound_rows pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
+               gpu_clear ace3/gpu_clear gpu_restore ace3/gpu_restore ace3/card_return ace3/gpu_cursors cd_results ace3/cd_results ace3/card_format_state ace3/card_frame ace3/game_rand voice_selection vab_tables vab_tones vab_selection voice_masks voice_key_off voice_cleanup boot_reverb midi_callbacks sequence_state sequence_limits sound_rows pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
                spu_blocks spu_requests ace3/spu_requests ace3/pad_status ace3/pad_aux pad_cursor ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers voice_history ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer vab_count libsnd_ssinit gpu_control gpu_queue iso_cache ace3/gpu_control ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := display_control display_scene frame_pointer deferred_sector \
