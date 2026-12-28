@@ -142,6 +142,16 @@ void stepCdDrive(void)
     }
 }
 
+/* The drive supplies 150 sectors per second. Europe counts 50 ticks
+ * per second and the other releases count 60. Keep the retail rounding. */
+#ifdef REGION_EUR
+#define SECTOR_TICKS(sectors) ((sectors) / 3)
+#define TICK_SECTORS(ticks) ((ticks) * 3)
+#else
+#define SECTOR_TICKS(sectors) ((sectors) * 6 / 15)
+#define TICK_SECTORS(ticks) (((ticks) * 5) >> 1)
+#endif
+
 /* The stream request's poll routine: called with the drive status, it tracks
  * the read position against the tick counter, pauses the drive when the data
  * is in or the request was cancelled, and returns 1 once it has done so. */
@@ -154,7 +164,7 @@ s32 pollCdStream(s32 status)
 
     if (REQ->flags & 0x1000000) {
         if (~REQ->flags & 0x40000000) {
-            REQ->f28 = REQ->lastSector + (((*CDS->tick - REQ->lastSectorTick) * 5) >> 1);
+            REQ->f28 = REQ->lastSector + TICK_SECTORS(*CDS->tick - REQ->lastSectorTick);
         }
         if (REQ->flags & 0x10) {
             REQ->flags &= ~0x10;
@@ -180,7 +190,7 @@ s32 pollCdStream(s32 status)
         if (~r->flags & 0x40000000) {
             s32 t = r->lastSector - r->startSector;
 
-            t = t * 6 / 15;
+            t = SECTOR_TICKS(t);
             r->streamTicks = t + *CDS->tick - r->lastSectorTick;
         }
     } else {
@@ -283,7 +293,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         initStreamRing((s32 *)arg1, arg2, wait);
         clearStreamRingStates();
         REQ->deadlineTick = tick + 2;
-        REQ->deadlineTick += REQ->remaining * 6 / 15;
+        REQ->deadlineTick += SECTOR_TICKS(REQ->remaining);
         break;
     case 2:
         setSpuCdMixMuted(1);
@@ -298,7 +308,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         REQ->remaining = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
         REQ->endSector = REQ->startSector + REQ->remaining - 1;
         REQ->deadlineTick = tick + 2;
-        REQ->deadlineTick += REQ->remaining * 6 / 15;
+        REQ->deadlineTick += SECTOR_TICKS(REQ->remaining);
         break;
     case 3:
         setSpuCdMixMuted(1);
@@ -326,7 +336,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         initStreamRing((s32 *)arg1, arg2, wait);
         clearStreamRingStates();
         REQ->deadlineTick = tick + 2;
-        REQ->deadlineTick += REQ->remaining * 6 / 15;
+        REQ->deadlineTick += SECTOR_TICKS(REQ->remaining);
         break;
     default:
         return -1;
@@ -358,6 +368,10 @@ int requestCdStreamPause(int requested)
         if (~v & 0x40000000)
             return bit;
         p->flags = v | 0x40;
+#ifdef REGION_INTERNATIONAL
+        p->deadlineTick = *cdDriveStatePtr->tick + 2;
+        p->deadlineTick += SECTOR_TICKS(p->remaining);
+#endif
     }
 
     return bit;
@@ -381,6 +395,9 @@ int resetCdCommand(int mode)
         cmd = 7;
     else
         cmd = 8;
+#ifdef REGION_INTERNATIONAL
+    cdReadRequestPtr->streamTicks = 0;
+#endif
     return CdControl(cmd, 0, (u_char *)cdDriveStatePtr->result) != 0;
 }
 
@@ -439,7 +456,11 @@ extern u_long cdArchiveSizes[4];
  * and turns the entries' sectors into absolute ones. Returns 1 when done. */
 s32 loadCdArchiveIndices(void)
 {
-#ifdef REGION_JPN
+#if defined(REGION_USA)
+    enum { CD_GAME_VERSION = 0x1130, CD_STREAM_VERSION = 0x19991130 };
+#elif defined(REGION_EUR)
+    enum { CD_GAME_VERSION = 0x1019, CD_STREAM_VERSION = 0x19991019 };
+#elif defined(REGION_JPN)
     enum { CD_GAME_VERSION = 0x510, CD_STREAM_VERSION = 0x19990510 };
 #else
     enum { CD_GAME_VERSION = 0x427, CD_STREAM_VERSION = 0x19990427 };
@@ -2193,7 +2214,13 @@ void updateGameVoices(void)
     s32 mode;
 
     mode = getActiveStreamId() & 0x7FF;
+#if defined(REGION_USA)
+    if (mode < 49 || mode == 75 || mode == 77 || mode == 78 || mode == 87) {
+#elif defined(REGION_EUR)
+    if (mode < 42 || mode == 68 || mode == 70 || mode == 71) {
+#else
     if (mode == 0x1E6 || (u32)(mode - 0x23) < 0x24) {
+#endif
         setGameCdVolume(gameDisplayState->cdVolume);
     } else {
         setGameCdVolume(gameDisplayState->voiceVolume);
@@ -2840,14 +2867,19 @@ void setTrackedSlotDistance(int idx, int val)
     trackedSlots[idx].direction.distance = val;
 }
 
+#ifdef REGION_INTERNATIONAL
+extern u16 movieFramesLeft;
+extern u8 trackedVoiceByType[64];
+#else
 extern u8 trackedVoiceByType[48];
+#endif
 
 void selectTrackedVoicePreset(int a0, int a1)
 {
     unsigned short v;
 
     v = sceneObjectSlots[a1]->objectTypeId;
-    if (v < 0x30) {
+    if (v < sizeof(trackedVoiceByType)) {
         trackedSlots[a0].preset = trackedVoiceByType[v & 0x3F];
     }
 }
@@ -2904,6 +2936,11 @@ void limitGameVoiceVolumeStep(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2
 /* Each slot drives three channels. The first and third also run effect envelopes. */
 void updateTrackedVoices(void *arg0)
 {
+#ifdef REGION_INTERNATIONAL
+    enum { TRACKED_VOLUME_PERCENT = 60 };
+#else
+    enum { TRACKED_VOLUME_PERCENT = 30 };
+#endif
     s32 i;
     s32 step;
     TrackedSlot *slot;
@@ -2981,13 +3018,33 @@ void updateTrackedVoices(void *arg0)
             }
         }
         if (stageScene->sceneState & 0x20) {
-            gameVoices[first].volume.left = gameVoices[first].volume.left * 30 / 100;
-            gameVoices[first].volume.right = gameVoices[first].volume.right * 30 / 100;
-            gameVoices[second].volume.left = gameVoices[second].volume.left * 30 / 100;
-            gameVoices[second].volume.right = gameVoices[second].volume.right * 30 / 100;
-            gameVoices[third].volume.left = gameVoices[third].volume.left * 30 / 100;
-            gameVoices[third].volume.right = gameVoices[third].volume.right * 30 / 100;
+            gameVoices[first].volume.left = gameVoices[first].volume.left * TRACKED_VOLUME_PERCENT / 100;
+            gameVoices[first].volume.right = gameVoices[first].volume.right * TRACKED_VOLUME_PERCENT / 100;
+            gameVoices[second].volume.left = gameVoices[second].volume.left * TRACKED_VOLUME_PERCENT / 100;
+            gameVoices[second].volume.right = gameVoices[second].volume.right * TRACKED_VOLUME_PERCENT / 100;
+            gameVoices[third].volume.left = gameVoices[third].volume.left * TRACKED_VOLUME_PERCENT / 100;
+            gameVoices[third].volume.right = gameVoices[third].volume.right * TRACKED_VOLUME_PERCENT / 100;
             step = 0x800;
+#ifdef REGION_INTERNATIONAL
+            if (gameDisplayState->stageIndex == 4 && movieFramesLeft < 30) {
+                int left = gameVoices[first].volume.left;
+                int gain = movieFramesLeft;
+
+                gameVoices[first].volume.left = left * gain / 80;
+                gameVoices[first].volume.right = gameVoices[first].volume.right * gain / 80;
+                gameVoices[second].volume.left = gameVoices[second].volume.left * gain / 80;
+                gameVoices[second].volume.right = gameVoices[second].volume.right * gain / 80;
+                gameVoices[third].volume.left = gameVoices[third].volume.left * gain / 80;
+                gameVoices[third].volume.right = gameVoices[third].volume.right * gain / 80;
+            } else if (gameDisplayState->stageIndex == 10) {
+                gameVoices[first].volume.left = 0;
+                gameVoices[first].volume.right = 0;
+                gameVoices[second].volume.left = 0;
+                gameVoices[second].volume.right = 0;
+                gameVoices[third].volume.left = 0;
+                gameVoices[third].volume.right = 0;
+            }
+#endif
         } else {
             step = 0x200;
         }

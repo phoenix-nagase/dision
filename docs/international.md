@@ -42,6 +42,7 @@ starts of the linked sections in the International versions.
 | Display and device startup, frame and scene dispatch | `80025458` | `800252D8` |
 | Controller input, text formatting and TIM uploads | `80026348` | `800261F4` |
 | Pad profiles, vibration and CD streaming | `800284FC` | `800283A8` |
+| CD requests, game audio, angle math and scene changes | `80029FF4` | `80029E8C` |
 | Terrain, model and HUD rendering | `8005DBFC` | `8005D958` |
 | Projectile simulation and effect dispatch | `80066F28` | `80066C84` |
 | Controller mode and motor records | `800AE9B8` | `800AE5E4` |
@@ -90,6 +91,34 @@ In `readStreamSector`, both releases start the deadline two ticks after the
 last sector tick. For the remaining sectors the US adds `(remaining * 6) / 15`
 and Europe adds `remaining / 3`. Both correspond to 150 sectors per second,
 with clocks of 60 and 50 ticks per second respectively.
+
+The same conversion applies when a paused stream resumes. The request
+sets its deadline from the current tick plus two and adds the duration
+of the remaining sectors. Japan leaves the deadline untouched on resume.
+When issuing a CD reset command, International also clears the elapsed
+stream ticks.
+
+| Index version checked by the game | US | Europe |
+|---|---|---|
+| Game archive | `0x1130` | `0x1019` |
+| Stream archive | `0x19991130` | `0x19991019` |
+
+## Tracked voices
+
+Both International versions map 64 object types to five voice presets.
+The Japanese table has 48 entries. Europe changes the sample IDs in
+four presets while retaining the International type mapping.
+
+When scene flag `0x20` is set, the three tracked channels use 60 percent
+of their volume in International and 30 percent in Japan. International
+then multiplies each channel by `movieFramesLeft` and divides by 80
+at stage index 4 when fewer than 30 frames remain. Stage index 10 sets
+the targets to zero. Both adjustments occur before the per-frame volume
+step limit.
+
+Movie playback initializes the counter at `800393BC` in the US and
+`80039194` in Europe. The chunk handler writes the difference between
+the chunk key and the frame index at `80039664` and `8003945C`, respectively.
 
 ## Display state and rendering
 
