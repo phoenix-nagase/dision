@@ -20,6 +20,19 @@ typedef union {
 extern CdlCB cdSyncHandler;
 extern CdlCB cdReadyHandler;
 extern int cdDebugLevel;
+
+/* CD_cw reaches the count for a command 0x100 bytes past its reset flag. */
+typedef struct {
+    int resetsReady[32];
+    int ackHasStatus[32];
+    int parameterCount[32];
+} CdCommandInfo;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(CdCommandInfo, ackHasStatus) == 0x80, "CD acknowledge flags");
+_Static_assert(__builtin_offsetof(CdCommandInfo, parameterCount) == 0x100, "CD parameter counts");
+_Static_assert(sizeof(CdCommandInfo) == 0x180, "CD command tables");
+#endif
 extern WordByte cdDriveStatus;
 extern int cdStatusExtra;
 extern int cdLidOpenCount;
