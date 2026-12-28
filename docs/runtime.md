@@ -9027,6 +9027,14 @@ identify a channel. The reader stores the event class for running
 status, using `0xFF` for the `0xF0` class. A data byte reuses that
 class and leaves the low nibble unchanged.
 
+The reader advances the cursor before checking the boundary pointer at
+track offset 0x10. With both flag bits in 0x401 set, consuming the byte at
+that address passes the following byte to the end handler and returns -1.
+A meta event of type 0x2F reaches the same handler and returns 1. Other
+events return zero. Note-on consumes velocity and reads the delta before
+calling the hook. Pitch bend consumes only the first data byte here,
+leaving the cursor on the second byte for the callback.
+
 The tempo routine computes the tick interval from the current tempo.
 Stopping a track restores both the tempo and the tick interval from
 separate initial values and clears both status bytes.
