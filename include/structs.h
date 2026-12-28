@@ -339,7 +339,9 @@ typedef struct {
      * confirmed by the resident code are named here. */
     u8 pad3BC[0x958 - 0x3BC];
     s16 menuEntryMode;
-    u8 pad95A[0x970 - 0x95A];
+    u8 pad95A[0x962 - 0x95A];
+    u8 pictureListIndex;
+    u8 pad963[0x970 - 0x963];
     s32 menuModeFlags;
     u8 pad974[0xF7C - 0x974];
 #else
@@ -357,11 +359,7 @@ typedef struct {
     s32 stageCountA;
     s32 secondaryRecordCount;
     s32 stageCountB;
-#ifdef REGION_INTERNATIONAL
-    s32 fF8C[12];
-#else
-    s32 f1048[12];
-#endif
+    s32 startupWords[12];
 } GameDisplayState;
 
 #if defined(__clang__) && defined(__mips__)
@@ -383,10 +381,11 @@ _Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AE, "
 _Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AF, "alternate weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x398, "active difficulty");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
+_Static_assert(__builtin_offsetof(GameDisplayState, pictureListIndex) == 0x962, "picture list");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuModeFlags) == 0x970, "menu mode flags");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageIndex) == 0xF7C, "stage index");
 _Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0xF84, "secondary count");
-_Static_assert(__builtin_offsetof(GameDisplayState, fF8C) == 0xF8C, "startup words");
+_Static_assert(__builtin_offsetof(GameDisplayState, startupWords) == 0xF8C, "startup words");
 _Static_assert(sizeof(GameDisplayState) == 0xFBC, "display state extent");
 #else
 _Static_assert(__builtin_offsetof(GameDisplayState, missionSlot) == 0x38C, "mission slot");
@@ -394,7 +393,7 @@ _Static_assert(__builtin_offsetof(GameDisplayState, gunId) == 0x3A9, "gun");
 _Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AA, "primary weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AB, "alternate weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageIndex) == 0x1038, "stage index");
-_Static_assert(__builtin_offsetof(GameDisplayState, f1048) == 0x1048, "startup words");
+_Static_assert(__builtin_offsetof(GameDisplayState, startupWords) == 0x1048, "startup words");
 _Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x394, "active difficulty");
 _Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3B8, "mission result");
 _Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x948, "player name");

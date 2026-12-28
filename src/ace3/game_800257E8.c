@@ -22,9 +22,11 @@ typedef struct {
     DisplayControl control;
     GameFrame frames[2];
     GameDisplayState state;
-    u8 pad3278[0x54];
+    u8 beforeScene[0x54];
     DisplayScene scene;
-    u8 pad3344[4];
+#ifndef REGION_INTERNATIONAL
+    u8 tailPadding[4];
+#endif
 } GameDisplay;
 
 #if defined(__clang__) && defined(__mips__)
@@ -36,23 +38,36 @@ _Static_assert(sizeof(GameFrame) == 0x1014, "frame stride");
 _Static_assert(__builtin_offsetof(GameDisplay, control) == 0x150, "control");
 _Static_assert(__builtin_offsetof(GameDisplay, frames) == 0x1D8, "frames");
 _Static_assert(__builtin_offsetof(GameDisplay, state) == 0x2200, "state");
+#ifdef REGION_INTERNATIONAL
+_Static_assert(__builtin_offsetof(GameDisplay, scene) == 0x3210, "scene");
+_Static_assert(sizeof(GameDisplay) == 0x3288, "display extent");
+#else
 _Static_assert(__builtin_offsetof(GameDisplay, scene) == 0x32CC, "scene");
 _Static_assert(__builtin_offsetof(GameDisplay, scene.pendingState) == 0x333C, "pending transition");
 _Static_assert(__builtin_offsetof(GameDisplay, scene.pendingArgument) == 0x3340, "pending argument");
 _Static_assert(sizeof(GameDisplay) == 0x3348, "display extent");
 #endif
+#endif
 
 static GameDisplay gameDisplay;
 GameFrame *gameFrames;
 
+#ifndef REGION_INTERNATIONAL
 const char residentExitMessage[] = "      bye bye..\n";
+#endif
 
 /* Resident scene load address. Only the address of the linker symbol is used. */
 extern char ace3_VRAM;
-extern struct PadVsync padPatchRecord; /* The initial heap starts at the pad patch record. */
+extern struct PadVsync padPatchRecord;
 DisplayControl *displayControl;
 DisplayScene *displayScene;
 void resetResidentArena(s32 address);
+
+#ifdef REGION_EUR
+#define RESIDENT_HEIGHT 256
+#else
+#define RESIDENT_HEIGHT 240
+#endif
 
 void initResidentDisplayState(void)
 {
@@ -63,12 +78,12 @@ void initResidentDisplayState(void)
     displayControl = &d->control;
     gameDisplayState = &d->state;
     displayScene = &d->scene;
-    SetDefDrawEnv(&d->draw[0], 0, 0, 320, 240);
-    SetDefDispEnv(&d->display[0], 0, 256, 320, 240);
-    SetDefDrawEnv(&d->draw[1], 0, 256, 320, 240);
-    SetDefDispEnv(&d->display[1], 0, 0, 320, 240);
-    SetDefDrawEnv(&d->draw[2], 0, 0, 320, 480);
-    SetDefDispEnv(&d->display[2], 0, 0, 320, 480);
+    SetDefDrawEnv(&d->draw[0], 0, 0, 320, RESIDENT_HEIGHT);
+    SetDefDispEnv(&d->display[0], 0, 256, 320, RESIDENT_HEIGHT);
+    SetDefDrawEnv(&d->draw[1], 0, 256, 320, RESIDENT_HEIGHT);
+    SetDefDispEnv(&d->display[1], 0, 0, 320, RESIDENT_HEIGHT);
+    SetDefDrawEnv(&d->draw[2], 0, 0, 320, RESIDENT_HEIGHT * 2);
+    SetDefDispEnv(&d->display[2], 0, 0, 320, RESIDENT_HEIGHT * 2);
     d->display[2].isinter = 1;
     d->draw[0].r0 = 4;
     d->draw[0].g0 = 56;
@@ -83,7 +98,14 @@ void initResidentDisplayState(void)
     d->draw[1].isbg = 0;
     d->draw[2].isbg = 0;
     d->display[0].screen.x = -2;
+#ifdef REGION_EUR
+    d->display[0].screen.h = RESIDENT_HEIGHT;
+    d->display[1].screen.h = RESIDENT_HEIGHT;
+    d->display[2].screen.h = RESIDENT_HEIGHT;
+    d->display[0].screen.y = 16;
+#else
     d->display[0].screen.y = 0;
+#endif
 
     control = displayControl;
     control->requestFlags = 0;
@@ -101,14 +123,35 @@ void initResidentDisplayState(void)
          * The full pad record exceeds the small-data threshold. */
         register GameDisplayState *display __asm__("$2") = gameDisplayState;
         display->flags = 0;
+        /* Both International releases clear assetReadPending twice,
+         * bracketing languageId. Europe does this after setting the heap. */
+#ifdef REGION_USA
+        display->assetReadPending = 0;
+        display->languageId = 0;
+        display->assetReadPending = 0;
+#elif !defined(REGION_INTERNATIONAL)
         display->assetReadPending = 0;
         display->displayBufferIndex = 0;
         display->vsyncTick = 0;
+#endif
         display->overlay = -1;
         display->loadedOverlay = -1;
         display->loadAddress = (s32)&ace3_VRAM;
+#ifdef REGION_INTERNATIONAL
+        display->heapStart = (s32)&padPatchRecord + 8;
+#else
         display->heapStart = (s32)&padPatchRecord;
+#endif
     }
+#ifdef REGION_EUR
+    gameDisplayState->assetReadPending = 0;
+    gameDisplayState->languageId = 0;
+    gameDisplayState->assetReadPending = 0;
+#endif
+#ifdef REGION_INTERNATIONAL
+    gameDisplayState->displayBufferIndex = 0;
+    gameDisplayState->vsyncTick = 0;
+#endif
     gameDisplayState->presentationCount = 0;
     gameDisplayState->frameCounter = 0;
     gameDisplayState->sceneIndex = 0;
@@ -141,9 +184,14 @@ void initResidentDisplayState(void)
     gameDisplayState->f3B0 = 0;
     gameDisplayState->f3B4 = 0;
     gameDisplayState->menuEntryMode = 0;
+#ifdef REGION_INTERNATIONAL
+    gameDisplayState->pictureListIndex = 0;
+    gameDisplayState->menuModeFlags = 0;
+#else
     gameDisplayState->menuRecordBlock.pictureListIndex = 0;
 
     gameDisplayState->menuRecordBlock.menuModeFlags = 0;
+#endif
     gameDisplayState->stageIndex = 0;
     gameDisplayState->input.flags = 0;
     gameDisplayState->input.repeat = 0;
@@ -152,20 +200,20 @@ void initResidentDisplayState(void)
     state->input.holdC = 0;
     state->input.holdB = 0;
     state->input.holdA = 0;
-    gameDisplayState->f1048[0] = 0;
-    gameDisplayState->f1048[9] = 0;
+    gameDisplayState->startupWords[0] = 0;
+    gameDisplayState->startupWords[9] = 0;
     gameDisplayState->afterDrawSync = 0;
     gameDisplayState->beforeDrawSync = 0;
-    gameDisplayState->f1048[8] = 0;
-    gameDisplayState->f1048[7] = 0;
-    gameDisplayState->f1048[6] = 0;
-    gameDisplayState->f1048[5] = 0;
-    gameDisplayState->f1048[4] = 0;
-    gameDisplayState->f1048[3] = 0;
-    gameDisplayState->f1048[2] = 0;
-    gameDisplayState->f1048[1] = 0;
-    gameDisplayState->f1048[11] = 0;
-    gameDisplayState->f1048[10] = 0;
+    gameDisplayState->startupWords[8] = 0;
+    gameDisplayState->startupWords[7] = 0;
+    gameDisplayState->startupWords[6] = 0;
+    gameDisplayState->startupWords[5] = 0;
+    gameDisplayState->startupWords[4] = 0;
+    gameDisplayState->startupWords[3] = 0;
+    gameDisplayState->startupWords[2] = 0;
+    gameDisplayState->startupWords[1] = 0;
+    gameDisplayState->startupWords[11] = 0;
+    gameDisplayState->startupWords[10] = 0;
     displayScene->pendingState = 1;
     displayScene->pendingArgument = 0;
     resetResidentArena(gameDisplayState->heapStart);
@@ -184,16 +232,34 @@ int PadEnableCom(int);
 void initResidentDevices(void)
 {
     StartupBytes initial;
+#ifdef REGION_INTERNATIONAL
+    DISPENV startup;
+#endif
 
     /* FAKE(dead): The original copies this block even though it never reads the local. */
     initial = *(StartupBytes *)residentStartupCopySource;
     ResetCallback();
+#ifdef REGION_EUR
+    exchangeVideoMode(1);
+#else
     exchangeVideoMode(0);
+#endif
     while (!CdInit())
         ;
     CdSetDebug(0);
     VSync(3);
     ResetGraph(0);
+#ifdef REGION_INTERNATIONAL
+    SetDefDispEnv(&startup, 0, 0, 256, RESIDENT_HEIGHT);
+    startup.screen.x = -2;
+#ifdef REGION_EUR
+    startup.screen.y = 16;
+    startup.screen.h = RESIDENT_HEIGHT;
+#else
+    startup.screen.y = 0;
+#endif
+    PutDispEnv(&startup);
+#endif
     SetDispMask(1);
     InitGeom();
     SsUtReverbOff();
@@ -348,12 +414,18 @@ void shutdownResidentDevices(void)
 {
     DrawSync(0);
     VSyncCallback(0);
+#ifdef REGION_INTERNATIONAL
+    SpuQuit();
+    StopRCnt(0xF2000001);
+#endif
     CdFlush();
     stopGamePadCommunication();
     StopCARD();
     ResetGraph(3);
     StopCallback();
+#ifndef REGION_INTERNATIONAL
     printf(residentExitMessage);
+#endif
 }
 
 s32 selectStartupMenuScene(void)

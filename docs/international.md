@@ -39,7 +39,9 @@ starts of the linked sections in the International versions.
 
 | Section | US | Europe |
 |---|---|---|
+| Display and device startup, frame and scene dispatch | `80025458` | `800252D8` |
 | Controller input, text formatting and TIM uploads | `80026348` | `800261F4` |
+| Pad profiles, vibration and CD streaming | `800284FC` | `800283A8` |
 | Terrain, model and HUD rendering | `8005DBFC` | `8005D958` |
 | Projectile simulation and effect dispatch | `80066F28` | `80066C84` |
 | Controller mode and motor records | `800AE9B8` | `800AE5E4` |
@@ -53,10 +55,37 @@ Startup clears this memory up to the overlay slot, starting inside the last
 disc sector. The build places cleared storage in a separate `NOLOAD` section
 and pads the stored image to the sector boundary.
 
+The boot program also clears its own storage. Its startup loop writes
+from `801D7528` to `801EBCA8` in the US and from `801D7540` to `801EBCC0`
+in Europe, excluding the end addresses. Both programs link the same objects
+for the GPU driver, CD controller and pad communication. Their code and data
+have independent addresses in each program. The boot source lists select
+these files directly from `src/ace3`. For example, the two GPU command
+queues each hold 64 entries of 96 bytes. The CD command tables and register
+pointers live in the loaded image, while the result buffers are cleared at
+startup. The two programs keep separate copies of this state.
+
+## Controller and CD timing
+
+Both discs use the first Japanese release's third hold counter. A seven-sample
+hold on mapped bit 22 produces bit 13. On release, the code tests the first
+counter against seven even though it clears the third. The default button masks
+also change. Modes 1, 2 and 4 use `4008` and `1000` for slots 4 and 5 in
+place of Japan's `2008` and `4000`.
+
+In `readStreamSector`, both releases start the deadline two ticks after the
+last sector tick. For the remaining sectors the US adds `(remaining * 6) / 15`
+and Europe adds `remaining / 3`. Both correspond to 150 sectors per second,
+with clocks of 60 and 50 ticks per second respectively.
+
 ## Display state and rendering
 
 Both International releases clear `GameDisplayState.languageId` at offset
 `38C` during startup. The stage counters move by a different amount.
+The display allocation occupies `3288` bytes and ends where the controller
+state starts. The initial heap pointer is eight bytes into the pad patch
+record. Startup sets a temporary 256-pixel-wide display before unmasking it.
+Europe uses a height of 256 and Y offset of 16, the US 240 and 0.
 Offsets below are hexadecimal.
 
 | Field | Japan | International |
