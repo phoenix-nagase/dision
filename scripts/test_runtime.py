@@ -95,6 +95,100 @@ int main(void) {
 }
 """, flags=("-DREGION_" + region,))
 
+    def test_effect_frame_and_panel(self):
+        effects = (ROOT / "src/ace3/game_8007F9E8.c").read_text()
+        hud = (ROOT / "src/ace3/game_800399D4.c").read_text()
+        for region in ("JPN1", "USA", "EUR"):
+            run_c("""
+static StageScene scene, *stageScene = &scene;
+static StageEffects first, second, *stageEffects = &first, *expected;
+static Unk800BCE4C player, *sceneObjectSlots[] = {&player};
+static int particles, poolCalls;
+#define emitSpeedBasedSurfaceTrail(...) ((void)0)
+#define tryEmitPlayerSpeedTrail(...) ((void)0)
+#define trySpawnZeroGravityParticle(...) (particles++)
+#define updateEffectCallbacks(mask) do { assert((mask) == &first.callbackMask); stageEffects = &second; } while (0)
+#define updateParticlePool(pool, n) do { \\
+    if ((n) == 3) assert((void *)(pool) == (void *)&expected->pointPool); \\
+    else assert((void *)(pool) == (void *)expected->particleMasks && (n) == 10); \\
+    poolCalls++; \\
+} while (0)
+#define ageActiveBursts(p) assert((p) == &expected->burstMask)
+#define stepGunEffect(p) assert((p) == &expected->gun)
+#define ageLineEffectMasks(p) assert((void *)(p) == (void *)&expected->lineMasks)
+#define stepTerrainStrikeEffect(p) assert((p) == &expected->strike)
+static char panelPacketBase[128];
+static PanelTransition panelTransition;
+static u_long packets[2], otEntry;
+static int prims;
+#ifdef REGION_INTERNATIONAL
+static u_long *drawRadioCaption(u_long *ot, u_long *p) {
+    assert(ot == &otEntry && p == packets && !prims);
+    return p + 1;
+}
+#endif
+#undef addPrim
+#define addPrim(ot, p) do { assert((ot) == &otEntry); (void)(p); prims++; } while (0)
+""", definition(effects, "void updateStageEffects(void)\n{"),
+                  definition(hud, "void linkPanelFrame(void)\n{"), """
+int main(void) {
+    gameDisplayState->missionSlot = 17;
+    player.hitPoints = 1;
+#ifdef REGION_INTERNATIONAL
+    expected = &first;
+#else
+    expected = &second;
+#endif
+    updateStageEffects();
+    assert(poolCalls == 2);
+    scene.activeOrderingTable = &otEntry;
+    scene.packetCursor = packets;
+    panelTransition.state = 1;
+    linkPanelFrame();
+    assert(prims == 7);
+#ifdef REGION_INTERNATIONAL
+    assert(particles == 1 && scene.packetCursor == packets + 1);
+#else
+    assert(!particles && scene.packetCursor == packets);
+#endif
+}
+""", flags=("-DREGION_" + region,))
+
+    def test_replay_music_modes(self):
+        source = (ROOT / "src/ace3/game_80073928.c").read_text()
+        for region in ("JPN1", "USA", "EUR"):
+            run_c("""
+static StageScene scene, *stageScene = &scene;
+static Track mission, replayTracks[7], *missionTrackLists[] = {&mission}, *queued;
+static int available;
+#define clearPadEffects() ((void)0)
+#define missionTrackIndex(slot) (0)
+#define isDiscResourceAvailable(id) available
+#define enqueueStreamTrackList(track, a, b) (queued = (track))
+#define resetParticlePools() ((void)0)
+#define setReplayCameraMode() ((void)0)
+#define copyWordsForward(dst, src, n) ((void)off)
+#define resetReplayPlayback() ((void)0)
+#define scanReplayTerrainChanges(a) ((void)0)
+#define requestSceneChange(a, b) ((void)0)
+""", definition(source, "void beginReplayScene(void)\n{"), """
+int main(void) {
+    context.missionSlot = 9;
+    for (int mode = 0; mode <= 3; mode++) {
+        context.replayCycleMode = mode;
+        for (available = 0; available < 2; available++) {
+            queued = 0;
+            beginReplayScene();
+            Track *expected = available ? &mission : &replayTracks[4];
+#ifdef REGION_INTERNATIONAL
+            if (mode == 3) expected = 0;
+#endif
+            assert(queued == (mode ? expected : replayTracks));
+        }
+    }
+}
+""", flags=("-DREGION_" + region,))
+
     def test_european_mission_messages(self):
         src = (ROOT / "src/ace3/object_steering.c").read_text()
         start = src.rindex("typedef struct {", 0, src.index("} LocalizedLine;"))

@@ -274,3 +274,20 @@ register unset on early exits where the Japanese versions supply a status.
 Their callers ignore the result. Lock cancellation still returns `0xFF`,
 and the International callers pass no argument. Guidance modes 5 and 6
 skip the empty routine present in Japan.
+
+## Stage effects and replay
+
+The International update keeps one effects buffer across callbacks.
+The Japanese update reloads the buffer pointer. The zero-gravity
+particle check uses mission slot 17 in International and 42 in Japan.
+Both require positive player HP.
+
+During drawing, International reads the camera pose before writing the
+grouped coordinates to the scratchpad. It uses camera mode bit 0x200
+to enable the screen effects. Japan also enables them during replay.
+The International panel code draws the radio caption first and stores
+the returned packet cursor before linking the frame.
+
+Replay mode 0 queues the default track. Modes 1 and 2 choose the mission
+track or a fallback based on the mission slot. International mode 3
+skips the queue call even though it still looks up the track.

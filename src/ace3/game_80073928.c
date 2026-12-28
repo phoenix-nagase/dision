@@ -5678,10 +5678,6 @@ void resetReplayPlayback(void)
     setReplayTarget(0, 0, 0);
 }
 
-#ifdef REGION_INTERNATIONAL
-void beginReplayScene(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_80073928", beginReplayScene);
-#else
 void beginReplayScene(void)
 {
     Track *p;
@@ -5695,11 +5691,18 @@ void beginReplayScene(void)
         i = missionTrackIndex(gameDisplayState->missionSlot);
         p = missionTrackLists[i];
         if (isDiscResourceAvailable(p->id) == 0) {
+#ifdef REGION_INTERNATIONAL
+            k = (s16)(gameDisplayState->missionSlot % 6);
+#else
             k = (s16)gameDisplayState->missionSlot % 6;
+#endif
             k += 1;
             p = &replayTracks[k];
         }
-        enqueueStreamTrackList(p, 0, 0);
+#ifdef REGION_INTERNATIONAL
+        if (gameDisplayState->replayCycleMode < 3)
+#endif
+            enqueueStreamTrackList(p, 0, 0);
     } else {
         enqueueStreamTrackList(replayTracks, 0, 0);
     }
@@ -5716,7 +5719,6 @@ void beginReplayScene(void)
     stageScene->flags &= ~0x10000000;
     requestSceneChange(0x100, stageScene->sceneArgument);
 }
-#endif
 
 int advanceReplayFrame(void)
 {

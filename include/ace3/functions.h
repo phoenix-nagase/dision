@@ -238,6 +238,7 @@ extern s32 readMissionScriptS32(u8 *p);
 extern void initRadioCueQueue(void);
 #ifdef REGION_INTERNATIONAL
 void initCaptionStyle(void);
+u_long *drawRadioCaption(u_long *, u_long *);
 void setCaptionColor(int, int, int);
 void setCaptionPosition(int, int);
 u_long *emitCaptionText(u_long *, u_long *, u8 *);

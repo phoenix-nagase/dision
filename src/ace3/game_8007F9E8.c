@@ -3006,12 +3006,17 @@ ready:
     recordAndEmitPresetTrailParticle(pos, velocity, preset);
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_8007F9E8", updateStageEffects);
-#else
 void updateStageEffects(void)
 {
     Unk800BCE4C *e;
+#ifdef REGION_INTERNATIONAL
+    StageEffects *pools = stageEffects;
+    enum { ZERO_GRAVITY_SLOT = 17 };
+#define POOLS pools
+#else
+    enum { ZERO_GRAVITY_SLOT = 42 };
+#define POOLS stageEffects
+#endif
 
     if (stageScene->flags & 2) {
         e = *sceneObjectSlots;
@@ -3019,29 +3024,26 @@ void updateStageEffects(void)
         if ((*sceneObjectSlots)->hitPoints > 0)
             tryEmitPlayerSpeedTrail(gameDisplayState->missionSlot, gameDisplayState->stageEntryId);
     }
-    if (gameDisplayState->missionSlot == 0x2A) {
+    if (gameDisplayState->missionSlot == ZERO_GRAVITY_SLOT) {
         e = *sceneObjectSlots;
         if (e->hitPoints > 0)
             trySpawnZeroGravityParticle(&e->position, (VECTOR *)&e->velocity);
     }
-    updateEffectCallbacks(&stageEffects->callbackMask);
-    updateParticlePool(&stageEffects->pointPool, 3);
-    updateParticlePool(stageEffects->particleMasks, 10);
-    ageActiveBursts(&stageEffects->burstMask);
-    stepGunEffect(&stageEffects->gun);
-    ageLineEffectMasks((u16 *)&stageEffects->lineMasks);
-    stepTerrainStrikeEffect(&stageEffects->strike);
+    updateEffectCallbacks(&POOLS->callbackMask);
+    updateParticlePool(&POOLS->pointPool, 3);
+    updateParticlePool(POOLS->particleMasks, 10);
+    ageActiveBursts(&POOLS->burstMask);
+    stepGunEffect(&POOLS->gun);
+    ageLineEffectMasks((u16 *)&POOLS->lineMasks);
+    stepTerrainStrikeEffect(&POOLS->strike);
+#undef POOLS
 }
-#endif
 
 struct Unk8008BA8C_e;
 struct Unk8008B310;
 struct Unk800854B8;
 struct Unk8008700C;
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_8007F9E8", drawStageEffects);
-#else
 u_long *drawStageEffects(u_long *arg0, u_long *arg1)
 {
     /* The scratchpad header the effect routines share: the ordering table,
@@ -3066,6 +3068,48 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     extern void drawActiveBursts(u32 *);
     Scratch *sp = (Scratch *)0x1F800000;
     StageScene *g = stageScene;
+#ifdef REGION_INTERNATIONAL
+    Unk800BCE54_28 *camera = g->activeCamera;
+    GameDisplayState *display = gameDisplayState;
+    StageEffects *effects = stageEffects;
+    StageEnvironment *environment;
+    s32 v, y, z;
+
+    sp->orderingTable = arg0;
+    sp->packetCursor = arg1;
+    /* Group the camera loads before the scratchpad writes. The two
+     * adjacent 16-bit angles travel together as one PSX word. */
+    v = camera->positionX;
+    y = camera->positionY;
+    z = camera->positionZ;
+    sp->cameraX = v;
+    sp->cameraY = y;
+    sp->cameraZ = z;
+    v = *(u32 *)&camera->angleX;
+    y = camera->angleZ;
+    z = camera->projectionScale;
+    *(u32 *)&sp->cameraAngleX = v;
+    sp->cameraAngleZ = y;
+    sp->projectionScale = z;
+    if ((camera->mode & 0x870) || (display->flags & 0x20000000)) {
+        effects->effectFlags |= 1;
+    }
+    environment = g->terrain.environment;
+    v = *(s16 *)((char *)environment + 0x6C);
+    if (v != 0) {
+        drawStageFlare((struct Unk8008BA8C_e *)&effects->effectFlags, v, -missionParameters->altitudeOffset);
+        v = *(s32 *)((char *)environment + 0x70);
+        if (v != 0) {
+            if (display->stageEntryId == 0x19 && camera->mode == 2) {
+                effects->effectFlags |= 4;
+            } else {
+                drawMirroredFlareFan((struct Unk8008B310 *)&effects->effectFlags, v);
+            }
+        }
+    }
+#define FRAME_ENV environment
+#define POOLS effects
+#else
     s32 v;
 
     sp->orderingTable = arg0;
@@ -3094,26 +3138,34 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
             }
         }
     }
-    if (*(u8 *)((char *)stageScene->terrain.environment + 0x6E) != 0) {
+#define FRAME_ENV stageScene->terrain.environment
+#define POOLS stageEffects
+#endif
+    if (*(u8 *)((char *)FRAME_ENV + 0x6E) != 0) {
         drawLayeredStageQuads();
     }
-    v = *(u8 *)((char *)stageScene->terrain.environment + 0x6F);
+    v = *(u8 *)((char *)FRAME_ENV + 0x6F);
     if (v > 0) {
         if (v < 6) {
             stageEffectDrawers[v - 1]();
         }
     }
-    drawActivePointEffects((struct Unk800854B8 *)&stageEffects->pointPool);
-    drawActiveParticles((struct Unk8008700C *)stageEffects->particleMasks);
-    drawActiveBursts((u32 *)&stageEffects->burstMask);
-    drawGunFlash(&stageEffects->gun);
-    drawActiveLineEffects((u16 *)&stageEffects->lineMasks);
+#undef FRAME_ENV
+    drawActivePointEffects((struct Unk800854B8 *)&POOLS->pointPool);
+    drawActiveParticles((struct Unk8008700C *)POOLS->particleMasks);
+    drawActiveBursts((u32 *)&POOLS->burstMask);
+    drawGunFlash(&POOLS->gun);
+    drawActiveLineEffects((u16 *)&POOLS->lineMasks);
+#undef POOLS
+#ifdef REGION_INTERNATIONAL
+    if (camera->mode & 0x200) {
+#else
     if (gameDisplayState->replayCycleMode != 0 || (stageScene->activeCamera->mode & 0x200)) {
+#endif
         drawToggledScreenEffects((int *)sp);
     }
     return sp->packetCursor;
 }
-#endif
 
 /* One point of drawActivePointEffects's input. */
 typedef struct {
