@@ -1,7 +1,12 @@
 import csv
+import hashlib
 import json
+import struct
+from tempfile import TemporaryDirectory
+from pathlib import Path
 import unittest
 
+from check_images import check_images, fingerprints
 from tracker import RAW, inventory, project
 
 
@@ -9,6 +14,42 @@ class TrackerTest(unittest.TestCase):
     def setUp(self):
         self.raw = json.loads(RAW.read_text())
         self.spans = inventory()
+
+    def test_reference_layout(self):
+        # Sorted (address, size) pairs from the verified jpn1 code milestone.
+        # Ignore names, unit layout and whether an entry is C or assembly.
+        expected = {
+            "main": "e33abab5d89afbab20a304db383d466bbdabc8240aefaf804ab9e58a851779f2",
+            "ace3": "5ee91488474327d354eaff1bd93f343885931fcb6deb8d792500c8a59b0bf9f8",
+            "ovl1": "ba0fee9e981b039dbe4dd9ef236d709957f07fc800e56acad348bbca5c0eeeeb",
+            "ovl2": "b33d31ade4b3b1b81c3db02ef70f1d46704c07e376185fbb7bb8f568b0d092a7",
+            "ovl3": "b897aae2bc60c8821401394eadc7d2457b88c550f0c5f74c556e32ac35d98f75",
+            "ovl4": "4c707d18a805ea6f39a008ed0a902744bd24cdc60be854ceaab7367fb86ec345",
+        }
+        for prog, digest in expected.items():
+            with self.subTest(program=prog):
+                spans = sorted((f["metadata"]["virtual_address"], f["size"])
+                               for u in self.raw["units"] if u["metadata"]["module_name"] == prog
+                               for f in u["functions"])
+                data = b"".join(struct.pack("<II", *span) for span in spans)
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+
+    def test_reference_images(self):
+        names = {"main.text", "SLPS_020.20"}
+        names.update(p + ext for p in ("ace3", "ovl1", "ovl2", "ovl3", "ovl4")
+                     for ext in (".text", ".exe"))
+        self.assertEqual(set(fingerprints("jpn1")), names)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            blob = root / "main.text"
+            expected = {blob.name: hashlib.sha256(b"verified").hexdigest()}
+            with self.assertRaises(FileNotFoundError):
+                check_images(root, expected)
+            blob.write_bytes(b"verified")
+            check_images(root, expected)
+            blob.write_bytes(b"different")
+            with self.assertRaisesRegex(ValueError, "main.text"):
+                check_images(root, expected)
 
     def test_retained_code(self):
         # Keep the C and retained assembly counts independent of the badge.
@@ -54,6 +95,8 @@ class TrackerTest(unittest.TestCase):
         view = project(self.raw, self.spans)
         cats = {c["id"]: c["measures"] for c in view["categories"]}
         self.assertEqual(len(set(u["name"] for u in view["units"])), len(view["units"]))
+        self.assertEqual(cats["nonasset"]["total_data"], 476551)
+        self.assertGreaterEqual(cats["nonasset"]["matched_data"], 474169)
         self.assertEqual(cats["assets"]["total_data"], 753506)
         self.assertEqual(cats["assets"]["matched_data"], 0)
         self.assertEqual(cats["assets"]["total_units"], 73)

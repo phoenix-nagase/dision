@@ -394,7 +394,7 @@ $(EXE): $(IMAGE)
 # this build give the same made-up header). Each has its own split config,
 # link and header; their C is in src/<program>/. They are built once
 # `make setup` has extracted them.
-PROGRAMS    := $(foreach p,ace3 ovl1 ovl2 ovl3 ovl4,$(if $(wildcard disc/$(REGION)/$(p).text),$(p)))
+PROGRAMS    := ace3 ovl1 ovl2 ovl3 ovl4
 ace3_ADDR   := 0x80010000
 ace3_GP     := 0
 # The game program's image is stored in whole sectors, as the boot file's;
@@ -441,6 +441,7 @@ build: $(EXE) $(PROGRAM_EXES)
 
 ## verify: confirm the rebuilt images are byte-identical to the retail ones
 verify: $(EXE) $(PROGRAM_EXES)
+	@$(PYTHON) scripts/check_images.py $(REGION)
 	@$(PYTHON) tools/verify.py $(REGION)
 ifeq ($(REGION),jpn1)
 	@$(PYTHON) scripts/check_ascii_flags.py

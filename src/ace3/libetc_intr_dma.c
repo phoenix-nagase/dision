@@ -4,9 +4,9 @@
 #include "psyq/libetc.h"
 #include "psyq/libcd.h"
 #include "psyq/libgpu.h"
+#include "psyq/stdio.h"
 #include "sdk_internal.h"
 
-int printf(char *fmt, ...);
 extern volatile int *intrMadr;
 extern volatile unsigned int *dicrReg;   /* intr_dicr_reg */
 DmaHandler dmaHandlers[8] = {0};
