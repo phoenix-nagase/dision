@@ -10,6 +10,7 @@ options:
   asm_path: asm/usa/ace3
   asset_path: asm/usa/ace3/assets
   src_path: src/ace3
+  symbol_addrs_path: config/usa/symbol_addrs.ace3.txt
   build_path: build/usa
   ld_script_path: config/usa/ace3.ld
   elf_path: build/usa/ace3.elf
@@ -21,7 +22,8 @@ options:
   disasm_unknown: true
   asm_inc_header: ""
   subalign: 4
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_bss_is_noload: true
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
   ld_align_section_vram_end: false
   gp_value: 0x800BB454
 
@@ -30,8 +32,60 @@ segments:
     type: code
     start: 0x0
     vram: 0x80010000
+    # crt0 clears 0x800BB808 up to the overlay slot at 0x800CA908.
+    bss_size: 0xE908
     subsegments:
-      - [0x0, rodata]
+      - [0x0, .rodata, game_80026694]
+      - [0x32C, rodata]
+      - [0x14208, .rodata, game_80068454]
+      - [0x14270, rodata]
+      - [0x14584, .rodata, libsn_udivmod]
+      - [0x14684, rodata]
+      - [0x152A4, .rodata, libc2_sprintf]
+      - [0x15384, rodata]
       - [0x15394, asm, ace3]
+      - [0x16348, c, game_80026694]
+      - [0x184FC, asm, after_game_80026694]
+      - [0x56F28, c, game_80068454]
+      - [0x5B7B4, asm, after_game_80068454]
+      - [0x8D254, c, libsn_divdi3]
+      - [0x8D2EC, c, libsn_udivdi3]
+      - [0x8D30C, c, libsn_udivmod]
+      - [0x8D91C, asm, after_libsn_udivmod]
+      - [0x9073C, c, libspu_s_n2p]
+      - [0x9093C, asm, after_libspu_s_n2p]
+      - [0x94A6C, c, libgte_geo_01]
+      - [0x94B0C, asm, after_libgte_geo_01]
+      - [0x9599C, c, libgte_reg10]
+      - [0x959BC, asm, after_libgte_reg10]
+      - [0x95CEC, c, libgte_fgo_00]
+      - [0x95D2C, asm, after_libgte_fgo_00]
+      - [0x9C3EC, c, libc2_bzero]
+      - [0x9C41C, asm, after_libc2_bzero]
+      - [0x9C48C, c, libc2_memchr]
+      - [0x9C4DC, asm, after_libc2_memchr]
+      - [0x9C73C, c, libc2_strncmp]
+      - [0x9C7BC, asm, after_libc2_strncmp]
+      - [0x9D0FC, c, libc2_sprintf]
+      - [0x9D97C, asm, after_libc2_sprintf]
       - [0x9E914, data]
+      - [0x9E9B8, .data, game_pad]
+      - [0x9E9D4, data]
+      - [0xA1450, .data, game_80068454]
+      - [0xA14EC, data]
+      - [0xA3514, .data, libspu_s_n2p]
+      - [0xA362C, data]
+      - [0xAB3D4, .data, libc2_sprintf]
+      - [0xAB3E4, data]
+      - {start: 0xAB454, type: .sdata, name: game_pad, linker_section_order: .data}
+      - {start: 0xAB468, type: .sdata, name: game_80026694, linker_section_order: .data}
+      - [0xAB47C, data]
+      - {start: 0xAB7A4, type: .sdata, name: game_80068454, linker_section_order: .data}
+      - [0xAB7D4, data]
+      - {start: 0xAB808, type: bss, vram: 0x800BB808, name: resident_state}
+      - {start: 0xAB808, type: .sbss, vram: 0x800BB830, name: game_80026694, linker_section_order: .bss}
+      - {start: 0xAB808, type: bss, vram: 0x800BB834, name: after_text_cursor}
+      - {start: 0xAB808, type: .bss, vram: 0x800BED38, name: game_pad}
+      - {start: 0xAB808, type: .bss, vram: 0x800BEE08, name: game_80026694}
+      - {start: 0xAB808, type: bss, vram: 0x800BFC70, name: after_text_queue}
   - [0xAC000]

@@ -58,9 +58,19 @@ class InternationalDiscTest(unittest.TestCase):
                     self.assertIn(f"  build_path: build/{tag}", cfg)
                     self.assertIn(f"    vram: 0x{prog.load:08X}", cfg)
                     rows = subsegments(prog.name, tag)
-                    self.assertEqual(prog.text, (rows[1][0], rows[-1][0]))
-                    self.assertEqual({Path(f).stem for f in game.region_sources(prog.name, tag)},
-                                     {r[2] for r in rows if r[1] == "c"})
+                    start = next(a for a, k, _ in rows if k in ("c", "asm", "hasm"))
+                    end = next(a for a, k, _ in rows if k in ("data", ".data"))
+                    self.assertEqual(prog.text, (start, end))
+                    owners = {Path(f).stem for f in game.region_sources(prog.name, tag)}
+                    # Some files supply only data, such as the controller tables.
+                    selected = [name for _, k, name in rows if k in ("c", ".rodata", ".data")]
+                    self.assertEqual(owners, set(selected))
+                    for addr, kind, name in rows:
+                        if kind in (".rodata", ".data"):
+                            if kind == ".rodata":
+                                self.assertLess(addr, start)
+                            else:
+                                self.assertGreaterEqual(addr, end)
 
     def test_overlapping_copies(self):
         # Five distance bits. One literal, then copy 2047 bytes at distance one.

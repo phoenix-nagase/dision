@@ -122,9 +122,10 @@ an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 
 The US (`usa`, SLUS-00972) and European (`eur`, SCES-02066) releases share
 the boot program's [PS-Y decoder, word sum and launch routine](src/international/psy.c).
-The boot programs also build [memchr](src/libc2_memchr.c) and
-[strncmp](src/libc2_strncmp.c) from the same files as Japan.
-The remaining code builds from split assembly. Both targets have independent
+Both releases use the Japanese sources for [controller input and text
+formatting](src/ace3/game_80026694.c), [projectiles and effects](src/ace3/game_80068454.c),
+[controller tables](src/ace3/game_pad.c) and parts of the SDK in both programs.
+The remaining code builds from split assembly. Each release has its own
 link maps. Public progress reports are pending separate inventories.
 See the [regional differences](docs/international.md) for timing, overlays
 and archive layout.
