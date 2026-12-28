@@ -3,7 +3,7 @@
 "total_code": 977920,
 "matched_code": 977920,
 "total_data": 1230057,
-"matched_data": 474168,
+"matched_data": 474169,
 "total_functions": 3049,
 "matched_functions": 3049,
 "complete_code": 683104,
@@ -12,7 +12,7 @@
 "complete_units": 562,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
-"matched_data_percent": 38.548457510505614,
+"matched_data_percent": 38.548538807551196,
 "matched_functions_percent": 100.0,
 "complete_code_percent": 69.85274869109948,
 "complete_data_percent": 20.365478998127728
@@ -8598,6 +8598,48 @@
 }
 },
 {
+"name": "main/voice_cleanup",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 1,
+"matched_data_percent": 12.5,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 1,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".bss (assembly)",
+"size": 7,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/voice_cleanup.c"
+}
+},
+{
 "name": "main/voice_exclusion",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -10941,43 +10983,6 @@
 {
 "name": ".bss",
 "size": 4,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "main",
-"progress_categories": [
-"main"
-],
-"auto_generated": true
-}
-},
-{
-"name": "main/data/before_vab_sizes.bss",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 8,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".bss",
-"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -52209,7 +52214,7 @@
 "total_code": 77772,
 "matched_code": 77772,
 "total_data": 637884,
-"matched_data": 248248,
+"matched_data": 248249,
 "total_functions": 367,
 "matched_functions": 367,
 "complete_code": 69136,
@@ -52218,7 +52223,7 @@
 "complete_units": 173,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
-"matched_data_percent": 38.91742072226298,
+"matched_data_percent": 38.917577490578225,
 "matched_functions_percent": 100.0,
 "complete_code_percent": 88.89574654117163,
 "complete_data_percent": 5.321970765844574

@@ -44,6 +44,12 @@ class TrackerTest(unittest.TestCase):
                          (m['matched_functions'], m['matched_code']))
         self.assertEqual((m['total_functions'], m['total_code']), (3049, 977920))
 
+    def test_voice_cleanup_storage(self):
+        unit, = (u for u in self.raw["units"] if u["name"] == "main/voice_cleanup")
+        sizes = {s["name"]: s["size"] for s in unit["sections"]}
+        self.assertEqual(sizes[".bss"], 1)
+        self.assertEqual(sizes[".bss (assembly)"], 7)
+
     def test_totals(self):
         view = project(self.raw, self.spans)
         cats = {c["id"]: c["measures"] for c in view["categories"]}

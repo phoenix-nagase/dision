@@ -328,7 +328,7 @@ segments:
       - {start: 0x74F88, type: .bss, vram: 0x801CEBD8, name: voice_selection}
       - {start: 0x74F88, type: bss, vram: 0x801CEBF4, name: after_voice_selection}
       - {start: 0x74F88, type: .bss, vram: 0x801CEBF8, name: vab_state}
-      - {start: 0x74F88, type: bss, vram: 0x801CEC08, name: before_vab_sizes}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEC08, name: voice_cleanup}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC10, name: vab_sizes}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC50, name: vab_count}
       - {start: 0x74F88, type: bss, vram: 0x801CEC54, name: before_vab_addresses}
