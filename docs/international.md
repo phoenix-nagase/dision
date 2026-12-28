@@ -32,6 +32,26 @@ different sample arguments in the site approach path. The calls to the
 sample player pass 90 and 91 in the US, 95 and 98 in Europe. Check argument
 values before inferring a change in flight behavior.
 
+## Shared resident code
+
+Two complete game files compile unchanged for all four releases. The addresses
+below are the starts of the linked sections in the resident program.
+
+| Section | US | Europe |
+|---|---|---|
+| Controller input, text formatting and TIM uploads | `80026348` | `800261F4` |
+| Projectile simulation and effect dispatch | `80066F28` | `80066C84` |
+| Controller mode and motor records | `800AE9B8` | `800AE5E4` |
+| Cleared memory | `800BB808` | `800BACB0` |
+
+The first controller jump table starts at the image base on both discs.
+Startup also takes this address, so the link maps its assembly label to
+`ace3_RODATA_START`. The controller state occupies the 208 bytes immediately
+before the text queue. The queue and its digit buffer occupy 3,688 bytes.
+Startup clears this memory up to the overlay slot, starting inside the last
+disc sector. The build places cleared storage in a separate `NOLOAD` section
+and pads the stored image to the sector boundary.
+
 ## Overlays and archive
 
 Both scene tables use the same ten 16-byte rows by role. Rows 3, 4, 7, 8

@@ -186,8 +186,30 @@ ovl5 = [0x800CAB28, 0x800CB998]
 
 # Exact C inputs. An empty list keeps the program in assembly.
 [releases.sources]
-main = ["src/international/psy.c", "src/libc2_memchr.c", "src/libc2_strncmp.c"]
-ace3 = []
+main = [
+    "src/international/psy.c",
+    "src/libc2_memchr.c",
+    "src/libc2_strncmp.c",
+    "src/libsnd_sssattr.c",
+    "src/libsnd_sssmv.c",
+    "src/libspu_s_n2p.c",
+]
+ace3 = [
+    "src/ace3/game_80026694.c",
+    "src/ace3/game_80068454.c",
+    "src/ace3/libsn_divdi3.c",
+    "src/ace3/libsn_udivdi3.c",
+    "src/ace3/libsn_udivmod.c",
+    "src/ace3/libspu_s_n2p.c",
+    "src/ace3/libgte_geo_01.c",
+    "src/ace3/libgte_reg10.c",
+    "src/ace3/libgte_fgo_00.c",
+    "src/ace3/libc2_bzero.c",
+    "src/ace3/libc2_memchr.c",
+    "src/ace3/libc2_strncmp.c",
+    "src/ace3/libc2_sprintf.c",
+    "src/ace3/game_pad.c",
+]
 aux = []
 ovl1 = []
 ovl2 = []
@@ -222,8 +244,30 @@ ovl5 = [0x800C9FE0, 0x800CAE54]
 
 # Exact C inputs. An empty list keeps the program in assembly.
 [releases.sources]
-main = ["src/international/psy.c", "src/libc2_memchr.c", "src/libc2_strncmp.c"]
-ace3 = []
+main = [
+    "src/international/psy.c",
+    "src/libc2_memchr.c",
+    "src/libc2_strncmp.c",
+    "src/libsnd_sssattr.c",
+    "src/libsnd_sssmv.c",
+    "src/libspu_s_n2p.c",
+]
+ace3 = [
+    "src/ace3/game_80026694.c",
+    "src/ace3/game_80068454.c",
+    "src/ace3/libsn_divdi3.c",
+    "src/ace3/libsn_udivdi3.c",
+    "src/ace3/libsn_udivmod.c",
+    "src/ace3/libspu_s_n2p.c",
+    "src/ace3/libgte_geo_01.c",
+    "src/ace3/libgte_reg10.c",
+    "src/ace3/libgte_fgo_00.c",
+    "src/ace3/libc2_bzero.c",
+    "src/ace3/libc2_memchr.c",
+    "src/ace3/libc2_strncmp.c",
+    "src/ace3/libc2_sprintf.c",
+    "src/ace3/game_pad.c",
+]
 aux = []
 ovl1 = []
 ovl2 = []

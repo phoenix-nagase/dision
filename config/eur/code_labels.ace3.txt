@@ -1,0 +1,2 @@
+/* The startup code takes the image base, also the first C jump table. */
+jtbl_80010000 = ace3_RODATA_START;
