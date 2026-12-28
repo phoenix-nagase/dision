@@ -6422,9 +6422,6 @@ void clearOverlayReadPending(s32 result)
     overlayReadPending = 0;
 }
 
-#ifdef REGION_EUR
-INCLUDE_ASM(RESIDENT_ASM "/game_80090210", beginOverlayLoad);
-#else
 int beginOverlayLoad(int a0, int a1)
 {
     int h;
@@ -6433,7 +6430,7 @@ int beginOverlayLoad(int a0, int a1)
     displayControl->requestFlags |= 5;
     if (displayControl->displayMode == 0)
     {
-        h = 0xF0;
+        h = RENDER_HEIGHT;
         if (gameDisplayState->displayBufferIndex != 0)
         {
             gameDisplayState->f14 = queueVramCopy((u_long *)gameDisplayState->f10, gameDisplayState->f14, 0, 0x100, 0, 0, 0x140, h);
@@ -6457,11 +6454,7 @@ int beginOverlayLoad(int a0, int a1)
     enqueueOverlayRead(a0, a1, clearOverlayReadPending);
     return 0x4000000;
 }
-#endif
 
-#ifdef REGION_EUR
-INCLUDE_ASM(RESIDENT_ASM "/game_80090210", pollOverlayLoad);
-#else
 int pollOverlayLoad(int overlay, int loadAddress)
 {
     int t;
@@ -6477,14 +6470,14 @@ int pollOverlayLoad(int overlay, int loadAddress)
             r->x = 0;
             r->y = 0;
             r->w = 0x140;
-            r->h = 0xF0;
+            r->h = RENDER_HEIGHT;
             gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->frameOrderingTable, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         case 2:
             r->x = 0;
             r->y = 0;
             r->w = 0x140;
-            r->h = 0x1E0;
+            r->h = 2 * RENDER_HEIGHT;
             gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->frameOrderingTable, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         }
@@ -6493,19 +6486,20 @@ int pollOverlayLoad(int overlay, int loadAddress)
     {
         return 0;
     }
+#ifndef REGION_EUR
     if (displayControl->displayMode == 0)
     {
         VSync(0);
         ClearImage(&overlayClearRect, 0, 0, 0);
         DrawSync(0);
     }
+#endif
     displayControl->clearR = 0;
     displayControl->clearG = 0;
     displayControl->clearB = 0;
     displayControl->requestFlags |= 8;
     return 0x2000000;
 }
-#endif
 
 void clearAssetReadPending(s32 result)
 {

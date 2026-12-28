@@ -332,10 +332,6 @@ void beginStageMovie(void)
 }
 #endif
 
-#ifdef REGION_EUR
-void finishStageMovie(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", finishStageMovie);
-#else
 void finishStageMovie(void)
 {
     gameDisplayState->flags &= ~0x10000000;
@@ -348,14 +344,13 @@ void finishStageMovie(void)
     movieClearRect.x = 0;
     movieClearRect.y = 0;
     movieClearRect.w = 0x140;
-    movieClearRect.h = 0xF0;
+    movieClearRect.h = RENDER_HEIGHT;
     ClearImage(&movieClearRect, 1, 1, 1);
     movieClearRect.x = 0;
     movieClearRect.y = 0x100;
     ClearImage(&movieClearRect, 1, 1, 1);
     dispatchNextMissionScene();
 }
-#endif
 
 /* Show the frame buffer just decoded and aim the drawing at the other one. */
 #define MOVIE_FLIP() \

@@ -37,9 +37,6 @@ s32 restoreRgb24MovieVram(void);
 /* One frame: take this frame's packet buffer and two-entry ordering table.
  * When stepMoviePlayback says so, close with restoreRgb24MovieVram and return the next
  * state; otherwise draw the table. */
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", tickRgb24Movie);
-#else
 int tickRgb24Movie(void)
 {
     int frame;
@@ -50,11 +47,8 @@ int tickRgb24Movie(void)
     ClearOTagR(movieRequest->activeOt, 2);
     if (stepMoviePlayback()) {
         restoreRgb24MovieVram();
-#ifdef REGION_INTERNATIONAL
-        if (~gameDisplayState->menuModeFlags & 0x10) {
-#else
+#ifndef REGION_INTERNATIONAL
         if (~gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) {
-#endif
             switch (gameDisplayState->menuStreamIndex) {
             case 9:
             case 21:
@@ -64,6 +58,7 @@ int tickRgb24Movie(void)
                 return 0x60000007;
             }
         }
+#endif
         return gameDisplayState->f3A0 | 0x60000000;
     }
     if (streamRequestPtr->showInput != 0) {
@@ -72,7 +67,6 @@ int tickRgb24Movie(void)
     DrawOTag(&movieRequest->activeOt[1]);
     return 0;
 }
-#endif
 
 typedef struct {
     u8 samples[4][38];
@@ -1765,16 +1759,42 @@ void tickMissionGuidance(void)
 }
 #endif
 
-#if defined(REGION_USA)
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005ADF0);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005AE28);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005AE3C);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005AE54);
-#elif defined(REGION_EUR)
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005AC20);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005AC58);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005AC6C);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", func_8005AC84);
+#ifdef REGION_INTERNATIONAL
+typedef struct {
+    s16 x, y;
+    u16 f4, f6;
+    u8 r, g, b;
+    s32 fC;
+} CaptionStyle;
+
+extern CaptionStyle captionStyle;
+
+void initCaptionStyle(void)
+{
+    captionStyle.f4 = 0x3A;
+    captionStyle.f6 = 0x1E16;
+    captionStyle.x = 0;
+    captionStyle.y = 0;
+    captionStyle.r = 0x83;
+    captionStyle.g = 0x83;
+    captionStyle.b = 0x83;
+    captionStyle.fC = 0;
+}
+
+void setCaptionPosition(int x, int y)
+{
+    captionStyle.x = x;
+    captionStyle.y = y;
+}
+
+void setCaptionColor(int r, int g, int b)
+{
+    captionStyle.r = r;
+    captionStyle.g = g;
+    captionStyle.b = b;
+}
+
+INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", emitCaptionText);
 #endif
 
 void initHudPackets(HudPackets *p)
@@ -2025,37 +2045,38 @@ void initHudTimerPackets(SPRT *arg0)
     }
 }
 
-#ifdef REGION_EUR
-void drawHudTimer(HudState *h, u_long *ot, SPRT *p);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", drawHudTimer);
-#else
 void drawHudTimer(HudState *h, u_long *ot, SPRT *p)
 {
+#ifdef REGION_EUR
+    enum { HUD_HZ = 25, TIMER_Y = 231, BLINK_SCALE = 4, BLINK_DIVISOR = 25 };
+#else
+    enum { HUD_HZ = 30, TIMER_Y = 211, BLINK_SCALE = 2, BLINK_DIVISOR = 15 };
+#endif
     s32 left, right;
     s32 color;
     SPRT *marker;
 
-    if (h->mode == 1 && h->frames < 1800) {
-        left = h->frames / 30;
-        right = (h->frames % 30) * 100 / 30;
+    if (h->mode == 1 && h->frames < (60 * HUD_HZ)) {
+        left = h->frames / HUD_HZ;
+        right = (h->frames % HUD_HZ) * 100 / HUD_HZ;
     } else {
-        left = h->frames / 1800;
-        right = (h->frames / 30) % 60;
+        left = h->frames / (60 * HUD_HZ);
+        right = (h->frames / HUD_HZ) % 60;
     }
     if (h->mode == 1 || h->r)
         color = 1;
     else
         color = 0;
     marker = p + 2;
-    setHudDigitSprite(left / 10, 24, 211, 1, marker, color);
+    setHudDigitSprite(left / 10, 24, TIMER_Y, 1, marker, color);
     marker = p + 3;
-    setHudDigitSprite(left % 10, 34, 211, 1, marker, color);
+    setHudDigitSprite(left % 10, 34, TIMER_Y, 1, marker, color);
     marker = p + 4;
-    setHudDigitSprite(10, 44, 211, 1, marker, color);
+    setHudDigitSprite(10, 44, TIMER_Y, 1, marker, color);
     marker = p + 5;
-    setHudDigitSprite(right / 10, 49, 211, 1, marker, color);
+    setHudDigitSprite(right / 10, 49, TIMER_Y, 1, marker, color);
     marker = p + 6;
-    setHudDigitSprite(right % 10, 59, 211, 1, marker, color);
+    setHudDigitSprite(right % 10, 59, TIMER_Y, 1, marker, color);
     if (h->mode == 1) {
         p->r0 = 0x83;
         p->g0 = 0;
@@ -2073,7 +2094,7 @@ void drawHudTimer(HudState *h, u_long *ot, SPRT *p)
             marker->r0 = 0x83;
         marker->g0 = 0;
         marker->b0 = 0;
-    } else if ((h->frames * 2 / 15) & 1) {
+    } else if ((h->frames * BLINK_SCALE / BLINK_DIVISOR) & 1) {
         marker->r0 = 0;
         marker->g0 = 0;
         marker->b0 = 0;
@@ -2084,7 +2105,6 @@ void drawHudTimer(HudState *h, u_long *ot, SPRT *p)
     }
     addPrims(ot, p, &p[6]);
 }
-#endif
 
 void initHudDamagePackets(SPRT *arg0)
 {
@@ -2373,10 +2393,6 @@ loop2:
     *ot = (*ot & 0xFF000000) | ((u32)arg2 & 0xFFFFFF);
 }
 
-#ifdef REGION_EUR
-void initHudUpperLeftFrame(Unk8005DEFC *arg0);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", initHudUpperLeftFrame);
-#else
 void initHudUpperLeftFrame(Unk8005DEFC *arg0)
 {
     LINE_F2 *line;
@@ -2386,21 +2402,21 @@ void initHudUpperLeftFrame(Unk8005DEFC *arg0)
     setLineF2(line);
     setSemiTrans(line, 1);
     line->x0 = 0;
-    line->y0 = 0x2D;
+    line->y0 = RADAR_CENTER_Y - 1;
     line->x1 = 4;
-    line->y1 = 0x2D;
+    line->y1 = RADAR_CENTER_Y - 1;
     line = &arg0->topLine;
     setLineF2(line);
     setSemiTrans(line, 1);
     line->x0 = 0x55;
-    line->y0 = 0xE;
+    line->y0 = PANEL_TOP_Y;
     line->x1 = 0x140;
-    line->y1 = 0xE;
+    line->y1 = PANEL_TOP_Y;
     setSprt(&arg0->frameSprite);
     setSemiTrans(&arg0->frameSprite, 1);
     arg0->frameSprite.clut = 0x7F98;
     arg0->frameSprite.x0 = 5;
-    arg0->frameSprite.y0 = 0xC;
+    arg0->frameSprite.y0 = PANEL_TOP_Y - 2;
     arg0->frameSprite.u0 = 0;
     arg0->frameSprite.v0 = 0x37;
     arg0->frameSprite.w = 0x50;
@@ -2410,7 +2426,7 @@ void initHudUpperLeftFrame(Unk8005DEFC *arg0)
     setSemiTrans(sprt, 1);
     sprt->clut = 0x7F98;
     sprt->x0 = 9;
-    sprt->y0 = 0xC;
+    sprt->y0 = PANEL_TOP_Y - 2;
     sprt->u0 = 0x18;
     sprt->v0 = 0x2D;
     sprt->w = 0xC;
@@ -2419,7 +2435,6 @@ void initHudUpperLeftFrame(Unk8005DEFC *arg0)
     CatPrim(line, &arg0->frameSprite);
     CatPrim(&arg0->frameSprite, sprt);
 }
-#endif
 
 void drawHudUpperLeftFrame(HudState *arg0, u_long *arg1, void *arg2)
 {
@@ -2760,16 +2775,16 @@ const char storeImageError[] = "StoreImage is -1\n";
 extern RECT stripSourceRect[];
 extern int printf(const char *fmt, ...);
 
-#ifdef REGION_EUR
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", initStageDepthPalettes);
-#else
 void initStageDepthPalettes(int arg0, short *p, int n)
 {
     unsigned short a[0x400];
     unsigned short b[0x400];
     RECT st;
     RECT rect;
-    int s1, s2, s6, s7, i, k;
+    int s2, s6, i, k;
+#ifndef REGION_EUR
+    int s1, s7;
+#endif
 
     st = stripSourceRect[0];
     DrawSync(0);
@@ -2778,11 +2793,16 @@ void initStageDepthPalettes(int arg0, short *p, int n)
     DrawSync(0);
     s2 = 0x140;
     s6 = 0x180;
+#ifndef REGION_EUR
     s1 = 0;
     s7 = 0xF0;
+#endif
     i = 0;
     do {
         fadePaletteToFarColor(b, a, 0x400, arg0, rsin(i << 6));
+#ifdef REGION_EUR
+        if (!(i & 1)) {
+#else
         if (i & 1) {
             rect.x = s1;
             s1 += 0x40;
@@ -2801,26 +2821,36 @@ void initStageDepthPalettes(int arg0, short *p, int n)
             rect.x += 0x10;
             LoadImage(&rect, (u_long *)(b + 0x300));
         } else {
+#endif
             rect.x = s2;
             s2 += 0x10;
+#ifdef REGION_EUR
+            rect.w = 0x10;
+#endif
             rect.h = 0x40;
             rect.y = s6;
+#ifndef REGION_EUR
             rect.w = 0x10;
+#endif
             if (s2 >= 0x180) {
                 s2 = 0x140;
                 s6 += 0x40;
             }
             LoadImage(&rect, (u_long *)b);
+#ifdef REGION_EUR
+            DrawSync(0);
+#endif
         }
         i++;
+#ifndef REGION_EUR
         DrawSync(0);
+#endif
     } while (i < 0x10);
     for (k = 0; k < n; k++) {
         p[3] = a[p[0]];
         p += 6;
     }
 }
-#endif
 
 typedef struct {
     u16 index;

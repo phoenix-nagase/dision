@@ -1693,19 +1693,64 @@ void clearDisplayMessage(void)
 }
 
 #ifdef REGION_EUR
-INCLUDE_ASM(RESIDENT_ASM "/object_steering", selectDisplayMessage);
-#else
+typedef struct {
+    u8 x, y;
+    s16 offset;
+} LocalizedLine;
+
+typedef struct {
+    s32 lineCount;
+    LocalizedLine lines[2];
+} LocalizedMessage;
+
+typedef struct {
+    u8 flags, holdTicks, clutOffset, pad;
+} MessageTiming;
+
+extern MessageLine localizedMessageLines[2];
+
+#endif
+
 void selectDisplayMessage(s32 id)
 {
-    DisplayMessage *r;
     s32 i;
+#ifdef REGION_EUR
+    u8 *base;
+    MessageTiming *timing;
+    LocalizedMessage *messages, *r;
+    u8 *text;
+#else
+    DisplayMessage *r;
+#endif
 
-    if (id == 0xFF) {
+    if (id == 0xFF)
         return;
-    }
-    if (displayMessageState->messageId == id) {
+    if (displayMessageState->messageId == id)
         return;
+#ifdef REGION_EUR
+    displayMessageState->messageId = id;
+    base = (u8 *)missionBlock + missionBlock->displayMessagesOffset;
+    timing = (MessageTiming *)(base + *(s32 *)base);
+    messages = (LocalizedMessage *)(base + ((s32 *)base)[gameDisplayState->languageId + 1]);
+    displayMessageState->holdTicks = timing[id].holdTicks;
+    displayMessageState->clutOffset = timing[id].clutOffset;
+    displayMessageState->glyphCount = 0;
+    text = (u8 *)(messages + 55);
+    if (id == 6 || id == 7)
+        playGameSample(id == 7 ? 0x67 : 0x66);
+    /* GCC 2.8.1 places the scaled index first in the PSX address add. */
+    r = (LocalizedMessage *)(id * 12 + (s32)messages);
+    localizedMessageLines[0].x = r->lines[0].x;
+    localizedMessageLines[0].y = r->lines[0].y;
+    localizedMessageLines[0].text = text + r->lines[0].offset;
+    appendMessageLine(&localizedMessageLines[0]);
+    if (r->lineCount == 2) {
+        localizedMessageLines[1].x = r->lines[1].x;
+        localizedMessageLines[1].y = r->lines[1].y;
+        localizedMessageLines[1].text = text + r->lines[1].offset;
+        appendMessageLine(&localizedMessageLines[1]);
     }
+#else
     r = &displayMessages[id];
     displayMessageState->messageId = id;
     displayMessageState->holdTicks = r->holdTicks;
@@ -1720,6 +1765,7 @@ void selectDisplayMessage(s32 id)
     for (i = 0; i < r->lineCount; i++) {
         appendMessageLine(&r->lines[i]);
     }
+#endif
     for (i = displayMessageState->glyphCount; i < 0x20; i++) {
         displayMessageState->glyphs[i].phase = 0;
     }
@@ -1727,7 +1773,6 @@ void selectDisplayMessage(s32 id)
         displayMessageState->glyphs[i].phase = 2;
     }
 }
-#endif
 
 #ifdef REGION_INTERNATIONAL
 void appendMessageLine(MessageLine *line);
@@ -1767,15 +1812,46 @@ void appendMessageLine(MessageLine *line)
 }
 #endif
 
-#ifdef REGION_INTERNATIONAL
-s32 messageGlyphIndex(u8 c);
-INCLUDE_ASM(RESIDENT_ASM "/object_steering", messageGlyphIndex);
-#else
 s32 messageGlyphIndex(u8 c)
 {
     if ((u8)(c - 'A') < 26) {
         return c - 'A';
     }
+#ifdef REGION_INTERNATIONAL
+    if (c == '.')
+        return 0x1A;
+    if (c == '!')
+        return 0x1B;
+    if (c == '?')
+        return 0x1C;
+    if (c == '\'')
+        return 0x1D;
+    if (c == ' ')
+        return 0x80;
+    if (c == '-')
+        return 0x1E;
+    /* High byte selects an accent, low byte the base letter. */
+    if (c == 0xC0)
+        return 0x1F00;
+    if (c == 0xC1)
+        return 0x2000;
+    if (c == 0xC2)
+        return 0x2100;
+    if (c == 0xC4)
+        return 0x2200;
+    if (c == 0xC8)
+        return 0x1F04;
+    if (c == 0xC9)
+        return 0x2004;
+    if (c == 0xCA)
+        return 0x2104;
+    if (c == 0xD3)
+        return 0x200E;
+    if (c == 0xD6)
+        return 0x220E;
+    if (c == 0xDC)
+        return 0x2214;
+#else
     if ((u8)(c - '0') < 10) {
         return c - 0x13;
     }
@@ -1791,9 +1867,9 @@ s32 messageGlyphIndex(u8 c)
     if (c == ' ') {
         return 0x50;
     }
+#endif
     return -1;
 }
-#endif
 
 typedef struct {
     s32 groupCount, linkCount, primaryCount, secondaryCount;

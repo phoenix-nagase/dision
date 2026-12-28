@@ -43,10 +43,13 @@ starts of the linked sections in the International versions.
 | Controller input, text formatting and TIM uploads | `80026348` | `800261F4` |
 | Pad profiles, vibration and CD streaming | `800284FC` | `800283A8` |
 | CD requests, game audio, angle math and scene changes | `80029FF4` | `80029E8C` |
+| Stage loading, camera bounds and scene transitions | `8003249C` | `800322D4` |
+| Movie commands | `80039160` | `80038F38` |
 | Radar, targeting and mission HUD | `800397A0` | `80039598` |
 | Impact and object motion | `80044300` | `800440E0` |
 | Object tasks | `80045FC8` | `80045DA8` |
 | Steering | `800480F4` | `80047ED4` |
+| Mission scripts, secondary objects and radio | `8004C82C` | `8004C644` |
 | Movie playback | `80055384` | `800551D0` |
 | HUD packets and guidance | `80056A4C` | `8005687C` |
 | Terrain, model and HUD rendering | `8005DBFC` | `8005D958` |
@@ -164,6 +167,46 @@ The European terrain clip limits and HUD center use 128 in place of 120.
 The object IDs selecting plain draw setups 3, 4 and 5 are 61, 50 and 51
 on both International discs, compared with 43, 35 and 36 in Japan. Part
 setup 2 uses ID 19 in International and 25 in Japan.
+
+## Mission scenes and captions
+
+The camera bounds switch covers IDs 10 through 37. IDs 33 and 34 share
+a handler. The Japanese switch covers IDs 6 through 58 and groups 32,
+47 and 53 instead. The actor code reads the active mission byte even
+when the stage loader still needs the selected slot.
+
+Movie commands use a 30-entry stream table. Entries 1 through 28 are
+consecutive on both discs, with European IDs seven lower. Stage 22
+triggers the red pulse. Europe keeps the input sprite setup and teardown
+calls on entry and exit. The US omits both calls.
+
+Localized prompts use the stored language ID to select the text for a
+row. A space advances six pixels. Other characters use the width byte
+of an eight-byte glyph record. Alignment 1 subtracts half the measured
+width, rounded down, and alignment 2 subtracts the entire width.
+
+The radio queue uses a separate caption directory. The loader reads the
+language offset from the mission block and skips one word before resolving
+three relative offsets. Each range contains a first step and count. A step
+contains a text offset and a duration. Selecting a caption clears the step
+index and elapsed counter. An active ID of -1 suppresses drawing. The
+queue initializer, timing loop and text renderer remain in assembly.
+
+The rank-set branch tests slots 1 through 34 at display offset `0xD50`
+and the calculated rank. Each must be 1 or 2 to take the first branch.
+A second script branch tests bit `0x10` of the menu flags at `0x970`.
+
+Europe reads in-flight messages from the mission block. The word at
+offset `0x18` points to a directory relative to the start of the block.
+The first directory entry selects timing and palette records. The next
+entries select the language tables. Each has 55 twelve-byte records
+followed by text. The two possible lines use offsets into that text.
+The US and Japanese builds use the resident message table instead.
+
+The European HUD clock counts 25 ticks per second and draws at Y 231.
+The other builds use 30 ticks and Y 211. During depth palette setup
+Europe still computes all 16 fades, but only uploads and synchronizes
+the eight even steps.
 
 ## Overlays and archive
 

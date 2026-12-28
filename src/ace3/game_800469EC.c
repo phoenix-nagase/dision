@@ -452,9 +452,6 @@ s32 updateTaskBoundsFlags(s32 arg0)
     return 0;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800469EC", processPrimaryAttackRequests);
-#else
 s32 processPrimaryAttackRequests(void)
 {
     ObjectController *p;
@@ -472,8 +469,10 @@ s32 processPrimaryAttackRequests(void)
             }
         }
     }
-}
+#ifdef REGION_INTERNATIONAL
+    return 0;
 #endif
+}
 
 void emitTerrainClippedForwardLine(VECTOR *, SVECTOR *, s32, s32);
 

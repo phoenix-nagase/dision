@@ -879,9 +879,6 @@ void placePlayerAtTakeoffSite(Unk800BCE4C *player, PlayerFlightState *st, const 
     updateRelativeAimAngles(player, st);
 }
 
-#ifdef REGION_EUR
-INCLUDE_ASM(RESIDENT_ASM "/game_80073928", stepTakeoffRoll);
-#else
 s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
                     AxisFilter *filter, const Unk800B3B94 *site, s32 late)
 {
@@ -952,7 +949,14 @@ s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outA
             if (playerFlightState->takeoffVoice >= 0) {
                 requestGameVoiceKeyOff(playerFlightState->takeoffVoice);
             }
+#ifdef REGION_EUR
+            if (!late)
+                playerFlightState->takeoffVoice = playGameSample(0x60);
+            else
+                playerFlightState->takeoffVoice = playGameSample(0x63);
+#else
             playerFlightState->takeoffVoice = playGameSample(0x5C);
+#endif
         }
         break;
     case 2:
@@ -990,7 +994,6 @@ s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outA
     updateRelativeAimAngles(player, st);
     return 0;
 }
-#endif
 
 void initAirborneTakeoffPose(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
                              AxisFilter *filter, const Unk800B3B94 *site, s32 late)

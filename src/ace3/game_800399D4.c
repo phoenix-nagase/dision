@@ -437,7 +437,7 @@ s32 getPlayerWeaponOverride(void)
 #endif
     s32 v;
 
-    if (HUD_MISSION == 0x16) {
+    if (CURRENT_MISSION == 0x16) {
         if (i != 0xFF) {
             v = objectSlotFlags[i];
             if ((v & 0x100) && (~v & 0x400))
@@ -486,7 +486,7 @@ void drawMissionScore(Unk80063E4C *arg0)
         DRAW_SCORE(304, 88, digit);
     }
 #endif
-    if (HUD_MISSION == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
+    if (CURRENT_MISSION == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
         digit[1] = 0;
         DRAW_SCORE(272, 80, scorePoint);
         value = missionPhaseState->points;
@@ -514,7 +514,7 @@ void updatePlayerTargetSelection(void)
             sharedHudState.targetSlot = detachObjectLink(0);
     }
     if (stageScene->sceneState & 4) {
-        if (HUD_MISSION == 3 && stageScene->sceneArgument == 0) {
+        if (CURRENT_MISSION == 3 && stageScene->sceneArgument == 0) {
             k = 2;
             if (sharedHudState.targetSlot != k) {
                 sharedHudState.targetSlot = k;
@@ -809,7 +809,7 @@ s32 projectTargetMarkers(void)
             if (~gameDisplayState->flags & 0x20000000)
                 q2->onScreenTicks++;
             lim = 0x5A;
-            if (HUD_MISSION == 6)
+            if (CURRENT_MISSION == 6)
                 lim = 0;
             if ((~objectSlotFlags[i] & 0x1000000) && q2->onScreenTicks >= lim) {
                 objectSlotFlags[i] |= 0x1000000;
@@ -1727,7 +1727,7 @@ void drawSmallRadarBlips(void)
         for (i = 0; i < 0x20; i++)
             emitRadarBlip(&particleRadarBlips[i]);
     }
-    if ((HUD_MISSION == 0x12 || HUD_MISSION == 0x25) && stageScene->sceneArgument == 1) {
+    if ((CURRENT_MISSION == 0x12 || CURRENT_MISSION == 0x25) && stageScene->sceneArgument == 1) {
         /* FAKE(asm): keep address setup for the copy after the scene check. */
         __asm__ volatile("" : : : "memory");
         tbl = specialRadarPoint;
@@ -2897,8 +2897,8 @@ HudMarkerResult updateLockReticle(void)
     dy = target->projectedY - r->y;
     ds = target->markerSize - r->size;
     if (dx == 0 && dy == 0 && ds == 0) {
-        if (r->state != 2 && (HUD_MISSION == 4 || HUD_MISSION == 8 ||
-                              HUD_MISSION == 15 || HUD_MISSION == 30) &&
+        if (r->state != 2 && (CURRENT_MISSION == 4 || CURRENT_MISSION == 8 ||
+                              CURRENT_MISSION == 15 || CURRENT_MISSION == 30) &&
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
 #ifndef REGION_INTERNATIONAL
@@ -2930,8 +2930,8 @@ HudMarkerResult updateLockReticle(void)
     dy = target->projectedY - r->y;
     ds = target->markerSize - r->size;
     if (dx == 0 && dy == 0 && ds == 0) {
-        if (r->state != 2 && (HUD_MISSION == 4 || HUD_MISSION == 8 ||
-                              HUD_MISSION == 15 || HUD_MISSION == 30) &&
+        if (r->state != 2 && (CURRENT_MISSION == 4 || CURRENT_MISSION == 8 ||
+                              CURRENT_MISSION == 15 || CURRENT_MISSION == 30) &&
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
 #ifndef REGION_INTERNATIONAL
@@ -3850,7 +3850,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     v.vx = (view->pose.position.vx - stageScene->activeCamera->positionX) >> 12;
     v.vy = (view->pose.position.vy - stageScene->activeCamera->positionY) >> 12;
     v.vz = (view->pose.position.vz - stageScene->activeCamera->positionZ) >> 12;
-    if (HUD_MISSION == 0x19) {
+    if (CURRENT_MISSION == 0x19) {
         v.vx += rsin(view->pose.rotation.vy) >> 3;
         v.vz += rcos(view->pose.rotation.vy) >> 3;
     } else {
