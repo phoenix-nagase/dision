@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/stdio.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -21,7 +22,7 @@ int setjmp(int *);
 IntrEnv *startIntr(void);
 DmaSetter startIntrDMA(void);
 void *startIntrVSync(void);
-void func_8012CBB4(void);   /* trapIntr */
+void trapIntr(void);
 
 IntrDispatch intrDispatch = {
     intrRevision, 0, func_8012CD84, startIntr,
@@ -87,7 +88,7 @@ IntrEnv *startIntr(void)
 
     clearIntrEnvWords((int *)&intrEnv, sizeof(intrEnv) / sizeof(int));
     if (setjmp(intrEnv.jmpbuf))
-        func_8012CBB4();
+        trapIntr();
 
     intrEnv.jmpbuf[1] = (int)&intrEnv.stack[1004];
     HookEntryInt(intrEnv.jmpbuf);
@@ -106,7 +107,48 @@ const char intrRevision[] =
 const char unexpectedInterruptFormat[] = "unexpected interrupt(%04x)\n";
 const char interruptTimeoutFormat[] = "intr timeout(%04x:%04x)\n";
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CBB4);
+extern int interruptTimeoutCount;
+
+/* Drain pending sources in channel order. An enabled source that stays
+ * pending after dispatch advances the SDK timeout counter. */
+void trapIntr(void) {
+    int i;
+    unsigned short mask;
+
+    if (intrEnv.started == 0) {
+        printf(unexpectedInterruptFormat, *intrIStat);
+        ReturnFromException();
+    }
+    intrEnv.inInterrupt = 1;
+    while ((mask = intrEnv.enMask & *intrIStat & *intrIMask) != 0) {
+        for (i = 0; mask && i < 11; i++, mask >>= 1) {
+            if (mask & 1) {
+                *intrIStat = ~(1 << i);
+                if (intrEnv.handlers[i])
+                    intrEnv.handlers[i]();
+            }
+        }
+    }
+    if (*intrIStat & *intrIMask) {
+        if (interruptTimeoutCount++ > 0x800) {
+            const char *fmt;
+            int stat;
+            int bits;
+            fmt = interruptTimeoutFormat;
+            /* FAKE(asm): load the format before sampling both volatile ports. */
+            __asm__ volatile("" : : "r"(fmt));
+            stat = *intrIStat;
+            bits = *intrIMask;
+            printf(fmt, stat, bits);
+            interruptTimeoutCount = 0;
+            *intrIStat = 0;
+        }
+    } else {
+        interruptTimeoutCount = 0;
+    }
+    intrEnv.inInterrupt = 0;
+    ReturnFromException();
+}
 
 extern void ChangeClearRCnt(int, int);
 

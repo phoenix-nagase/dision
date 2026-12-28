@@ -90,7 +90,38 @@ int _padGetActSize(PadPort *p)
     return modeBytes + actuatorBytes + p->combinationBytes.boot;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padLoadActInfo);
+void sendPadActInfoQuery(PadPort *);
+int receivePadActInfo(PadPort *);
+
+/* Mode halfwords, five-byte actuator records, then combinations.
+ * Each region begins on a word boundary. */
+int _padLoadActInfo(PadPort *p, u8 *buf)
+{
+    int ok;
+    int command;
+    int aligned;
+    u8 *actuators;
+
+    if (!buf || p->actuators || padBusyHook(p))
+        return 0;
+    ok = 1;
+    command = 4;
+    /* FAKE(asm): put success in the delay slot before aligning the buffer. */
+    __asm__ volatile("" : "=r"(ok) : "0"(ok), "r"(command));
+    aligned = ((int)buf + 3) >> 2;
+    aligned = (unsigned)aligned << 2;
+    p->field49 = command;
+    p->phase = 1;
+    p->send = sendPadActInfoQuery;
+    p->receive = receivePadActInfo;
+    p->modes = (u16 *)aligned;
+    p->index = 0;
+    actuators = (u8 *)aligned + (((p->modeCount + 1) >> 1) << 2);
+    p->actuators = actuators;
+    actuators += (p->actuatorCount * 5 + 3) & 0xFFC;
+    p->combinations = (PadCombination *)actuators;
+    return ok;
+}
 
 void sendPadActInfoQuery(PadPort *p)
 {

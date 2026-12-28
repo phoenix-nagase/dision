@@ -247,6 +247,11 @@ $(BUILD)/src/libcd_sys.c.o $(BUILD)/src/ace3/libcd_sys.c.o: CC1FLAGS += -mhard-f
 # Align RATAN text independently. The 1,025 halfwords occupy exactly 2,050 bytes.
 $(BUILD)/src/ace3/libgte_ratan.c.o: GAS_CFLAGS += -no-pad-sections
 $(BUILD)/src/ace3/libgte_ratan.c.o: GAS_TEXT_ALIGN := 16
+
+# LIBGTE MTX_07 uses the PSX instruction order but the same 16-byte
+# object rounding as the other SDK units (0x24 bytes occupy 0x30).
+$(BUILD)/src/ace3/libgte_mtx_07.c.o: ASFLAGS := $(filter-out -no-pad-sections,$(ASFLAGS))
+
 # These integer loops need the SDK hard-float register allocation.
 $(BUILD)/src/libsnd_vm_init.c.o $(BUILD)/src/libsnd_vm_seq.c.o: CC1FLAGS += -mhard-float
 $(BUILD)/src/libsnd_sscall.c.o: CC1FLAGS += -mmips-as
