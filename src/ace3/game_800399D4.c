@@ -3201,14 +3201,15 @@ void beginPanelPackets(void)
     panelPacketBase = *r;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", linkPanelFrame);
-#else
 void linkPanelFrame(void)
 {
     u_long *ot = stageScene->activeOrderingTable;
-    char *p = (char *)panelPacketBase;
+    char *p;
 
+#ifdef REGION_INTERNATIONAL
+    stageScene->packetCursor = drawRadioCaption(ot, stageScene->packetCursor);
+#endif
+    p = (char *)panelPacketBase;
     addPrim(ot, p);
     if (panelTransition.state) {
         addPrim(ot, p + 0x14);
@@ -3219,7 +3220,6 @@ void linkPanelFrame(void)
         addPrim(ot, p + 0x60);
     }
 }
-#endif
 
 void resetPanelTransition(void)
 {
