@@ -118,24 +118,35 @@ For direct Stagecoach compiler probes, run
 the same driver as Make. It preserves load delays when the next load uses
 an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 
-### US release
+### Ace Combat 3 International
 
-The US build (`usa`, SLUS-00972) is an initial split. The boot program's
-[PS-Y decoder, word sum and launch routine](src/usa/psy.c) build from C.
-The rest still comes from the assembly split and disc data. US progress
-reporting is pending a separate inventory.
+The US (`usa`, SLUS-00972) and European (`eur`, SCES-02066) releases share
+the boot program's [PS-Y decoder, word sum and launch routine](src/international/psy.c).
+The remaining code builds from split assembly. Both targets have independent
+link maps. Public progress reports are pending separate inventories.
+See the [regional differences](docs/international.md) for timing, overlays
+and archive layout.
 
 ```sh
-make setup DISC="/path/to/Ace Combat 3 - Electrosphere (USA).bin"
-make split REGION=usa
-make REGION=usa
+make setup DISC="/path/to/disc.bin"
+make split REGION=eur
+make REGION=eur
 ```
 
-[US verification](config/usa/images.sha256) checks eight images and their
-executable forms. It checks the original packed `ACE.BIN` by hash and compares
-the rebuilt game with the unpacked image. The PS-X header for the game and
-the five overlay headers are generated locally. The build does not repack
-`ACE.BIN`. The separate `ACE.EXE` retains its Japanese area string.
+Use `REGION=usa` for the US disc. [US](config/usa/images.sha256) and
+[European](config/eur/images.sha256) verification checks eight images and
+their executable forms per release. It checks the original packed `ACE.BIN`
+by hash and compares the rebuilt game with the unpacked image. The PS-X
+header for the game and the five overlay headers are generated locally.
+The build does not repack `ACE.BIN`. The separate `ACE.EXE` retains its
+Japanese area string on both discs.
+
+Use the existing source file when it fits both versions. Keep small differences
+local with `REGION_INTERNATIONAL`, `REGION_USA` or `REGION_EUR`. Put separate
+implementations in `src/international/`. Each International release lists its
+C files per program in [stagecoach.toml](stagecoach.toml), alongside a
+corresponding split in `config/<region>/`. An empty list keeps the program
+in assembly.
 
 ## The programs
 
@@ -145,10 +156,15 @@ the five overlay headers are generated locally. The build does not repack
 | `ace3` | `ACE3.BIN`, the game | `0x80010000` |
 | `ovl1`–`ovl4` | entries 1–4 of the `ACE.BPB` archive, overlays sharing one slot after the game's data | `0x800CBFE8` (Rev 1), `0x800CC018` (original) |
 
-The US boot program loads at `0x80160000`. Both the unpacked game and
-the separate `aux` program load at `0x80010000`. The US overlay table at
-`0x800AE918` selects archive entries 1–5 at `0x800CA908`. The fourth
-entry's slot extends four bytes past its stored image.
+Both International boot programs load at `0x80160000`. The unpacked game
+and the separate `aux` program both load at `0x80010000`. The overlay table
+selects archive entries 1–5. On both discs the fourth slot extends four bytes past
+its stored image.
+
+| Release | Overlay table | Shared slot |
+|---|---|---|
+| US | `0x800AE918` | `0x800CA908` |
+| Europe | `0x800AE544` | `0x800C9DC0` |
 
 Use the [runtime notes](docs/runtime.md) to look up program behavior by
 topic. The [assembly inventory](docs/assembly.md) explains which entries

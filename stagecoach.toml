@@ -115,6 +115,23 @@ sdata_g = 0
 description = "`ACE.BPB` entry 4, overlay"
 category = "Overlays"
 
+# Ace Combat 3 International has two more images. The US ranges here
+# are overridden for Europe below. The auxiliary executable and the
+# resident game have independent lifetimes at the same load address.
+[programs.aux]
+only = ["usa", "eur"]
+load = 0x80010000
+gp = 0x8003D9F4
+text = [0x80010670, 0x80016D6C]
+category = "Auxiliary executable"
+
+[programs.ovl5]
+only = ["usa", "eur"]
+load = 0x800CA908
+gp = 0x800BB454
+text = [0x800CAB28, 0x800CB998]
+category = "Overlays"
+
 # The releases, in the order they are built. Japan's Rev 1 keeps the first
 # release's boot file name; its volume date tells it apart.
 [[releases]]
@@ -142,10 +159,74 @@ ovl2 = [0x800CD7D0, 0x8010984C]
 ovl3 = [0x8011B358, 0x8011E884]
 ovl4 = [0x800CD764, 0x800CF2F0]
 
-# US boot, packed game program, auxiliary executable and five overlays.
-# The reference address ranges above are not US progress ranges.
 [[releases]]
 tag = "usa"
 boot = "SLUS_009.72"
 volume_id = "ACE3ES"
 files = ["ACE.BIN", "ACE.EXE", "ACE.BPH", "ACE.BPB"]
+macros = ["REGION_INTERNATIONAL"]
+
+[releases.loads]
+main = 0x80160000
+ovl1 = 0x800CA908
+ovl2 = 0x800CA908
+ovl3 = 0x800CA908
+ovl4 = 0x800CA908
+ovl5 = 0x800CA908
+
+[releases.text]
+main = [0x8016356C, 0x80178928]
+ace3 = [0x80025394, 0x800AE914]
+aux = [0x80010670, 0x80016D6C]
+ovl1 = [0x800CB558, 0x800D5EE0]
+ovl2 = [0x800CB970, 0x800F278C]
+ovl3 = [0x800D76A4, 0x800DC0C0]
+ovl4 = [0x800CCA6C, 0x800CF6CC]
+ovl5 = [0x800CAB28, 0x800CB998]
+
+# Exact C inputs. An empty list keeps the program in assembly.
+[releases.sources]
+main = ["src/international/psy.c"]
+ace3 = []
+aux = []
+ovl1 = []
+ovl2 = []
+ovl3 = []
+ovl4 = []
+ovl5 = []
+
+[[releases]]
+tag = "eur"
+boot = "SCES_020.66"
+volume_id = "ACE3ES"
+files = ["ACE.BIN", "ACE.EXE", "ACE.BPH", "ACE.BPB"]
+macros = ["REGION_INTERNATIONAL"]
+
+[releases.loads]
+main = 0x80160000
+ovl1 = 0x800C9DC0
+ovl2 = 0x800C9DC0
+ovl3 = 0x800C9DC0
+ovl4 = 0x800C9DC0
+ovl5 = 0x800C9DC0
+
+[releases.text]
+main = [0x8016356C, 0x80178940]
+ace3 = [0x80025214, 0x800AE540]
+aux = [0x80010670, 0x80016D78]
+ovl1 = [0x800CAFC0, 0x800D5940]
+ovl2 = [0x800CB3BC, 0x800F1DD4]
+ovl3 = [0x800D6414, 0x800D9AA4]
+ovl4 = [0x800CC4D4, 0x800CF2CC]
+ovl5 = [0x800C9FE0, 0x800CAE54]
+
+# Exact C inputs. An empty list keeps the program in assembly.
+[releases.sources]
+main = ["src/international/psy.c"]
+ace3 = []
+aux = []
+ovl1 = []
+ovl2 = []
+ovl3 = []
+ovl4 = []
+ovl5 = []

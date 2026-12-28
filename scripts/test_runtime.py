@@ -36,8 +36,8 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
-    def test_us_boot_stream(self):
-        source = (ROOT / "src/usa/psy.c").read_text()
+    def test_international_boot_stream(self):
+        source = (ROOT / "src/international/psy.c").read_text()
         check = """
 int main(void) {
     /* Two literals, a distance-two overlapping copy, then a new group. */

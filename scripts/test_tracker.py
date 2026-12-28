@@ -12,7 +12,7 @@ from project import load
 from ac3disc import RELEASES, unpack_psy
 
 
-class USDiscTest(unittest.TestCase):
+class InternationalDiscTest(unittest.TestCase):
     @staticmethod
     def packed(stream, image):
         # Synthetic EXEC with a valid checksum, including alignment bytes.
@@ -29,14 +29,38 @@ class USDiscTest(unittest.TestCase):
 
     def test_release(self):
         game = load()
-        self.assertEqual(game.release_of("SLUS_009.72", "19991209"), "usa")
-        self.assertEqual(game.release("usa").volume_id, "ACE3ES")
-        self.assertEqual(game.release("usa").files, ("ACE.BIN", "ACE.EXE", "ACE.BPH", "ACE.BPB"))
-        self.assertEqual(set(RELEASES["usa"]["overlays"].values()), set(range(1, 6)))
-        programs = {"ace3", "aux", *RELEASES["usa"]["overlays"]}
-        self.assertEqual(set(fingerprints("usa")), {"SLUS_009.72", "main.text", "ACE.BIN", "ACE.EXE"} |
-                         {p + ext for p in programs for ext in (".text", ".exe")})
-        self.assertNotIn("usa", REPORTS)
+        for tag, boot in (("usa", "SLUS_009.72"), ("eur", "SCES_020.66")):
+            with self.subTest(tag=tag):
+                self.assertEqual(game.release_of(boot, "19991209"), tag)
+                release = game.release(tag)
+                self.assertEqual(release.volume_id, "ACE3ES")
+                self.assertEqual(release.files, ("ACE.BIN", "ACE.EXE", "ACE.BPH", "ACE.BPB"))
+                self.assertIn("REGION_INTERNATIONAL", release.macros)
+                self.assertEqual(set(RELEASES[tag]["overlays"].values()), set(range(1, 6)))
+                programs = {"ace3", "aux", *RELEASES[tag]["overlays"]}
+                self.assertEqual(set(fingerprints(tag)), {boot, "main.text", "ACE.BIN", "ACE.EXE"} |
+                                 {p + ext for p in programs for ext in (".text", ".exe")})
+                self.assertEqual({p.name for p in game.region_programs(tag)}, {"main", *programs})
+                self.assertEqual(game.region_sources("main", tag), ("src/international/psy.c",))
+                self.assertNotIn(tag, REPORTS)
+        for tag in ("jpn1", "jpn"):
+            self.assertEqual(len(list(game.region_programs(tag))), 6)
+
+    def test_regional_layouts(self):
+        import yaml
+        game = load()
+        for tag in ("usa", "eur"):
+            for prog in game.region_programs(tag):
+                with self.subTest(tag=tag, program=prog.name):
+                    root = Path(__file__).resolve().parents[1]
+                    cfg = yaml.safe_load((root / "config" / tag / prog.yaml).read_text())
+                    self.assertEqual(cfg["options"]["build_path"], "build/" + tag)
+                    segment = cfg["segments"][0]
+                    self.assertEqual(segment["vram"], prog.load)
+                    rows = segment["subsegments"]
+                    self.assertEqual(prog.text, (prog.load + rows[1][0], prog.load + rows[-1][0]))
+                    self.assertEqual({Path(f).stem for f in game.region_sources(prog.name, tag)},
+                                     {r[2] for r in rows if r[1] == "c"})
 
     def test_overlapping_copies(self):
         # Five distance bits. One literal, then copy 2047 bytes at distance one.
@@ -47,6 +71,9 @@ class USDiscTest(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<4I", exe, 16), (0x80010004, 0, 0x80010000, 2048))
         self.assertEqual(struct.unpack_from("<I", exe, 0x30), (0x801FFFF0,))
         self.assertEqual(exe[2048:], image)
+        european = unpack_psy(self.packed(stream, image), "SCES")
+        self.assertIn(b"Europe", european[:2048])
+        self.assertEqual(european[2048:], image)
 
     def test_zero_fields_and_group_boundary(self):
         # One literal and three copies. After the initial 64 bytes,

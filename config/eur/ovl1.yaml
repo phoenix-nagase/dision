@@ -1,0 +1,35 @@
+# European load image. Offsets exclude the executable header.
+name: ac3_eur_ovl1
+sha1: 4d5791ac4709dfd7ad4968a887a99ab316c9f25a
+
+options:
+  platform: psx
+  basename: ovl1
+  base_path: ../..
+  target_path: disc/eur/ovl1.text
+  asm_path: asm/eur/ovl1
+  asset_path: asm/eur/ovl1/assets
+  src_path: src/ovl1
+  build_path: build/eur
+  ld_script_path: config/eur/ovl1.ld
+  elf_path: build/eur/ovl1.elf
+  undefined_funcs_auto_path: config/eur/undefined_funcs_auto.ovl1.txt
+  undefined_syms_auto_path: config/eur/undefined_syms_auto.ovl1.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x800BA9F4
+
+segments:
+  - name: ovl1
+    type: code
+    start: 0x0
+    vram: 0x800C9DC0
+    subsegments:
+      - [0x0, rodata]
+      - [0x1200, asm, ovl1]
+      - [0xBB80, data]
+  - [0x11250]
