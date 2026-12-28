@@ -2105,6 +2105,11 @@ s32 updateSecondaryMovement(s32 arg0)
                 formationCounters[selectedFormation] = 0;
             }
             if (stageScene->sceneState == 4) {
+#ifdef REGION_JPN
+                if (stageScene->sceneTicks == 0) {
+                    formationBlendStrength = 0;
+                }
+#endif
                 if (best < 0x3000) {
                     missionPhaseState->eventFlags |= 8;
                     stageScene->packetCursor = drawFrameBlend(stageScene->activeOrderingTable, stageScene->packetCursor, formationBlendStrength);
@@ -2621,7 +2626,16 @@ void updateMissionEvents(void)
     s32 i;
 
     if (mode == 2) {
+#ifdef REGION_JPN
+        if (missionPhaseState->timerMode == 0) {
+            missionPhaseState->timerFrames = missionPhaseState->frames.word;
+        } else if (missionPhaseState->timerFrames < 0) {
+            missionPhaseState->timerFrames = 0;
+        }
+        if (gameDisplayState->missionSlot == 0xF && stageScene->sceneArgument == 0 && stageScene->sceneTicks == 0) {
+#else
         if (gameDisplayState->missionSlot == 0xF && k == 0 && stageScene->sceneTicks == 0) {
+#endif
             schedulePositionEffectGroup(3);
         }
         if (gameDisplayState->missionSlot == 0x23 && stageScene->sceneArgument == 0 && stageScene->sceneTicks == 0) {

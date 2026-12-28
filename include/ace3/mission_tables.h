@@ -33,7 +33,12 @@ extern u16 groupRolls[];
 extern u8 groupRollIndices[][8];
 extern u8 messageGlyphRects[][4];
 extern u8 messageStreamCommands[][12];
-extern DisplayMessage displayMessages[52];
+#ifdef REGION_JPN
+#define DISPLAY_MESSAGE_COUNT 54
+#else
+#define DISPLAY_MESSAGE_COUNT 52
+#endif
+extern DisplayMessage displayMessages[DISPLAY_MESSAGE_COUNT];
 extern u8 objectEventMasks[];
 
 #endif

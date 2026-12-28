@@ -194,7 +194,7 @@ void mixPadEffects(u8 *out);
     (input)->axis[0] = (input)->axis[1] = (input)->axis[2] = 0; \
     (input)->axis[3] = (input)->axis[4] = (input)->axis[5] = 0; \
     (input)->repeat = 0; \
-    (input)->holdA = (input)->holdB = (input)->f3B = 0; \
+    (input)->holdA = (input)->holdB = (input)->holdC = 0; \
 } while (0)
 
 #define MAP_PAD_AXES(pad, cfg, st, scratch, i, index) { \
@@ -334,6 +334,20 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
             st->holdA = 0;
         }
     }
+#ifdef REGION_JPN
+    if (cfg->flags & 0x10) {
+        if (mapped & 0x400000) {
+            mapped &= ~0x400000;
+            if (st->holdC >= 7 || ++st->holdC >= 7)
+                mapped |= 0x2000;
+        } else {
+            /* The release test really does read the first hold counter. */
+            if (st->holdC != 0 && st->holdA < 7)
+                mapped |= 0x400000;
+            st->holdC = 0;
+        }
+    }
+#endif
     if (cfg->flags & 8) {
         if (mapped & 0x4000) {
             mapped &= ~0x4000;

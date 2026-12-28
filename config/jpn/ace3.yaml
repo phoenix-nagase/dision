@@ -1,4 +1,11 @@
-# Initial Japanese split. Offsets are relative to the start of the load image.
+# The game program of Ace Combat 3: Electrosphere (Japan), ACE3.BIN,
+# a plain PS-X EXE that the boot program loads at 0x80010000 and starts.
+# Psy-Q's crt0 (2MBYTE.OBJ) opens the code, the game's own code follows,
+# then the SDK (libpad, libsn, libspu, libetc, libcd, libgte, libgpu,
+# libpress, libcard, libc2, libapi) and a hand-written routine at the end.
+#
+# Target is the image with the 2 KB PS-X EXE header stripped
+# (scripts/ac3disc.py writes it); tools/mkexe.py writes the header again.
 name: ac3_jpn_ace3
 sha1: 27c87d768b6f9d8fff73dcf653aab97946d9e524
 
@@ -12,14 +19,28 @@ options:
   build_path: build/jpn
   ld_script_path: config/jpn/ace3.ld
   elf_path: build/jpn/ace3.elf
+
+  compiler: GCC
+  symbol_addrs_path: config/jpn/symbol_addrs.ace3.txt
   undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.ace3.txt
   undefined_syms_auto_path: config/jpn/undefined_syms_auto.ace3.txt
-  compiler: GCC
+
+  # The code has no padding between objects (each starts where the last
+  # ends), so this finds no edges in it; the read-only data's jump
+  # tables suggest some (the rodata pieces below).
+  find_file_boundaries: true
   disasm_unknown: true
+  do_c_func_detection: true
   asm_inc_header: ""
   subalign: 4
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  # Cleared data is a section group of its own that the image does not hold
+  # (NOLOAD): the link places it, and the build pads the image to a whole
+  # sector (tools/padimage.py).
+  ld_bss_is_noload: true
+  # Read-only data precedes code, as Sony's linker laid it out.
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
   ld_align_section_vram_end: false
+  # crt0 loads $gp with this value (0x800BCBA0).
   gp_value: 0x800BCBA0
 
 segments:
@@ -27,8 +48,602 @@ segments:
     type: code
     start: 0x0
     vram: 0x80010000
+    # Cleared data runs from 0x800BCE70, inside the image's last sector,
+    # to 0x800CC018: the range crt0 clears.
+    bss_size: 0xF018
     subsegments:
-      - [0x0, rodata]
-      - [0x15724, asm, ace3]
-      - [0xA0124, data]
+      # Read-only data: strings, constants, jump tables, each unit's its own
+      # `.rodata`: a piece runs from the first object the unit's functions
+      # use to the next unit's (every object but one is used by one unit).
+      # Two pieces stay raw, with the reason above each.
+      #
+      # The game's units are -G8, and in a -G8 object retail has every
+      # literal and constant before every jump table (the compiler deferred
+      # the function bodies, tables included), where the build's compiler
+      # writes each where its function is. A switch can be written in C
+      # anywhere. A literal can, unless the table of an earlier function of
+      # its unit follows it in the image. Named CD constants cover
+      # 0x38C-0x474 before the jump tables. The unit names follow the
+      # Rev 1 source files. Use the offsets here for the first pressing.
+      - [0x0, .rodata, game_800257E8]
+      - [0x14, .rodata, game_80026694]
+      - [0x340, .rodata, game_80028848]
+      - [0x38C, .rodata, game_8002A2C0]
+      - [0x134F8, .rodata, game_80032518]
+      - [0x139E4, .rodata, game_80039230]
+      - [0x13BC8, .rodata, game_800399D4]
+      - [0x13E04, .rodata, game_80044C28]
+      - [0x13E30, .rodata, game_800469EC]
+      # displayText00 through displayText30 are referenced by mission_tables.
+      # Their original rodata owner is unknown.
+      - [0x1403C, rodata]
+      - [0x141BC, .rodata, game_8004DC38]
+      # The movie player's table is 8-aligned relative to the GMV strings.
+      # Use the first movie routine as the provisional object boundary.
+      - [0x14370, .rodata, game_80056AC8]
+      - [0x143CC, pad]  # align the following object to eight bytes
+      - [0x143D0, .rodata, game_800581C4]
+      - [0x14598, .rodata, game_8005F124]
+      - [0x145C8, .rodata, game_80068454]
+      - [0x14630, .rodata, game_8006CCE0]
+      - [0x146E0, .rodata, game_80073928]
+      - [0x1479C, .rodata, game_8007F9E8]
+      - [0x148C8, .rodata, game_80090210]
+      - [0x148F4, .rodata, libpad_padentry]
+      - [0x14914, .rodata, libsn_udivmod]
+      - [0x14A14, .rodata, libspu_spu]
+      - [0x14A64, .rodata, libspu_s_sca]
+      - [0x14AA4, .rodata, libspu_s_sva]
+      - [0x14AE4, .rodata, libetc_vsync]
+      - [0x14AF4, .rodata, libetc_intr]
+      - [0x14B64, .rodata, libetc_intr_dma]
+      - [0x14B94, .rodata, libcd_event]
+      - [0x14BB4, .rodata, cd_fallback]
+      - [0x14BBC, rodata]
+      - [0x14BC4, .rodata, libcd_sys]
+      - [0x14D00, .rodata, cd_command_tables]
+      - [0x14D2C, .rodata, libcd_bios]
+      - [0x14E24, .rodata, libcd_iso9660]
+      - [0x15014, .rodata, libcd_cdread]
+      - [0x15064, .rodata, libgpu_sys]
+      - [0x15284, .rodata, libgpu_tmd]
+      - [0x153C4, .rodata, libpress_libpress]
+      - [0x15414, .rodata, libc2_prnt]
+      - [0x15634, .rodata, libc2_sprintf]
+      - [0x15714, .rodata, libc2_puts]
+
+      # Code, 0x80025724-0x800B0124. Psy-Q objects are units of their own, named
+      # <library>_<object> from the signature that matched them (Psy-Q 4.5
+      # unless noted); `asm` where they are hand-written (BIOS call stubs, or
+      # instructions GCC does not emit). obj_<address> is an object no
+      # signature matched. The game's code is game_<address>, cut where the
+      # first function reaching a new piece of read-only data begins: first
+      # guesses at its objects.
+      - [0x15724, asm, crt0]                  # Psy-Q's crt0, 2MBYTE.OBJ
+      - [0x157E8, c, game_800257E8]
+      - [0x16694, c, game_80026694]
+      - [0x18848, c, game_80028848]
+      - [0x1A340, c, game_8002A2C0]
+      - [0x22598, c, game_80032518]
+      - [0x292B8, c, game_80039230]
+      - [0x29A5C, c, game_800399D4]
+      - [0x34CB8, c, game_80044C28]
+      - [0x36AB8, c, game_800469EC]
+      - [0x3DD04, c, game_8004DC38]
+      - [0x46BEC, c, game_80056AC8]
+      - [0x482E8, c, game_800581C4]
+      # Grid code owns the two small-data origins. Earlier submission
+      # code addresses both externally. The exact object edge is provisional.
+      - [0x4F248, c, game_8005F124]
+      - [0x58578, c, game_80068454]
+      - [0x5CE04, c, game_8006CCE0]
+      - [0x63A4C, c, game_80073928]
+      - [0x6FB14, c, game_8007F9E8]
+      - [0x8033C, c, game_80090210]
+      - [0x8B904, c, libpad_padmain]          # LIBPAD PADMAIN.OBJ
+      - [0x8C6D4, c, libpad_padif]            # LIBPAD PADIF.OBJ
+      - [0x8CD04, c, libpad_padentry]         # LIBPAD PADENTRY.OBJ
+      - [0x8D1C4, c, libpad_padcmd]           # LIBPAD PADCMD.OBJ
+      - [0x8DDC4, c, libpad_padportd]         # LIBPAD PADPORTD.OBJ
+      - [0x8E424, c, libpad_padseqd]          # LIBPAD PADSEQD.OBJ
+      - [0x8E8E4, c, libpad_waitrc2]          # LIBPAD WAITRC2.OBJ
+      - [0x8E9A4, c, libsn_divdi3]            # LIBSN _DIVDI3.OBJ
+      - [0x8EA3C, c, libsn_udivdi3]           # LIBSN _UDIVDI3.OBJ
+      - [0x8EA5C, c, libsn_udivmod]           # LIBSN _UDIVMOD.OBJ
+      - [0x8F06C, c, libspu_s_ini]            # LIBSPU S_INI.OBJ
+      - [0x8F1CC, c, libspu_spu]              # LIBSPU SPU.OBJ
+      - [0x8FD0C, c, libspu_s_dcb]            # LIBSPU S_DCB.OBJ
+      - [0x8FD3C, c, libsnd_ut_roff]          # LIBSND UT_ROFF.OBJ
+      - [0x8FD5C, c, libspu_s_q]              # LIBSPU S_Q.OBJ
+      - [0x8FDDC, c, libspu_s_sr]             # LIBSPU S_SR.OBJ
+      - [0x8FEAC, c, libspu_s_m_util]         # LIBSPU S_M_UTIL.OBJ
+      - [0x8FFBC, c, libspu_s_srmp]           # LIBSPU S_SRMP.OBJ
+      - [0x9049C, c, libspu_s_sra]            # LIBSPU S_SRA.OBJ
+      - [0x9096C, c, libspu_s_srd]            # LIBSPU S_SRD.OBJ
+      - [0x909EC, c, libspu_s_srv]            # LIBSPU S_SRV.OBJ
+      - [0x90A1C, c, libspu_s_sav]            # LIBSPU S_SAV.OBJ
+      - [0x90CDC, c, libspu_s_crwa]           # LIBSPU S_CRWA.OBJ
+      - [0x90E7C, c, libspu_s_rdd]            # LIBSPU S_RDD.OBJ
+      - [0x90EEC, c, libspu_s_sk]             # LIBSPU S_SK.OBJ
+      - [0x910AC, c, libspu_s_r]              # LIBSPU S_R.OBJ
+      - [0x9110C, c, libspu_s_w0]             # LIBSPU S_W0.OBJ
+      - [0x9126C, c, libspu_s_stsa]           # LIBSPU S_STSA.OBJ
+      - [0x912CC, c, libspu_s_stm]            # LIBSPU S_STM.OBJ
+      - [0x912FC, c, libspu_s_itc]            # LIBSPU S_ITC.OBJ
+      - [0x913AC, c, libspu_s_sca]            # LIBSPU S_SCA.OBJ
+      - [0x9172C, c, libspu_sr_gaks]          # LIBSPU SR_GAKS.OBJ
+      - [0x9188C, c, libspu_s_sva]            # LIBSPU S_SVA.OBJ
+      - [0x91E8C, c, libspu_s_n2p]            # LIBSPU S_N2P.OBJ
+      - [0x9208C, c, libetc_vsync]            # LIBETC VSYNC.OBJ
+      - [0x9229C, c, libetc_intr]             # LIBETC INTR.OBJ
+      - [0x9295C, c, libetc_intr_vb]          # LIBETC INTR_VB.OBJ
+      - [0x92A7C, c, libetc_intr_dma]         # LIBETC INTR_DMA.OBJ
+      - [0x92D1C, c, obj_800A2D28]            # no signature matched
+      - [0x92D4C, c, libcd_event]             # LIBCD EVENT.OBJ
+      - [0x92E9C, c, libcd_sys]               # LIBCD SYS.OBJ
+      - [0x934AC, c, libcd_bios]              # LIBCD BIOS.OBJ
+      - [0x94C1C, c, libcd_iso9660]           # LIBCD ISO9660.OBJ
+      - [0x9558C, c, libcd_cdread]            # LIBCD CDREAD.OBJ
+      - [0x95F5C, c, libcd_s_002]             # LIBCD S_002.OBJ
+      - [0x960EC, c, libgte_geo_00]           # LIBGTE GEO_00.OBJ
+      - [0x961BC, c, libgte_geo_01]           # LIBGTE GEO_01.OBJ
+      - [0x9625C, asm, libgte_msc00]          # LIBGTE MSC00.OBJ
+      - [0x962EC, asm, libgte_msc01]          # LIBGTE MSC01.OBJ
+      - [0x9637C, asm, libgte_msc02]          # LIBGTE MSC02.OBJ
+      - [0x9662C, asm, libgte_mtx_000]        # LIBGTE MTX_000.OBJ
+      - [0x9673C, asm, libgte_mtx_003]        # LIBGTE MTX_003.OBJ
+      - [0x9689C, asm, libgte_mtx_004]        # LIBGTE MTX_004.OBJ
+      - [0x969FC, asm, libgte_mtx_00b]        # LIBGTE MTX_00B.OBJ
+      - [0x96B0C, asm, libgte_mtx_01]         # LIBGTE MTX_01.OBJ
+      - [0x96C4C, asm, libgte_mtx_03]         # LIBGTE MTX_03.OBJ
+      - [0x96D5C, asm, libgte_mtx_04]         # LIBGTE MTX_04.OBJ
+      - [0x96E6C, asm, libgte_mtx_06]         # LIBGTE MTX_06.OBJ
+      - [0x96ECC, c, libgte_mtx_07]           # LIBGTE MTX_07.OBJ
+      - [0x96EFC, c, libgte_mtx_08]           # LIBGTE MTX_08.OBJ
+      - [0x9703C, asm, libgte_mtx_09]         # LIBGTE MTX_09.OBJ
+      - [0x9706C, asm, libgte_mtx_11]         # LIBGTE MTX_11.OBJ
+      - [0x9709C, asm, libgte_mtx_12]         # LIBGTE MTX_12.OBJ
+      - [0x970BC, asm, libgte_reg08]          # LIBGTE REG08.OBJ
+      - [0x970DC, asm, obj_800A70E8]          # no signature matched
+      - [0x970EC, c, libgte_reg10]            # LIBGTE REG10.OBJ
+      - [0x9710C, c, libgte_reg12]            # LIBGTE REG12.OBJ
+      - [0x9712C, asm, obj_800A7138]          # no signature matched
+      - [0x9713C, asm, libgte_smp_00]         # LIBGTE SMP_00.OBJ
+      - [0x9734C, c, libgte_smp_02]           # LIBGTE SMP_02.OBJ
+      - [0x9737C, asm, libgte_smp_03]         # LIBGTE SMP_03.OBJ
+      - [0x973DC, c, libgte_smp_04]           # LIBGTE SMP_04.OBJ
+      - [0x9740C, asm, libgte_smp_05]         # LIBGTE SMP_05.OBJ
+      - [0x9743C, c, libgte_fgo_00]           # LIBGTE FGO_00.OBJ
+      - [0x9747C, c, libgte_fgo_01]           # LIBGTE FGO_01.OBJ
+      - [0x9770C, c, libgte_fgo_02]           # LIBGTE FGO_02.OBJ
+      - [0x9799C, asm, libgte_rmat_01]        # LIBGTE RMAT_01.OBJ
+      - [0x97BAC, c, libgte_ratan]            # LIBGTE RATAN.OBJ
+      - [0x97D2C, asm, libgte_patchgte]       # LIBGTE PATCHGTE.OBJ
+      - [0x97E0C, c, libgpu_sys]              # LIBGPU SYS.OBJ
+      - [0x9AD3C, c, libgpu_tmd]              # LIBGPU TMD.OBJ
+      - [0x9C5BC, c, libgpu_e03]              # LIBGPU E03.OBJ
+      - [0x9C67C, c, libgpu_e04]              # LIBGPU E04.OBJ
+      - [0x9C6BC, c, libgpu_p00]              # LIBGPU P00.OBJ
+      - [0x9C6FC, c, libgpu_p01]              # LIBGPU P01.OBJ
+      - [0x9C71C, c, libgpu_p08]              # LIBGPU P08.OBJ
+      - [0x9C74C, c, libgpu_p33]              # LIBGPU P33.OBJ
+      - [0x9C77C, c, libgpu_p35]              # LIBGPU P35.OBJ
+      - [0x9C7EC, c, libgpu_p41]              # LIBGPU P41.OBJ
+      - [0x9C88C, c, libpress_libpress]       # LIBPRESS LIBPRESS.OBJ, Psy-Q 4.6
+      - [0x9CF1C, asm, libpress_vlc_c]        # LIBPRESS VLC_C.OBJ
+      - [0x9D29C, c, libpress_build]          # LIBPRESS BUILD.OBJ
+      - [0x9D38C, c, obj_800AD398]            # no signature matched
+      - [0x9D39C, asm, libapi_c112]           # LIBAPI C112.OBJ
+      - [0x9D3AC, asm, libcard_c171]          # LIBCARD C171.OBJ
+      - [0x9D3BC, asm, libcard_c172]          # LIBCARD C172.OBJ
+      - [0x9D3CC, c, libcard_card]            # LIBCARD CARD.OBJ
+      - [0x9D40C, asm, libcard_a78]           # LIBCARD A78.OBJ
+      - [0x9D41C, asm, libcard_a80]           # LIBCARD A80.OBJ
+      - [0x9D42C, c, libcard_init]            # LIBCARD INIT.OBJ
+      - [0x9D52C, asm, libcard_a74]           # LIBCARD A74.OBJ
+      - [0x9D53C, asm, libcard_a75]           # LIBCARD A75.OBJ
+      - [0x9D54C, asm, libcard_a76]           # LIBCARD A76.OBJ
+      - [0x9D55C, asm, libcard_patch]         # LIBCARD PATCH.OBJ
+      - [0x9D77C, c, libcard_end]             # LIBCARD END.OBJ
+      - [0x9D7FC, c, libcard_format]          # LIBCARD FORMAT.OBJ
+      - [0x9DBBC, asm, libcard_a79]           # LIBCARD A79.OBJ
+      - [0x9DBCC, asm, libcard_a92]           # LIBCARD A92.OBJ
+      - [0x9DBDC, c, libc2_bzero]             # LIBC2 BZERO.OBJ
+      - [0x9DC0C, c, libc2_ctype]             # LIBC2 CTYPE.OBJ
+      - [0x9DC7C, c, libc2_memchr]            # LIBC2 MEMCHR.OBJ
+      - [0x9DCCC, c, libc2_memcpy]            # LIBC2 MEMCPY.OBJ
+      - [0x9DD0C, c, libc2_memset]            # LIBC2 MEMSET.OBJ
+      - [0x9DD3C, c, libc2_rand]              # LIBC2 RAND.OBJ
+      - [0x9DD7C, c, libc2_strcat]            # LIBC2 STRCAT.OBJ
+      - [0x9DE2C, c, libc2_strcmp]            # LIBC2 STRCMP.OBJ
+      - [0x9DE9C, c, libc2_strcpy]            # LIBC2 STRCPY.OBJ
+      - [0x9DEEC, c, libc2_strlen]            # LIBC2 STRLEN.OBJ
+      - [0x9DF2C, c, libc2_strncmp]           # LIBC2 STRNCMP.OBJ
+      - [0x9DFAC, c, libc2_printf]            # LIBC2 PRINTF.OBJ
+      - [0x9DFEC, c, libc2_prnt]              # LIBC2 PRNT.OBJ
+      - [0x9E68C, c, libc2_putchar]           # LIBC2 PUTCHAR.OBJ
+      - [0x9E8EC, c, libc2_sprintf]           # LIBC2 SPRINTF.OBJ
+      - [0x9F16C, c, libc_memmove]            # LIBC MEMMOVE.OBJ
+      - [0x9F1DC, c, libc2_puts]              # LIBC2 PUTS.OBJ
+      - [0x9F23C, c, libc2_setjmp]            # LIBC2 SETJMP.OBJ
+      - [0x9F2BC, asm, libapi_c57]            # LIBAPI C57.OBJ
+      - [0x9F2CC, asm, libapi_c68]            # LIBAPI C68.OBJ
+      - [0x9F2DC, asm, libapi_c73]            # LIBAPI C73.OBJ
+      - [0x9F2EC, asm, libapi_c114]           # LIBAPI C114.OBJ
+      - [0x9F30C, asm, libapi_a07]            # LIBAPI A07.OBJ
+      - [0x9F31C, asm, libapi_a08]            # LIBAPI A08.OBJ
+      - [0x9F32C, asm, libapi_a09]            # LIBAPI A09.OBJ
+      - [0x9F33C, asm, libapi_a10]            # LIBAPI A10.OBJ
+      - [0x9F34C, asm, libapi_a11]            # LIBAPI A11.OBJ
+      - [0x9F35C, asm, libapi_a12]            # LIBAPI A12.OBJ
+      - [0x9F36C, asm, libapi_a13]            # LIBAPI A13.OBJ
+      - [0x9F37C, asm, libapi_a23]            # LIBAPI A23.OBJ
+      - [0x9F38C, asm, libapi_a24]            # LIBAPI A24.OBJ
+      - [0x9F39C, asm, libapi_a25]            # LIBAPI A25.OBJ
+      - [0x9F3AC, asm, libapi_a36]            # LIBAPI A36.OBJ
+      - [0x9F3BC, asm, libapi_a37]            # LIBAPI A37.OBJ
+      - [0x9F3CC, asm, libapi_a50]            # LIBAPI A50.OBJ
+      - [0x9F3DC, asm, libapi_a51]            # LIBAPI A51.OBJ
+      - [0x9F3EC, asm, libapi_a52]            # LIBAPI A52.OBJ
+      - [0x9F3FC, asm, libapi_a53]            # LIBAPI A53.OBJ
+      - [0x9F40C, asm, libapi_a54]            # LIBAPI A54.OBJ
+      - [0x9F41C, asm, libapi_a67]            # LIBAPI A67.OBJ
+      - [0x9F42C, asm, libapi_a81]            # LIBAPI A81.OBJ
+      - [0x9F43C, asm, libapi_a91]            # LIBAPI A91.OBJ
+      - [0x9F44C, asm, libapi_l02]            # LIBAPI L02.OBJ
+      - [0x9F45C, asm, libapi_l03]            # LIBAPI L03.OBJ
+      - [0x9F46C, asm, libapi_l10]            # LIBAPI L10.OBJ
+      - [0x9F47C, c, libapi_counter]          # LIBAPI COUNTER.OBJ
+      - [0x9F5EC, c, libapi_first]            # LIBAPI FIRST.OBJ
+      - [0x9F88C, asm, libapi_a66]            # LIBAPI A66.OBJ
+      - [0x9F89C, c, libapi_pad]              # LIBAPI PAD.OBJ
+      - [0x9FB9C, asm, libapi_a18]            # LIBAPI A18.OBJ
+      - [0x9FBAC, asm, libapi_a19]            # LIBAPI A19.OBJ
+      - [0x9FBBC, asm, libapi_a20]            # LIBAPI A20.OBJ
+      - [0x9FBCC, asm, libapi_a21]            # LIBAPI A21.OBJ
+      - [0x9FBDC, asm, libapi_patch]          # LIBAPI PATCH.OBJ
+      - [0x9FC7C, asm, libapi_chclrpad]       # LIBAPI CHCLRPAD.OBJ
+      - [0x9FCEC, asm, obj_800AFCF8]          # no signature matched
+
+      # Writable data, raw until tools/datac.py moves a unit's into its C.
+      - [0xA0124, .data, game_scenes]
+      - [0xA01B8, .data, game_pad]
+      - [0xA01D4, .data, game_80028848]
+      - [0xA0374, .data, game_8002A2C0]
+      - [0xA0384, .data, stream_handlers]
+      - [0xA03A0, .data, input_layouts]
+      - [0xA04F4, .data, audio_pitch_curve]
+      - [0xA08F4, .data, tracked_voices]
+      - [0xA0988, data]
+      - [0xA09A8, .data, stage_scene]
+      - [0xA0A4C, .data, pause_sprites]
+      - [0xA0AF0, data]
+      - [0xA0AFC, .data, stage_files]
+      - [0xA0C94, .data, game_80032518]
+      # Sixty stage rows. Keep the four trailing bytes of each range separate.
+      - [0xA0D94, .data, stage_movies]
+      - [0xA0E84, data]
+      - [0xA0E88, .data, stage_streams]
+      - [0xA0F00, data]
+      - [0xA0F04, .data, game_80039230]
+      - [0xA1048, .data, hud_tables]
+      - [0xA150C, .data, mission_tables]
+      - [0xA1FF0, .data, mission_groups]
+      - [0xA2054, .data, actor_motion]
+      - [0xA20F4, .data, actor_shuffle]
+      - [0xA2100, .data, actor_presets]
+      - [0xA2150, .data, game_8004DC38]
+      - [0xA2444, .data, mission_cues]
+      - [0xA2C44, .data, game_8005F124]
+      - [0xA2C98, data]
+      - [0xA2CAC, .data, game_80068454]
+      - [0xA2D48, .data, aircraft_specs]
+      - [0xA3B54, .data, weapon_handlers]
+      - [0xA3BC0, .data, target_views]
+      - [0xA40D8, .data, replay_modes]
+      - [0xA4150, .data, game_80073928]
+      - [0xA43B4, .data, game_8007F9E8]
+      - [0xA4488, .data, game_80090210]
+      - {start: 0xA46A0, type: .sdata, name: overlay_load_steps, linker_section_order: .data}
+      - [0xA46A8, .data, psyq_stamp_0c]
+      - [0xA46B0, .data, pad_dispatch]
+      - [0xA4700, .data, pad_serial]
+      - [0xA471C, data]
+      - [0xA4728, .data, pad_reply]
+      - [0xA4738, .data, pad_steps]
+      - [0xA474C, data]
+      - [0xA4758, .data, pad_direct_serial]
+      - [0xA475C, data]
+      - [0xA4768, .data, startup_stack]
+      - [0xA476C, data]
+      - [0xA4770, .data, psyq_stamp_11]
+      - [0xA4778, .data, spu_driver_state]
+      - [0xA4790, data]
+      - [0xA4794, .data, spu_reverb_state]
+      - [0xA47AC, .data, libspu_s_sva]
+      - [0xA47DC, .data, spu_init_state]
+      - [0xA47E4, data]
+      - [0xA47F0, .data, spu_ports]
+      - [0xA484C, data]
+      - [0xA4850, .data, spu_allocator]
+      - [0xA485C, data]
+      - [0xA4860, .data, spu_zero]
+      - [0xA4C60, .data, libspu_s_n2p]
+      - [0xA4D78, data]
+      - [0xA4D80, .data, spu_reverb]
+      - [0xA4DA8, data]
+      - [0xA4DB0, .data, spu_reverb_presets]
+      - [0xA5058, data]
+      - [0xA5060, .data, psyq_stamp_06]
+      - [0xA5068, .data, libetc_vsync]
+      - [0xA5078, data]
+      - [0xA5080, .data, psyq_notice]
+      - [0xA50D8, .data, interrupt_state]
+      - [0xA6140, .data, libetc_intr]
+      - [0xA6170, .data, intr_counter]
+      - [0xA6174, data]
+      - [0xA6180, .data, intr_vblank]
+      - [0xA61A4, .data, intr_vblank_mode]
+      - [0xA61A8, data]
+      - [0xA61B0, .data, intr_dicr]
+      - [0xA61B4, .data, libetc_intr_dma]
+      - [0xA61D4, .data, intr_madr]
+      - [0xA61D8, data]
+      - [0xA61E0, .data, obj_800A2D28]
+      - [0xA61F0, .data, cd_read_callbacks]
+      - [0xA61F8, data]
+      - [0xA6200, .data, cd_setloc]
+      - [0xA6280, .data, psyq_stamp_04]
+      - [0xA6288, .data, cd_state]
+      - [0xA62A8, data]
+      - [0xA62AC, .data, cd_command_tables]
+      - [0xA654C, .data, cd_ports]
+      - [0xA6580, .data, cd_dma]
+      - [0xA6594, data]
+      - [0xA65A0, .data, iso_state]
+      - [0xA65A8, data]
+      - [0xA65B0, .data, cd_read_state]
+      - [0xA65E8, data]
+      - [0xA65F0, .data, gte_quarter]
+      - [0xA6DF4, data]
+      - [0xA6E00, .data, gte_sqrt]
+      - [0xA6F80, .data, gte_init_return]
+      - [0xA6F84, data]
+      - [0xA6FA4, .data, gte_rsqrt]
+      - [0xA7124, data]
+      # No code owner established for the packed trigonometric table.
+      - [0xA7130, .data, angle_pairs]
+      - [0xAB130, .data, libgte_ratan]
+      - [0xAB934, data]
+      - [0xAB940, .data, psyq_stamp_07]
+      - [0xAB948, .data, libgpu_sys]
+      - [0xAB988, .data, gpu_environment]
+      - [0xABA28, .data, gpu_order_packets]
+      - [0xABA64, .data, gpu_display_ranges]
+      - [0xABA94, .data, gpu_ports]
+      - [0xABAD4, data]
+      - [0xABAE0, .data, mdec_tables]
+      - [0xABBE8, .data, psyq_stamp_0e]
+      - [0xABBF0, .data, mdec_ports]
+      - [0xABC2C, data]
+      - [0xABC30, .data, vlc_state]
+      - [0xABC5C, data]
+      - [0xACA70, .data, psyq_stamp_03]
+      - [0xACA78, data]
+      - [0xACA80, .data, libc2_ctype]
+      - [0xACB10, .data, libc2_putchar]
+      - [0xACB18, data]
+      - [0xACB20, .data, libc2_sprintf]
+      - [0xACB30, .data, psyq_stamp_02]
+      - [0xACB38, data]
+      - [0xACB40, .data, counter_ports]
+      - [0xACB58, data]
+      - [0xACB60, .data, pad_patch]
+      - [0xACB6C, data]
+      - {start: 0xACBA0, type: .sdata, name: game_pad, linker_section_order: .data}
+      - {start: 0xACBB4, type: .sdata, name: game_80026694, linker_section_order: .data}
+      - {start: 0xACBC8, type: .sdata, name: format_fallback, linker_section_order: .data}
+      - {start: 0xACBD0, type: .sdata, name: pad_cd_state, linker_section_order: .data}
+      - {start: 0xACBE0, type: .sdata, name: cd_buffers, linker_section_order: .data}
+      - {start: 0xACBEC, type: .sdata, name: pause_rects, linker_section_order: .data}
+      - {start: 0xACC0C, type: .sdata, name: game_80032518, linker_section_order: .data}
+      - {start: 0xACC10, type: sdata, linker_section_order: .data}
+      - {start: 0xACC3C, type: .sdata, name: movie_transition, linker_section_order: .data}
+      # The two score labels are displayed verbatim.
+      - {start: 0xACC48, type: sdata, linker_section_order: .data}
+      - {start: 0xACC58, type: .sdata, name: game_800399D4, linker_section_order: .data}
+      - [0xACCBC, data]
+      - {start: 0xACDB8, type: .sdata, name: movie_defaults, linker_section_order: .data}
+      - {start: 0xACDD0, type: .sdata, name: game_800581C4, linker_section_order: .data}
+      - {start: 0xACDF8, type: .sdata, name: game_8005F124, linker_section_order: .data}
+      - {start: 0xACE08, type: .sdata, name: game_80068454, linker_section_order: .data}
+      - {start: 0xACE38, type: .sdata, name: target_state, linker_section_order: .data}
+      - {start: 0xACE50, type: .sdata, name: camera_label, linker_section_order: .data}
+      - {start: 0xACE54, type: .sdata, name: game_80073928, linker_section_order: .data}
+      - {start: 0xACE5C, type: .sdata, name: game_80090210, linker_section_order: .data}
+      - [0xACE6C, data]  # alignment before cleared memory
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE70, name: startup_return}
+      - {start: 0xACE70, type: bss, vram: 0x800BCE74, name: after_startup_return}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE78, name: display_control}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE7C, name: object_tail}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE80, name: display_scene}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE84, name: stage_pointer}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE88, name: frame_pointer}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE8C, name: object_table}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCE90, name: display_state}
+      - {start: 0xACE70, type: bss, vram: 0x800BCE94, name: after_display_state}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BCE98, name: game_80026694, linker_section_order: .bss}
+      - {start: 0xACE70, type: bss, vram: 0x800BCE9C, name: after_text_cursor}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BCEA0, name: game_8002A2C0, linker_section_order: .bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCEB0, name: deferred_sector}
+      - {start: 0xACE70, type: bss, vram: 0x800BCEB4, name: after_deferred_sector}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCEB8, name: input_pointer}
+      - {start: 0xACE70, type: bss, vram: 0x800BCEBC, name: after_input_pointer}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCEC0, name: input_codes}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCEC8, name: sound_queue_indices}
+      - {start: 0xACE70, type: bss, vram: 0x800BCECC, name: after_sound_queue_indices}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCED0, name: engine_voices}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCED8, name: mission_state}
+      - {start: 0xACE70, type: bss, vram: 0x800BCEEC, name: after_mission_state}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCEF0, name: object_slots}
+      - {start: 0xACE70, type: bss, vram: 0x800BCEF4, name: after_object_slots}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCEF8, name: lock_reticle}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BCF00, name: game_80032518, linker_section_order: .bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF0C, name: mission_events}
+      - {start: 0xACE70, type: bss, vram: 0x800BCF14, name: after_mission_events}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF18, name: object_groups}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF28, name: object_records}
+      - {start: 0xACE70, type: bss, vram: 0x800BCF38, name: after_object_records}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF3C, name: object_link_table}
+      - {start: 0xACE70, type: bss, vram: 0x800BCF40, name: after_object_link_table}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF48, name: object_parameters}
+      - {start: 0xACE70, type: bss, vram: 0x800BCF64, name: after_object_parameters}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF68, name: object_damage_table}
+      - {start: 0xACE70, type: bss, vram: 0x800BCF6C, name: after_object_damage_table}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF70, name: object_step_tables}
+      - {start: 0xACE70, type: bss, vram: 0x800BCF7C, name: after_object_step_tables}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF80, name: mission_block}
+      - {start: 0xACE70, type: bss, vram: 0x800BCF84, name: after_mission_block}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF88, name: actor_snapshot}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCF90, name: movie_playback}
+      - {start: 0xACE70, type: bss, vram: 0x800BCFAC, name: after_movie_playback}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCFB0, name: movie_chunk}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BCFB8, name: game_80039230, linker_section_order: .bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCFC0, name: effect_pool}
+      - {start: 0xACE70, type: bss, vram: 0x800BCFC4, name: after_effect_pool}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCFC8, name: target_delay}
+      - {start: 0xACE70, type: bss, vram: 0x800BCFCC, name: after_target_delay}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCFD0, name: object_voice}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCFD8, name: radar_buffers}
+      - {start: 0xACE70, type: bss, vram: 0x800BCFE4, name: after_radar_buffers}
+      - {start: 0xACE70, type: .bss, vram: 0x800BCFE8, name: panel_buffers}
+      - {start: 0xACE70, type: bss, vram: 0x800BCFFC, name: after_panel_buffers}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD000, name: panel_indicator}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD010, name: game_800399D4, linker_section_order: .bss}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD018, name: game_800469EC, linker_section_order: .bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD020, name: source_effects}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD02C, name: formation_effects}
+      - {start: 0xACE70, type: bss, vram: 0x800BD03C, name: after_formation_effects}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD040, name: game_8004DC38, linker_section_order: .bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD048, name: scene_cues}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD068, name: movie_rect}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD070, name: game_80056AC8, linker_section_order: .bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD074, name: movie_decoder}
+      - {start: 0xACE70, type: bss, vram: 0x800BD07C, name: after_movie_decoder}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD080, name: movie_pointers}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD088, name: game_800581C4, linker_section_order: .bss}
+      - {start: 0xACE70, type: bss, vram: 0x800BD094, name: after_flight_hud_slots}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD098, name: grid_origin}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD0A0, name: game_8005F124, linker_section_order: .bss}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0AC, name: after_avi_packets}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD0B0, name: particle_pools}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0B4, name: after_particle_pools}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD0B8, name: game_8006CCE0, linker_section_order: .bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD0C0, name: flight_controls}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0CC, name: after_flight_controls}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD0D0, name: chase_view}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0D4, name: after_chase_view}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD0D8, name: game_80073928, linker_section_order: .bss}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0DC, name: after_replay_mode}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD0E0, name: message_channels}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0E4, name: after_message_channels}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD0E8, name: replay_ring}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0EC, name: after_replay_ring}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD0F0, name: collision_result}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD0F8, name: overlay_pending}
+      - {start: 0xACE70, type: bss, vram: 0x800BD0FC, name: after_overlay_pending}
+      - {start: 0xACE70, type: .bss, vram: 0x800BD100, name: game_800257E8}
+      - {start: 0xACE70, type: .bss, vram: 0x800C0448, name: game_pad}
+      - {start: 0xACE70, type: .bss, vram: 0x800C0518, name: game_80026694}
+      - {start: 0xACE70, type: .bss, vram: 0x800C1380, name: pad_effects}
+      - {start: 0xACE70, type: .bss, vram: 0x800C1398, name: pad_cd_state}
+      - {start: 0xACE70, type: .bss, vram: 0x800C1438, name: cd_buffers}
+      - {start: 0xACE70, type: .bss, vram: 0x800C5438, name: stream_cursor}
+      - {start: 0xACE70, type: bss, vram: 0x800C547C, name: after_stream_cursor}
+      - {start: 0xACE70, type: .bss, vram: 0x800C5480, name: stream_channels}
+      - {start: 0xACE70, type: bss, vram: 0x800C5684, name: after_stream_channels}
+      - {start: 0xACE70, type: .bss, vram: 0x800C5688, name: stream_queue}
+      - {start: 0xACE70, type: bss, vram: 0x800C580C, name: after_stream_queue}
+      - {start: 0xACE70, type: .bss, vram: 0x800C5810, name: input_state}
+      - {start: 0xACE70, type: .bss, vram: 0x800C5830, name: spu_common}
+      - {start: 0xACE70, type: bss, vram: 0x800C5858, name: after_spu_common}
+      - {start: 0xACE70, type: .bss, vram: 0x800C5860, name: game_voices}
+      - {start: 0xACE70, type: .bss, vram: 0x800C5A40, name: game_8002A2C0}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6580, name: sound_timers}
+      - {start: 0xACE70, type: bss, vram: 0x800C662C, name: after_reverb}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6640, name: slot_channels}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6650, name: slot_origin}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6660, name: tracked_slots}
+      - {start: 0xACE70, type: .bss, vram: 0x800C68D0, name: fade_state}
+      - {start: 0xACE70, type: bss, vram: 0x800C690C, name: after_fade_state}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6910, name: object_tables}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6D90, name: object_links}
+      - {start: 0xACE70, type: bss, vram: 0x800C6EB0, name: after_links}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6EC0, name: object_view}
+      - {start: 0xACE70, type: .bss, vram: 0x800C6F00, name: object_state}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7140, name: object_steps}
+      - {start: 0xACE70, type: bss, vram: 0x800C719C, name: after_object_audio}
+      - {start: 0xACE70, type: .bss, vram: 0x800C71A0, name: panel_state}
+      - {start: 0xACE70, type: bss, vram: 0x800C71AC, name: after_panel}
+      - {start: 0xACE70, type: .bss, vram: 0x800C71B0, name: panel_selection}
+      - {start: 0xACE70, type: bss, vram: 0x800C71CC, name: after_cue}
+      - {start: 0xACE70, type: .bss, vram: 0x800C71D0, name: pose_history}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7810, name: spatial_audio}
+      - {start: 0xACE70, type: bss, vram: 0x800C781C, name: after_spatial}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7820, name: stream_request}
+      - {start: 0xACE70, type: bss, vram: 0x800C782C, name: before_images}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7830, name: stream_image_rects}
+      - {start: 0xACE70, type: bss, vram: 0x800C78C0, name: after_stream_image_rects}
+      - {start: 0xACE70, type: .bss, vram: 0x800C78D0, name: stream_image_sources}
+      - {start: 0xACE70, type: bss, vram: 0x800C7918, name: after_stream_image_sources}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7920, name: profile_jitter}
+      - {start: 0xACE70, type: bss, vram: 0x800C79B8, name: after_jitter}
+      - {start: 0xACE70, type: .bss, vram: 0x800C79C0, name: profile_choices}
+      - {start: 0xACE70, type: bss, vram: 0x800C79D0, name: before_pose}
+      - {start: 0xACE70, type: .bss, vram: 0x800C79E0, name: saved_poses}
+      - {start: 0xACE70, type: .bss, vram: 0x800C79F8, name: position_history}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7BF8, name: rotated_pose}
+      - {start: 0xACE70, type: bss, vram: 0x800C7C10, name: after_poses}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7C18, name: flight_audio}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7C28, name: pad_interrupt}
+      - {start: 0xACE70, type: bss, vram: 0x800C7C40, name: after_pad_interrupt}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7C48, name: pad_cursor}
+      - {start: 0xACE70, type: bss, vram: 0x800C7C4C, name: after_pad_cursor}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7C58, name: pad_status}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7CA0, name: pad_aux}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7CE8, name: direct_ports}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7EC8, name: pad_timer}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7ED0, name: spu_requests}
+      - {start: 0xACE70, type: bss, vram: 0x800C7EE4, name: sdk_bss}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7EF0, name: cd_results}
+      - {start: 0xACE70, type: bss, vram: 0x800C7F14, name: after_cd_timeout}
+      - {start: 0xACE70, type: .bss, vram: 0x800C7F28, name: iso_cache}
+      - {start: 0xACE70, type: .bss, vram: 0x800CA328, name: gte_patch_return}
+      - {start: 0xACE70, type: bss, vram: 0x800CA32C, name: after_gte_patch_return}
+      - {start: 0xACE70, type: .bss, vram: 0x800CA338, name: gpu_clear}
+      - {start: 0xACE70, type: bss, vram: 0x800CA35C, name: after_gpu_clear}
+      - {start: 0xACE70, type: .bss, vram: 0x800CA360, name: gpu_restore}
+      - {start: 0xACE70, type: bss, vram: 0x800CA370, name: after_gpu_restore}
+      - {start: 0xACE70, type: .bss, vram: 0x800CA380, name: gpu_control}
+      - {start: 0xACE70, type: bss, vram: 0x800CA480, name: after_gpu_control}
+      - {start: 0xACE70, type: .bss, vram: 0x800CA488, name: gpu_queue}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBC88, name: gpu_cursors}
+      - {start: 0xACE70, type: bss, vram: 0x800CBC9C, name: after_gpu_queue}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBCA8, name: card_patch_return}
+      - {start: 0xACE70, type: bss, vram: 0x800CBCAC, name: after_card_patch_return}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBCB8, name: card_return}
+      - {start: 0xACE70, type: bss, vram: 0x800CBCBC, name: after_card_return}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBCC8, name: card_format_state}
+      - {start: 0xACE70, type: bss, vram: 0x800CBEF8, name: after_card_slots}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBF08, name: card_frame}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBF88, name: game_rand}
+      - {start: 0xACE70, type: bss, vram: 0x800CBF8C, name: after_rand}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBF98, name: console_buffer}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBFB8, name: first_handler}
+      - {start: 0xACE70, type: bss, vram: 0x800CBFBC, name: after_first_handler}
+      - {start: 0xACE70, type: .bss, vram: 0x800CBFE8, name: pad_patch}
+      - {start: 0xACE70, type: bss, vram: 0x800CBFFC, name: after_pad_patch}
+      - {start: 0xACE70, type: .bss, vram: 0x800CC000, name: pad_hooks}
+      - {start: 0xACE70, type: bss, vram: 0x800CC00C, name: after_pad_hooks}
+
   - [0xAD000]

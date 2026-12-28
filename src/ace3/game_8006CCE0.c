@@ -2355,7 +2355,6 @@ extern Unk800B3EBC *selectedTargetAircraft;
 s32 isZeroGravityDescentAligned(VECTOR *, Unk800B3B94 *);
 void stepSiteDeceleration(Unk800BCE4C *, PlayerFlightState *, s32);
 s32 stepSiteLaunch(Unk800BCE4C *, PlayerFlightState *, AxisFilter *, Unk800B3B94 *);
-void initObjectApproachPose(Unk800BCE4C *, s32 *, s16 *, s32 *);
 void placePlayerAtTakeoffSite(Unk800BCE4C *, PlayerFlightState *, const Unk800B3B94 *);
 s32 stepTakeoffRoll(Unk800BCE4C *, PlayerFlightState *, AxisOutput *, AxisFilter *, const Unk800B3B94 *, s32);
 int isOutsideTakeoffBounds(const VECTOR *, const Unk800B3B94 *);
@@ -2628,7 +2627,7 @@ void updatePlayerFlight(void)
         }
         break;
     case 0x200:
-        initObjectApproachPose(player, (s32 *)playerFlightState, (s16 *)flightAxisFilter, (s32 *)selectedTargetObject);
+        initObjectApproachPose(player, playerFlightState, (s16 *)flightAxisFilter, (s32 *)selectedTargetObject);
         updatePlayerDamageContactAndWeapons(4);
         if (flightTargetMode == 2) {
             setObjectApproachControl(0, 2);

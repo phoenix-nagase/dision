@@ -27,12 +27,12 @@ It has its own completion measure. **2,382 bytes** remain unresolved.
 
 ### Original Japanese release
 
-The first Japanese pressing (`jpn`) also rebuilds byte for byte. It shares
-the boot program and all four overlay sources with Rev 1. These sources
-preserve differences in the [menus](docs/runtime.md#japanese-menu-revisions)
-and the [console](docs/runtime.md#console-player-names). The resident game
-(`ace3`) still assembles from your disc. The progress figures above cover
-Rev 1 only.
+The first Japanese pressing (`jpn`) also rebuilds byte for byte. Both
+releases now use the same source tree for the boot program, the resident
+game and all four overlays. The [resident game](docs/runtime.md#japanese-resident-revisions),
+[menus](docs/runtime.md#japanese-menu-revisions) and
+[console](docs/runtime.md#console-player-names) preserve their release-specific
+behavior. The progress figures above cover Rev 1 only.
 
 ### Embedded assets
 
@@ -101,8 +101,8 @@ make REGION=jpn
 
 You can keep both extractions in one checkout. The default remains `jpn1`.
 
-Verification requires all six programs. The [Rev 1 baseline](config/jpn1/images.sha256)
-pins the six images and their executable forms, including the synthetic overlay
+Verification requires all six programs. The [Rev 1](config/jpn1/images.sha256) and
+[original](config/jpn/images.sha256) baselines each pin the six images and their executable forms, including the synthetic overlay
 headers. The tracker tests also check code boundaries independently of symbol
 names so regional work can rename functions without moving them in Rev 1.
 
@@ -117,7 +117,7 @@ an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 |---|---|---|
 | `main` | `SLPS_020.20`, the boot program, resident | `0x80120000` |
 | `ace3` | `ACE3.BIN`, the game | `0x80010000` |
-| `ovl1`–`ovl4` | entries 1–4 of the `ACE.BPB` archive, overlays sharing one slot after the game's data | `0x800CBFE8` |
+| `ovl1`–`ovl4` | entries 1–4 of the `ACE.BPB` archive, overlays sharing one slot after the game's data | `0x800CBFE8` (Rev 1), `0x800CC018` (original) |
 
 Use the [runtime notes](docs/runtime.md) to look up program behavior by
 topic. The [assembly inventory](docs/assembly.md) explains which entries

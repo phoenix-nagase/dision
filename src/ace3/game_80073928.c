@@ -539,7 +539,7 @@ s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filte
     return 0;
 }
 
-void initObjectApproachPose(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
+void initObjectApproachPose(Unk800BCE4C *a0, PlayerFlightState *flight, s16 *a2, s32 *a3)
 {
     VECTOR v;
     SVECTOR sv;
@@ -583,7 +583,10 @@ void initObjectApproachPose(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     sv.vx = 0;
     sv.vy = 0;
     sv.vz = r >> 5;
-    a1[0x12] = r;
+    flight->speed = r;
+#ifdef REGION_JPN
+    flight->controlAuthority = 0x1000;
+#endif
     gte_ldv0(psv);
     gte_rtv0();
     gte_stlvnl(pv);
