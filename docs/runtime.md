@@ -487,6 +487,16 @@ unsupported conversion ends formatting with a terminator. A host
 implementation needs native variadic access and explicit guest
 pointer values. Never treat a host stack address as an argument list.
 
+The two `printf` entries (801289A8 and 800ADFB8) capture the format and
+three following register words in the caller's o32 argument area. They
+pass descriptor 1, the format and the address of the first argument to
+`prnt`. The fourth argument after the format is already on the stack,
+contiguous with those three words. Unused registers need no arguments
+from the caller. Only the format determines which slots are consumed.
+The old-style definition relies on the PSX ABI and CDK's placement of the
+first slot. Keep the variadic declaration at every call site and use native
+variadic access on a host.
+
 Both copies of `prnt` (801289E8 and 800ADFF8) ignore the descriptor and
 use this console. The output helper takes an integer and retains its low
 byte. Ordinary characters bypass the count returned by the formatter.
