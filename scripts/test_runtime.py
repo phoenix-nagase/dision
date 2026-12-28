@@ -36,6 +36,86 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_international_voice_masks(self):
+        src = (ROOT / "src/libsnd_vm_f.c").read_text()
+        start = src.index("#ifdef REGION_INTERNATIONAL", src.index("    SpuSetKey(1,"))
+        stop = src.index("    pendingKeyOffLow = 0;", start)
+        run_c("""
+#include "vab.h"
+s8 voiceLimit;
+u16 voiceReverbLow, voiceReverbHigh, pendingNoiseLow, pendingNoiseHigh;
+u32 reverb, noise;
+u32 SpuGetReverbVoice(void) { return reverb; }
+u32 SpuGetNoiseVoice(void) { return noise; }
+void SpuSetReverbVoice(int mode, u32 mask) { assert(mode == 8); reverb = mask; }
+void SpuSetNoiseVoice(int mode, u32 mask) { assert(mode == 8); noise = mask; }
+static void flushMasks(void) {
+    int mask;
+    u32 bits, preserve;
+""", src[start:stop], """
+}
+int main(void) {
+    voiceReverbHigh = 0x55;
+    voiceReverbLow = 0x5555;
+    pendingNoiseHigh = 0xAA;
+    pendingNoiseLow = 0xAAAA;
+    for (voiceLimit = 0; voiceLimit <= SOUND_VOICES; voiceLimit++) {
+        reverb = 0xAAAAAA;
+        noise = 0x555555;
+        flushMasks();
+        for (int i = 0; i < SOUND_VOICES; i++) {
+            int changed = i < voiceLimit;
+            assert(((reverb >> i) & 1) == ((i & 1) ^ changed));
+            assert(((noise >> i) & 1) == ((i & 1) ^ !changed));
+        }
+    }
+}
+""", flags=("-DREGION_USA",), display=False)
+
+    def test_international_pitch_and_bank_close(self):
+        src = ROOT / "src"
+        pitch = definition((src / "libsnd_vm_n2p.c").read_text(), "u16 note2pitch(void)")
+        close = definition((src / "libsnd_vs_vab.c").read_text(), "void SsVabClose(short vab)")
+        run_c("""
+#include "vab.h"
+VmState bootVoiceState;
+u8 vabState[VAB_SLOTS];
+u32 vabSpuAddress[VAB_SLOTS];
+u16 vabCount;
+int busy, releases;
+int _spu_getInTransfer(void) { return busy; }
+void _spu_setInTransfer(int value) { busy = value; }
+void SpuFree(unsigned int addr) { assert(addr == 0x1200); releases++; }
+u16 SsPitchFromNote(short note, short fine, u8 center, u8 shift) {
+    assert(note == 62 && fine == 0 && center == 60);
+    return shift;
+}
+""", pitch, close, """
+int main(void) {
+    bootVoiceState.center = 60;
+    bootVoiceState.note = 62;
+    for (int i = 0; i <= 255; i++) {
+        bootVoiceState.shift = (s8)i;
+        assert(note2pitch() == (i < 128 ? i : 127));
+    }
+    vabCount = 2;
+    busy = 1;
+    vabState[0] = 3;
+    SsVabClose(0);
+    SsVabClose(-1);
+    SsVabClose(VAB_SLOTS);
+    assert(busy && vabCount == 2 && !releases);
+    vabState[1] = VAB_PENDING;
+    vabState[2] = VAB_READY;
+    vabSpuAddress[1] = vabSpuAddress[2] = 0x1200;
+    SsVabClose(1);
+    assert(!busy && vabCount == 1 && vabState[1] == VAB_FREE);
+    SsVabClose(1);
+    SsVabClose(2);
+    assert(releases == 2 && !vabCount && vabState[2] == VAB_FREE);
+}
+""", flags=("-DREGION_EUR",), display=False)
+
     def test_sound_voice_layout_and_register_masks(self):
         layout = """
 #include <stddef.h>

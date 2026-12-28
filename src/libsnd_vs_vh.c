@@ -81,6 +81,9 @@ int _SsVabOpenHeadWithMode(u8 *header, short bank, VabAllocator allocate, int ad
     head = (VabHeader *)header;
 
     cursor += sizeof(VabHeader);
+#ifdef REGION_INTERNATIONAL
+    vabResetWord = 0;
+#endif
     if ((head->magic >> 8) != 0x564142) {
         vabState[id] = VAB_FREE;
         _spu_setInTransfer(0);
@@ -132,6 +135,10 @@ int _SsVabOpenHeadWithMode(u8 *header, short bank, VabAllocator allocate, int ad
             size += *out;
         }
     }
+#ifdef REGION_INTERNATIONAL
+    /* Round the allocation only. Sample offsets still use the original lengths. */
+    size = (size + 63) & ~63u;
+#endif
     base = allocate(size, address, id);
     if (base == -1)
         return -1;

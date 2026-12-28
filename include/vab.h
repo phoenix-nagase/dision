@@ -43,6 +43,10 @@ extern u8 *vabHeaders[VAB_SLOTS];
 extern u16 voiceReleaseOffset;
 extern u8 *vabToneTables[VAB_SLOTS];
 extern s16 voiceMono;
+#ifdef REGION_INTERNATIONAL
+/* Cleared at voice initialization and again before checking the VAB magic. */
+extern int vabResetWord;
+#endif
 extern s16 vabProgramLimit;
 extern VmProgram *selectedPrograms;
 extern u8 *selectedVabHeader;
