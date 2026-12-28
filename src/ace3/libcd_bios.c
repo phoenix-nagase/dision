@@ -228,7 +228,64 @@ void CD_initintr(void) {
     InterruptCallback(2, cdDispatchInterrupts);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_init);
+extern CdBiosDebug cdBiosDebug;
+extern const char cdInitPrefix[];
+extern const char cdInitAddressFormat[];
+int CD_cw(u8, u8 *, u8 *, int);
+int CD_sync(int, u8 *);
+
+static inline int issueInitCommand(u8 command)
+{
+    /* FAKE(asm): read the hardwired MIPS zero register. The BIOS loads
+     * a1, a2 and a3 independently for a command without buffers. */
+    register int zero __asm__("$0");
+    __asm__ ("" : "=r"(zero));
+    return CD_cw(command, (u8 *)zero, (u8 *)zero, zero);
+}
+
+int CD_init(void)
+{
+    puts(cdInitPrefix);
+    printf(cdInitAddressFormat, (unsigned int)&cdBiosDebug);
+    cdLastCommand = 0;
+    cdLastMode = 0;
+    cdReadyHandler = 0;
+    cdSyncHandler = 0;
+    cdStatusExtra = 0;
+    cdDriveStatus.word = 0;
+    ResetCallback();
+    InterruptCallback(2, cdDispatchInterrupts);
+    *cdReg0 = 1;
+    while ((*cdReg3 & 7) != 0) {
+        *cdReg0 = 1;
+        *cdReg3 = 7;
+        *cdReg2 = 7;
+    }
+    cdInterruptStatus[2] = 0;
+    cdInterruptStatus[1] = cdInterruptStatus[2];
+    cdInterruptStatus[0] = 2;
+    *cdReg0 = 0;
+    *cdReg3 = 0;
+    *cdCommonDelay = 0x1325;
+    issueInitCommand(1);
+    if (cdDriveStatus.word & 0x10) {
+        issueInitCommand(1);
+    }
+    if (issueInitCommand(10) != 0) {
+        return -1;
+    }
+    if (issueInitCommand(12) != 0) {
+        return -1;
+    }
+    {
+        /* FAKE(asm): load mode into a0 independently of the null result. */
+        register int mode __asm__("$4") = 0;
+        __asm__ ("" : "=r"(mode) : "0"(mode));
+        if (CD_sync(mode, 0) != 2)
+            return -1;
+    }
+    return 0;
+}
 
 static inline int cdDataTimedOut(const char **caller, const char **commands,
                                  volatile unsigned char *intr, const char **interrupts, int limit)

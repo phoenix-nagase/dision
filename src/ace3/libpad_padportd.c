@@ -16,7 +16,7 @@ extern u8 padAuxBuffers[2][35], padStatusBuffers[2][35];
 void func_8009DF98(int);
 void resetDirectPadPort(void *);
 int func_8009E09C(PadPort *, int);
-void func_8009E158(PadPort *);
+void buildDirectPadActuatorMask(PadPort *);
 int directPadPortCode(PadPort *);
 PadPort *lookupDirectPadPort(int);
 void latchDirectPadCommand(PadPort *);
@@ -40,7 +40,7 @@ int PadInitDirect(u8 *firstBuffer, u8 *secondBuffer)
     padSerialResultHook = func_8009DF98;
     padPortResetHook = resetDirectPadPort;
     padTransmitByteHook = func_8009E09C;
-    padPrepareDataHook = func_8009E158;
+    padPrepareDataHook = buildDirectPadActuatorMask;
     padPortCodeHook = directPadPortCode;
     padPortLookupHook = lookupDirectPadPort;
     padPorts = p;
@@ -101,8 +101,81 @@ void latchDirectPadCommand(PadPort *p)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", func_8009E09C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", func_8009E158);
+extern int padPortBudgetUsed;
 
+/* Each five-byte actuator record contributes at most once, regardless of
+ * how many output bytes map to it. The budget is shared between ports. */
+void buildDirectPadActuatorMask(PadPort *p)
+{
+    int n, i, j, found, mask, v;
+    /* FAKE(asm): the byte offset starts from the MIPS zero register. */
+    register int zero __asm__("$0");
+    int offset;
+    int enabled;
+    u8 *data, *a, *b;
+
+    bzero((char *)p->actMask, 6);
+    if (p->modeId != 0 && p->actData != 0) {
+        n = 6;
+        if (p->field34.game.actLength < 7)
+            n = p->field34.game.actLength;
+        i = 0;
+        if (i < p->actuatorCount) {
+            enabled = 1;
+            /* FAKE(asm): keep the enable constant ahead of the independent zero. */
+            __asm__ ("" : "=r"(zero) : "r"(enabled));
+            offset = zero;
+            do {
+                found = 0;
+                mask = 1;
+                if (p->actuators[offset + 2])
+                    mask = 0xFF;
+                a = p->mapping;
+                data = p->actData;
+                for (j = 0; j < n; a++, j++, data++) {
+                    if (*a == i && (*data & mask)) {
+                        found = 1;
+                        break;
+                    }
+                }
+                if (found) {
+                    v = padPortBudgetUsed + p->actuators[offset + 3];
+                    if (v < 0x3D)
+                        padPortBudgetUsed = v;
+                    else
+                        found = 0;
+                    if (found) {
+                        a = p->mapping;
+                        data = p->actMask;
+                        for (j = 0; j < n; j++, data++) {
+                            if (*a++ == i)
+                                *data = enabled;
+                        }
+                    }
+                }
+                offset += 5;
+                i++;
+            } while (i < p->actuatorCount);
+        }
+    } else {
+        if ((p->id == 4 || p->id == 5 || p->id == 7)
+            && p->modeId == 0 && p->field34.game.actLength >= 2) {
+            b = p->actData;
+            if ((b[0] & 0xC0) == 0x40 && (b[1] & 1)) {
+                if (padPortBudgetUsed + 10 < 0x3D) {
+                    p->actMask[1] = 1;
+                    p->actMask[0] = 1;
+                    padPortBudgetUsed = padPortBudgetUsed + 10;
+                }
+            }
+        } else if (p->id == 3) {
+            p->actMask[0] = 1;
+        } else if (p->modeId == 0) {
+            for (j = 0; j < 6; j++)
+                p->actMask[j] = 1;
+        }
+    }
+}
 
 int directPadPortCode(PadPort *p)
 {

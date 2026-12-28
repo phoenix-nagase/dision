@@ -49,7 +49,7 @@ const char residentExitMessage[] = "      bye bye..\n";
 
 /* Resident scene load address. Only the address of the linker symbol is used. */
 extern char ace3_VRAM;
-extern void *padPatchRecordLink; /* The initial heap starts at the pad patch record. */
+extern struct PadVsync padPatchRecord; /* The initial heap starts at the pad patch record. */
 DisplayControl *displayControl;
 DisplayScene *displayScene;
 void resetResidentArena(s32 address);
@@ -96,14 +96,19 @@ void initResidentDisplayState(void)
     displayControl->clearG = 0;
     displayControl->clearB = 0;
 
-    gameDisplayState->flags = 0;
-    gameDisplayState->assetReadPending = 0;
-    gameDisplayState->displayBufferIndex = 0;
-    gameDisplayState->vsyncTick = 0;
-    gameDisplayState->overlay = -1;
-    gameDisplayState->loadedOverlay = -1;
-    gameDisplayState->loadAddress = (s32)&ace3_VRAM;
-    gameDisplayState->heapStart = (s32)&padPatchRecordLink;
+    {
+        /* FAKE(asm): keep the state in v0 while v1 loads both arena addresses.
+         * The full pad record exceeds the small-data threshold. */
+        register GameDisplayState *display __asm__("$2") = gameDisplayState;
+        display->flags = 0;
+        display->assetReadPending = 0;
+        display->displayBufferIndex = 0;
+        display->vsyncTick = 0;
+        display->overlay = -1;
+        display->loadedOverlay = -1;
+        display->loadAddress = (s32)&ace3_VRAM;
+        display->heapStart = (s32)&padPatchRecord;
+    }
     gameDisplayState->presentationCount = 0;
     gameDisplayState->frameCounter = 0;
     gameDisplayState->sceneIndex = 0;

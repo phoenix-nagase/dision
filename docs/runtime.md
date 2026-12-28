@@ -4138,6 +4138,17 @@ packing. Pack pairs of 16-bit components explicitly on the host.
 
 ### Direct pad and sequence callbacks
 
+At 800AFA4C the priority 1 installer dequeues and then enqueues the
+same 16-byte interrupt record at 800CBFB8. Its first word also marks
+the initial heap boundary. The callbacks at offsets 4 and 8 handle
+VBlank and poll for a pending interrupt.
+
+At 8009E158 the direct pad mask covers at most six output bytes. A
+mapped actuator uses either bit 0 or the full data byte to test for
+activity. Its cost is charged once if the shared total stays below 61.
+All bytes mapped to that actuator are then enabled, including any
+inactive siblings.
+
 The resident pad receiver at 0x8009E574 retains the previous controller
 ID for replies with high nibble 0xF. For ordinary replies it copies bytes
 2 through the receive count minus one. The send and receive callbacks

@@ -70,7 +70,7 @@ typedef struct {
     u8 *indices;
 } PadCombination;
 
-typedef struct {
+typedef struct PadVsync {
     void *link;
     int (*handler)(void);
     int (*poll)(void);
@@ -91,6 +91,7 @@ extern unsigned int padRC2Start;
 extern unsigned int padRC2Timeout;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(PadVsync, reserved) == 12, "pad reserved word");
 _Static_assert(sizeof(PadVsync) == 16, "pad interrupt record");
 _Static_assert(__builtin_offsetof(PadVsync, handler) == 4, "pad handler");
 _Static_assert(__builtin_offsetof(PadVsync, poll) == 8, "pad poll");
