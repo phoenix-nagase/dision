@@ -1,0 +1,35 @@
+# US load image. Offsets exclude the executable header.
+name: ac3_usa_ovl2
+sha1: 1f793ca554e25f0e6eb4ef2c9989ba6c7c48c170
+
+options:
+  platform: psx
+  basename: ovl2
+  base_path: ../..
+  target_path: disc/usa/ovl2.text
+  asm_path: asm/usa/ovl2
+  asset_path: asm/usa/ovl2/assets
+  src_path: src/ovl2
+  build_path: build/usa
+  ld_script_path: config/usa/ovl2.ld
+  elf_path: build/usa/ovl2.elf
+  undefined_funcs_auto_path: config/usa/undefined_funcs_auto.ovl2.txt
+  undefined_syms_auto_path: config/usa/undefined_syms_auto.ovl2.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x800BB454
+
+segments:
+  - name: ovl2
+    type: code
+    start: 0x0
+    vram: 0x800CA908
+    subsegments:
+      - [0x0, rodata]
+      - [0x1068, asm, ovl2]
+      - [0x27E84, data]
+  - [0x2FFD8]

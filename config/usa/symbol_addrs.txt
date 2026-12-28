@@ -1,0 +1,6 @@
+decodePsyStream = 0x801641D0; // type:func
+sumPsyWords = 0x80164294; // type:func
+startPsyExecutable = 0x801642C0; // type:func
+Exec = 0x80165B58; // type:func
+FlushCache = 0x80165B68; // type:func
+EnterCriticalSection = 0x80165B98; // type:func

@@ -106,9 +106,9 @@ make split REGION=jpn
 make REGION=jpn
 ```
 
-You can keep both extractions in one checkout. The default remains `jpn1`.
+You can keep all extractions in one checkout. The default remains `jpn1`.
 
-Verification requires all six programs. The [Rev 1](config/jpn1/images.sha256) and
+Japanese verification requires all six programs. The [Rev 1](config/jpn1/images.sha256) and
 [original](config/jpn/images.sha256) baselines each pin the six images and their executable forms, including the synthetic overlay
 headers. The tracker tests also check code boundaries independently of symbol
 names so regional work can rename functions without moving them in Rev 1.
@@ -118,13 +118,37 @@ For direct Stagecoach compiler probes, run
 the same driver as Make. It preserves load delays when the next load uses
 an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 
+### US release
+
+The US build (`usa`, SLUS-00972) is an initial split. The boot program's
+[PS-Y decoder, word sum and launch routine](src/usa/psy.c) build from C.
+The rest still comes from the assembly split and disc data. US progress
+reporting is pending a separate inventory.
+
+```sh
+make setup DISC="/path/to/Ace Combat 3 - Electrosphere (USA).bin"
+make split REGION=usa
+make REGION=usa
+```
+
+[US verification](config/usa/images.sha256) checks eight images and their
+executable forms. It checks the original packed `ACE.BIN` by hash and compares
+the rebuilt game with the unpacked image. The PS-X header for the game and
+the five overlay headers are generated locally. The build does not repack
+`ACE.BIN`. The separate `ACE.EXE` retains its Japanese area string.
+
 ## The programs
 
-| Program | From | Loads at |
+| Program | Japanese releases | Loads at |
 |---|---|---|
 | `main` | `SLPS_020.20`, the boot program, resident | `0x80120000` |
 | `ace3` | `ACE3.BIN`, the game | `0x80010000` |
 | `ovl1`–`ovl4` | entries 1–4 of the `ACE.BPB` archive, overlays sharing one slot after the game's data | `0x800CBFE8` (Rev 1), `0x800CC018` (original) |
+
+The US boot program loads at `0x80160000`. Both the unpacked game and
+the separate `aux` program load at `0x80010000`. The US overlay table at
+`0x800AE918` selects archive entries 1–5 at `0x800CA908`. The fourth
+entry's slot extends four bytes past its stored image.
 
 Use the [runtime notes](docs/runtime.md) to look up program behavior by
 topic. The [assembly inventory](docs/assembly.md) explains which entries
@@ -150,7 +174,8 @@ Stagecoach documents the method and tools in
 - [x] The Japanese (Rev 1) release rebuilds byte-identical
 - [x] Japanese Rev 1 code accounted for in matching C and reviewed assembly
 - [ ] Non-asset data in C, with types and names
-- [ ] The other releases (Japan, USA, Europe) from the same source
+- [x] The original Japanese release rebuilds from the same sources
+- [ ] US and European releases from shared sources
 
 ## Acknowledgements
 

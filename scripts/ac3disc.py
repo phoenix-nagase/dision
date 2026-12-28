@@ -5,10 +5,8 @@ files: the game program and the code overlays in the archive.
 The game program, `ace3`:
 
 - Japan (`jpn1`, and `jpn`): `ACE3.BIN`, a plain PS-X EXE, copied as is.
-- USA and Europe: `ACE.BIN`, the same program packed in the PS-Y format (a
-  0x5C-byte header and LZSS data; the boot program unpacks it). Not read
-  yet: `unpack_psy` is where it goes. Those releases also carry `ACE.EXE`,
-  a PS-X EXE of its own, which would be a program of its own.
+- USA: `ACE.BIN`, a PS-Y stream unpacked by the boot program. The
+  separate `ACE.EXE` is preserved unchanged as `aux.exe`.
 
 The archive, `ACE.BPH` (its table) over `ACE.BPB` (its body), little endian:
 
@@ -39,6 +37,10 @@ import os
 import struct
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "tools"))
+import psxexe
+
 SECTOR = 2048
 EXE_HEADER = 0x800
 ARCHIVE_MAGIC = b"AC3E"
@@ -48,6 +50,12 @@ ARCHIVE_MAGIC = b"AC3E"
 # (the overlays reach the game's small data through it) and the region
 # string of the boot file's header.
 RELEASES = {
+    "usa": {
+        "overlays": {"ovl1": 1, "ovl2": 2, "ovl3": 3, "ovl4": 4, "ovl5": 5},
+        "slot": 0x800CA908,
+        "gp": 0x800BB454,
+        "area": "SLUS",
+    },
     "jpn": {
         "overlays": {"ovl1": 1, "ovl2": 2, "ovl3": 3, "ovl4": 4},
         "slot": 0x800CC018,
@@ -100,24 +108,65 @@ class Archive:
             return f.read(size)
 
 
+def _word_sum(data):
+    return sum(word for (word,) in struct.iter_unpack("<I", data)) & 0xFFFFFFFF
+
+
 def unpack_psy(packed):
-    """The PS-X EXE inside a PS-Y file (USA's and Europe's ACE.BIN). Not
-    written yet: a 0x5C-byte header, then LZSS data, decoded by the boot
-    program before it starts the game."""
-    raise NotImplementedError("ACE.BIN (PS-Y) is not read yet")
+    """Decode the US boot loader's PS-Y stream into a synthetic PS-X EXE.
 
+    The file sum covers the last padded word. The stream itself ends at
+    the declared byte length. The unpacked image has a separate word sum.
+    """
+    if len(packed) < 0x5C or packed[:4] != b"PS-Y":
+        raise ValueError("invalid PS-Y header")
+    end, length, size, pos = struct.unpack_from("<4I", packed, 8)
+    pc, gp, addr, count = struct.unpack_from("<4I", packed, 0x1C)
+    expected, = struct.unpack_from("<I", packed, 0x58)
+    if pos != 0x5C or pos >= length or ((length + 3) & ~3) != len(packed):
+        raise ValueError("invalid PS-Y file length or stream offset")
+    if (size != count or size % SECTOR or addr + size != end or
+            not 0x80000000 <= addr <= pc < end <= 0x80200000):
+        raise ValueError("invalid PS-Y executable bounds")
+    if _word_sum(packed):
+        raise ValueError("PS-Y file checksum differs")
 
-def game_exe(region_dir):
-    """The game program as a PS-X EXE: ACE3.BIN, or ACE.BIN unpacked."""
-    plain = os.path.join(region_dir, "ACE3.BIN")
-    if os.path.exists(plain):
-        with open(plain, "rb") as f:
-            return f.read()
-    packed = os.path.join(region_dir, "ACE.BIN")
-    if os.path.exists(packed):
-        with open(packed, "rb") as f:
-            return unpack_psy(f.read())
-    raise FileNotFoundError(f"{region_dir}: neither ACE3.BIN nor ACE.BIN")
+    def take():
+        nonlocal pos
+        if pos >= length:
+            raise ValueError("truncated PS-Y stream")
+        pos += 1
+        return packed[pos - 1]
+
+    bits = take()
+    if not 0 < bits < 16:
+        raise ValueError("invalid PS-Y distance width")
+    window = 1 << bits
+    image = bytearray()
+    # Each flag group has a high sentinel bit. Read the other bits low
+    # first. A zero group ends the stream. Copies may overlap their source.
+    while (flags := take()):
+        while flags > 1:
+            if flags & 1:
+                if len(image) >= size:
+                    raise ValueError("PS-Y literal exceeds image")
+                image.append(take())
+            else:
+                pair = (take() << 8) | take()
+                distance = (pair & (window - 1)) or window
+                run = (pair >> bits) or (1 << (16 - bits))
+                if distance > len(image) or len(image) + run > size:
+                    raise ValueError("invalid PS-Y copy")
+                for _ in range(run):
+                    image.append(image[-distance])
+            flags >>= 1
+    if pos != length or len(image) != size or _word_sum(image) != expected:
+        raise ValueError("PS-Y image length or checksum differs")
+
+    # startPsyExecutable sets this stack just before the BIOS Exec call.
+    header = psxexe.build({"pc": pc, "gp": gp, "text_addr": addr, "text_size": size,
+                           "sp_addr": 0x801FFFF0}, psxexe.REGION_STRINGS["SLUS"])
+    return header + image
 
 
 def _write(region_dir, name, exe, text):
@@ -130,9 +179,6 @@ def _write(region_dir, name, exe, text):
 def overlay_exe(image, slot, gp, area):
     """The header the build writes for an overlay (tools/mkexe.py's), with
     the image padded to a whole sector behind it."""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__))), "tools"))
-    import psxexe
     body = image + b"\x00" * (-len(image) % SECTOR)
     header = psxexe.build({"pc": 0, "gp": gp, "text_addr": slot, "text_size": len(body),
                            "sp_addr": 0x801FFFF0}, psxexe.REGION_STRINGS[area])
@@ -146,7 +192,17 @@ def extract_programs(region_dir):
     rel = RELEASES[tag]
     out = {}
 
-    exe = game_exe(region_dir)
+    if tag == "usa":
+        with open(os.path.join(region_dir, "ACE.EXE"), "rb") as f:
+            aux = f.read()
+        if len(aux) < EXE_HEADER or psxexe.parse(aux[:EXE_HEADER])["text_size"] != len(aux) - EXE_HEADER:
+            raise ValueError("invalid ACE.EXE length")
+        out["aux"] = _write(region_dir, "aux", aux, aux[EXE_HEADER:])
+        with open(os.path.join(region_dir, "ACE.BIN"), "rb") as f:
+            exe = unpack_psy(f.read())
+    else:
+        with open(os.path.join(region_dir, "ACE3.BIN"), "rb") as f:
+            exe = f.read()
     if exe[:8] != b"PS-X EXE":
         raise ValueError("the game program is not a PS-X EXE")
     size = struct.unpack_from("<I", exe, 0x1C)[0]

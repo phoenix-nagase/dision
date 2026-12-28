@@ -1,0 +1,37 @@
+# US load image. Offsets exclude the executable header.
+name: ac3_usa_ace3
+sha1: 0c364f2ff7d86b6b2d319d89fee26a86621dfa09
+
+options:
+  platform: psx
+  basename: ace3
+  base_path: ../..
+  target_path: disc/usa/ace3.text
+  asm_path: asm/usa/ace3
+  asset_path: asm/usa/ace3/assets
+  src_path: src/ace3
+  build_path: build/usa
+  ld_script_path: config/usa/ace3.ld
+  elf_path: build/usa/ace3.elf
+  undefined_funcs_auto_path: config/usa/undefined_funcs_auto.ace3.txt
+  undefined_syms_auto_path: config/usa/undefined_syms_auto.ace3.txt
+  compiler: GCC
+  # Preserve non-ASCII display bytes without transcoding them to UTF-8.
+  string_encoding: ASCII
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x800BB454
+
+segments:
+  - name: ace3
+    type: code
+    start: 0x0
+    vram: 0x80010000
+    subsegments:
+      - [0x0, rodata]
+      - [0x15394, asm, ace3]
+      - [0x9E914, data]
+  - [0xAC000]

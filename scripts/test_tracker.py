@@ -9,7 +9,66 @@ import unittest
 from check_images import check_images, fingerprints
 from tracker import RAW, REPORTS, inventory, project, selected_report
 from project import load
-from ac3disc import RELEASES
+from ac3disc import RELEASES, unpack_psy
+
+
+class USDiscTest(unittest.TestCase):
+    @staticmethod
+    def packed(stream, image):
+        # Synthetic EXEC with a valid checksum, including alignment bytes.
+        data = bytearray(0x5C) + stream
+        length = len(data)
+        data.extend(bytes(-length % 4))
+        data[:4] = b"PS-Y"
+        struct.pack_into("<4I", data, 8, 0x80010000 + len(image), length, len(image), 0x5C)
+        struct.pack_into("<4I", data, 0x1C, 0x80010004, 0, 0x80010000, len(image))
+        struct.pack_into("<I", data, 0x58, sum(struct.unpack("<512I", image)) & 0xFFFFFFFF)
+        checksum = -sum(x for x, in struct.iter_unpack("<I", data))
+        struct.pack_into("<I", data, 4, checksum & 0xFFFFFFFF)
+        return data
+
+    def test_release(self):
+        game = load()
+        self.assertEqual(game.release_of("SLUS_009.72", "19991209"), "usa")
+        self.assertEqual(game.release("usa").volume_id, "ACE3ES")
+        self.assertEqual(game.release("usa").files, ("ACE.BIN", "ACE.EXE", "ACE.BPH", "ACE.BPB"))
+        self.assertEqual(set(RELEASES["usa"]["overlays"].values()), set(range(1, 6)))
+        programs = {"ace3", "aux", *RELEASES["usa"]["overlays"]}
+        self.assertEqual(set(fingerprints("usa")), {"SLUS_009.72", "main.text", "ACE.BIN", "ACE.EXE"} |
+                         {p + ext for p in programs for ext in (".text", ".exe")})
+        self.assertNotIn("usa", REPORTS)
+
+    def test_overlapping_copies(self):
+        # Five distance bits. One literal, then copy 2047 bytes at distance one.
+        stream = bytes.fromhex("05 05 41 ff e1 00")
+        image = b"A" * 2048
+        exe = unpack_psy(self.packed(stream, image))
+        self.assertEqual(exe[:8], b"PS-X EXE")
+        self.assertEqual(struct.unpack_from("<4I", exe, 16), (0x80010004, 0, 0x80010000, 2048))
+        self.assertEqual(struct.unpack_from("<I", exe, 0x30), (0x801FFFF0,))
+        self.assertEqual(exe[2048:], image)
+
+    def test_zero_fields_and_group_boundary(self):
+        # One literal and three copies. After the initial 64 bytes,
+        # a zero pair selects the maximum run (1024) and distance (64).
+        stream = bytes.fromhex("06 01 11 41 0f c1 00 00 f0 00 00")
+        self.assertEqual(unpack_psy(self.packed(stream, b"A" * 2048))[2048:], b"A" * 2048)
+
+    def test_reject_bad_streams(self):
+        image = b"A" * 2048
+        for broken in ("05 02 00 01 00", "05 05 41 00 01 00", "05 05 41 ff",
+                       "05 05 41 ff e1", "05 05 41 ff e1 00 00", "10 00", "05 00"):
+            with self.subTest(broken=broken), self.assertRaises(ValueError):
+                unpack_psy(self.packed(bytes.fromhex(broken), image))
+        stream = bytes.fromhex("05 05 41 ff e1 00")
+        with self.assertRaisesRegex(ValueError, "image length or checksum"):
+            unpack_psy(self.packed(stream, bytes(2048)))
+        damaged = self.packed(stream, image)
+        damaged[4] ^= 1
+        with self.assertRaisesRegex(ValueError, "file checksum"):
+            unpack_psy(damaged)
+        with self.assertRaises(ValueError):
+            unpack_psy(damaged[:20])
 
 
 class TrackerTest(unittest.TestCase):

@@ -1,0 +1,35 @@
+# US load image. Offsets exclude the executable header.
+name: ac3_usa_ovl4
+sha1: 142c38b92d346d31da539581819e0af4afa90fb5
+
+options:
+  platform: psx
+  basename: ovl4
+  base_path: ../..
+  target_path: disc/usa/ovl4.text
+  asm_path: asm/usa/ovl4
+  asset_path: asm/usa/ovl4/assets
+  src_path: src/ovl4
+  build_path: build/usa
+  ld_script_path: config/usa/ovl4.ld
+  elf_path: build/usa/ovl4.elf
+  undefined_funcs_auto_path: config/usa/undefined_funcs_auto.ovl4.txt
+  undefined_syms_auto_path: config/usa/undefined_syms_auto.ovl4.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x800BB454
+
+segments:
+  - name: ovl4
+    type: code
+    start: 0x0
+    vram: 0x800CA908
+    subsegments:
+      - [0x0, rodata]
+      - [0x2164, asm, ovl4]
+      - [0x4DC4, data]
+  - [0xF1B4]
