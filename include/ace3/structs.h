@@ -228,6 +228,32 @@ enum { PLAIN_SETUP_3_ID = 61, PLAIN_SETUP_4_ID = 50, PLAIN_SETUP_5_ID = 51, PART
 enum { PLAIN_SETUP_3_ID = 43, PLAIN_SETUP_4_ID = 35, PLAIN_SETUP_5_ID = 36, PART_SETUP_2_ID = 25 };
 #endif
 
+/* Japan returns a status on some early exits. The International routines
+ * are void. The drawing paths have no result on any disc. */
+#ifdef REGION_INTERNATIONAL
+typedef void HudMarkerResult;
+#define HUD_MARKER_STATUS(value)
+#else
+typedef s32 HudMarkerResult;
+#define HUD_MARKER_STATUS(value) (value)
+#endif
+
+#ifdef REGION_INTERNATIONAL
+/* Scene setup maps the selected slot to this byte before rendering. */
+extern u8 activeMissionId;
+#define HUD_MISSION activeMissionId
+enum { HUD_EXCLUDED_TYPE = 0x64 };
+#else
+#define HUD_MISSION gameDisplayState->missionSlot
+enum { HUD_EXCLUDED_TYPE = 0x51 };
+#endif
+
+#ifdef REGION_EUR
+enum { RADAR_CENTER_Y = 44, PANEL_TOP_Y = 12 };
+#else
+enum { RADAR_CENTER_Y = 46, PANEL_TOP_Y = 14 };
+#endif
+
 #ifdef REGION_EUR
 enum { HUD_BOTTOM_OFFSET = 20 };
 #else

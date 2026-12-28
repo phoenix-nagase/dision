@@ -43,8 +43,16 @@ starts of the linked sections in the International versions.
 | Controller input, text formatting and TIM uploads | `80026348` | `800261F4` |
 | Pad profiles, vibration and CD streaming | `800284FC` | `800283A8` |
 | CD requests, game audio, angle math and scene changes | `80029FF4` | `80029E8C` |
+| Radar, targeting and mission HUD | `800397A0` | `80039598` |
+| Impact and object motion | `80044300` | `800440E0` |
+| Object tasks | `80045FC8` | `80045DA8` |
+| Steering | `800480F4` | `80047ED4` |
+| Movie playback | `80055384` | `800551D0` |
+| HUD packets and guidance | `80056A4C` | `8005687C` |
 | Terrain, model and HUD rendering | `8005DBFC` | `8005D958` |
 | Projectile simulation and effect dispatch | `80066F28` | `80066C84` |
+| Flight and camera | `80072548` | `800722A4` |
+| Rendering helpers | `8008EC40` | `8008E9A0` |
 | Controller mode and motor records | `800AE9B8` | `800AE5E4` |
 | Cleared memory | `800BB808` | `800BACB0` |
 
@@ -194,3 +202,23 @@ European `ACE.DAT` has 20,672 logical sectors of 2,048 bytes. All but 40
 are zero. The remaining sectors contain two repeating patterns. None of
 the eight load images contains the filename. The current executable
 rebuild needs no bytes from this file. Its runtime purpose is unresolved.
+
+## Mission HUD and targeting
+
+The [mission HUD](../src/ace3/game_800399D4.c) reads the active mission ID
+separately from the display state's mission slot. For mission 30 the
+International initializer calls a separate name conversion routine. It
+reads 16 bytes from offset `0x94C`, uppercases ASCII lowercase letters and
+copies the result to the HUD buffer. The final four bytes extend past
+the name field. Japan does the same copy from `0x948` during score drawing.
+
+The full radar map is centered at Y 120 in the US and 128 in Europe.
+The small radar goes the other way, from Y 46 to 44. Both releases read
+the map suppression flag at offset `0x95E` and call the quad mapper
+without passing the view pointer.
+
+The International marker drawers and reticle routines leave the return
+register unset on early exits where the Japanese versions supply a status.
+Their callers ignore the result. Lock cancellation still returns `0xFF`,
+and the International callers pass no argument. Guidance modes 5 and 6
+skip the empty routine present in Japan.

@@ -4,10 +4,6 @@
 #include "ace3/functions.h"
 #include "ace3/mission_tables.h"
 
-#ifdef REGION_INTERNATIONAL
-extern u8 activeMissionId;
-#endif
-
 typedef struct { u8 phase; u8 glyphIndex; s16 phaseTick; s16 x; s16 y; } Unk800BCFEC_8;
 /* The primitives of one frame: 0x800BCFEC has one for each draw buffer. */
 typedef struct {

@@ -338,11 +338,12 @@ typedef struct {
     /* The menu and replay storage differs from Japan. Only the offsets
      * confirmed by the resident code are named here. */
     ReplayData replay;
-    u8 pad94C[0x958 - 0x94C];
+    char playerName[12];
     s16 menuEntryMode;
     u8 pad95A[2];
     u16 stageCrashCount;
-    u8 pad95E[4];
+    u8 radarMapDisabled;
+    u8 pad95F[3];
     u8 pictureListIndex;
     u8 pad963[0x970 - 0x963];
     s32 menuModeFlags;
@@ -383,6 +384,8 @@ _Static_assert(__builtin_offsetof(GameDisplayState, gunId) == 0x3AD, "gun");
 _Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AE, "primary weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AF, "alternate weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x398, "active difficulty");
+_Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x94C, "HUD name");
+_Static_assert(__builtin_offsetof(GameDisplayState, radarMapDisabled) == 0x95E, "radar map setting");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
 _Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3BC, "mission result");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageCrashCount) == 0x95C, "stage crash counter");

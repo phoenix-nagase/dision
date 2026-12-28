@@ -172,7 +172,11 @@ void prepareRadarView(Unk80063E4C *arg0);
 void updateRadarDistances(void);
 void updateRadarRange(void);
 void prepareSmallRadarOverlay(void);
+#ifdef REGION_INTERNATIONAL
+void mapRadarQuad(void);
+#else
 void mapRadarQuad(Unk80063E4C *arg0);
+#endif
 extern void projectRadarBlips(void);
 void projectObjectRadarBlips(void);
 void projectWeaponRadarBlips(void);
@@ -184,8 +188,8 @@ void beginTargetHudPackets(void);
 void linkTargetHudPackets(void);
 void updateTargetMarkerStates(void);
 void drawTargetMarkers(void);
-s32 updateLockReticle(void);
-s32 drawLockReticle(void);
+HudMarkerResult updateLockReticle(void);
+HudMarkerResult drawLockReticle(void);
 void initPanelPackets(void);
 void drawHudPanel(Unk80063E4C *arg0);
 extern void beginPanelPackets(void);
@@ -587,7 +591,11 @@ void getLocalPositionDelta(void *a, void *b, VECTOR *c);
 s32 restartGameSample(s32 a);
 int angleFromForward(int *p);
 s32 tryStartLockReticle(s32 arg0);
+#ifdef REGION_INTERNATIONAL
+s32 cancelLockReticle(void);
+#else
 s32 cancelLockReticle(s32 arg0);
+#endif
 extern void quitGameSpu(void);
 extern void startGameSpu(void);
 extern void stopGamePadCommunication(void);

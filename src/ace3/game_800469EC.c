@@ -4,10 +4,6 @@
 #include "ace3/functions.h"
 #include "ace3/mission_tables.h"
 
-#ifdef REGION_INTERNATIONAL
-extern u8 activeMissionId;
-#endif
-
 ObjectController *objectControllers;
 u8 *terrainTileChangeStarts;
 TerrainTileChange *terrainTileChanges;

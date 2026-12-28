@@ -40,6 +40,9 @@ u_long *drawMovieFade(u_long *ot, u_long *prim, int a2, int a3);
 u_long *drawLetterbox(u_long *ot, u_long *prim, int a2);
 u_long *drawFrameBlend(u_long *ot, u_long *buf, int a);
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", updateMovieTransition);
+#else
 void updateMovieTransition(void)
 {
     s32 flags = 0;
@@ -196,6 +199,11 @@ void updateMovieTransition(void)
         movieTransitionFrame++;
     }
 }
+#endif
+
+#ifdef REGION_INTERNATIONAL
+void uppercaseHudName(void);
+#endif
 
 void initMissionHud(void)
 {
@@ -215,6 +223,10 @@ void initMissionHud(void)
     initTargetHudPackets();
     initPanelPackets();
     initGuidancePackets();
+#ifdef REGION_INTERNATIONAL
+    if (activeMissionId == 30)
+        uppercaseHudName();
+#endif
 }
 
 void resetHudWarningColors(void)
@@ -230,6 +242,23 @@ void resetHudWarningColors(void)
     p->dimBlue = 0;
     p->digitColor = 0;
 }
+
+extern u8 displayNameUpper[16];
+
+#ifdef REGION_INTERNATIONAL
+/* Like drawMissionScore in Japan, copy four bytes past the twelve-byte name. */
+void uppercaseHudName(void)
+{
+    int i;
+    u8 c;
+    for (i = 0; i < 16; i++) {
+        c = ((u8 *)gameDisplayState + i)[0x94C];
+        if (c >= 'a' && c <= 'z')
+            c -= 32;
+        displayNameUpper[i] = c;
+    }
+}
+#endif
 
 void drawMissionHud(Unk80063E4C *arg0)
 {
@@ -387,7 +416,7 @@ s32 shouldUseAlternateWeapon(void)
 
     if (i == 0xFF)
         return 0;
-    if (sceneObjectSlots[i]->objectTypeId == 0x51)
+    if (sceneObjectSlots[i]->objectTypeId == HUD_EXCLUDED_TYPE)
         return 0;
     if (objectSlotFlags[i] & 0x400)
         return 0;
@@ -401,14 +430,14 @@ s32 getPlayerGunOverride(void)
 
 s32 getPlayerWeaponOverride(void)
 {
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
     s32 i = sharedHudState.targetSlot;
 #else
     s32 i = sharedHudState.lockedTargetSlot;
 #endif
     s32 v;
 
-    if (gameDisplayState->missionSlot == 0x16) {
+    if (HUD_MISSION == 0x16) {
         if (i != 0xFF) {
             v = objectSlotFlags[i];
             if ((v & 0x100) && (~v & 0x400))
@@ -418,18 +447,22 @@ s32 getPlayerWeaponOverride(void)
     return -1;
 }
 
-extern u8 displayNameUpper[16];
 extern char scoreOpponent[], scorePoint[];
 
 void drawMissionScore(Unk80063E4C *arg0)
 {
+#ifdef REGION_INTERNATIONAL
+    int color, value, x;
+#else
     int color, i, value, x;
     u8 c;
+#endif
     char digit[2];
 
 #define DRAW_SCORE(x, y, text) \
     stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor, x, y, color, text)
     color = ((sharedHudState.dimBlue >> 1) << 16) | ((sharedHudState.dimGreen >> 1) << 8) | (sharedHudState.dimRed >> 1);
+#ifndef REGION_INTERNATIONAL
     /* The original copies four bytes beyond the twelve-byte name. */
     if (gameDisplayState->missionSlot == 30 && !stageScene->sceneArgument && !stageScene->sceneTicks) {
         for (i = 0; i < 16; i++) {
@@ -452,7 +485,8 @@ void drawMissionScore(Unk80063E4C *arg0)
         digit[0] = '0' + missionPhaseState->opponentScore % 10U;
         DRAW_SCORE(304, 88, digit);
     }
-    if (gameDisplayState->missionSlot == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
+#endif
+    if (HUD_MISSION == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
         digit[1] = 0;
         DRAW_SCORE(272, 80, scorePoint);
         value = missionPhaseState->points;
@@ -480,7 +514,7 @@ void updatePlayerTargetSelection(void)
             sharedHudState.targetSlot = detachObjectLink(0);
     }
     if (stageScene->sceneState & 4) {
-        if (gameDisplayState->missionSlot == 3 && stageScene->sceneArgument == 0) {
+        if (HUD_MISSION == 3 && stageScene->sceneArgument == 0) {
             k = 2;
             if (sharedHudState.targetSlot != k) {
                 sharedHudState.targetSlot = k;
@@ -558,6 +592,9 @@ s32 autoSelectPlayerTarget(void)
             targetSelectionTicks = 0;
         }
     }
+#ifdef REGION_INTERNATIONAL
+    return 0;
+#endif
 }
 
 void updateApproachWarning(void)
@@ -758,7 +795,7 @@ s32 projectTargetMarkers(void)
         q->projectionFlags |= 0x40000;
         if ((u16)w->projectedX > 0x140)
             continue;
-        if (w->projectedY > 0xF0)
+        if (w->projectedY > RENDER_HEIGHT)
             continue;
         if (w->projectedY < 0)
             continue;
@@ -772,7 +809,7 @@ s32 projectTargetMarkers(void)
             if (~gameDisplayState->flags & 0x20000000)
                 q2->onScreenTicks++;
             lim = 0x5A;
-            if (gameDisplayState->missionSlot == 6)
+            if (HUD_MISSION == 6)
                 lim = 0;
             if ((~objectSlotFlags[i] & 0x1000000) && q2->onScreenTicks >= lim) {
                 objectSlotFlags[i] |= 0x1000000;
@@ -885,13 +922,25 @@ void setHudDigitSprite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, SPRT *arg4, s32 a
 }
 
 u8 radarMapX[8] = { 96, 112, 208, 96, 208, 96, 208, 0 };
+#ifdef REGION_EUR
+u8 radarMapY[8] = { 80, 64, 80, 64, 64, 176, 176, 0 };
+#else
 u8 radarMapY[8] = { 72, 56, 72, 56, 56, 168, 168, 0 };
+#endif
 u8 radarMapW[8] = { 16, 96, 16, 16, 16, 16, 16, 0 };
 u8 radarMapH[8] = { 96, 128, 96, 16, 16, 16, 16, 0 };
 u8 radarCornerX[4] = { 96, 208, 96, 208 };
+#ifdef REGION_EUR
+u8 radarCornerY[4] = { 64, 64, 176, 176 };
+#else
 u8 radarCornerY[4] = { 56, 56, 168, 168 };
+#endif
 u16 radarLabelX[4] = { 154, 226, 82, 154 };
+#ifdef REGION_EUR
+u16 radarLabelY[4] = { 55, 124, 124, 194 };
+#else
 u16 radarLabelY[4] = { 47, 116, 116, 186 };
+#endif
 u8 radarLabelU[4] = { 124, 136, 148, 160 };
 u16 radarWingAngles[2] = { 0xfd00, 0x300 };
 u8 radarWingShifts[4] = { 10, 10, 0, 0 };
@@ -950,18 +999,18 @@ void initRadarPackets(void)
             l3++;
         }
         r.x = 0xC;
-        r.y = 0xE;
+        r.y = PANEL_TOP_Y;
         r.w = 0x40;
         r.h = 0x40;
         if (j == 1)
-            r.y = 0x10E;
+            r.y = 0x100 + PANEL_TOP_Y;
         SetDrawArea(&PKT->smallDrawAreas[0], &r);
         r.x = 0;
         r.y = 0;
         r.w = 0x140;
-        r.h = 0xF0;
+        r.h = RENDER_HEIGHT;
         if (j == 1)
-            r.y = 0x100;
+            r.y += 0x100;
         SetDrawArea(&PKT->smallDrawAreas[1], &r);
         l2 = PKT->specialPointWingLines;
         for (i = 0; i < 2; i++) {
@@ -1013,10 +1062,10 @@ void initRadarPackets(void)
             setRGB0(l3, 0, 0xFF, 0);
             l3++;
         }
-        setXY3(&PKT->mapBracketLines[0], 0x88, 0x58, 0x80, 0x58, 0x80, 0x60);
-        setXY3(&PKT->mapBracketLines[1], 0xB8, 0x58, 0xC0, 0x58, 0xC0, 0x60);
-        setXY3(&PKT->mapBracketLines[2], 0x88, 0x98, 0x80, 0x98, 0x80, 0x90);
-        setXY3(&PKT->mapBracketLines[3], 0xB8, 0x98, 0xC0, 0x98, 0xC0, 0x90);
+        setXY3(&PKT->mapBracketLines[0], 0x88, RENDER_CENTER_Y - 32, 0x80, RENDER_CENTER_Y - 32, 0x80, RENDER_CENTER_Y - 24);
+        setXY3(&PKT->mapBracketLines[1], 0xB8, RENDER_CENTER_Y - 32, 0xC0, RENDER_CENTER_Y - 32, 0xC0, RENDER_CENTER_Y - 24);
+        setXY3(&PKT->mapBracketLines[2], 0x88, RENDER_CENTER_Y + 32, 0x80, RENDER_CENTER_Y + 32, 0x80, RENDER_CENTER_Y + 24);
+        setXY3(&PKT->mapBracketLines[3], 0xB8, RENDER_CENTER_Y + 32, 0xC0, RENDER_CENTER_Y + 32, 0xC0, RENDER_CENTER_Y + 24);
         l2 = PKT->mapTickLines;
         for (i = 0; i < 10; i++) {
             setLineF2(l2);
@@ -1024,16 +1073,16 @@ void initRadarPackets(void)
             setRGB0(l2, 0, 0xFF, 0);
             l2++;
         }
-        setXY2(&PKT->mapTickLines[0], 0x9C, 0x58, 0xA4, 0x58);
-        setXY2(&PKT->mapTickLines[1], 0x9C, 0x78, 0xA4, 0x78);
-        setXY2(&PKT->mapTickLines[2], 0x9C, 0x98, 0xA4, 0x98);
-        setXY2(&PKT->mapTickLines[3], 0x80, 0x78, 0x84, 0x78);
-        setXY2(&PKT->mapTickLines[4], 0xBC, 0x78, 0xC0, 0x78);
-        setXY2(&PKT->mapTickLines[5], 0x80, 0x74, 0x80, 0x7C);
-        setXY2(&PKT->mapTickLines[6], 0xA0, 0x74, 0xA0, 0x7C);
-        setXY2(&PKT->mapTickLines[7], 0xC0, 0x74, 0xC0, 0x7C);
-        setXY2(&PKT->mapTickLines[8], 0xA0, 0x58, 0xA0, 0x5C);
-        setXY2(&PKT->mapTickLines[9], 0xA0, 0x98, 0xA0, 0x94);
+        setXY2(&PKT->mapTickLines[0], 0x9C, RENDER_CENTER_Y - 32, 0xA4, RENDER_CENTER_Y - 32);
+        setXY2(&PKT->mapTickLines[1], 0x9C, RENDER_CENTER_Y, 0xA4, RENDER_CENTER_Y);
+        setXY2(&PKT->mapTickLines[2], 0x9C, RENDER_CENTER_Y + 32, 0xA4, RENDER_CENTER_Y + 32);
+        setXY2(&PKT->mapTickLines[3], 0x80, RENDER_CENTER_Y, 0x84, RENDER_CENTER_Y);
+        setXY2(&PKT->mapTickLines[4], 0xBC, RENDER_CENTER_Y, 0xC0, RENDER_CENTER_Y);
+        setXY2(&PKT->mapTickLines[5], 0x80, RENDER_CENTER_Y - 4, 0x80, RENDER_CENTER_Y + 4);
+        setXY2(&PKT->mapTickLines[6], 0xA0, RENDER_CENTER_Y - 4, 0xA0, RENDER_CENTER_Y + 4);
+        setXY2(&PKT->mapTickLines[7], 0xC0, RENDER_CENTER_Y - 4, 0xC0, RENDER_CENTER_Y + 4);
+        setXY2(&PKT->mapTickLines[8], 0xA0, RENDER_CENTER_Y - 32, 0xA0, RENDER_CENTER_Y - 28);
+        setXY2(&PKT->mapTickLines[9], 0xA0, RENDER_CENTER_Y + 32, 0xA0, RENDER_CENTER_Y + 28);
         f4 = PKT->mapHeadingQuads;
         for (i = 0; i < 2; i++) {
             setPolyF4(f4);
@@ -1047,7 +1096,7 @@ void initRadarPackets(void)
         setRGB0(s, 0x83, 0x83, 0x83);
         s->clut = 0x7F98;
         s->x0 = 0x9C;
-        s->y0 = 0x74;
+        s->y0 = RENDER_CENTER_Y - 4;
         s->w = 8;
         s->h = 9;
         s = PKT->mapLabelSprites;
@@ -1145,7 +1194,7 @@ void initSmallRadarPackets(void)
         s->u0 = 0;
         s->x0 = 6;
         setSemiTrans(s, 1);
-        s->y0 = 0xC;
+        s->y0 = PANEL_TOP_Y - 2;
         s = &PKT->smallOverlaySprites[1];
         s->clut = 0x7F98;
         setSprt(s);
@@ -1155,7 +1204,7 @@ void initSmallRadarPackets(void)
         s->x0 = 0xA;
         setSemiTrans(s, 1);
         s->w = 0xC;
-        s->y0 = 0xC;
+        s->y0 = PANEL_TOP_Y - 2;
         setlen(&PKT->smallTexturePages[0], 1);
         PKT->smallTexturePages[0].code[0] = 0xE1000236;
         setlen(&PKT->smallTexturePages[1], 1);
@@ -1192,11 +1241,19 @@ void drawRadarHud(Unk80063E4C *arg0)
     updateRadarDistances();
     updateRadarRange();
     prepareSmallRadarOverlay();
+#ifdef REGION_INTERNATIONAL
+    mapRadarQuad();
+#else
     mapRadarQuad(arg0);
+#endif
     projectRadarBlips();
     drawSmallRadarBlips();
     linkRadarPackets();
+#ifdef REGION_INTERNATIONAL
+    if (gameDisplayState->radarMapDisabled == 0 && (gameDisplayState->input.held & 0x8000)) {
+#else
     if (gameDisplayState->f95A == 0 && (gameDisplayState->input.held & 0x8000)) {
+#endif
         drawRadarMap();
         linkRadarMapPackets();
     }
@@ -1425,18 +1482,18 @@ void prepareSmallRadarOverlay(void)
     q->g0 = p->brightGreen >> 1;
     q->b0 = p->brightBlue >> 1;
     q->x0 = 0;
-    q->y0 = 0x2D;
+    q->y0 = RADAR_CENTER_Y - 1;
     q->x1 = 5;
-    q->y1 = 0x2D;
+    q->y1 = RADAR_CENTER_Y - 1;
     radarPacketLists[4]++;
     q++;
     q->r0 = p->brightRed >> 1;
     q->g0 = p->brightGreen >> 1;
     q->b0 = p->brightBlue >> 1;
     q->x0 = 0x56;
-    q->y0 = 0xE;
+    q->y0 = PANEL_TOP_Y;
     q->x1 = 0x140;
-    q->y1 = 0xE;
+    q->y1 = PANEL_TOP_Y;
     radarPacketLists[4]++;
     r = &PKT->smallOverlaySprites[0];
     r->r0 = p->dimRed;
@@ -1458,7 +1515,13 @@ void prepareSmallRadarOverlay(void)
     }
 }
 
-void mapRadarQuad(Unk80063E4C *arg0)
+void mapRadarQuad(
+#ifdef REGION_INTERNATIONAL
+    void
+#else
+    Unk80063E4C *arg0
+#endif
+)
 {
     s32 range = sharedHudState.radarRange;
     s32 left, right, top, bottom;
@@ -1493,13 +1556,13 @@ void mapRadarQuad(Unk80063E4C *arg0)
 
     p = &PKT->smallMapQuad;
     p->x0 = x0 + 44;
-    p->y0 = y0 + 46;
+    p->y0 = y0 + RADAR_CENTER_Y;
     p->x1 = x1 + 44;
-    p->y1 = y1 + 46;
+    p->y1 = y1 + RADAR_CENTER_Y;
     p->x2 = x2 + 44;
-    p->y2 = y2 + 46;
+    p->y2 = y2 + RADAR_CENTER_Y;
     p->x3 = x3 + 44;
-    p->y3 = y3 + 46;
+    p->y3 = y3 + RADAR_CENTER_Y;
     p->u0 = p->u2 = ((left + radarTransform->worldX) >> 12) + 64;
     p->u1 = p->u3 = ((right + radarTransform->worldX) >> 12) + 64;
     p->v0 = p->v1 = ((top - radarTransform->worldZ) >> 12) + 64;
@@ -1550,7 +1613,7 @@ void projectObjectRadarBlips(void)
 
                 /* FAKE(var): dx and dz are reused for the screen position */
                 dx = x + 0x2C;
-                dz = y + 0x2E;
+                dz = y + RADAR_CENTER_Y;
                 p->x = dx;
                 p->y = dz;
                 f = p->flags;
@@ -1630,7 +1693,7 @@ void projectWeaponRadarBlips(void)
             y = (s32)((u32)((s32)rotatedZ >> 12) << 5) / range;
             if ((u32)(x + 0x1F) < 0x3F && (u32)(y + 0x1F) < 0x3F) {
                 dx = x + 0x2C;
-                dz = y + 0x2E;
+                dz = y + RADAR_CENTER_Y;
                 q->x = dx;
                 q->y = dz;
                 q->style = 2;
@@ -1664,7 +1727,7 @@ void drawSmallRadarBlips(void)
         for (i = 0; i < 0x20; i++)
             emitRadarBlip(&particleRadarBlips[i]);
     }
-    if ((gameDisplayState->missionSlot == 0x12 || gameDisplayState->missionSlot == 0x25) && stageScene->sceneArgument == 1) {
+    if ((HUD_MISSION == 0x12 || HUD_MISSION == 0x25) && stageScene->sceneArgument == 1) {
         /* FAKE(asm): keep address setup for the copy after the scene check. */
         __asm__ volatile("" : : : "memory");
         tbl = specialRadarPoint;
@@ -1792,7 +1855,7 @@ s32 drawSpecialRadarPoint(RadarPoint *pose)
         return 0;
 
     dx += 44;
-    dz += 46;
+    dz += RADAR_CENTER_Y;
     for (i = 0; i < 2; i++) {
         s32 sine, cosine;
 
@@ -1910,7 +1973,7 @@ void drawRadarMap(void)
 
         projectRadarPoint(&o->position, out, (u16 *)in);
         cx = out[0] + 0x60;
-        cy = out[1] + 0x38;
+        cy = out[1] + RENDER_CENTER_Y - 64;
         s->x0 = cx - 4;
         s->y0 = cy - 4;
         frame = (((u32)(0x4200 - (o->rotation.vy & 0x3FFF)) >> 7) & 0x78) - 0x80;
@@ -1958,7 +2021,7 @@ void drawRadarMap(void)
             continue;
         }
         t->x0 = out[0] + 0x60;
-        t->y0 = out[1] + 0x38;
+        t->y0 = out[1] + RENDER_CENTER_Y - 64;
         t->r0 = 0xFF;
         t->g0 = 0x40;
         t->b0 = 0x40;
@@ -1988,7 +2051,7 @@ void drawRadarMap(void)
             continue;
         }
         t->x0 = out[0] + 0x60;
-        t->y0 = out[1] + 0x38;
+        t->y0 = out[1] + RENDER_CENTER_Y - 64;
         if (o->flags & 0x40) {
             t->r0 = 0;
             t->g0 = 0;
@@ -2097,7 +2160,7 @@ void initTargetHudPackets(void)
 
 void updateTargetHud(void)
 {
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
     s32 override = getPlayerWeaponOverride();
     s32 alternate = shouldUseAlternateWeapon();
     s32 weapon;
@@ -2232,16 +2295,20 @@ void updateTargetMarkerStates(void)
             }
         } else {
             if (o->reticleRequestStatus != 0 && reticle.slot == i)
+#ifdef REGION_INTERNATIONAL
+                o->reticleRequestStatus = cancelLockReticle();
+#else
                 o->reticleRequestStatus = cancelLockReticle(o->reticleRequestStatus);
+#endif
         }
     }
 }
 
 s32 drawHeadingArrow(s32 slot);
 void drawTargetIcon(s32 kind, s32 x, s32 y);
-s32 drawBoxMarker(s32 slot, u32 colour);
-s32 drawHexMarker(s32 slot, u32 colour);
-s32 drawDiagonalMarker(s32 slot, u32 colour);
+HudMarkerResult drawBoxMarker(s32 slot, u32 colour);
+HudMarkerResult drawHexMarker(s32 slot, u32 colour);
+HudMarkerResult drawDiagonalMarker(s32 slot, u32 colour);
 
 void drawTargetLabel(s32, s32, s32);
 void drawSmallTargetLabel(s32, s32, s32);
@@ -2251,7 +2318,11 @@ void drawTargetMarkers(void)
     s32 i;
     TargetMarkerSlot *m;
     ObjectSlotState *d;
+#ifdef REGION_INTERNATIONAL
+    s32 colour = 0xFF00;
+#else
     s32 colour;
+#endif
     s16 x0, x1, y0, y1;
     s32 dist;
     s32 tens, hundreds;
@@ -2314,9 +2385,11 @@ void drawTargetMarkers(void)
             targetPacketLists[5]++;
             drawTargetLabel(m->labelIndex, x0, y0);
         }
+#ifndef REGION_INTERNATIONAL
         if (m->smallLabelIndex != 0xFF) {
             drawSmallTargetLabel(m->smallLabelIndex, x1, y0);
         }
+#endif
         if (m->iconKind == 1) {
             drawTargetIcon(m->iconKind, x0, y1);
         } else if (m->iconKind == 2) {
@@ -2349,9 +2422,9 @@ void drawTargetMarkers(void)
 }
 
 /* Queues the target marker for entity idx: two L shapes, or four corner
- * brackets, as three-point lines. Returns 1 when there is nothing to draw;
+ * brackets, as three-point lines. Japan returns 1 when there is nothing to draw;
  * retail sets no return value on the drawing paths. */
-s32 drawBoxMarker(s32 idx, u32 colour)
+HudMarkerResult drawBoxMarker(s32 idx, u32 colour)
 {
     s32 v[4];
     TargetMarkerSlot *box;
@@ -2362,7 +2435,7 @@ s32 drawBoxMarker(s32 idx, u32 colour)
     colour |= 0x4A000000;
     box = targetMarkerSlots[idx];
     if (box == 0 || (o = objectSlotState[idx]) == 0) {
-        return 1;
+        return HUD_MARKER_STATUS(1);
     }
     d = box->markerSize >> 2;
     v[0] = box->projectedX - box->markerSize;
@@ -2416,8 +2489,8 @@ s32 drawBoxMarker(s32 idx, u32 colour)
     }
 }
 
-/* PROTO: returns 1 for a missing target. The drawing paths leave no result and the caller ignores it. */
-s32 drawHexMarker(s32 idx, u32 colour)
+/* PROTO: Japan returns 1 for a missing target. The drawing paths leave no result and the caller ignores it. */
+HudMarkerResult drawHexMarker(s32 idx, u32 colour)
 {
     s32 v[8];
     TargetMarkerSlot *box;
@@ -2429,7 +2502,7 @@ s32 drawHexMarker(s32 idx, u32 colour)
     colour |= 0x4A000000;
     box = targetMarkerSlots[idx];
     if (box == 0 || (o = objectSlotState[idx]) == 0) {
-        return 1;
+        return HUD_MARKER_STATUS(1);
     }
     d = box->markerSize >> 2;
     e = box->markerSize >> 3;
@@ -2517,8 +2590,8 @@ s32 drawHexMarker(s32 idx, u32 colour)
     }
 }
 
-/* PROTO: returns 1 for a missing target. The drawing paths leave no result and the caller ignores it. */
-s32 drawDiagonalMarker(s32 idx, u32 colour)
+/* PROTO: Japan returns 1 for a missing target. The drawing paths leave no result and the caller ignores it. */
+HudMarkerResult drawDiagonalMarker(s32 idx, u32 colour)
 {
     s32 v[4];
     TargetMarkerSlot *box;
@@ -2530,7 +2603,7 @@ s32 drawDiagonalMarker(s32 idx, u32 colour)
     colour |= 0x42000000;
     box = targetMarkerSlots[idx];
     if (box == 0 || (o = objectSlotState[idx]) == 0) {
-        return 1;
+        return HUD_MARKER_STATUS(1);
     }
     d = box->markerSize >> 2;
     v[0] = box->projectedX - box->markerSize;
@@ -2723,6 +2796,7 @@ void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef REGION_INTERNATIONAL
 void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 {
     Unk800B10CC *t = &hudSmallLabelRects[arg0];
@@ -2742,11 +2816,12 @@ void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
         targetPacketLists[4]++;
     }
 }
+#endif
 
 void resetLockReticle(void)
 {
     reticle.x = 0xA0;
-    reticle.y = 0x78;
+    reticle.y = RENDER_CENTER_Y;
     reticle.state = 0;
     reticle.slot = 0;
     reticle.size = 0x40;
@@ -2757,7 +2832,7 @@ s32 tryStartLockReticle(s32 arg0)
     if (reticle.state == 0) {
         reticle.state = 1;
         reticle.x = 0xA0;
-        reticle.y = 0x78;
+        reticle.y = RENDER_CENTER_Y;
         reticle.slot = arg0;
         reticle.size = 2;
         return 1;
@@ -2766,37 +2841,47 @@ s32 tryStartLockReticle(s32 arg0)
     }
 }
 
-s32 cancelLockReticle(s32 arg0)
+s32 cancelLockReticle(
+#ifdef REGION_INTERNATIONAL
+    void
+#else
+    s32 arg0
+#endif
+)
 {
     reticle.state = 0;
     return 0xFF;
 }
 
-/* PROTO: returns zero on early exits and on lock. The caller ignores the result during pursuit. */
-s32 updateLockReticle(void)
+/* PROTO: Japan returns zero on early exits and on lock. The caller ignores the result during pursuit. */
+HudMarkerResult updateLockReticle(void)
 {
     Reticle *r = &reticle;
     TargetMarkerSlot *target = targetMarkerSlots[r->slot];
     int dx, dy, ds;
 
     if (!target)
-        return 0;
+        return HUD_MARKER_STATUS(0);
     if (!reticle.state)
-        return 0;
+        return HUD_MARKER_STATUS(0);
     if (!target->markerState) {
+#ifdef REGION_INTERNATIONAL
+        cancelLockReticle();
+#else
         cancelLockReticle(0);
-        return 0;
+#endif
+        return HUD_MARKER_STATUS(0);
     }
     if (objectSlotFlags[r->slot] & 1) {
         if (!objectSlotState[r->slot])
-            return 0;
+            return HUD_MARKER_STATUS(0);
         if (!(objectSlotState[r->slot]->trackingFlags & 8)) {
             reticle.state = 0;
-            return 0;
+            return HUD_MARKER_STATUS(0);
         }
     } else {
         reticle.state = 0;
-        return 0;
+        return HUD_MARKER_STATUS(0);
     }
     if (reticle.state == 1 && !(stageScene->sceneTicks & 7))
         restartGameSample(0x2D);
@@ -2806,20 +2891,22 @@ s32 updateLockReticle(void)
         r->x = target->projectedX;
         r->y = target->projectedY;
         r->size = target->markerSize;
-        return 0;
+        return HUD_MARKER_STATUS(0);
     }
     dx = target->projectedX - r->x;
     dy = target->projectedY - r->y;
     ds = target->markerSize - r->size;
     if (dx == 0 && dy == 0 && ds == 0) {
-        if (r->state != 2 && (gameDisplayState->missionSlot == 4 || gameDisplayState->missionSlot == 8 ||
-                              gameDisplayState->missionSlot == 15 || gameDisplayState->missionSlot == 30) &&
+        if (r->state != 2 && (HUD_MISSION == 4 || HUD_MISSION == 8 ||
+                              HUD_MISSION == 15 || HUD_MISSION == 30) &&
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
+#ifndef REGION_INTERNATIONAL
         if (objectSlotFlags[r->slot] & 0x800000)
             requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->panelCueSelector);
+#endif
         r->state = 2;
-        return 0;
+        return HUD_MARKER_STATUS(0);
     }
     if (dx > r->size)
         r->x += r->size;
@@ -2843,22 +2930,24 @@ s32 updateLockReticle(void)
     dy = target->projectedY - r->y;
     ds = target->markerSize - r->size;
     if (dx == 0 && dy == 0 && ds == 0) {
-        if (r->state != 2 && (gameDisplayState->missionSlot == 4 || gameDisplayState->missionSlot == 8 ||
-                              gameDisplayState->missionSlot == 15 || gameDisplayState->missionSlot == 30) &&
+        if (r->state != 2 && (HUD_MISSION == 4 || HUD_MISSION == 8 ||
+                              HUD_MISSION == 15 || HUD_MISSION == 30) &&
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
+#ifndef REGION_INTERNATIONAL
         if (objectSlotFlags[r->slot] & 0x800000)
             requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->panelCueSelector);
+#endif
         r->state = 2;
-        return 0;
+        return HUD_MARKER_STATUS(0);
     }
 }
 
 /* Queues the lock-on reticle around (reticle.x, reticle.y): a diamond of two
  * three-point lines while the kind is under 0x20, otherwise eight line
- * segments. Returns 0 when the reticle is off; retail sets no return value on
+ * segments. Japan returns 0 when the reticle is off; retail sets no return value on
  * the drawing paths. */
-s32 drawLockReticle(void)
+HudMarkerResult drawLockReticle(void)
 {
     s16 w;
     s32 x;
@@ -2867,7 +2956,7 @@ s32 drawLockReticle(void)
     s32 kind;
 
     if (reticle.state == 0) {
-        return 0;
+        return HUD_MARKER_STATUS(0);
     }
     w = reticle.size;
     x = reticle.x;
@@ -3112,6 +3201,9 @@ void beginPanelPackets(void)
     panelPacketBase = *r;
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", linkPanelFrame);
+#else
 void linkPanelFrame(void)
 {
     u_long *ot = stageScene->activeOrderingTable;
@@ -3127,6 +3219,7 @@ void linkPanelFrame(void)
         addPrim(ot, p + 0x60);
     }
 }
+#endif
 
 void resetPanelTransition(void)
 {
@@ -3198,21 +3291,21 @@ void layoutPanelFrame(s32 arg0)
     b = 0x140 - arg0;
     r->b0 = sharedHudState.dimBlue;
     r->x0 = 0x10F - arg0;
-    r->y0 = 0xE;
+    r->y0 = PANEL_TOP_Y;
     r->u0 = (arg0 != 0) ? 0x78 : 0xAA;
     r = (Unk800BCFAC_C0C *)(panelPacketBase + 0x14);
     r->r0 = sharedHudState.dimRed;
     r->g0 = sharedHudState.dimGreen;
     r->b0 = sharedHudState.dimBlue;
     r->x0 = b;
-    r->y0 = 0xE;
+    r->y0 = PANEL_TOP_Y;
     t = 0;
     if (arg0 >= 0xF)
         t = arg0 - 0xE;
     a = 0x14E - arg0;
     q = (HudLineOrTile *)(panelPacketBase + 0x28);
     q->x0 = a;
-    q->y0 = 0xE;
+    q->y0 = PANEL_TOP_Y;
     q->x1OrWidth = t;
     q->y1OrHeight = 3;
     q->r0 = sharedHudState.brightRed;
@@ -3223,12 +3316,12 @@ void layoutPanelFrame(s32 arg0)
     q->g0 = 0;
     q->b0 = 0;
     q->x0 = 0x149 - arg0;
-    q->y0 = 0x11;
+    q->y0 = PANEL_TOP_Y + 3;
     q->x1OrWidth = t + 5;
     q->y1OrHeight = 0x22;
     q = (HudLineOrTile *)(panelPacketBase + 0x48);
     q->x0 = a;
-    q->y0 = 0x33;
+    q->y0 = PANEL_TOP_Y + 37;
     q->x1OrWidth = t;
     q->y1OrHeight = 3;
     q->r0 = sharedHudState.brightRed;
@@ -3399,6 +3492,10 @@ s32 drawPanelPortrait(void)
 
 s32 getDisplayMessageId(void);
 
+#ifdef REGION_INTERNATIONAL
+s32 stepAndDrawHudMessage(PanelIndicator *arg0);
+INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", stepAndDrawHudMessage);
+#else
 s32 stepAndDrawHudMessage(PanelIndicator *arg0)
 {
     u_long *ot = stageScene->activeOrderingTable;
@@ -3509,6 +3606,7 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
 end:
     return arg0->active;
 }
+#endif
 
 void resetPanelSelection(void)
 {
@@ -3521,6 +3619,9 @@ void resetPanelSelection(void)
 void selectPanelMessagePair(s32);
 s32 checkMissionBoundary(s32);
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", updatePanelSelection);
+#else
 void updatePanelSelection(Unk80063E4C *state)
 {
     Unk800BCE4C *player = sceneObjectSlots[0];
@@ -3576,6 +3677,7 @@ void updatePanelSelection(Unk80063E4C *state)
             panelSelection.choiceIndex = -1;
     }
 }
+#endif
 
 void selectPanelMessagePair(s32 arg0)
 {
@@ -3680,7 +3782,9 @@ void drawGuidanceHud(Unk80063E4C *arg0)
         } else if (m == 2 || m == 3) {
             drawChaseBarsAndDiamonds(arg0);
         } else if (m == 5 || m == 6) {
+#ifndef REGION_INTERNATIONAL
             guidanceHudNoOp(arg0);
+#endif
         } else if (m == 4) {
             drawRollAndPitchGuidance(arg0);
         }
@@ -3746,7 +3850,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     v.vx = (view->pose.position.vx - stageScene->activeCamera->positionX) >> 12;
     v.vy = (view->pose.position.vy - stageScene->activeCamera->positionY) >> 12;
     v.vz = (view->pose.position.vz - stageScene->activeCamera->positionZ) >> 12;
-    if (gameDisplayState->missionSlot == 0x19) {
+    if (HUD_MISSION == 0x19) {
         v.vx += rsin(view->pose.rotation.vy) >> 3;
         v.vz += rcos(view->pose.rotation.vy) >> 3;
     } else {
@@ -4102,9 +4206,11 @@ s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
     return 0;
 }
 
+#ifndef REGION_INTERNATIONAL
 void guidanceHudNoOp(Unk80063E4C *arg0)
 {
 }
+#endif
 
 /* Mode 4 compares roll and pitch against separate limits. */
 void drawRollAndPitchGuidance(Unk80063E4C *arg0)

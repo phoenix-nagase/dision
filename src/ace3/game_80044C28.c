@@ -448,7 +448,6 @@ enum { HIT_SAMPLE = 100 };
 enum { HIT_SAMPLE = 88 };
 #endif
 #ifdef REGION_INTERNATIONAL
-extern u8 activeMissionId;
 #define HIT_MISSION activeMissionId
 #define HIT_EXEMPT(id) ((id) == 86 || (id) == 87)
 #else
