@@ -212,7 +212,7 @@ extern int stepSaveFileCreation(int);
 extern void createSaveFileBeforeAccountSelection(void);
 extern void beginPictureMovie(void);
 extern void finishPictureMovie(void);
-extern int func_800FD028(int mask);
+extern int stepPictureMoviePlayback(int mask);
 extern int stepPictureMovie(int mask);
 extern void retractMenuTrailAndStopVoices(void);
 extern int stepAccountIndexWrite(int, int, int);

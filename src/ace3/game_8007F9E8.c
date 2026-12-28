@@ -2917,7 +2917,53 @@ void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
         emitPresetTrailParticle(p, q, 8);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", tryEmitPlayerSpeedTrail);
+extern AxisFilter *flightAxisFilter;
+
+void tryEmitPlayerSpeedTrail(s32 missionSlot, s32 stageEntryId)
+{
+    s32 throttleLimit;
+    s32 speedLimit;
+    s32 preset;
+    VECTOR *velocity;
+    VECTOR *pos;
+    s32 x, y, z;
+
+    if (missionSlot != 58) {
+checkEntry:
+        if (stageEntryId != 25 && stageEntryId != 26)
+            return;
+        throttleLimit = 3072;
+        speedLimit = 60;
+    } else {
+        throttleLimit = 1920;
+        speedLimit = 30;
+        preset = 5;
+        goto ready; /* FAKE(goto): slot 58 skips the entry-based preset. */
+    }
+    preset = stageEntryId - 19;
+ready:
+    /* FAKE(asm): take the guard label as an immediate so GCC 2.8.1 keeps
+     * the ordinary case first. This emits no code or indirect jump. */
+    __asm__ volatile("" : : "i"(&&checkEntry));
+    if (flightAxisFilter->throttle < throttleLimit)
+        return;
+    velocity = &(*sceneObjectSlots)->velocity;
+    x = velocity->vx;
+    y = velocity->vy;
+    z = velocity->vz;
+    if (gteVectorLength(x >> 12, y >> 12, z >> 12) < speedLimit)
+        return;
+    pos = (VECTOR *)0x1F800000;
+    pos->vx = (*sceneObjectSlots)->position.vx;
+    pos->vy = (*sceneObjectSlots)->position.vy;
+    pos->vz = (*sceneObjectSlots)->position.vz;
+    if ((u32)(stageEntryId - 25) >= 3) {
+        pos->vx -= x - (x >> 2);
+        pos->vy -= y - (y >> 2);
+        pos->vz -= z - (z >> 2);
+    }
+    recordAndEmitPresetTrailParticle(pos, velocity, preset);
+}
 
 void updateStageEffects(void)
 {
@@ -3554,7 +3600,7 @@ typedef struct {
     s32 f9C;
 } Unk80086A0C_w;
 
-void func_800867E4(SVECTOR *r, int scale, MATRIX *m);
+void buildScaledParticleRotation(SVECTOR *r, int scale, MATRIX *m);
 void composeGteRotation(MATRIX *);
 
 /* The three 11-bit fields of a packed word (the middle one shares bit 10). */
@@ -3649,7 +3695,7 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         b <<= sh;
         c <<= sh;
     }
-    func_800867E4((SVECTOR *)&w->packedAnglesXY, w->particleScale, &w->scaledRotation);
+    buildScaledParticleRotation((SVECTOR *)&w->packedAnglesXY, w->particleScale, &w->scaledRotation);
     composeGteRotation(&w->scaledRotation);
     gte_ctc2(a, 5);
     gte_ctc2(b, 6);
@@ -3714,7 +3760,93 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     sp->packetCursor = sp->packetCursor + a;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800867E4);
+void buildScaledParticleRotation(SVECTOR *r, int scale, MATRIX *m)
+{
+    s16 *cosTable;
+    s16 *sinTable;
+    int i0, i1, i2;
+    int cosX, sinX, cosY, sinY, cosZ, sinZ;
+    int scaledSinX, scaledCosX, scaledCosY, scaledSinY;
+    int m02, m10, m11;
+    int cycz, sysz, m22;
+    /* FAKE(asm): keep the two GTE results in a1 and t0 through the next GPF. */
+    register int product __asm__("$5");
+    register int cysz __asm__("$8");
+    int sxsycz, sxcysz, sxcycz, sxsysz;
+
+    cosTable = (s16 *)(anglePairs + 1);
+    sinTable = cosTable - 1;
+    i0 = ((u16)r->vx & 0xFFF) * 2;
+    cosX = cosTable[i0];
+    sinX = sinTable[i0];
+    i1 = ((u16)r->vy & 0xFFF) * 2;
+    cosY = cosTable[i1];
+
+    gte_mtc2(scale, 8);
+
+    gte_mtc2(sinX, 9);
+    gte_mtc2(cosX, 10);
+    gte_mtc2(cosY, 11);
+    sinY = sinTable[i1];
+    gte_gpf12_b();
+    i2 = ((u16)r->vz & 0xFFF) * 2;
+    cosZ = cosTable[i2];
+    sinZ = sinTable[i2];
+    gte_mfc2(scaledSinX, 25);
+    gte_mfc2(scaledCosX, 26);
+    gte_mfc2(scaledCosY, 27);
+
+    gte_mtc2(scaledCosX, 8);
+    gte_mtc2(sinY, 9);
+    gte_mtc2(sinZ, 10);
+    gte_mtc2(cosZ, 11);
+    m->m[1][2] = -scaledSinX;
+    gte_gpf12_b();
+    /* Keep the CPU multiply low word before the signed shift. */
+    scaledSinY = (s32)((u32)scale * sinY) >> 12;
+    gte_mfc2(m02, 25);
+    gte_mfc2(m10, 26);
+    gte_mfc2(m11, 27);
+
+    gte_mtc2(scaledCosY, 8);
+    gte_mtc2(sinZ, 9);
+    gte_mtc2(cosZ, 10);
+    gte_mtc2(cosX, 11);
+    m->m[0][2] = m02;
+    m->m[1][0] = m10;
+    gte_gpf12_b();
+    m->m[1][1] = m11;
+    gte_mfc2(cysz, 25);
+    gte_mfc2(cycz, 26);
+    gte_mfc2(m22, 27);
+
+    gte_mtc2(scaledSinY, 8);
+    gte_mtc2(cosZ, 9);
+    gte_mtc2(sinZ, 10);
+    m->m[2][2] = m22;
+    gte_nop();
+    gte_gpf12_b();
+    gte_mfc2(product, 25);
+    gte_mfc2(sysz, 26);
+
+    gte_mtc2(sinX, 8);
+    gte_mtc2(product, 9);
+    gte_mtc2(cysz, 10);
+    gte_mtc2(cycz, 11);
+    gte_gpf12();
+    gte_mfc2(sxsycz, 25);
+    gte_mfc2(sxcysz, 26);
+    gte_mfc2(sxcycz, 27);
+
+    gte_mtc2(sinX, 8);
+    gte_mtc2(sysz, 9);
+    m->m[0][1] = sxsycz - cysz;
+    gte_gpf12_b();
+    m->m[2][0] = sxcysz - product;
+    m->m[2][1] = sysz + sxcycz;
+    gte_mfc2_n(sxsysz, 25);
+    m->m[0][0] = cycz + sxsysz;
+}
 
 /* Rotate each column of m by the current GTE rotation, then load
  * the product back into the five rotation control registers. */
@@ -3892,7 +4024,7 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     gte_swc2o(w, 20, 0x94);
     gte_swc2o(w, 21, 0x98);
     gte_swc2o(w, 22, 0x9C);
-    func_800867E4((SVECTOR *)&w->packedAnglesXY, w->particleScale << 2, &w->scaledRotation);
+    buildScaledParticleRotation((SVECTOR *)&w->packedAnglesXY, w->particleScale << 2, &w->scaledRotation);
     composeGteRotation(&w->scaledRotation);
     a = w->translationX;
     b = w->translationY;
@@ -6047,7 +6179,7 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
     gte_SetTransMatrix(&stageScene->viewMatrix);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008B7AC);
+
 
 /* An 8-byte vector copied by words. */
 typedef union {
@@ -6095,7 +6227,95 @@ typedef struct {
     u16 projectionScale;
 } Unk8008BA8C_sp;
 
-void func_8008B7AC(Unk8008BA8C_w *, Unk8008BA8C_sp *);
+void emitFlareLayers(Unk8008BA8C_w *P, Unk8008BA8C_sp *b)
+{
+    FlareLayer *t = flareLayers;
+    POLY_FT4 *p = (POLY_FT4 *)b->packetCursor;
+    int n = 0;
+    int d, i, w, k, a3;
+    POLY_FT4 *q;
+    int x, y;
+
+    for (; n < 10; n++, t++) {
+        d = P->colorCommandOrLayerLevel - t->threshold;
+        if (d <= 0) {
+            continue;
+        } else {
+            d = d | (((u32)d << 16) | ((u32)d << 8));
+            w = t->scale;
+            P->x = (P->centerX * w) / 4096;
+            P->y = (P->centerY * w) / 4096;
+            w = t->kind;
+            /* FAKE(asm): retain the layer cursor in t5 and packet color in t6. */
+            __asm__ volatile("" : : "r"(t));
+            if (w < 2) {
+                u32 clut;
+                a3 = w * 32 + 0xC0;
+                clut = ((u32)t->clut << 16) | (u16)(a3 | 0x2000);
+                P->uv1 = (a3 + 31) | 0x382000;
+                P->uv2 = a3 | 0x3F00;
+                P->uv3 = (a3 + 31) | 0x3F00;
+                P->uv0 = clut;
+                w = t->radius;
+                for (i = 0; i < 4; i++) {
+                    p->tag = (((unsigned)(p + 1) << 8) >> 8) | 0x09000000;
+                    *(u32 *)&p->r0 = d | 0x2E000000;
+                    *(u32 *)&p->u0 = P->uv0;
+                    *(u32 *)&p->u1 = P->uv1;
+                    *(u16 *)&p->u2 = P->uv2;
+                    *(u16 *)&p->u3 = P->uv3;
+                    *(int *)&p->x3 = *(int *)&P->x;
+                    x = P->x;
+                    if (i & 1)
+                        p->x2 = x + w;
+                    else
+                        p->x2 = x - w;
+                    p->x0 = p->x2;
+                    p->x1 = P->x;
+                    y = P->y;
+                    if (i >> 1)
+                        p->y1 = y + w;
+                    else
+                        p->y1 = y - w;
+                    p->y0 = p->y1;
+                    p->y2 = P->y;
+                    p++;
+                }
+            } else {
+                u32 clut;
+                k = (w & 1) << 4;
+                a3 = k + 0xE0;
+                q = p + 1;
+                p->tag = (((unsigned)q << 8) >> 8) | 0x09000000;
+                *(u32 *)&p->r0 = d | 0x2E000000;
+                clut = ((u32)t->clut << 16) | a3;
+                *(u32 *)&p->u1 = (k + 0xEF) | 0x380000;
+                *(u16 *)&p->u2 = a3 | 0xF00;
+                *(u16 *)&p->u3 = (k + 0xEF) | 0xF00;
+                *(u32 *)&p->u0 = clut;
+                w = t->radius;
+                p->x0 = P->x - w;
+                p->y0 = P->y - w;
+                p->x1 = P->x + w;
+                p->y1 = P->y - w;
+                p->x2 = P->x - w;
+                p->y2 = P->y + w;
+                p->x3 = P->x + w;
+                p->y3 = P->y + w;
+                p = q;
+            }
+        }
+    }
+
+    {
+        u_long *last = (u_long *)(p - 1);
+        u_long *ot = b->orderingTable;
+        u_long *first = b->packetCursor;
+        u_long tag;
+        addPrims_l(ot, first, last, tag);
+        b->packetCursor = (u_long *)p;
+    }
+}
 
 void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
 {
@@ -6265,7 +6485,7 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
         s -= (lim - depth) >> 14;
     if (s > 0) {
         w->colorCommandOrLayerLevel = s;
-        func_8008B7AC(w, sp);
+        emitFlareLayers(w, sp);
     }
 }
 

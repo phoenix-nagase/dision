@@ -420,3 +420,4 @@ consoleFallbackName = 0x800CD6FC; // align:4 type:u8 size:0x8 force_not_migratio
 D_800CD704 = 0x800CD704; // force_not_migration:True
 
 overlayTag = 0x800CBFE8; // size:0x4
+restartGameSample = 0x8002DBE0; // type:func absolute:True

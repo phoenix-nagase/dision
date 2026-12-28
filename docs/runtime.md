@@ -1092,9 +1092,10 @@ fails, the delay still drops from zero to −1. On the next visit the
 combination of −1 and voice 0xFF resets the write index to the read
 index at 8002F38C–8002F3AC.
 
-The selector at 8002DBE0 takes a fixed voice directly. For pooled
+`restartGameSample` at 8002DBE0 takes a fixed voice directly. For pooled
 samples it tests the sample byte alone in slots 12 through 23 before
-searching for a vacancy. A restart replaces a pending key-off with
+searching for a vacancy. If both lookups fail it returns 0xFF without
+initializing a voice. A restart replaces a pending key-off with
 key-on. Scene code sees the release at 8002E5F8 later in the same frame.
 A new occupant can hide it from the next queue, approach or radio check.
 
@@ -2097,7 +2098,7 @@ the shifted position and its grid replace the first result.
 
 [`projectTerrainFootprint`](flight.md#terrain-footprint-and-tile-coordinates) at 0x8005F90C can return with zero points when the origin
 is below Y = -3000 and no corner ray intersects either plane. In that
-case 0x80060CB8 clears the grid dimensions but still copies one
+case `rasterizeTerrainGrid` (0x80060CB8) clears the dimensions but copies one
 unwritten stack word to the first mask. Both 0x8005E4CC and 0x80096A48
 check the row count before reading a mask. A host can skip this copy
 for an empty grid. A zero count and a skipped grid setup are separate
@@ -2907,7 +2908,8 @@ rotation fields starting at +8.
   Preserve the conditional random draws for the particle pools at
   0x600 and 0x1098. Allocation failures change the random sequence.
 - Overlay 2 passes 0x40 for kind 9 and 0x10 otherwise to 0x800FD408.
-  When the wrapper polls 0x800FD028, case 2 masks the input word at
+  When the wrapper polls `stepPictureMoviePlayback` (0x800FD028),
+  case 2 masks the input word at
   game-state offset 0x12C with this argument. A hit sets the decoder
   flag at offset 4. The wrapper handles states 0x4000 and 0x10000
   without polling.
@@ -3000,7 +3002,7 @@ after the final draw mode packet.
   A zero low flag byte freezes motion while age continues to advance.
   Otherwise the position advances by velocity times 256 before drag and
   vertical acceleration modify the next tick's velocity.
-- The renderer at 0x8008B7AC selects flare layers whose threshold is
+- `emitFlareLayers` (0x8008B7AC) selects flare layers whose threshold is
   strictly below the input level. Kinds 0 and 1 emit four quads each,
   the others one. The caller checks for a positive level and the final
   entry has threshold zero, so the chain always has a last packet.
@@ -9075,7 +9077,7 @@ of the icon index instead.
 
 ## Scaled particle rotation
 
-The routine at `800867E4` writes the nine halfwords of a Y-X-Z rotation
+`buildScaledParticleRotation` (800867E4) writes all nine Y-X-Z rotation terms
 and leaves translation untouched. Each product has its own Q12 shift.
 At unit scale the 64 combinations of quarter turns agree with
 `Ry × Rx × Rz` acting on column vectors.

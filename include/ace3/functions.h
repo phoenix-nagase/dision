@@ -267,7 +267,7 @@ extern u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset
 extern u_long *queueStripMoves(u_long *ot, u_long *cursor);
 extern u_long *drawTerrainGrid(StageTerrain *, TerrainGrid *, u_long *, u_long *);
 extern void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid *grid);
-extern void func_80060CB8(TerrainGrid *grid);
+extern void rasterizeTerrainGrid(TerrainGrid *grid);
 extern void placeTerrainGrid(TerrainGrid *grid);
 void buildTerrainVisibilityGrid(VECTOR *position, SVECTOR *rotation, RECT *view, TerrainGrid *grid);
 s32 clipCenteredScreenSegment(s32 *, s32 *, int, int);
@@ -584,7 +584,7 @@ s32 loadObjectSteeringStep(ObjectController *arg0, Unk80050FA8 *arg1);
 void initApproachSound(u8 *p, u8 a, u8 b, s16 c, u8 d);
 u8 updateApproachSound(void *, void *);
 void getLocalPositionDelta(void *a, void *b, VECTOR *c);
-s32 func_8002DBE0(s32 a);
+s32 restartGameSample(s32 a);
 int angleFromForward(int *p);
 s32 tryStartLockReticle(s32 arg0);
 s32 cancelLockReticle(s32 arg0);

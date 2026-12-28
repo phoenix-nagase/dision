@@ -2212,7 +2212,7 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
                 obj->hitPoints -= damage;
                 playerFlightOutput->damageAndAuthorityFlags |= 4;
                 if (!(gameDisplayState->frameCounter & 7))
-                    func_8002DBE0(0x27);
+                    restartGameSample(0x27);
                 emitScrapeSparkTowardContact((int *)&obj->position, (int *)&obj->velocity, (int *)&playerFlightState->contact, 0);
             }
         }
@@ -2565,7 +2565,7 @@ void updatePlayerFlight(void)
             if ((playerFlightState->flightEventFlags & 9) && r == 0) {
                 playerFlightOutput->damageAndAuthorityFlags |= 4;
                 if ((gameDisplayState->frameCounter & 7) == 0) {
-                    func_8002DBE0(0x27);
+                    restartGameSample(0x27);
                 }
                 emitScrapeSparkTowardContact((int *)pos, (int *)&player->velocity, (int *)&CTL->contact, 0);
                 if (--CTL->modeCounter <= 0) {
