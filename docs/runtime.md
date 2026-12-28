@@ -501,6 +501,14 @@ then adds the directory number times 44. In a host implementation,
 validate the number and index `dirs[number - 1].extent`. The biased
 base does not represent an extra field in the file cache.
 
+The path loader reads sector 16, checks the five bytes at offset 1 for
+CD001 and takes the little-endian path table LBA at offset 140. It reads
+one sector of path records. Each entry advances by eight bytes plus the
+name length rounded up to an even number. Only the low byte of the parent
+number is used. A successful load invalidates the cached directory even
+for an empty table. A failed read or signature check leaves it unchanged.
+The original trusts record and name lengths. Validate both on a host.
+
 A directory cache hit returns 1 without I/O. A miss reads a single sector
 and returns -1 on failure without changing the cached number. The first two
 records get the names `.` and `..`. Later names copy the exact byte count

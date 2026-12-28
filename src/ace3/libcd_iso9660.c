@@ -43,7 +43,68 @@ int isoNameMatches(signed char *a, signed char *b) {
     return strncmp(a, b, 12) == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_iso9660", isoLoadPathTable);
+int isoLoadPathTable(void)
+{
+    int ret;
+    int i;
+    unsigned char *p;
+    int lba;
+    u_long *sector;
+
+    ret = isoReadSectors(1, 0x10, isoSector);
+    if (ret != 1) {
+        if (cdDebugLevel > 0)
+            printf(cdDescriptorReadError);
+        return 0;
+    }
+
+    if (strncmp((s8 *)isoSector + 1, (s8 *)cdVolumeSignature, 5) != 0) {
+        if (cdDebugLevel > 0)
+            printf(cdDescriptorFormatError);
+        return 0;
+    }
+
+    sector = isoSector;
+    /* FAKE(asm): keep the sector base live for both the LBA load and the path scan. */
+    __asm__ ("" : "=r"(sector) : "0"(sector));
+    *(B4 *)&lba = *(B4 *)&((u8 *)sector)[140];
+    if (isoReadSectors(1, lba, sector) != ret) {
+        if (cdDebugLevel > 0)
+            printf(cdPathTableReadError, lba);
+        return 0;
+    }
+
+    if (cdDebugLevel >= 2)
+        printf(cdDirectorySearchTrace);
+
+    /* The path records have an eight-byte header and even-byte alignment. */
+    p = (u8 *)sector;
+    i = 0;
+    while (p < (u8 *)(sector + 512)) {
+        if (*p == 0)
+            break;
+        *(B4 *)&isoDirId[i].extent = ((IsoPathRec *)p)->extent;
+        isoDirId[i].parent = p[6];
+        isoDirId[i].id = i + 1;
+        memcpy((unsigned char *)isoDirId[i].name, p + 8, *p);
+        isoDirId[i].name[*p] = 0;
+        p += *p + 8 + (*p & 1);
+        if (cdDebugLevel >= 2)
+            printf(cdDirectoryEntryFormat, isoDirId[i].extent, isoDirId[i].id,
+                   isoDirId[i].parent, isoDirId[i].name);
+        i++;
+        if (i >= 0x80)
+            break;
+    }
+
+    if (i < 0x80)
+        isoDirId[i].parent = 0;
+
+    isoCachedDirectory = 0;
+    if (cdDebugLevel >= 2)
+        printf(cdDirectoryCountFormat, i);
+    return 1;
+}
 
 /* CD_searchdir */
 /* Searches the directory cache for the entry whose parent is directory id
