@@ -307,7 +307,7 @@ typedef struct {
     PadProfile profiles[6];
     char pad384[8];
 #ifdef REGION_INTERNATIONAL
-    u32 f38C; /* Cleared separately before startup sets the mission slot. */
+    u32 languageId; /* Stored language ID, remapped from the menu row. */
 #endif
     s16 missionSlot;
     s16 stageEntryId;
@@ -339,7 +339,9 @@ typedef struct {
      * confirmed by the resident code are named here. */
     u8 pad3BC[0x958 - 0x3BC];
     s16 menuEntryMode;
-    u8 pad95A[0xF7C - 0x95A];
+    u8 pad95A[0x970 - 0x95A];
+    s32 menuModeFlags;
+    u8 pad974[0xF7C - 0x974];
 #else
     ReplayData replay;
     char playerName[12];
@@ -374,12 +376,14 @@ _Static_assert(sizeof(PadProfile) == 0x5C, "controller profile");
 _Static_assert(__builtin_offsetof(GameDisplayState, assetReadPending) == 0x44, "asset read");
 _Static_assert(__builtin_offsetof(GameDisplayState, profiles) == 0x15C, "controller profiles");
 #ifdef REGION_INTERNATIONAL
+_Static_assert(__builtin_offsetof(GameDisplayState, languageId) == 0x38C, "stored language");
 _Static_assert(__builtin_offsetof(GameDisplayState, missionSlot) == 0x390, "mission slot");
 _Static_assert(__builtin_offsetof(GameDisplayState, gunId) == 0x3AD, "gun");
 _Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AE, "primary weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AF, "alternate weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x398, "active difficulty");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuModeFlags) == 0x970, "menu mode flags");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageIndex) == 0xF7C, "stage index");
 _Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0xF84, "secondary count");
 _Static_assert(__builtin_offsetof(GameDisplayState, fF8C) == 0xF8C, "startup words");

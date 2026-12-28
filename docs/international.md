@@ -55,8 +55,8 @@ and pads the stored image to the sector boundary.
 
 ## Display state and rendering
 
-Both International releases clear a separate word at `GameDisplayState`
-offset `38C` during startup. The stage counters move by a different amount.
+Both International releases clear `GameDisplayState.languageId` at offset
+`38C` during startup. The stage counters move by a different amount.
 Offsets below are hexadecimal.
 
 | Field | Japan | International |
@@ -89,9 +89,19 @@ dispatch table at `800D5EE0` (US) or `800D5940` (Europe) selects the
 language screen. The five-label draw functions are `800D13A0` and
 `800D0E78` respectively.
 
+Overlay 1 translates between the highlighted row and the stored language ID.
+On both discs the rows are English, French, German, Italian and Spanish.
+Their stored IDs are 0, 2, 1, 4 and 3 respectively. The confirmation and
+selection restore paths use inverse tables.
+
+| Overlay 1 jump table | US | Europe |
+|---|---|---|
+| Menu row to stored ID | `800CB504` | `800CAF6C` |
+| Stored ID to menu row | `800CB51C` | `800CAF84` |
+
 When state 0 returns `0x100`, the US dispatcher goes straight to state 2
-at `800CB674`. The European dispatcher checks bit 0 of the word at offset
-`0x970` from the pointer stored at `800BACD0`. If clear, it selects state 1
+at `800CB674`. The European dispatcher checks bit 0 of `GameDisplayState.menuModeFlags`
+at offset `0x970` from the pointer stored at `800BACD0`. If clear, it selects state 1
 at `800CB104` and shows the language screen. If set, it proceeds to state 2.
 The state 1 handler sets that bit at `800D1540` on its completion path.
 This establishes a difference on that transition. Other entry paths
