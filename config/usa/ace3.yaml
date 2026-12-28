@@ -39,6 +39,7 @@ segments:
       - [0x32C, .rodata, game_80028848]
       - [0x378, .rodata, game_8002A2C0]
       - [0x134E4, rodata]
+      - [0x13A0C, .rodata, game_800399D4]
       - [0x13A24, .rodata, game_80044C28]
       - [0x13A50, .rodata, game_800469EC]
       - [0x13BEC, .rodata, object_steering]
@@ -79,6 +80,7 @@ segments:
       - [0x184FC, c, game_80028848]
       - [0x19FF4, c, game_8002A2C0]
       - [0x2249C, asm, after_game_8002A2C0]
+      - [0x297A0, c, game_800399D4]
       - [0x34300, c, game_80044C28]
       - [0x35FC8, c, game_800469EC]
       - [0x380F4, c, object_steering]
@@ -287,6 +289,8 @@ segments:
       - {start: 0xAB454, type: .sdata, name: game_pad, linker_section_order: .data}
       - {start: 0xAB468, type: .sdata, name: game_80026694, linker_section_order: .data}
       - [0xAB47C, data]
+      - {start: 0xAB5F4, type: .sdata, name: game_800399D4, linker_section_order: .data}
+      - [0xAB658, data]
       - {start: 0xAB76C, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - {start: 0xAB794, type: .sdata, name: game_8005F124, linker_section_order: .data}
       - {start: 0xAB7A4, type: .sdata, name: game_80068454, linker_section_order: .data}
@@ -308,6 +312,8 @@ segments:
       - {start: 0xAB808, type: .sbss, vram: 0x800BB838, name: game_8002A2C0, linker_section_order: .bss}
       - {start: 0xAB808, type: .bss, vram: 0x800BB848, name: deferred_sector}
       - {start: 0xAB808, type: bss, vram: 0x800BB84C, name: after_deferred_sector}
+      - {start: 0xAB808, type: .sbss, vram: 0x800BB9A8, name: game_800399D4, linker_section_order: .bss}
+      - {start: 0xAB808, type: bss, vram: 0x800BB9B0, name: after_guidance_packets}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9B8, name: object_steering, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BB9C0, name: after_game_800469EC}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA38, name: game_800581C4, linker_section_order: .bss}

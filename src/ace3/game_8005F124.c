@@ -3680,11 +3680,6 @@ int drawPredictedAimPoint(void)
 
 s32 countBallisticFallFrames(s32, s32);
 
-#ifdef REGION_INTERNATIONAL
-/* Scene setup maps the selected slot to this byte before rendering. */
-extern u8 activeMissionId;
-#endif
-
 void drawBallisticImpactMarker(Unk80063E4C *ctx)
 {
     SVECTOR point;

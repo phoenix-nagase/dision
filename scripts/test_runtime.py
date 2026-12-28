@@ -428,7 +428,7 @@ static StageScene scene = {.activeCamera = &camera}, *stageScene = &scene;
 static Unk800BCE4C objects[32], *sceneObjectSlots[32], *extendedSceneObjects[32];
 static SharedHudState sharedHudState;
 static s32 objectSlotFlags[64];
-static u8 activeMissionId;
+u8 activeMissionId;
 static SVECTOR projected;
 static int shouldUseAlternateWeapon(void) { return 1; }
 static void buildTransposedYxzRotationQ12(SVECTOR *r, MATRIX *m) {}
@@ -496,6 +496,25 @@ int main(void) {
                       definition(source, "int countBallisticFallFrames("),
                       definition(source, "void drawBallisticImpactMarker("), check,
                       flags=(f"-DREGION_{region}", f"-DCENTER={center}", f"-DINTL={intl}"))
+
+    def test_international_hud_name(self):
+        src = (ROOT / "src/ace3/game_800399D4.c").read_text()
+        name = definition(src, "void uppercaseHudName(void)\n{")
+        for region in ("USA", "EUR"):
+            with self.subTest(region=region):
+                run_c("""
+#include <string.h>
+u8 displayNameUpper[16];
+""", name, """
+int main(void) {
+    static const char input[16] = "azAZ0@[]{!xybZ09";
+    /* Use the PSX byte offset here. Only the target build has 32-bit pointers. */
+    memcpy((u8 *)gameDisplayState + 0x94C, input, 16);
+    uppercaseHudName();
+    assert(memcmp(displayNameUpper, "AZAZ0@[]{!XYBZ09", 16) == 0);
+    assert(memcmp((u8 *)gameDisplayState + 0x94C, input, 16) == 0);
+}
+""", flags=(f"-DREGION_{region}",))
 
     def test_camera_offsets(self):
         source = (ROOT / "src/ace3/game_80068454.c").read_text()
