@@ -317,6 +317,17 @@ transfer status separately. A host implementation should reject indices
 outside 0–15 before indexing. Retail rejects 16 in `SsVabClose` but allows
 it through the initial check in `SsVabTransBody`.
 
+The opener writes a word at program offset 8. It counts earlier
+nonempty programs. The voice selector reads its low byte as the
+tone group. The bank stores the running sample ends in eight-byte
+SPU units in the halfwords at offsets 12 and 14. When allocating a
+voice, sample 1 uses offset 12 of the first program, sample 2 uses
+offset 14, and sample 3 continues at offset 12 of the next program.
+The loader includes entry zero when accumulating sample lengths.
+If its allocation callback returns -1 the loader returns immediately,
+leaving the slot claimed and transfer state set. An address range
+beyond 512 KiB instead releases the slot and clears transfer state.
+
 The SPU register code uses a biased base at `0x801CEC20`. Halfword indices
 `0xCA` through `0xCD` address `0x801CEDB4` through `0x801CEDBA`. Host code
 should use the effective register addresses without indexing past the
