@@ -2,6 +2,7 @@
 #define VAB_H
 
 #include "types.h"
+#include "region.h"
 
 /* Boot program LIBSND state. The bank opener owns the slot transitions. */
 enum { VAB_FREE = 0, VAB_READY = 1, VAB_PENDING = 2, VAB_SLOTS = 16 };
@@ -50,7 +51,8 @@ extern s8 voiceLimit;
 extern unsigned int voiceExclusionMask;
 int _SsVmVSetUp(short, short);
 
-/* The boot voice manager advances by 54 bytes in both setup and flush. */
+/* International adds one halfword per voice. Allocation and key-on use
+ * the same field offsets, with 56 bytes between successive envelopes. */
 enum { SOUND_VOICES = 24 };
 typedef struct {
     s16 sample, f2, pitch;
@@ -63,6 +65,9 @@ typedef struct {
     s16 f1E, f20, f22, f24, f26;
     u8 pad28[2];
     s16 f2A, f2C, f2E, f30, f32, f34;
+#ifdef REGION_INTERNATIONAL
+    s16 f36;
+#endif
 } SoundVoice;
 
 extern SoundVoice soundVoices[SOUND_VOICES];
@@ -87,9 +92,14 @@ _Static_assert(__builtin_offsetof(VmState, index) == 7, "program index");
 _Static_assert(__builtin_offsetof(VmState, sequence) == 20, "sequence selector");
 _Static_assert(__builtin_offsetof(VmState, sample) == 22, "sample identifier");
 _Static_assert(__builtin_offsetof(VmState, voice) == 24, "current voice");
+#ifdef REGION_INTERNATIONAL
+_Static_assert(__builtin_offsetof(SoundVoice, f36) == 54, "extra voice halfword");
+_Static_assert(sizeof(SoundVoice) == 56, "voice stride");
+#else
 _Static_assert(sizeof(SoundVoice) == 54, "voice stride");
+#endif
 _Static_assert(__builtin_offsetof(SoundVoice, sequence) == 16, "sequence selector");
-_Static_assert(__builtin_offsetof(SoundVoice, f34) == 52, "last halfword");
+_Static_assert(__builtin_offsetof(SoundVoice, f34) == 52, "voice field 34");
 #endif
 
 #endif

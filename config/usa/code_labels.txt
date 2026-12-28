@@ -1,0 +1,25 @@
+/* Field addresses used by the remaining SDK assembly. */
+D_801CE3E2 = soundVoices + 0x2;
+firstVoicePitch = soundVoices + 0x4;
+firstVoiceEnvelope = soundVoices + 0x6;
+firstVoiceVolume = soundVoices + 0x8;
+firstVoicePan = soundVoices + 0xA;
+firstVoiceTrackGainIndex = soundVoices + 0xC;
+firstVoiceNote = soundVoices + 0xE;
+firstVoiceSequence = soundVoices + 0x10;
+firstVoiceToneGroup = soundVoices + 0x12;
+firstVoiceProgram = soundVoices + 0x14;
+firstVoiceTone = soundVoices + 0x16;
+firstVoiceBank = soundVoices + 0x18;
+firstVoiceKeyState = soundVoices + 0x1D;
+D_801CE3FE = soundVoices + 0x1E;
+D_801CE400 = soundVoices + 0x20;
+D_801CE402 = soundVoices + 0x22;
+D_801CE404 = soundVoices + 0x24;
+D_801CE406 = soundVoices + 0x26;
+D_801CE40A = soundVoices + 0x2A;
+D_801CE40C = soundVoices + 0x2C;
+D_801CE40E = soundVoices + 0x2E;
+D_801CE410 = soundVoices + 0x30;
+D_801CE412 = soundVoices + 0x32;
+firstVoiceF36 = soundVoices + 0x36;
