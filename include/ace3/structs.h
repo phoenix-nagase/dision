@@ -220,6 +220,19 @@ typedef struct { s32 objectIndex; VECTOR offset; } Unk800B3E6C;
 
 typedef struct { VECTOR offset; } Unk800B3EBC;
 
+/* Object IDs selecting the same draw setups differ between releases. */
+#ifdef REGION_INTERNATIONAL
+enum { PLAIN_SETUP_3_ID = 61, PLAIN_SETUP_4_ID = 50, PLAIN_SETUP_5_ID = 51, PART_SETUP_2_ID = 19 };
+#else
+enum { PLAIN_SETUP_3_ID = 43, PLAIN_SETUP_4_ID = 35, PLAIN_SETUP_5_ID = 36, PART_SETUP_2_ID = 25 };
+#endif
+
+#ifdef REGION_EUR
+enum { RENDER_CENTER_Y = 128 };
+#else
+enum { RENDER_CENTER_Y = 120 };
+#endif
+
 typedef struct { u8 modelIndex; u8 modelFlags; u16 modelFrameQ12; u8 drawListMask; u8 cameraSelected; u8 plainSetupIndex; u8 partSetupIndex; void *pose; s32 objectFlags; } Unk80067380;
 
 

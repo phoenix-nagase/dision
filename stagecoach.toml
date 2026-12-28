@@ -196,6 +196,7 @@ main = [
 ]
 ace3 = [
     "src/ace3/game_80026694.c",
+    "src/ace3/game_8005F124.c",
     "src/ace3/game_80068454.c",
     "src/ace3/libsn_divdi3.c",
     "src/ace3/libsn_udivdi3.c",
@@ -254,6 +255,7 @@ main = [
 ]
 ace3 = [
     "src/ace3/game_80026694.c",
+    "src/ace3/game_8005F124.c",
     "src/ace3/game_80068454.c",
     "src/ace3/libsn_divdi3.c",
     "src/ace3/libsn_udivdi3.c",

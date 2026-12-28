@@ -1,0 +1,13 @@
+#ifndef DISION_REGION_H
+#define DISION_REGION_H
+
+/* REGION_JAPAN: the Japanese releases, the first (REGION_JPN) and Rev 1
+   (REGION_JPN1, the reference). The Makefile defines REGION_<TAG> for the
+   release it builds. */
+#if defined(REGION_JPN) || defined(REGION_JPN1)
+#define REGION_JAPAN 1
+#elif defined(REGION_USA) || defined(REGION_EUR)
+#define REGION_INTERNATIONAL 1
+#endif
+
+#endif

@@ -123,7 +123,8 @@ an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 The US (`usa`, SLUS-00972) and European (`eur`, SCES-02066) releases share
 the boot program's [PS-Y decoder, word sum and launch routine](src/international/psy.c).
 Both releases use the Japanese sources for [controller input and text
-formatting](src/ace3/game_80026694.c), [projectiles and effects](src/ace3/game_80068454.c),
+formatting](src/ace3/game_80026694.c), [terrain, models and HUD rendering](src/ace3/game_8005F124.c),
+[projectiles and effects](src/ace3/game_80068454.c),
 [controller tables](src/ace3/game_pad.c) and parts of the SDK in both programs.
 The remaining code builds from split assembly. Each release has its own
 link maps. Public progress reports are pending separate inventories.
