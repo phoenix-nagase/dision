@@ -89,8 +89,18 @@ GP_LD       := config/$(BOOT_LAYOUT)/gp.ld
 # INCLUDE_ASM from the C files. The other programs have their own trees
 # beside main/ and in src/<program>/, and their own links, below. A piece of
 # data named after a C unit is that unit's own: its C supplies the bytes.
-BOOT_SOURCES ?= $(shell find src -maxdepth 1 -name '*.c' 2>/dev/null | sort)
-C_FILES     := $(BOOT_SOURCES)
+# Japanese programs use the existing source directories. International
+# builds opt into individual shared or replacement units in stagecoach.toml.
+ifneq ($(filter usa eur,$(REGION)),)
+REGION_INPUTS := $(shell $(PYTHON) tools/project.py sources --region $(REGION))
+ifneq ($(words $(filter %:,$(REGION_INPUTS))),$(words main $(PROGRAMS)))
+$(error Could not load source lists for $(REGION))
+endif
+program_sources = $(patsubst $(1):%,%,$(filter $(1):%,$(REGION_INPUTS)))
+else
+program_sources = $(sort $(wildcard src/$(if $(filter-out main,$(1)),$(1)/)*.c))
+endif
+C_FILES     := $(call program_sources,main)
 OWNED_RODATA = $(foreach c,$(2),$(foreach s,rodata data sdata sbss bss,asm/$(REGION)/$(1)/data/$(basename $(notdir $(c))).$(s).s))
 S_FILES     := $(filter-out $(call OWNED_RODATA,main,$(C_FILES)),\
                $(shell find asm/$(REGION)/main -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null | sort))
@@ -189,7 +199,7 @@ ACE3_G0 := cd_fallback psyq_stamp_02 psyq_stamp_03 psyq_stamp_04 psyq_stamp_06 \
            libc2_strcmp libc2_strcpy libc2_strlen libc2_strncmp libc2_printf libc2_prnt \
            libc2_putchar libc2_sprintf libc_memmove libc2_puts libc2_setjmp \
            libapi_counter libapi_first libapi_pad first_handler pad_patch pad_hooks
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard src/ace3/*.c))): SDATA_G := 8
+$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(call program_sources,ace3))): SDATA_G := 8
 
 # The SDK's compiler and assembler. Sony built the libraries with another
 # compiler than the game's and assembled them with an assembler that fills
@@ -408,7 +418,7 @@ $(foreach p,$(filter ovl%,$(PROGRAMS)),$(eval $(p)_ADDR := $(OVL_ADDR))$(eval $(
     $(eval $(p)_GP := $(OVL_GP))$(eval $(p)_PAD :=))
 
 define PROGRAM
-$(1)_C := $(if $(filter $(1),$(ASM_PROGRAMS)),,$(shell find src/$(1) -name '*.c' 2>/dev/null | sort))
+$(1)_C := $(call program_sources,$(1))
 $(1)_O := $$(addprefix $(BUILD)/,$$(addsuffix .o,$$(filter-out $$(call OWNED_RODATA,$(1),$$($(1)_C)),\
               $$(shell find asm/$(REGION)/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null | sort)) \
               $$($(1)_C)))

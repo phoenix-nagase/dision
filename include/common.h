@@ -31,6 +31,8 @@ __asm__(".include \"psx_branch.inc\"\n"); /* FAKE(asm): ASPSX branch encoding fo
    release it builds. */
 #if defined(REGION_JPN) || defined(REGION_JPN1)
 #define REGION_JAPAN 1
+#elif defined(REGION_USA) || defined(REGION_EUR)
+#define REGION_INTERNATIONAL 1
 #endif
 
 #endif /* COMMON_H */

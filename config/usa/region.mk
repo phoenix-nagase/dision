@@ -12,5 +12,3 @@ aux_AREA    := SLPS
 OVL_ADDR    := 0x800CA908
 OVL_GP      := 0x800BB454
 PROGRAMS    := ace3 aux ovl1 ovl2 ovl3 ovl4 ovl5
-BOOT_SOURCES := src/usa/psy.c
-ASM_PROGRAMS := $(PROGRAMS)

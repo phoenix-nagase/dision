@@ -1,0 +1,38 @@
+# European load image. Offsets exclude the executable header.
+name: ac3_eur_main
+sha1: be2e90cba634f24035a201e0590af65b233b7f3f
+
+options:
+  platform: psx
+  basename: main
+  base_path: ../..
+  target_path: disc/eur/main.text
+  asm_path: asm/eur/main
+  asset_path: asm/eur/main/assets
+  src_path: src/international
+  symbol_addrs_path: config/eur/symbol_addrs.txt
+  build_path: build/eur
+  ld_script_path: config/eur/main.ld
+  elf_path: build/eur/main.elf
+  undefined_funcs_auto_path: config/eur/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/eur/undefined_syms_auto.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x801D7540
+
+segments:
+  - name: main
+    type: code
+    start: 0x0
+    vram: 0x80160000
+    subsegments:
+      - [0x0, rodata]
+      - [0x356C, asm, main]
+      - [0x41E4, c, psy]
+      - [0x43C8, asm, boot_tail]
+      - [0x18940, data]
+  - [0x77800]

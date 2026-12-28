@@ -1,0 +1,35 @@
+# European load image. Offsets exclude the executable header.
+name: ac3_eur_aux
+sha1: 447e49d8330db6c90616136e8ff961883fededf3
+
+options:
+  platform: psx
+  basename: aux
+  base_path: ../..
+  target_path: disc/eur/aux.text
+  asm_path: asm/eur/aux
+  asset_path: asm/eur/aux/assets
+  src_path: src/aux
+  build_path: build/eur
+  ld_script_path: config/eur/aux.ld
+  elf_path: build/eur/aux.elf
+  undefined_funcs_auto_path: config/eur/undefined_funcs_auto.aux.txt
+  undefined_syms_auto_path: config/eur/undefined_syms_auto.aux.txt
+  compiler: GCC
+  disasm_unknown: true
+  asm_inc_header: ""
+  subalign: 4
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  ld_align_section_vram_end: false
+  gp_value: 0x8003DA00
+
+segments:
+  - name: aux
+    type: code
+    start: 0x0
+    vram: 0x80010000
+    subsegments:
+      - [0x0, rodata]
+      - [0x670, asm, aux]
+      - [0x6D78, data]
+  - [0x2E000]

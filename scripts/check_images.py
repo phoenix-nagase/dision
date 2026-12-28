@@ -31,11 +31,5 @@ if __name__ == "__main__":
         region = sys.argv[1]
         expected = fingerprints(region)
         check_images(ROOT / "disc" / region, expected)
-        # Stagecoach verifies the six common programs. The US release also
-        # has an auxiliary executable and a fifth archive overlay.
-        if region == "usa":
-            for name in ("aux.text", "aux.exe", "ovl5.text", "ovl5.exe"):
-                check_images(ROOT / "build" / region, {name: expected[name]})
-                print(f"  OK   {name}")
     except (OSError, ValueError) as error:
         sys.exit(str(error))

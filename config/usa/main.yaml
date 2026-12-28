@@ -9,7 +9,7 @@ options:
   target_path: disc/usa/main.text
   asm_path: asm/usa/main
   asset_path: asm/usa/main/assets
-  src_path: src/usa
+  src_path: src/international
   symbol_addrs_path: config/usa/symbol_addrs.txt
   build_path: build/usa
   ld_script_path: config/usa/main.ld

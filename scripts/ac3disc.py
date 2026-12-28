@@ -5,7 +5,7 @@ files: the game program and the code overlays in the archive.
 The game program, `ace3`:
 
 - Japan (`jpn1`, and `jpn`): `ACE3.BIN`, a plain PS-X EXE, copied as is.
-- USA: `ACE.BIN`, a PS-Y stream unpacked by the boot program. The
+- Ace Combat 3 International (USA and Europe): `ACE.BIN`, a PS-Y stream unpacked by the boot program. The
   separate `ACE.EXE` is preserved unchanged as `aux.exe`.
 
 The archive, `ACE.BPH` (its table) over `ACE.BPB` (its body), little endian:
@@ -50,6 +50,12 @@ ARCHIVE_MAGIC = b"AC3E"
 # (the overlays reach the game's small data through it) and the region
 # string of the boot file's header.
 RELEASES = {
+    "eur": {
+        "overlays": {"ovl1": 1, "ovl2": 2, "ovl3": 3, "ovl4": 4, "ovl5": 5},
+        "slot": 0x800C9DC0,
+        "gp": 0x800BA9F4,
+        "area": "SCES",
+    },
     "usa": {
         "overlays": {"ovl1": 1, "ovl2": 2, "ovl3": 3, "ovl4": 4, "ovl5": 5},
         "slot": 0x800CA908,
@@ -112,8 +118,8 @@ def _word_sum(data):
     return sum(word for (word,) in struct.iter_unpack("<I", data)) & 0xFFFFFFFF
 
 
-def unpack_psy(packed):
-    """Decode the US boot loader's PS-Y stream into a synthetic PS-X EXE.
+def unpack_psy(packed, area="SLUS"):
+    """Decode the International boot loader's PS-Y stream into a synthetic PS-X EXE.
 
     The file sum covers the last padded word. The stream itself ends at
     the declared byte length. The unpacked image has a separate word sum.
@@ -165,7 +171,7 @@ def unpack_psy(packed):
 
     # startPsyExecutable sets this stack just before the BIOS Exec call.
     header = psxexe.build({"pc": pc, "gp": gp, "text_addr": addr, "text_size": size,
-                           "sp_addr": 0x801FFFF0}, psxexe.REGION_STRINGS["SLUS"])
+                           "sp_addr": 0x801FFFF0}, psxexe.REGION_STRINGS[area])
     return header + image
 
 
@@ -192,14 +198,14 @@ def extract_programs(region_dir):
     rel = RELEASES[tag]
     out = {}
 
-    if tag == "usa":
+    if tag in ("usa", "eur"):
         with open(os.path.join(region_dir, "ACE.EXE"), "rb") as f:
             aux = f.read()
         if len(aux) < EXE_HEADER or psxexe.parse(aux[:EXE_HEADER])["text_size"] != len(aux) - EXE_HEADER:
             raise ValueError("invalid ACE.EXE length")
         out["aux"] = _write(region_dir, "aux", aux, aux[EXE_HEADER:])
         with open(os.path.join(region_dir, "ACE.BIN"), "rb") as f:
-            exe = unpack_psy(f.read())
+            exe = unpack_psy(f.read(), rel["area"])
     else:
         with open(os.path.join(region_dir, "ACE3.BIN"), "rb") as f:
             exe = f.read()
