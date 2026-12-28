@@ -144,7 +144,36 @@ void latchDirectPadCommand(PadPort *p)
     p->field38 = v;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", func_8009E09C);
+int func_8009E09C(PadPort *p, int multi)
+{
+    int i = p->txCount - 3;
+
+    u8 *ptr;
+
+    /* FAKE(goto): ordinary actuator bytes and 0x4D share one final load. */
+    switch (p->field34.game.command) {
+    case 0:
+        if (i < 6 && !p->actMask[i])
+            return 0;
+        if (i < p->field34.game.actLength) {
+            ptr = p->actData + i;
+readByte:
+            return *ptr;
+        }
+        return 0;
+    case 0x4D:
+        if (i < p->field34.game.length) {
+            ptr = p->commandData + i;
+            goto readByte;
+        }
+        return 0xFF;
+    default:
+        if (i < p->field34.game.length)
+            /* FAKE(expr): keep the default load separate in CDK. */
+            return ((volatile u8 *)p->commandData)[i];
+        return 0;
+    }
+}
 
 extern int padPortBudgetUsed;
 
