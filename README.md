@@ -62,7 +62,7 @@ cd dision
 python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 
 make setup DISC="/path/to/Ace Combat 3 - Electrosphere (Japan, Asia) (Disc 1) (Rev 1).bin"
-make toolchain      # build GCC 2.8.1 and fetch maspsx
+make toolchain      # build game and SDK compilers and fetch maspsx
 make split          # generate assembly and linker scripts
 make                # build and verify
 ```

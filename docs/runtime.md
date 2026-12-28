@@ -9522,3 +9522,19 @@ zero on the channel shifted right four. The header attempt test against
 eight survives in the executable, but the first failure returns immediately.
 The read of frame zero checks completion only. No header bytes are compared
 before the final load request. Use simulated media for tests.
+
+### Unsigned double-word division
+
+The resident helper at 8009EA68 divides two unsigned 64-bit values.
+It returns the quotient in v0/v1 and optionally stores the remainder
+through the fifth argument word. The two division wrappers pass a null
+pointer. A zero divisor takes the PSX divide check and breaks with code 7.
+
+For a one-word divisor, each quotient word uses two base-65536 digits
+with at most two downward corrections per digit. For a two-word divisor
+the quotient fits one word. The normalized path compares the full product
+of the estimate and the low divisor word against the residual numerator
+before deciding whether to decrement the estimate. The multiply reads LO
+before HI. GCC 2.6.3 and ASPSX 2.21 settings reproduce this object with
+the documented register constraints. The match does not identify the
+original compiler release.
