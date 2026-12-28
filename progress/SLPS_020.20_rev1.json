@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 942832,
+"matched_code": 956072,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2882,
-"complete_code": 625120,
-"complete_data": 247723,
+"matched_functions": 2897,
+"complete_code": 655764,
+"complete_data": 249259,
 "total_units": 758,
-"complete_units": 536,
-"fuzzy_match_percent": 96.41197643979058,
-"matched_code_percent": 96.41197643979058,
+"complete_units": 539,
+"fuzzy_match_percent": 97.76587041884817,
+"matched_code_percent": 97.76587041884817,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 94.52279435880617,
-"complete_code_percent": 63.92342931937173,
-"complete_data_percent": 20.139148023221686
+"matched_functions_percent": 95.0147589373565,
+"complete_code_percent": 67.05701897905759,
+"complete_data_percent": 20.264020285238814
 },
 "units": [
 {
@@ -3317,22 +3317,22 @@
 {
 "name": "main/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 65.51724137931035,
+"fuzzy_match_percent": 100.0,
 "total_code": 12296,
-"matched_code": 8056,
-"matched_code_percent": 65.51724137931035,
+"matched_code": 12296,
+"matched_code_percent": 100.0,
 "total_data": 608,
 "matched_data": 608,
 "matched_data_percent": 100.0,
 "total_functions": 60,
-"matched_functions": 53,
-"matched_functions_percent": 88.33333333333333,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 60,
+"matched_functions_percent": 100.0,
+"complete_code": 12296,
+"complete_code_percent": 100.0,
+"complete_data": 608,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -3350,7 +3350,7 @@
 {
 "name": "ResetGraph",
 "size": 372,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148686152
 }
@@ -3510,7 +3510,7 @@
 {
 "name": "PutDispEnv",
 "size": 1272,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148689140
 }
@@ -3668,9 +3668,9 @@
 }
 },
 {
-"name": "func_801277A4",
+"name": "gpuReadVramRect",
 "size": 640,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148693924
 }
@@ -3724,25 +3724,25 @@
 }
 },
 {
-"name": "func_80127B38",
+"name": "gpuSubmitCommand",
 "size": 688,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148694840
 }
 },
 {
-"name": "func_80127DE8",
+"name": "gpuDrainQueue",
 "size": 608,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148695528
 }
 },
 {
-"name": "func_80128048",
+"name": "gpuResetDevice",
 "size": 336,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148696136
 }
@@ -3764,9 +3764,9 @@
 }
 },
 {
-"name": "func_80128308",
+"name": "gpuCheckTimeout",
 "size": 324,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148696840
 }
@@ -3829,7 +3829,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -27379,22 +27379,22 @@
 {
 "name": "ace3/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 64.88903610467042,
+"fuzzy_match_percent": 100.0,
 "total_code": 12076,
-"matched_code": 7836,
-"matched_code_percent": 64.88903610467042,
+"matched_code": 12076,
+"matched_code_percent": 100.0,
 "total_data": 608,
 "matched_data": 608,
 "matched_data_percent": 100.0,
 "total_functions": 56,
-"matched_functions": 49,
-"matched_functions_percent": 87.5,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 56,
+"matched_functions_percent": 100.0,
+"complete_code": 12076,
+"complete_code_percent": 100.0,
+"complete_data": 608,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -27412,7 +27412,7 @@
 {
 "name": "ResetGraph",
 "size": 372,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148171288
 }
@@ -27572,7 +27572,7 @@
 {
 "name": "PutDispEnv",
 "size": 1272,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148174276
 }
@@ -27698,9 +27698,9 @@
 }
 },
 {
-"name": "func_800A9B98",
+"name": "gpuReadVramRect",
 "size": 640,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148178840
 }
@@ -27754,25 +27754,25 @@
 }
 },
 {
-"name": "func_800A9F2C",
+"name": "gpuSubmitCommand",
 "size": 688,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148179756
 }
 },
 {
-"name": "func_800AA1DC",
+"name": "gpuDrainQueue",
 "size": 608,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148180444
 }
 },
 {
-"name": "func_800AA43C",
+"name": "gpuResetDevice",
 "size": 336,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148181052
 }
@@ -27794,9 +27794,9 @@
 }
 },
 {
-"name": "func_800AA6FC",
+"name": "gpuCheckTimeout",
 "size": 324,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148181756
 }
@@ -27859,7 +27859,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -27870,22 +27870,22 @@
 {
 "name": "ace3/libgpu_tmd",
 "measures": {
-"fuzzy_match_percent": 24.107142857142858,
+"fuzzy_match_percent": 100.0,
 "total_code": 6272,
-"matched_code": 1512,
-"matched_code_percent": 24.107142857142858,
+"matched_code": 6272,
+"matched_code_percent": 100.0,
 "total_data": 320,
 "matched_data": 320,
 "matched_data_percent": 100.0,
 "total_functions": 7,
-"matched_functions": 6,
-"matched_functions_percent": 85.71428571428571,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 7,
+"matched_functions_percent": 100.0,
+"complete_code": 6272,
+"complete_code_percent": 100.0,
+"complete_data": 320,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -27944,16 +27944,16 @@
 }
 },
 {
-"name": "func_800AB330",
+"name": "unpackTmdPacket",
 "size": 4760,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148184880
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52207,21 +52207,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 67368,
+"matched_code": 71608,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 323,
-"complete_code": 48056,
-"complete_data": 32844,
+"matched_functions": 330,
+"complete_code": 60352,
+"complete_data": 33452,
 "total_units": 225,
-"complete_units": 162,
-"fuzzy_match_percent": 86.62243480944299,
-"matched_code_percent": 86.62243480944299,
+"complete_units": 163,
+"fuzzy_match_percent": 92.07426837422209,
+"matched_code_percent": 92.07426837422209,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 88.0108991825613,
-"complete_code_percent": 61.79087589363781,
-"complete_data_percent": 5.148898545817108
+"matched_functions_percent": 89.9182561307902,
+"complete_code_percent": 77.60119323149719,
+"complete_data_percent": 5.244213681484408
 }
 },
 {
@@ -52229,21 +52229,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 542232,
+"matched_code": 551232,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1603,
-"complete_code": 473572,
-"complete_data": 193266,
+"matched_functions": 1611,
+"complete_code": 491920,
+"complete_data": 194194,
 "total_units": 403,
-"complete_units": 280,
-"fuzzy_match_percent": 95.6459157970493,
-"matched_code_percent": 95.6459157970493,
+"complete_units": 282,
+"fuzzy_match_percent": 97.23345257498465,
+"matched_code_percent": 97.23345257498465,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 92.87369640787949,
-"complete_code_percent": 83.5347741111558,
-"complete_data_percent": 95.59200308638923
+"matched_functions_percent": 93.33719582850522,
+"complete_code_percent": 86.77123242244001,
+"complete_data_percent": 96.05100456033792
 }
 },
 {

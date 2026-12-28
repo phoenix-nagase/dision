@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/stdio.h"
 #include "psyq/string.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
@@ -15,15 +16,20 @@
 /* Used by this file alone; defined in another. */
 extern int (*gpuDebugPrint)(const char *, ...);
 
-extern int func_800A9B98(RECT *rect, u_long *pixels);   /* _drs */
-extern int func_800AA43C(int mode);   /* _reset */
-extern int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
+extern GpuQueue gpuDrawQueue[64];
+void gpuFillBytes(unsigned char *p, int c, unsigned int n);
+int gpuProbeType(int mode);
+int gpuDrainQueue(void);
+void GPU_cw(unsigned int word);
+extern int gpuReadVramRect(RECT *rect, u_long *pixels);   /* _drs */
+extern int gpuResetDevice(int mode);   /* _reset */
+extern int gpuSubmitCommand(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void gpuWriteControl(unsigned int);   /* _ctl */
 void gpuStartLinkedListDma(void *p);   /* _cwc */
 int gpuClearReverseOrderingTable(unsigned int *, int);   /* _otc */
 int gpuQueryParameter(int value);   /* _param */
 int gpuReadStatus(void);   /* _status */
-int func_800AA6FC(void);   /* get_alarm */
+int gpuCheckTimeout(void);   /* get_alarm */
 unsigned int gpuDrawAreaEndWord(int x, int y);   /* get_ce */
 unsigned int gpuDrawAreaStartWord(int x, int y);   /* get_cs */
 unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
@@ -34,8 +40,7 @@ extern unsigned short gpuFrameWidth, gpuFrameHeight;
 void gpuArmTimeout(void);   /* set_alarm */
 
 /* FAKE(section): SYS needs word alignment in .rodata. The assembler
- * pads .rdata to 16 bytes. Keep the pool before the assembly includes
- * so that a switch to .text cannot split it. */
+ * pads .rdata to 16 bytes. Keep the pool together before the code. */
 #define GPU_SYS_STRING __attribute__((section(".rodata"), aligned(4)))
 const char gpuSysRevision[] GPU_SYS_STRING =
     "$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $";
@@ -64,7 +69,41 @@ const char gpuTimeoutFormat[] GPU_SYS_STRING = "GPU timeout:que=%d,stat=%08x,chc
 static const char gpuLoadImage2Name[] GPU_SYS_STRING = "LoadImage2";
 #undef GPU_SYS_STRING
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ResetGraph);
+int ResetGraph(int mode)
+{
+    int op = mode & 7;
+
+    /* FAKE(goto): modes 0 and 3 print before joining the mode 5 reset. */
+    if (op != 3) {
+        if (op < 4) {
+            /* FAKE(asm): v0 is free for the mode 5 test in the delay slot. */
+            __asm__ ("" : : : "$2");
+            if (op == 0) goto report;
+            goto soft;
+        }
+        if (op == 5) goto clear;
+        goto soft;
+    }
+report:
+    printf(gpuResetTablesFormat, &gpuDriverTable, &gpuEnv);
+clear:
+    gpuFillBytes((unsigned char *)&gpuEnv, 0, sizeof(GpuEnv));
+    ResetCallback();
+    GPU_cw((unsigned int)gpuActiveDriver & 0xFFFFFF);
+    gpuEnv.type = gpuResetDevice(mode);
+    gpuEnv.que = 1;
+    /* FAKE(expr): reload the GPU type for each low-half table read. */
+    gpuEnv.w = ((u_short (*)[2])gpuTypeWidths)[((volatile GpuEnv *)&gpuEnv)->type][0];
+    /* FAKE(expr): the height lookup also reads the type byte. */
+    gpuEnv.h = ((u_short (*)[2])gpuTypeHeights)[((volatile GpuEnv *)&gpuEnv)->type][0];
+    gpuFillBytes((unsigned char *)&gpuEnv.drawenv, -1, sizeof(DRAWENV));
+    gpuFillBytes((unsigned char *)&gpuEnv.dispenv, -1, sizeof(DISPENV));
+    return gpuEnv.type;
+soft:
+    if (gpuEnv.debug >= 2)
+        gpuDebugPrint(gpuResetGraphFormat, mode);
+    return gpuActiveDriver->reset(1);
+}
 
 int SetGraphDebug(int level)
 {
@@ -106,8 +145,6 @@ u_int DrawSyncCallback(void (*func)(void))
     gpuEnv.drawsync_cb = func;
     return old;
 }
-
-void gpuFillBytes(unsigned char *p, int c, unsigned int n);
 
 void SetDispMask(int mask)
 {
@@ -271,7 +308,127 @@ DRAWENV *GetDrawEnv(DRAWENV *arg) {
     return arg;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", PutDispEnv);
+int readVideoMode(void);
+extern u16 gpuDisplayRanges[2][5][2];
+extern u8 gpuDotClocks[5];
+
+#define CLAMP_DISPLAY(v, lo, hi) ((v) < (lo) ? (lo) : (v) > (hi) ? (hi) : (v))
+
+DISPENV *PutDispEnv(DISPENV *env)
+{
+    /* FAKE(asm): Keep the shifted field in v1 for all three GP1 coordinates.
+     * This also keeps the horizontal end in v1 through both clamp paths. */
+    register unsigned high __asm__("$3");
+    volatile DISPENV *cached;
+    int flags;
+    unsigned originX, xStart, yStart;
+    int x, y, x2, y2;
+    int mode;
+    int height, lowRes;
+    int width;
+
+    flags = 0x08000000;
+    if (gpuEnv.debug >= 2)
+        gpuDebugPrint(gpuDispEnvFormat, env);
+
+    high = (env->disp.y & 0x3FF) << 10;
+    originX = (env->disp.x & 0x3FF) | 0x05000000;
+    gpuActiveDriver->ctl(high | originX);
+
+    /* FAKE(goto): a cached mode still needs the screen rectangle check. */
+    cached = &gpuEnv.dispenv;
+    /* FAKE(expr): compare the cached mode as one word, including both padding bytes. */
+    if (*(volatile u32 *)&gpuEnv.dispenv.isinter == *(u32 *)&env->isinter &&
+        gpuEnv.dispenv.disp.x == env->disp.x) {
+        /* FAKE(asm): form the cached DISPENV address in a0 in the mode
+         * comparison branch delay slot. Only y, w and h use this base. */
+        __asm__ ("" : "=r"(cached) : "0"(cached));
+        if (cached->disp.y == env->disp.y &&
+            cached->disp.w == env->disp.w &&
+            cached->disp.h == env->disp.h)
+            goto checkScreen;
+    }
+
+    env->pad0 = readVideoMode();
+    if (env->pad0 == 1)
+        flags |= 8;
+    if (env->isrgb24)
+        flags |= 0x10;
+    if (env->isinter)
+        flags |= 0x20;
+    if (gpuEnv.reverse)
+        flags |= 0x80;
+    if (env->disp.w >= 281) {
+        if (env->disp.w < 353)
+            flags |= 1;
+        else if (env->disp.w < 401)
+            flags |= 0x40;
+        else if (env->disp.w < 561)
+            flags |= 2;
+        else
+            flags |= 3;
+    }
+    height = env->disp.h;
+    lowRes = env->pad0 ? height < 289 : height < 257;
+    if (!lowRes)
+        flags |= 0x24;
+    gpuActiveDriver->ctl(flags);
+    env->pad0 = 8;  /* Force the range update even if the screen is unchanged. */
+
+checkScreen:
+    if (gpuEnv.dispenv.screen.x != env->screen.x ||
+        gpuEnv.dispenv.screen.y != env->screen.y ||
+        gpuEnv.dispenv.screen.w != env->screen.w ||
+        gpuEnv.dispenv.screen.h != env->screen.h ||
+        env->pad0 == 8) {
+        env->pad0 = readVideoMode();
+        y = env->screen.y + (env->pad0 ? 19 : 16);
+        y2 = y + (env->screen.h ? env->screen.h : 240);
+
+        mode = 0;
+        if (env->disp.w >= 281) {
+            mode = 1;
+            if (env->disp.w >= 353) {
+                mode = 2;
+                if (env->disp.w >= 401)
+                    mode = env->disp.w < 561 ? 3 : 4;
+            }
+        }
+
+        x = gpuDisplayRanges[env->pad0][mode][0] + env->screen.x * gpuDotClocks[mode];
+        width = gpuDisplayRanges[env->pad0][mode][1] - gpuDisplayRanges[env->pad0][mode][0];
+        x2 = x + (env->screen.w ? (width * env->screen.w) >> 8 : width);
+
+        if (env->pad0) {
+            int clipped = 540;
+            if (x >= 540)
+                clipped = x > 3220 ? 3220 : x;
+            x = clipped;
+            x2 = CLAMP_DISPLAY(x2, x + gpuDotClocks[mode] * 4, 3260);
+            y = CLAMP_DISPLAY(y, 19, 303);
+            y2 = CLAMP_DISPLAY(y2, y + 2, 305);
+        } else {
+            int clipped = 500;
+            if (x >= 500)
+                clipped = x > 3250 ? 3250 : x;
+            x = clipped;
+            x2 = CLAMP_DISPLAY(x2, x + gpuDotClocks[mode] * 4, 3290);
+            y = CLAMP_DISPLAY(y, 16, 257);
+            y2 = CLAMP_DISPLAY(y2, y + 2, 258);
+        }
+
+        high = (x2 & 0xFFF) << 12;
+        xStart = (x & 0xFFF) | 0x06000000;
+        gpuActiveDriver->ctl(high | xStart);
+        high = (y2 & 0x3FF) << 10;
+        yStart = (y & 0x3FF) | 0x07000000;
+        gpuActiveDriver->ctl(high | yStart);
+    }
+    memcpy((void *)&gpuEnv.dispenv, env, sizeof(DISPENV));
+    return env;
+}
+
+#undef CLAMP_DISPLAY
 
 DISPENV *GetDispEnv(DISPENV *arg) {
     memcpy(arg, (const void *)&gpuEnv.dispenv, 0x14);
@@ -503,7 +660,7 @@ int gpuClearReverseOrderingTable(unsigned int *ot, int n) {
     *gpuOtcControl = 0x11000002;
     gpuArmTimeout();
     while (*gpuOtcControl & 0x01000000) {
-        if (func_800AA6FC()) return -1;
+        if (gpuCheckTimeout()) return -1;
     }
     return n;
 }
@@ -613,7 +770,7 @@ int gpuUploadVramRect(RECT *rect, u_long *pixels)
     blocks = count;
 
     while (!(*gpuGp1 & 0x04000000)) {
-        if (func_800AA6FC())
+        if (gpuCheckTimeout())
             return -1;
     }
     *gpuGp1 = 0x04000000;
@@ -636,7 +793,81 @@ int gpuUploadVramRect(RECT *rect, u_long *pixels)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9B98);
+int gpuReadVramRect(RECT *rect, u_long *pixels)
+{
+    int guard;
+    int words, blocks;
+    int remaining, full, end;
+    u_short clipped, rawWidth, rawHeight;
+    int w, h;
+
+    gpuArmTimeout();
+    w = (short)((u32 *)rect)[1];
+    rawWidth = rect->w;
+    if (w >= 0) {
+        u_short limit = gpuFrameWidth;
+        clipped = rawWidth;
+        if (w > gpuEnv.w)
+            clipped = limit;
+    } else {
+        clipped = 0;
+    }
+    rect->w = clipped;
+    h = (int)((u32 *)rect)[1] >> 16;
+    rawHeight = rect->h;
+    if (h >= 0) {
+        u_short limit = gpuFrameHeight;
+        clipped = rawHeight;
+        if (h > gpuEnv.h)
+            clipped = limit;
+    } else {
+        clipped = 0;
+    }
+    rect->h = clipped;
+
+    /* Round up to pixel pairs, retaining signed division by two. */
+    full = rect->w * rect->h + 1;
+    full += (u_int)full >> 31;
+    words = full >> 1;
+    remaining = words >> 4;
+    if (words <= 0)
+        return -1;
+    full = remaining;
+    remaining = words - full * 16;
+    blocks = full;
+    while (!(*gpuGp1 & 0x04000000)) {
+        if (gpuCheckTimeout())
+            return -1;
+    }
+    *gpuGp1 = 0x04000000;
+    *gpuGp0 = 0x01000000;
+    *gpuGp0 = 0xC0000000;
+    *gpuGp0 = ((u32 *)rect)[0];
+    *gpuGp0 = ((u32 *)rect)[1];
+    while (!(*gpuGp1 & 0x08000000)) {
+        if (gpuCheckTimeout())
+            return -1;
+    }
+
+    /* Read the remainder through GP0 before starting 16-word DMA blocks. */
+    --remaining;
+    guard = -1;
+    /* FAKE(asm): the first test and the loop use independent -1 registers. */
+    __asm__ ("" : "=r"(guard) : "0"(guard));
+    end = -1;
+    if (remaining != guard) {
+        do {
+            *pixels++ = *gpuGp0;
+        } while (--remaining != end);
+    }
+    if (blocks) {
+        *gpuGp1 = 0x04000003;
+        *gpuDmaAddress = (u_int)pixels;
+        *gpuDmaBlock = (blocks << 16) | 0x10;
+        *gpuDmaControl = 0x01000200;
+    }
+    return 0;
+}
 
 /* _ctl */
 void gpuWriteControl(unsigned int value) {
@@ -684,16 +915,171 @@ int gpuQueryParameter(int value) {
 
 /* _addque */
 void gpuSubmitNoCopy(int (*func)(), unsigned long *param, int cbdata) {
-    func_800A9F2C(func, param, 0, cbdata);
+    gpuSubmitCommand(func, param, 0, cbdata);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9F2C);
+int gpuSubmitCommand(int (*func)(), unsigned long *param, int size, int cbdata)
+{
+    GpuEnv *env;
+    int i;
+    unsigned long *src;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA1DC);
+    gpuArmTimeout();
+    while (((gpuQueueIn + 1) & 0x3F) == gpuQueueOut) {
+        if (gpuCheckTimeout())
+            return -1;
+        gpuDrainQueue();
+    }
+    gpuAddMask = SetIntrMask(0);
+    env = &gpuEnv;
+    /* FAKE(asm): address the pending flag and queue mode from one base. */
+    __asm__ ("" : "=r"(env) : "0"(env));
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA43C);
+    env->drawsync_pending = 1;
+    if (env->que == 0 ||
+        (gpuQueueIn == gpuQueueOut && (*gpuDmaControl & 0x1000000) == 0 &&
+         env->drawsync_cb == 0)) {
+        while ((*gpuGp1 & 0x4000000) == 0)
+            ;
+        func(param, cbdata);
+        SetIntrMask(gpuAddMask);
+        return 0;
+    }
+    /* Channel 2 ignores the queue depth returned in v0 on the PSX. */
+    DMACallback(2, (DmaHandler)gpuDrainQueue);
+    i = 0;
+    if (size) {
+        u8 *base = (u8 *)gpuDrawQueue[0].buf;
 
-extern void func_800AA1DC(void);
+        src = param;
+        while (i < size / 4) {
+            ((u_long *)(base + gpuQueueIn * sizeof(GpuQueue)))[i] = *src++;
+            i++;
+            /* FAKE(asm): finish the packet write before the loop back edge. */
+            __asm__ volatile("" : : : "memory");
+        }
+        gpuDrawQueue[gpuQueueIn].param = gpuDrawQueue[gpuQueueIn].buf;
+    } else {
+        gpuDrawQueue[gpuQueueIn].param = param;
+    }
+    gpuDrawQueue[gpuQueueIn].cbdata = cbdata;
+    /* FAKE(asm): publish the argument before the function. */
+    __asm__ volatile("" : : : "memory");
+    gpuDrawQueue[gpuQueueIn].func = func;
+    /* FAKE(asm): publish the function before the producer index. */
+    __asm__ volatile("" : : : "memory");
+    gpuQueueIn = (gpuQueueIn + 1) & 0x3F;
+    SetIntrMask(gpuAddMask);
+    gpuDrainQueue();
+    return (gpuQueueIn - gpuQueueOut) & 0x3F;
+}
+
+int gpuDrainQueue(void)
+{
+    unsigned int status = *gpuDmaControl;
+    unsigned int busyMask = 0x01000000;
+
+    if (status & busyMask)
+        return 1;
+    gpuExecMask = SetIntrMask(0);
+    if (gpuQueueIn != gpuQueueOut && !(*gpuDmaControl & busyMask)) {
+        unsigned int readyMask = 0x04000000;
+        unsigned int dma = 0x01000000;
+
+        /* FAKE(asm): reload the DMA mask for the loop in s0. */
+        __asm__ ("" : "=r"(dma) : "0"(dma));
+        do {
+            volatile unsigned int *port;
+            int idx;
+            unsigned long *param;
+            /* FAKE(asm): retain the function offset in v1. */
+            register int funcOffset __asm__("$3");
+            int (*fn)();
+            int data;
+            /* FAKE(asm): hold the separately sampled parameter offset in v0. */
+            register int paramOffset __asm__("$2");
+
+            if (((gpuQueueOut + 1) & 0x3F) == gpuQueueIn && gpuEnv.drawsync_cb == 0) {
+                DMACallback(2, 0);
+            }
+            port = gpuGp1;
+            if (!(*port & readyMask)) {
+                /* FAKE(asm): poll with a separate ready mask in a0. */
+                register unsigned mask __asm__("$4") = 0x04000000;
+                __asm__ ("" : "=r"(mask) : "0"(mask));
+                do {
+                } while (!(*port & mask));
+            }
+
+            /* Read the volatile consumer index separately for all three fields. */
+            idx = gpuQueueOut;
+            paramOffset = gpuQueueOut * sizeof(GpuQueue);
+            funcOffset = idx * sizeof(GpuQueue);
+            /* FAKE(asm): stage the two offsets before loading the callback data. */
+            __asm__ ("" : : "r"(funcOffset));
+            param = ((GpuQueue *)((u8 *)gpuDrawQueue + paramOffset))->param;
+            /* FAKE(asm): finish the parameter read before sampling the callback argument. */
+            __asm__ ("" : : "r"(param), "r"(idx));
+            fn = ((GpuQueue *)((u8 *)gpuDrawQueue + funcOffset))->func;
+            data = gpuDrawQueue[gpuQueueOut].cbdata;
+            fn(param, data);
+            gpuQueueOut = (gpuQueueOut + 1) & 0x3F;
+        } while (gpuQueueIn != gpuQueueOut && !(*gpuDmaControl & dma));
+    }
+    SetIntrMask(gpuExecMask);
+    if (gpuQueueIn == gpuQueueOut && !(*gpuDmaControl & 0x1000000)) {
+        void (*cb)(void);
+        if (gpuEnv.drawsync_pending != 0 && (cb = gpuEnv.drawsync_cb) != 0) {
+            GpuEnv *env = &gpuEnv;
+            /* FAKE(asm): clear pending through the environment base before calling. */
+            __asm__ ("" : "=r"(env) : "0"(env));
+            env->drawsync_pending = 0;
+            cb();
+        }
+    }
+    return (gpuQueueIn - gpuQueueOut) & 0x3F;
+}
+
+int gpuResetDevice(int mode)
+{
+    int op;
+
+    gpuResetMask = SetIntrMask(0);
+    gpuQueueIn = gpuQueueOut = 0;
+    op = mode & 7;
+    /* FAKE(goto): separate the soft reset and the buffer-clearing path. */
+    if (op == 1)
+        goto soft;
+    if (op < 2) {
+        /* FAKE(asm): free v0 for the mode 3 comparison on the other path. */
+        __asm__ ("" : : : "$2");
+        if (op == 0)
+            goto hard;
+        goto restore;
+    }
+    if (op == 3)
+        goto soft;
+    if (op != 5)
+        goto restore;
+hard:
+    *gpuDmaControl = 0x401;
+    *gpuDmaPriority |= 0x800;
+    *gpuGp1 = 0;
+    gpuFillBytes(gpuControlBytes, 0, 0x100);
+    gpuFillBytes((unsigned char *)gpuDrawQueue, 0, sizeof(gpuDrawQueue));
+    goto restore;
+soft:
+    *gpuDmaControl = 0x401;
+    *gpuDmaPriority |= 0x800;
+    *gpuGp1 = 0x2000000;
+    *gpuGp1 = 0x1000000;
+restore:
+    SetIntrMask(gpuResetMask);
+    if ((mode & 7) == 0) {
+        return gpuProbeType(mode);
+    }
+    return 0;
+}
 
 /* _sync: wait for the queue and GPU, or report the outstanding work. */
 int gpuSyncQueue(int mode)
@@ -703,13 +1089,13 @@ int gpuSyncQueue(int mode)
     if (mode == 0) {
         gpuArmTimeout();
         while (gpuQueueIn != gpuQueueOut) {
-            func_800AA1DC();
-            if (func_800AA6FC()) {
+            gpuDrainQueue();
+            if (gpuCheckTimeout()) {
                 return -1;
             }
         }
         while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
-            if (func_800AA6FC()) {
+            if (gpuCheckTimeout()) {
                 return -1;
             }
         }
@@ -717,7 +1103,7 @@ int gpuSyncQueue(int mode)
     }
     n = (gpuQueueIn - gpuQueueOut) & 0x3F;
     if (n) {
-        func_800AA1DC();
+        gpuDrainQueue();
     }
     if (((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) && !n)
         return 1;
@@ -730,7 +1116,35 @@ void gpuArmTimeout(void) {
     gpuPollCount = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA6FC);
+static inline int gpuTimeoutCount(void)
+{
+    /* FAKE(expr): load the counter through the same address used for its update. */
+    int n = *(volatile int *)&gpuPollCount;
+    int old = n;
+
+    /* FAKE(asm): keep the old count in a0 before incrementing v0. */
+    __asm__ ("" : "=r"(n) : "0"(n));
+    *(volatile int *)&gpuPollCount = n + 1;
+    return old;
+}
+
+int gpuCheckTimeout(void)
+{
+    if (gpuDeadline < VSync(-1) || gpuTimeoutCount() > 0xF0000) {
+        (void)*gpuGp1;
+        printf(gpuTimeoutFormat, (gpuQueueIn - gpuQueueOut) & 0x3F, *gpuGp1, *gpuDmaControl, *gpuDmaAddress);
+        gpuResetMask = SetIntrMask(0);
+        gpuQueueOut = 0;
+        gpuQueueIn = gpuQueueOut;
+        *gpuDmaControl = 0x401;
+        *gpuDmaPriority |= 0x800;
+        *gpuGp1 = 0x2000000;
+        *gpuGp1 = 0x1000000;
+        SetIntrMask(gpuResetMask);
+        return -1;
+    }
+    return 0;
+}
 
 int gpuProbeType(int a0)
 {
@@ -757,7 +1171,7 @@ int LoadImage2(RECT *rect, u_long *pixels)
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
-        if (func_800AA6FC())
+        if (gpuCheckTimeout())
             return -1;
     }
     DMACallback(2, _GPU_ResetCallback);
@@ -771,7 +1185,7 @@ int StoreImage2(RECT *rect, u_long *pixels)
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
-        if (func_800AA6FC())
+        if (gpuCheckTimeout())
             return -1;
     }
     DMACallback(2, _GPU_ResetCallback);
@@ -785,7 +1199,7 @@ int MoveImage2(RECT *rect, int x, int y)
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
-        if (func_800AA6FC())
+        if (gpuCheckTimeout())
             return -1;
     }
     DMACallback(2, _GPU_ResetCallback);
@@ -805,7 +1219,7 @@ int DrawOTag2(u_long *ot)
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
-        if (func_800AA6FC())
+        if (gpuCheckTimeout())
             return -1;
     }
     DMACallback(2, _GPU_ResetCallback);
@@ -815,7 +1229,7 @@ int DrawOTag2(u_long *ot)
 
 void _GPU_ResetCallback(void)
 {
-    DMACallback(2, func_800AA1DC);
+    DMACallback(2, (DmaHandler)gpuDrainQueue);
 }
 
 void gpuFillBytes(unsigned char *p, int c, unsigned int n)
@@ -832,18 +1246,18 @@ void gpuFillBytes(unsigned char *p, int c, unsigned int n)
 GpuDriver gpuDriverTable = {
     gpuSysRevision,
     gpuSubmitNoCopy,   /* addque */
-    func_800A9F2C,   /* addque2 */
+    gpuSubmitCommand,   /* addque2 */
     gpuClearVramRect,   /* clr */
     gpuWriteControl,   /* ctl */
     gpuWriteCommandWords,   /* cwb */
     gpuStartLinkedListDma,   /* cwc */
-    func_800A9B98,   /* drs */
+    gpuReadVramRect,   /* drs */
     gpuUploadVramRect,   /* dws */
-    func_800AA1DC,   /* exeque */
+    (DmaHandler)gpuDrainQueue,   /* exeque */
     gpuReadCachedControlByte,   /* getctl */
     gpuClearReverseOrderingTable,   /* otc */
     gpuQueryParameter,   /* param */
-    func_800AA43C,   /* reset */
+    gpuResetDevice,   /* reset */
     gpuReadStatus,   /* status */
     gpuSyncQueue    /* sync */
 };

@@ -3845,6 +3845,13 @@ span. For a zero screen width the default span is the difference between
 endpoints. Preserve the 384-pixel mode's 2688 clocks in both rows. The
 other four modes each span 2560 clocks before adjustment.
 
+The display origin goes to GP1 on every call. The mode check compares
+the display rectangle and the four bytes starting at `isinter`, including
+both padding bytes. On a change the driver reads the video standard,
+sends the mode and sets the caller's `pad0` to 8. This forces the same
+range update as a change to the screen rectangle. That path reads the
+standard into `pad0` again before caching the whole environment.
+
 ### Lead guidance and delayed effects
 
 The first two lead guidance entries let flag 0x100 suppress target
@@ -4675,10 +4682,31 @@ display was clear in each run and the extra rows happened to be zero.
 
 Each 64-byte `gpuDriverTable` has a revision pointer and fifteen
 entry points. The following word, `gpuActiveDriver`, selects this
-table at startup. The queue executor at +0x24 also serves as the
-channel 2 DMA callback. The assembly leaves a value in v0, but the
-four direct calls in each SYS copy discard it. Callers should use
-the DMA handler contract and read queue state separately.
+table at startup. The queue executor at +0x24, `gpuDrainQueue`, also
+serves as the channel 2 DMA callback. It returns 1 if DMA is busy
+on entry and otherwise returns the remaining depth. The callback and
+four direct callers in each SYS copy discard the result.
+
+`gpuSubmitCommand` keeps one of 64 slots free. It can run an idle
+command directly when no draw-sync callback is installed. Disabling
+the queue also selects the direct path. Each queued command retains
+its argument pointer for a zero size or copies whole words into a
+21-word buffer. The driver publishes the producer index last.
+The executor restores the interrupt mask before calling the pending
+draw-sync callback and clears the pending flag before the call.
+Both an empty queue and an idle DMA channel are required.
+
+`SetIntrMask` uses a word argument and result at the SYS call sites.
+LIBETC still reads and writes a 16-bit device register. Timeout recovery
+restores the saved mask after dropping the queue and resetting DMA and
+the GPU command buffer. The timeout trips when the frame counter exceeds
+the deadline or the previous poll count exceeds 0xF0000. The first
+test short-circuits the counter update.
+
+`gpuReadVramRect` clips the caller's dimensions and rounds the pixel
+count up to pairs. It reads the remainder through GP0 first, so the
+DMA address follows those words in the destination. Each DMA block
+then transfers 16 words.
 
 The first word of each GPU driver table (80192EE0 and 800BB91C) points
 to the same revision of SYS, 1.140, at 80122908 and 80025064 respectively.
@@ -4731,7 +4759,10 @@ stop earlier than the tables. `CdComstr` returns the fallback for IDs
 the question mark. Treat returned names as read-only even though
 the SDK API returns `char *`.
 
-At 800AB330 the packet decoder selects among 16 debug labels. At
+At 800AB330 `unpackTmdPacket` clears the output and retains the full
+header. Dispatch ignores bit 25. The 32 accepted keys form 16 pairs
+differing in bit 17, with one layout and debug label per pair. An
+unsupported packet reports the masked header and returns -1. At
 graphics debug level 2 each supported case prints its label. Preserve
 the trailing spaces. An unsupported type has its own format at
 800253A0. The diagnostic strings do not form a packet dispatch table.

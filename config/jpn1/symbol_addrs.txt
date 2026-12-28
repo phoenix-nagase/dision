@@ -785,3 +785,9 @@ trapIntr = 0x8012CBB4; // type:func
 startSoundTick = 0x8012D718; // type:func
 cdReadReady = 0x8012BF68; // type:func
 cdStartRead = 0x8012C2B4; // type:func
+
+gpuResetDevice = 0x80128048; // type:func
+gpuCheckTimeout = 0x80128308; // type:func
+gpuReadVramRect = 0x801277A4; // type:func
+gpuSubmitCommand = 0x80127B38; // type:func
+gpuDrainQueue = 0x80127DE8; // type:func
