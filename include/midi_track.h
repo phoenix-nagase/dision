@@ -16,16 +16,19 @@ typedef struct {
     u8 f27[16], f37[16];
     u8 pad47;
     short volumeChange, appliedChange;
-    u8 pad4C[6];
+    short f4C, tempoStep, resolution;
     short countdown, tick;
     short initialTick;
     short left, right;
     short leftSnapshot, rightSnapshot, gainTable[16];
     u8 pad80[4];
     int initialDelta;
-    int elapsed, initialTempo, delta, tempo, flags;
+    int elapsed, initialTempo, delta;
+    u32 tempo;
+    int flags;
     int changeDuration, changeTick;
-    u8 padA4[12];
+    int fA4, tempoTicks;
+    u32 targetTempo;
 } MidiTrack;
 
 #if defined(__clang__) && defined(__mips__)
@@ -39,6 +42,10 @@ _Static_assert(__builtin_offsetof(MidiTrack, initialDelta) == 0x84, "initial del
 _Static_assert(__builtin_offsetof(MidiTrack, volumeChange) == 0x48, "volume slope");
 _Static_assert(__builtin_offsetof(MidiTrack, left) == 0x58, "left volume");
 _Static_assert(__builtin_offsetof(MidiTrack, changeTick) == 0xA0, "volume step");
+_Static_assert(__builtin_offsetof(MidiTrack, tempoStep) == 0x4E, "tempo step");
+_Static_assert(__builtin_offsetof(MidiTrack, resolution) == 0x50, "tick resolution");
+_Static_assert(__builtin_offsetof(MidiTrack, tempoTicks) == 0xA8, "tempo ticks left");
+_Static_assert(__builtin_offsetof(MidiTrack, targetTempo) == 0xAC, "tempo target");
 _Static_assert(sizeof(MidiTrack) == 0xB0, "sequence track stride");
 _Static_assert(__builtin_offsetof(MidiTrack, limit) == 0x20, "loop limit");
 _Static_assert(__builtin_offsetof(MidiTrack, tick) == 0x54, "tick interval");
