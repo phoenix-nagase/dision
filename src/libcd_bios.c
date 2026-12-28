@@ -154,9 +154,120 @@ const char cdCommandMissingParam[] = "%s: no param\n";
 const char cdCwName[] = "CD_cw";
 const char cdBiosRevision[] = "$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $";
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_sync);
+static inline int cdPollTimedOut(const char **caller, const char **commands,
+                                 volatile unsigned char *intr, const char **interrupts)
+{
+    if (VSync(-1) > cdTimeoutFrame || cdTimeoutPolls++ > 0x3C0000)
+        return cdReportTimeout(caller, commands, intr, interrupts);
+    return 0;
+}
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_ready);
+int CD_sync(int mode, unsigned char *result)
+{
+    int flags;
+    int bank;
+    int status;
+    volatile unsigned char *intr;
+    volatile unsigned char *ready;
+    int complete;
+    const char **interrupts;
+    const char **commands;
+    int frame = VSync(-1);
+
+    /* FAKE(asm): preserve mode in s6 and result in s7 across the initial VSync. */
+    __asm__ volatile("" : : "r"(mode), "r"(result));
+    cdTimeoutFrame = frame + 0x3C0;
+    commands = cdCommandNames;
+    interrupts = cdInterruptNames;
+    intr = cdInterruptStatus;
+    ready = intr + 1;
+    complete = 2;
+    cdTimeoutPolls = 0;
+    cdTimeoutCaller = cdSyncName;
+
+    for (;;) {
+        if (cdPollTimedOut(&cdTimeoutCaller, commands, intr, interrupts))
+            return -1;
+
+        if (CheckCallback()) {
+            bank = *cdReg0 & 3;
+            while ((flags = cdGetInterrupt()) != 0) {
+                if (flags & 4) {
+                    if (cdReadyHandler)
+                        cdReadyHandler(*ready, (unsigned char *)cdReadyResult);
+                }
+                if (flags & 2) {
+                    if (cdSyncHandler)
+                        cdSyncHandler(intr[0], (unsigned char *)cdSyncResult);
+                }
+            }
+            *cdReg0 = bank;
+        }
+
+        status = intr[0];
+        if (status == complete || status == 5) {
+            intr[0] = complete;
+            copyResult((char *)result, (unsigned char *)cdSyncResult);
+            return status;
+        }
+        if (mode)
+            break;
+    }
+    return 0;
+}
+
+int CD_ready(int mode, unsigned char *result)
+{
+    int flags;
+    int bank;
+    int status;
+    const char **commands;
+    int frame = VSync(-1);
+
+    /* FAKE(asm): preserve mode in s7 across the initial VSync. */
+    __asm__ volatile("" : : "r"(mode));
+    cdTimeoutFrame = frame + 0x3C0;
+    commands = cdCommandNames;
+    cdTimeoutPolls = 0;
+    cdTimeoutCaller = cdReadyName;
+
+    for (;;) {
+        if (cdPollTimedOut(&cdTimeoutCaller, commands, cdInterruptStatus, cdInterruptNames))
+            return -1;
+
+        if (CheckCallback()) {
+            bank = *cdReg0 & 3;
+            while ((flags = cdGetInterrupt()) != 0) {
+                if (flags & 4) {
+                    if (cdReadyHandler)
+                        cdReadyHandler(cdInterruptStatus[1], (unsigned char *)cdReadyResult);
+                }
+                if (flags & 2) {
+                    if (cdSyncHandler)
+                        cdSyncHandler(cdInterruptStatus[0], (unsigned char *)cdSyncResult);
+                }
+            }
+            *cdReg0 = bank;
+        }
+
+        status = cdInterruptStatus[2];
+        if (status) {
+            cdInterruptStatus[2] = 0;
+            copyResult((char *)result, (unsigned char *)cdEndResult);
+            return status;
+        }
+
+        status = cdInterruptStatus[1];
+        if (status) {
+            cdInterruptStatus[1] = 0;
+            copyResult((char *)result, (unsigned char *)cdReadyResult);
+            return status;
+        }
+
+        if (mode)
+            return 0;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_cw);
 
@@ -232,7 +343,6 @@ extern CdBiosDebug cdBiosDebug;
 extern const char cdInitPrefix[];
 extern const char cdInitAddressFormat[];
 int CD_cw(u8, u8 *, u8 *, int);
-int CD_sync(int, u8 *);
 
 static inline int issueInitCommand(u8 command)
 {

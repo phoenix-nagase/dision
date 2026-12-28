@@ -4037,6 +4037,17 @@ CD_sync sets its deadline 960 VSync ticks ahead. It also checks the
 previous poll count against 0x3C0000 before continuing. The timeout
 state is shared with CD_ready, CD_cw and CD_datasync.
 
+Both polling functions check for timeout before servicing interrupts.
+When CheckCallback permits it, they save the low two bank bits, drain
+interrupts, deliver ready before sync for a combined event and restore
+the bank. Even a nonblocking poll services this queue before returning.
+
+CD_sync accepts completion (2) or disk error (5), then restores the sync
+slot to 2. CD_ready consumes the end slot before the ready slot and
+clears only the slot it delivers. Each copies eight bytes to a non-null
+result buffer. With no result pending, nonzero mode returns zero and
+zero mode continues polling.
+
 ### LIBCD sector delivery
 
 The boot read state occupies 52 bytes. The game adds a pending Pause

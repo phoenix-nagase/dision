@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 933948,
+"matched_code": 936652,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2868,
+"matched_functions": 2872,
 "complete_code": 608672,
 "complete_data": 247067,
 "total_units": 758,
 "complete_units": 532,
-"fuzzy_match_percent": 95.50351767015707,
-"matched_code_percent": 95.50351767015707,
+"fuzzy_match_percent": 95.78002290575917,
+"matched_code_percent": 95.78002290575917,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 94.06362741882585,
+"matched_functions_percent": 94.19481797310594,
 "complete_code_percent": 62.24149214659686,
 "complete_data_percent": 20.08581716131854
 },
@@ -2158,16 +2158,16 @@
 {
 "name": "main/libcd_bios",
 "measures": {
-"fuzzy_match_percent": 60.093582887700535,
+"fuzzy_match_percent": 82.68716577540107,
 "total_code": 5984,
-"matched_code": 3596,
-"matched_code_percent": 60.093582887700535,
+"matched_code": 4948,
+"matched_code_percent": 82.68716577540107,
 "total_data": 248,
 "matched_data": 248,
 "matched_data_percent": 100.0,
 "total_functions": 14,
-"matched_functions": 11,
-"matched_functions_percent": 78.57142857142857,
+"matched_functions": 13,
+"matched_functions_percent": 92.85714285714286,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2194,7 +2194,7 @@
 {
 "name": "CD_sync",
 "size": 640,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148704932
 }
@@ -2202,7 +2202,7 @@
 {
 "name": "CD_ready",
 "size": 712,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148705572
 }
@@ -26012,16 +26012,16 @@
 {
 "name": "ace3/libcd_bios",
 "measures": {
-"fuzzy_match_percent": 60.14686248331108,
+"fuzzy_match_percent": 82.71028037383178,
 "total_code": 5992,
-"matched_code": 3604,
-"matched_code_percent": 60.14686248331108,
+"matched_code": 4956,
+"matched_code_percent": 82.71028037383178,
 "total_data": 248,
 "matched_data": 248,
 "matched_data_percent": 100.0,
 "total_functions": 14,
-"matched_functions": 11,
-"matched_functions_percent": 78.57142857142857,
+"matched_functions": 13,
+"matched_functions_percent": 92.85714285714286,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -26048,7 +26048,7 @@
 {
 "name": "CD_sync",
 "size": 640,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148153884
 }
@@ -26056,7 +26056,7 @@
 {
 "name": "CD_ready",
 "size": 712,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148154524
 }
@@ -52207,19 +52207,19 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 62896,
+"matched_code": 64248,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 316,
+"matched_functions": 318,
 "complete_code": 40104,
 "complete_data": 32516,
 "total_units": 225,
 "complete_units": 160,
-"fuzzy_match_percent": 80.87229337036466,
-"matched_code_percent": 80.87229337036466,
+"fuzzy_match_percent": 82.6107082240395,
+"matched_code_percent": 82.6107082240395,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 86.10354223433242,
+"matched_functions_percent": 86.64850136239782,
 "complete_code_percent": 51.56611634007098,
 "complete_data_percent": 5.0974785384176435
 }
@@ -52229,19 +52229,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 537820,
+"matched_code": 539172,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1596,
+"matched_functions": 1598,
 "complete_code": 465076,
 "complete_data": 192938,
 "total_units": 403,
 "complete_units": 278,
-"fuzzy_match_percent": 94.86766998991033,
-"matched_code_percent": 94.86766998991033,
+"fuzzy_match_percent": 95.10615329255128,
+"matched_code_percent": 95.10615329255128,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 92.46813441483198,
+"matched_functions_percent": 92.58400926998841,
 "complete_code_percent": 82.03613939278482,
 "complete_data_percent": 95.4297698068039
 }
