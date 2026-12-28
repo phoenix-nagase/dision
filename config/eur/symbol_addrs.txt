@@ -4,3 +4,5 @@ startPsyExecutable = 0x801642D4; // type:func
 Exec = 0x80165B70; // type:func
 FlushCache = 0x80165B80; // type:func
 EnterCriticalSection = 0x80165BB0; // type:func
+memchr = 0x80166310; // type:func
+strncmp = 0x8016D860; // type:func

@@ -39,8 +39,18 @@ and 9 select archive entries 2, 1, 3, 4 and 5 respectively. The end of the
 fourth overlay slot lies four bytes past the stored image on both discs.
 
 Overlays 1 and 4 contain tables of five language labels on **both** discs.
-The order differs between overlays. Their presence alone cannot establish
-which languages are selectable in a given build.
+The order differs between overlays. In overlay 1, the second entry in the
+dispatch table at `800D5EE0` (US) or `800D5940` (Europe) selects the
+language screen. The five-label draw functions are `800D13A0` and
+`800D0E78` respectively.
+
+When state 0 returns `0x100`, the US dispatcher goes straight to state 2
+at `800CB674`. The European dispatcher checks bit 0 of the word at offset
+`0x970` from the pointer stored at `800BACD0`. If clear, it selects state 1
+at `800CB104` and shows the language screen. If set, it proceeds to state 2.
+The state 1 handler sets that bit at `800D1540` on its completion path.
+This establishes a difference on that transition. Other entry paths
+would need separate verification.
 
 A character spacing routine with a 23-way switch and its string renderer
 recur in US overlays 1–4 and European overlays 1, 2 and 4. In overlay 4,
