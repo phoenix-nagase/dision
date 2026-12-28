@@ -13,7 +13,7 @@ extern void stepMenuDetail(void);
 extern void closeDetailPage(void);
 
 /* These labels are stored in reverse order. The final two bytes following
- * the SC000 terminator belong to the original slot padding. */
+ * the SC000 terminator are zero in the first release. */
 const char sceneCodeText[66][8] = {
     "SC065", "SC064", "SC063", "SC062", "SC061",
     "SC060", "SC059", "SC058", "SC057", "SC056",
@@ -28,7 +28,11 @@ const char sceneCodeText[66][8] = {
     "SC015", "SC014", "SC013", "SC012", "SC011",
     "SC010", "SC009", "SC008", "SC007", "SC006",
     "SC005", "SC004", "SC003", "SC002", "SC001",
+#ifdef REGION_JPN
+    "SC000"
+#else
     "SC000\0\023 "
+#endif
 };
 
 void (*menuChoiceSteps[3])(void) = {

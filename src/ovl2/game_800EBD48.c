@@ -207,7 +207,11 @@ void exportViewerGlyphTim(int index)
 }
 
 /* The three bytes after the extension's terminator are present on disc. */
+#ifdef REGION_JPN
+const char timExtension[8] = ".tim";
+#else
 const char timExtension[8] = {'.', 't', 'i', 'm', 0, 1, (char)0xFD, (char)0xDD};
+#endif
 
 void initViewerQuads(void)
 {
@@ -251,6 +255,9 @@ void configureViewerText(RECT *area, RECT *uv, RECT *palette, RECT *destinations
     for (i = 0xFF; i >= 0; i--) {
     }
     LoadImage(palette, (u_long *)VIEWER->textures->colors);
+#ifdef REGION_JPN
+    DrawSync(0);
+#endif
     VIEWER->columns = area->w / 8;
     VIEWER->rows = area->h / 8;
     VIEWER->f1B4 = 4;
@@ -1258,7 +1265,12 @@ void stepBriefingToLastPage(void)
             setMenuRamp(3, 3, -1, -1);
         if (getMenuRampState(4) == 2)
             setMenuRamp(4, 3, -1, -1);
+#ifdef REGION_JPN
+        if (getMenuRampState(5) == 2)
+            setMenuRamp(5, 3, -1, -1);
+#else
         setMenuRamp(5, 3, -1, -1);
+#endif
     }
 }
 
@@ -2239,7 +2251,7 @@ void queuePictureIntroStream(void *arg)
     if (OVL2_PIC->streamEnabled != 0)
         playGameSample(0x37);
     OVL2_GS->menuStep = 7;
-    *(int *)((char *)pictureViewer + 0xF44) = 0xB4;
+    *(int *)((char *)pictureViewer + 0xF44) = MENU_STREAM_COUNTDOWN;
 }
 
 #define DB0_INT(off) (*(int *)((char *)pictureViewer + (off)))
@@ -2330,7 +2342,7 @@ int startPicturePresentation(void *arg)
     setInputSpriteLayout(pictureRecords[*((PictureState *)p)->current].inputSpriteLayout, q->fB0, q->fB4);
     if (queuePictureRequest()) {
         OVL2_GS->menuStep = 10;
-        *(int *)((char *)pictureViewer + 0xF44) = 0xB4;
+        *(int *)((char *)pictureViewer + 0xF44) = MENU_STREAM_COUNTDOWN;
     } else {
         OVL2_GS->menuStep = 11;
     }
@@ -2503,7 +2515,7 @@ int queuePreviousPictureRequest(void *arg)
             setMenuRamp(3, 0, 0, 0);
         }
         OVL2_GS->menuStep = 0xD;
-        *(int *)((char *)pictureViewer + 0xF44) = 0xB4;
+        *(int *)((char *)pictureViewer + 0xF44) = MENU_STREAM_COUNTDOWN;
     }
 }
 

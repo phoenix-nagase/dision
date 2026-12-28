@@ -6,6 +6,7 @@
 
 /* Entry points in ACE3.BIN also called from the overlay slot. */
 int sprintf(char *dst, const char *fmt, ...);
+void resetPadProfiles(PadProfile *profiles);
 void uploadTimList(void *images, s32 count);
 void *allocResidentBytes(s32 bytes);
 u32 setResidentArenaCursor(u32 address);

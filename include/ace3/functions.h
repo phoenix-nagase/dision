@@ -34,7 +34,6 @@ extern void copyPadButtonMap(short *dst, short *src);
 extern void copyPadAxisOptions(Unk800287E4 *dst, Unk800287E4 *src);
 extern void initPadProfile(int, PadProfile *);
 extern void mapPadInput(PadSample *, AxisInput *, PadProfile *);
-extern void resetPadProfiles(PadProfile *profiles);
 extern void clearPadEffects(void);
 s32 unpackAndUploadTimList(s32 arg0, s32 *arg1);
 void initStageDepthPalettes(s32 arg0, short *arg1, s32 arg2);

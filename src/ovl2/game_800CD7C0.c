@@ -35,6 +35,9 @@ int initMenuScene(void)
     t = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
     OVL2_GS->f4C = 0;
     OVL2_GS->f270 = 0;
+#ifdef REGION_JPN
+    OVL2_GS->mapInput = 0;
+#endif
     OVL2_GS->packetCursor = t;
     stageScene->nearModels = (int *)allocResidentBytes(0x100);
     for (i = 0; i < 0x40; i++) {
@@ -186,8 +189,12 @@ void printMenuPerformanceStats(void)
     OVL2_GS->f1B4 = VSync(1) - OVL2_GS->f1B4;
 }
 
-/* Three nonzero alignment bytes follow the format terminator. */
+/* The three bytes after the terminator are nonzero only in Rev 1. */
+#ifdef REGION_JPN
+const char fontCostFormat[20] = "FONT COST : %3d\n";
+#else
 const char fontCostFormat[20] = "FONT COST : %3d\n\0;.4";
+#endif
 
 extern int drawMenuEffects(int);
 extern int emitMenuDrawScripts(int);

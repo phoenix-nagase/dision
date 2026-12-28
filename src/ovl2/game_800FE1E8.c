@@ -2685,7 +2685,14 @@ void stepMapIntro(void)
         groundView[0x9D5] = 0;
     }
     if (menuGraphics[0x14] < 0x79) {
-        if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
+        if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)
+#ifdef REGION_JPN
+            && OVL2_GS->mapInput != 2
+#endif
+        ) {
+#ifdef REGION_JPN
+            OVL2_GS->mapInput = 1;
+#endif
             groundView[0x9D4]++;
             groundView[0x9D5] = 0;
             resetDrawSlotOffset(0, 5);
@@ -2712,6 +2719,9 @@ void initMapDrawBuffers(void)
 
     D_80112E2E = 0;
     D_80112E2C = 0;
+#ifdef REGION_JPN
+    OVL2_GS->mapInput = 0;
+#endif
     ((GroundView *)groundView)->markerMask = 0;
     ((Unk80112DC4_84 *)menuGraphics)->mapFrame = 0;
     ((GroundView *)groundView)->phaseStep += 1;
@@ -2784,7 +2794,7 @@ void startMapPlaybackCountdown(void) {
     updateGroundViewCamera();
     drawGroundMarkerLayer();
     drawGroundSelectionSprites();
-    menuGraphics[0x53] = 0xB4;
+    menuGraphics[0x53] = MENU_STREAM_COUNTDOWN;
     MAP_VIEW->phaseStep += 1;
 }
 
@@ -2804,8 +2814,15 @@ int stepMapPlayback(void)
         }
     }
     OVL2_GS->packetCursor = (int)updateAndDrawInputSprites(OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
-    if (getStreamPlaybackTicks(getQueuedMenuTrackId()) == -1
-        || ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0)) {
+    if ((getStreamPlaybackTicks(getQueuedMenuTrackId()) == -1
+         || ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0))
+#ifdef REGION_JPN
+        && OVL2_GS->mapInput != 2
+#endif
+    ) {
+#ifdef REGION_JPN
+        OVL2_GS->mapInput = 1;
+#endif
         MAP_VIEW->phase = MAP_VIEW->phase + 1;
         MAP_VIEW->phaseStep = 0;
         MAP_VIEW->hide = 1;
@@ -2840,17 +2857,27 @@ void stepMapExit(void)
 int initMapScreen(void)
 {
     short t;
+#ifdef REGION_JPN
+    /* FAKE(asm): the first release carries the track table in s0 across setup. */
+    register Track *tracks __asm__("$16");
+#else
+    Track *tracks;
+#endif
 
+#ifdef REGION_JPN
+    OVL2_GS->mapInput = 0;
+#endif
     t = OVL2_CX->missionSlot;
     if (mapTracks[t].id == -1) {
         ((Unk80112DC4_84 *)menuGraphics)->viewerBank += 1;
         return 0;
     }
+    tracks = mapTracks;
     allocateGroundView(t);
     allocateGroundMarkers();
     allocateMapSelectionSlots();
     resetGroundViewMotion();
-    setMenuStreamRequestTable(mapTracks);
+    setMenuStreamRequestTable(tracks);
     if (mapStageAudio[OVL2_CX->missionSlot].passBundle6 == 1) {
         setInputSpriteLayout(2, 0, 0);
         ignoreMenuBundleEntry(OVL2_GS->groundBundle[6]);
@@ -3003,7 +3030,14 @@ void updateMapScreen(void)
         SetDrawArea((DR_AREA *)d, (RECT *)&view);
         addPrim(ot, d);
     }
-    if ((MAP_CONTEXT->pressed & 0x20) && !(MAP_CONTEXT->held & 0x5F)) {
+    if ((MAP_CONTEXT->pressed & 0x20) && !(MAP_CONTEXT->held & 0x5F)
+#ifdef REGION_JPN
+        && OVL2_GS->mapInput != 1
+#endif
+    ) {
+#ifdef REGION_JPN
+        OVL2_GS->mapInput = 2;
+#endif
         setInputSpriteLayout(0xFF, 0, 0);
         if (OVL2_GS->records[0][5].phase != 2) {
             startMenuPathSprites();

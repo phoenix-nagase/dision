@@ -848,6 +848,9 @@ void updateNewFileDifficulty(void)
         playGameSample(0x3D);
     }
     if (gameDisplayState->input.pressed & 0x10) {
+#ifdef REGION_JPN
+        gameDisplayState->menuRecordBlock.totalMissionFrames = 0;
+#endif
         gameDisplayState->difficulty = newFileDifficulty;
         for (j = 0; j < 0x3C; j++) {
             gameDisplayState->menuRecordBlock.lastRank[j] = 0;
@@ -1369,7 +1372,9 @@ void packWorkingSaveRecord(void)
     McSaveRecord *dst = cardState->workingSave;
     MenuRecordBlock *q = &gameDisplayState->menuRecordBlock;
 
+#ifndef REGION_JPN
     printf("pMcrd->my_data : %8x\n", (u32)dst);
+#endif
     dst->frames = q->totalMissionFrames;
     dst->missionSlot = gameDisplayState->missionSlot;
     dst->difficulty = gameDisplayState->difficulty;

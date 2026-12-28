@@ -1008,6 +1008,16 @@ void updateAccountNameConfirmation(void)
             s = getAccountDisplayName(0);
             strcpy(gameDisplayState->playerName, s);
             resetNewAccountProgress();
+#ifdef REGION_JPN
+            resetPadProfiles(gameDisplayState->profiles);
+            {
+                GameDisplayState *state = gameDisplayState;
+                state->f39C = 1;
+                state->input.flags |= 1;
+                state->input.flags &= ~4;
+            }
+            gameDisplayState->f95A = 0;
+#endif
             gameDisplayState->menuRecordBlock.reopenFlags &= ~1;
             playGameSample(0x59);
         }

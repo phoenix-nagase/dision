@@ -1,4 +1,4 @@
-# Initial Japanese split. Offsets are relative to the start of the load image.
+# Original Japanese overlay 1. Offsets are relative to the overlay slot.
 name: ac3_jpn_ovl1
 sha1: 61b631639434df156a9cb96566c621db1f748087
 
@@ -8,18 +8,29 @@ options:
   base_path: ../..
   target_path: disc/jpn/ovl1.text
   asm_path: asm/jpn/ovl1
+  asset_path: asm/jpn/ovl1/assets
   src_path: src/ovl1
   build_path: build/jpn
   ld_script_path: config/jpn/ovl1.ld
   elf_path: build/jpn/ovl1.elf
+
+  compiler: GCC
+  symbol_addrs_path: config/jpn/symbol_addrs.ovl1.txt
   undefined_funcs_auto_path: config/jpn/undefined_funcs_auto.ovl1.txt
   undefined_syms_auto_path: config/jpn/undefined_syms_auto.ovl1.txt
-  compiler: GCC
+
+  # The code has no padding between objects (each starts where the last
+  # ends), so this finds no edges in it; the read-only data's jump
+  # tables suggest some (the rodata pieces below).
+  find_file_boundaries: true
   disasm_unknown: true
+  do_c_func_detection: true
   asm_inc_header: ""
   subalign: 4
-  section_order: [".rodata", ".text", ".data", ".bss"]
+  # Read-only data precedes code, as Sony's linker laid it out.
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
   ld_align_section_vram_end: false
+  # The game's $gp, for the link; the overlay's code never uses it.
   gp_value: 0x800BCBA0
 
 segments:
@@ -28,7 +39,59 @@ segments:
     start: 0x0
     vram: 0x800CC018
     subsegments:
-      - [0x0, rodata]
-      - [0x5D8, asm, ovl1]
-      - [0x10B04, data]
+      # Read-only data: strings, constants, jump tables, each unit's its own
+      # `.rodata` (the units were cut where the first function reaching a new
+      # piece begins, and every symbol of a piece is used by that unit alone).
+      # The first word, the overlay's id, stays raw: no code refers to it, so
+      # no unit can be shown to own it.
+      - [0x0, .rodata, overlay_tag]
+      - [0x4, rodata]
+      # The last title label uses five bytes. Keep the three bytes of
+      # linker fill separate, even though the terminator and fill are zero.
+      - [0x1C, rodatabin, title_difficulty]
+      - [0x21, pad]
+      - [0x24, .rodata, game_800D181C]
+      - [0x538, .rodata, game_800D5F6C]
+
+      - [0x5D8, c, game_800CC5D8]
+      - [0x5850, c, game_800D181C]
+      - [0x9F70, c, game_800D5F6C]
+
+      # Dispatch tables and arena words are part of the loaded overlay.
+      - [0x10B04, .data, scene_handlers]
+      - [0x10B14, .data, menu_groups]
+      - [0x10B34, .data, keyboard]
+      - [0x10E64, .data, rank_steps]
+      - [0x10E6C, data]
+      - [0x1128C, .data, menu_advances]
+      - [0x112E8, data]
+      - [0x114B4, .data, game_800CC5D8]
+      - [0x115F4, .data, game_800D181C]
+      - [0x1180C, .data, game_800D5F6C]
+      - [0x11814, .data, menu_tables]
+      # Retain the extra word before the title menu pointer.
+      - [0x119D4, data]
+      - [0x119D8, .data, menu_state_ptr]
+      - [0x119DC, data]
+      - [0x119E0, .data, menu_draw_rect]
+      - [0x119E4, .data, menu_context_ptr]
+      - [0x119E8, data]
+      - [0x11A20, .data, menu_font_ptr]
+      - [0x11A24, data]
+      - [0x11A28, .data, menu_arena]
+      - [0x11A38, .data, menu_ports]
+      - [0x11A3C, data]
+      - [0x11A40, .data, card_state]
+      # The words between the pointer slots are unknown.
+      - [0x11A54, data]
+      - [0x11A58, .data, menu_tiles_ptr]
+      - [0x11A5C, data]
+      - [0x11A60, .data, menu_text_ptr]
+      - [0x11A64, data]
+      - [0x11A68, .data, menu_audio_ptr]
+      - [0x11A6C, data]
+      - [0x11A70, .data, menu_history_ptr]
+      - [0x11A74, data]
+      - [0x11A78, .data, menu_disc_state]
+
   - [0x11A84]

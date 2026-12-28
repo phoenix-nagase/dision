@@ -1,6 +1,12 @@
 #ifndef OVL2_STRUCTS_H
 #define OVL2_STRUCTS_H
 
+#ifdef REGION_JPN
+#define MENU_STREAM_COUNTDOWN 600
+#else
+#define MENU_STREAM_COUNTDOWN 180
+#endif
+
 /* Structures of overlay 2 (ACE.BPB entry 2) only;
    shared ones are in include/structs.h. */
 
@@ -571,6 +577,10 @@ typedef struct {
     int discStep;
     int f268;
     int unlockMask;
+#ifdef REGION_JPN
+    /* Map input latch. Confirm sets 1 and cancel sets 2. */
+    int mapInput;
+#endif
     int f270;
     int packetCursor;
     int packetBuffers[2];
@@ -582,14 +592,22 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, panelConfirmGuard) == 0x90, "panel con
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteTo) == 0xD0, "target palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteFrom) == 0xD4, "source palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteRect) == 0xD8, "palette upload");
-_Static_assert(__builtin_offsetof(Ovl2Gs, activeOrderingTable) == 8 &&
-               __builtin_offsetof(Ovl2Gs, packetCursor) == 0x274, "packet state");
+_Static_assert(__builtin_offsetof(Ovl2Gs, activeOrderingTable) == 8, "active ordering table");
+#ifdef REGION_JPN
+_Static_assert(__builtin_offsetof(Ovl2Gs, mapInput) == 0x270, "map input latch");
+_Static_assert(__builtin_offsetof(Ovl2Gs, packetCursor) == 0x278, "packet cursor");
+_Static_assert(__builtin_offsetof(Ovl2Gs, packetBuffers) == 0x27C, "packet buffers");
+_Static_assert(sizeof(Ovl2Gs) == 0x288, "graphics state allocation");
+#else
+_Static_assert(__builtin_offsetof(Ovl2Gs, packetCursor) == 0x274, "packet cursor");
+_Static_assert(__builtin_offsetof(Ovl2Gs, packetBuffers) == 0x278, "packet buffers");
+_Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
+#endif
 _Static_assert(__builtin_offsetof(Ovl2Gs, f1CC) == 0x1CC &&
                __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0, "stream counters");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pictureStreamId) == 0x12C &&
                __builtin_offsetof(Ovl2Gs, menuVoiceIndices) == 0x130 &&
                sizeof(((Ovl2Gs *)0)->menuVoiceIndices) == 0x14, "menu audio state");
-_Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pictureMovieState) == 0x114, "picture movie state");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, assetReadPending) == 0x44, "asset read");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, pageOpen) == 0x974, "pageOpen");
@@ -599,7 +617,6 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, pageIds) == 0x1E0, "pageIds");
 _Static_assert(__builtin_offsetof(Ovl2Gs, initialPage) == 0x260, "initialPage");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pageCount) == 0x262, "pageCount");
 _Static_assert(__builtin_offsetof(Ovl2Gs, unlockMask) == 0x26C, "unlockMask");
-_Static_assert(__builtin_offsetof(Ovl2Gs, packetBuffers) == 0x278, "packetBuffers");
 _Static_assert(__builtin_offsetof(Ovl2Gs, menuStep) == 0x86, "overlay menu step");
 #endif
 
