@@ -30,9 +30,9 @@ extern volatile unsigned int *cdDmaControl;
 
 extern char cdReadyResult[8];
 extern char cdSyncResult[8];
-extern int cdParameterCount[32];
+extern CdCommandInfo cdCommandInfo;
 extern char cdEndResult[8];
-extern int cdAckHasStatus[32], cdWaitsForCompletion[32];
+extern int cdWaitsForCompletion[32];
 extern const char *cdCommandNames[32];
 extern const char *cdInterruptNames[8];
 extern int cdTimeoutFrame, cdTimeoutPolls;
@@ -74,7 +74,7 @@ int cdGetInterrupt(void)
     *cdReg3 = 7;
     *cdReg2 = 7;
 
-    if (intr != 3 || cdAckHasStatus[cdLastCommand]) {
+    if (intr != 3 || cdCommandInfo.ackHasStatus[cdLastCommand]) {
         if (!(cdDriveStatus.word & 0x10) && (data[0] & 0x10))
             cdLidOpenCount++;
         cdDriveStatus.word = data[0];
@@ -146,7 +146,7 @@ static inline int cdReportTimeout(const char **caller, const char **commands,
     return -1;
 }
 
-/* Keep the diagnostics together before the assembly switches to text. */
+/* Shared BIOS diagnostics in retail order. */
 const char cdSyncName[] = "CD_sync";
 const char cdReadyName[] = "CD_ready";
 const char cdCommandTraceFormat[] = "%s...\n";
@@ -269,7 +269,83 @@ int CD_ready(int mode, unsigned char *result)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_cw);
+static inline int cdCommandTimedOut(const char **names, const char **caller)
+{
+    if (VSync(-1) > cdTimeoutFrame || cdTimeoutPolls++ > 0x3C0000) {
+        return cdReportTimeout(caller, names, cdInterruptStatus, cdInterruptNames);
+    }
+    return 0;
+}
+
+static inline void cdDrainCommandInterrupts(void)
+{
+    unsigned char bank = *cdReg0 & 3;
+    int result;
+
+    while ((result = cdGetInterrupt()) != 0) {
+        if ((result & 4) && cdReadyHandler)
+            cdReadyHandler(cdInterruptStatus[1], (u8 *)cdReadyResult);
+        if ((result & 2) && cdSyncHandler)
+            cdSyncHandler(cdInterruptStatus[0], (u8 *)cdSyncResult);
+    }
+    *cdReg0 = bank;
+}
+
+int CD_cw(unsigned char cmd, unsigned char *param, unsigned char *result, int async)
+{
+    CdCommandInfo *meta;
+    /* FAKE(asm): source the null CD_sync result from the MIPS zero register. */
+    register int zero __asm__("$0");
+    int i;
+    const char **names;
+    int *counts;
+
+    if (cdDebugLevel > 1)
+        printf(cdCommandTraceFormat, cdCommandNames[cmd]);
+    /* FAKE(asm): keep param in s0 and load both sync arguments independently. */
+    __asm__ ("" : "=r"(zero));
+    __asm__ ("" : "=r"(param) : "0"(param));
+    if (cdCommandInfo.parameterCount[cmd] && !param) {
+        if (cdDebugLevel > 0)
+            printf(cdCommandMissingParam, cdCommandNames[cmd]);
+        return -2;
+    }
+    CD_sync(0, (u8 *)zero);
+    /* Setloc remembers four bytes even though the FIFO uses three. */
+    if (cmd == 2)
+        for (i = 0; i < 4; i++)
+            ((unsigned char *)&cdLastPosition)[i] = param[i];
+    if (cmd == 14)
+        cdLastMode = *param;
+
+    cdInterruptStatus[0] = 0;
+    meta = &cdCommandInfo;
+    if (cdCommandInfo.resetsReady[cmd])
+        cdInterruptStatus[1] = 0;
+    *cdReg0 = 0;
+    /* FAKE(asm): select bank zero before computing the FIFO count address. */
+    __asm__ volatile("" : : : "memory");
+    counts = meta->parameterCount;
+    for (i = 0; i < counts[cmd]; i++)
+        *cdReg2 = param[i];
+    cdLastCommand = cmd;
+    *cdReg1 = cmd;
+    if (async)
+        return 0;
+
+    cdTimeoutFrame = VSync(-1) + 960;
+    cdTimeoutPolls = 0;
+    cdTimeoutCaller = cdCwName;
+    while (!cdInterruptStatus[0]) {
+        names = cdCommandNames;
+        if (cdCommandTimedOut(names, &cdTimeoutCaller))
+            return -1;
+        if (CheckCallback())
+            cdDrainCommandInterrupts();
+    }
+    copyResult((char *)result, (unsigned char *)cdSyncResult);
+    return cdInterruptStatus[0] == 5 ? -1 : 0;
+}
 
 /* Writes four command bytes from a to the CD-ROM parameter registers, with a fixed 0x20 last, and returns 0. */
 int CD_vol(unsigned char *a) {
@@ -342,7 +418,6 @@ void CD_initintr(void) {
 extern CdBiosDebug cdBiosDebug;
 extern const char cdInitPrefix[];
 extern const char cdInitAddressFormat[];
-int CD_cw(u8, u8 *, u8 *, int);
 
 static inline int issueInitCommand(u8 command)
 {
@@ -474,7 +549,7 @@ int CD_getsector2(int madr, int bcr)
 }
 
 void CD_set_test_parmnum(int value) {
-    cdParameterCount[0x19] = value;
+    cdCommandInfo.parameterCount[0x19] = value;
 }
 
 void cdDispatchInterrupts(void)

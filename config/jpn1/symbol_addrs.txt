@@ -602,9 +602,7 @@ cdDmaControl = 0x801934B8; // size:0x4
 cdCommandNames = 0x801931D4;
 cdInterruptNames = 0x80193254;
 cdWaitsForCompletion = 0x80193274;
-cdResetsReady = 0x801932F4;
-cdAckHasStatus = 0x80193374;
-cdParameterCount = 0x801933F4;
+cdCommandInfo = 0x801932F4; // size:0x180
 
 cdReadDmaComplete = 0x8012C1E0; // type:func
 cdReadCompletion = 0x80193118;

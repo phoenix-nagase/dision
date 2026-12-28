@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk_internal.h"
 
 /* Shared diagnostics used by CD_sync, CD_ready and CD_cw. */
 const char cdTimeoutMessage[] = "CD timeout: ";
@@ -57,23 +58,23 @@ int cdWaitsForCompletion[32] = {
     0, 0, 1, 0, 0, 0, 0, 0,
 };
 
-int cdResetsReady[32] = {
-    0, 0, 0, 1, 1, 1, 1, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 1, 1, 0,
-    0, 0, 0, 1, 0, 0, 0, 0,
-};
-
-int cdAckHasStatus[32] = {
-    1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1,
-    0, 0, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1,
-};
-
-int cdParameterCount[32] = {
-    0, 0, 3, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 2, 1, 0,
-    0, 0, 1, 0, 1, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
+CdCommandInfo cdCommandInfo = {
+    { /* resetsReady */
+        0, 0, 0, 1, 1, 1, 1, 0,
+        0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 1, 1, 0,
+        0, 0, 0, 1, 0, 0, 0, 0,
+    },
+    { /* ackHasStatus */
+        1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1,
+        0, 0, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1,
+    },
+    { /* parameterCount */
+        0, 0, 3, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 2, 1, 0,
+        0, 0, 1, 0, 1, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0,
+    },
 };

@@ -387,10 +387,18 @@ command on that attempt. The wrapper restores the callback before the
 requested command and again on exhaustion.
 
 The BIOS indexes the ready-reset table and reads the parameter count
-0x100 bytes beyond that entry. Use the separate `cdParameterCount` array
-on a host. Its entry for Test (0x19) is writable through
+0x100 bytes beyond that entry. The three arrays in cdCommandInfo hold
+ready resets, acknowledgement flags and parameter counts in that order.
+The count for Test (0x19) is writable through
 `CD_set_test_parmnum`. Command IDs from 0x1C and interrupt IDs from 7
 use a fallback distinct from the shared placeholder in the name tables.
+
+CD_cw rejects missing required parameters before waiting for a previous
+command. Setloc copies four bytes into the saved position, then sends
+only the three bytes specified by the count table. The asynchronous
+path returns immediately after issuing the command. The synchronous
+path waits for the sync slot, copies eight reply bytes when requested
+and returns -1 for disk error or timeout.
 
 ## Controller polling and DMA callbacks
 
@@ -4013,7 +4021,7 @@ without progress triggers a retry within that window.
 The callback drains interrupts until cdGetInterrupt returns zero.
 Each event consumes at most eight response bytes and zeroes the rest
 before acknowledging the controller. Acknowledge can leave the drive
-status unchanged, according to cdAckHasStatus. With no error, an
+status unchanged, according to cdCommandInfo.ackHasStatus. With no error, an
 acknowledge for a command awaiting completion returns 1 to keep draining
 without calling a client. Bit 1 dispatches sync and bit 2 dispatches
 ready. A disk error sets both bits. The callback delivers ready first.

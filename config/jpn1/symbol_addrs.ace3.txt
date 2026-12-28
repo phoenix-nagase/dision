@@ -1930,9 +1930,7 @@ cdDmaControl = 0x800B6564; // size:0x4
 cdCommandNames = 0x800B6280;
 cdInterruptNames = 0x800B6300;
 cdWaitsForCompletion = 0x800B6320;
-cdResetsReady = 0x800B63A0;
-cdAckHasStatus = 0x800B6420;
-cdParameterCount = 0x800B64A0;
+cdCommandInfo = 0x800B63A0; // size:0x180
 
 applyMovieSlots = 0x80030528; // type:func
 
