@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 964172,
+"matched_code": 965124,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2911,
-"complete_code": 668524,
+"matched_functions": 2912,
+"complete_code": 669476,
 "complete_data": 250251,
 "total_units": 758,
-"complete_units": 552,
-"fuzzy_match_percent": 98.59415903141361,
-"matched_code_percent": 98.59415903141361,
+"complete_units": 553,
+"fuzzy_match_percent": 98.6915085078534,
+"matched_code_percent": 98.6915085078534,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 95.47392587733682,
-"complete_code_percent": 68.36182918848168,
+"matched_functions_percent": 95.50672351590686,
+"complete_code_percent": 68.45917866492147,
 "complete_data_percent": 20.34466695445821
 },
 "units": [
@@ -25916,36 +25916,36 @@
 {
 "name": "ace3/libcard_format",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 952,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 952,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 952,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_card_format",
 "size": 952,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148194312
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52229,20 +52229,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 554700,
+"matched_code": 555652,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1618,
-"complete_code": 498260,
+"matched_functions": 1619,
+"complete_code": 499212,
 "complete_data": 194690,
 "total_units": 403,
-"complete_units": 288,
-"fuzzy_match_percent": 97.84518341341574,
-"matched_code_percent": 97.84518341341574,
+"complete_units": 289,
+"fuzzy_match_percent": 98.01310952592624,
+"matched_code_percent": 98.01310952592624,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 93.74275782155273,
-"complete_code_percent": 87.8895638860078,
+"matched_functions_percent": 93.80069524913094,
+"complete_code_percent": 88.05748999851829,
 "complete_data_percent": 96.29633293434499
 }
 },

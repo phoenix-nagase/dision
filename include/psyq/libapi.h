@@ -46,6 +46,8 @@ extern void _bu_init(void);
 extern int _card_clear(int chan);
 extern int _card_info(int chan);
 extern int _card_load(int chan);
+extern int _card_read(int chan, int block, unsigned char *buf);
+extern int _card_status(int port);
 extern int _card_write(int chan, int block, unsigned char *buf);
 extern void _new_card(void);
 extern int close(int);

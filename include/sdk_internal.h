@@ -17,6 +17,17 @@ typedef union {
     unsigned char byte;
 } WordByte;
 
+/* Formatting initializes the first ten bytes and clears the rest. */
+typedef struct {
+    u32 status, size;
+    u16 next;
+    u8 rest[22];
+} CardFormatEntry;
+
+extern CardFormatEntry cardFormatEntries[15];
+extern int cardReplacementSectors[20];
+extern u8 cardFormatFrame[128];
+
 extern CdlCB cdSyncHandler;
 extern CdlCB cdReadyHandler;
 extern int cdDebugLevel;

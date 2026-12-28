@@ -1,11 +1,5 @@
 #include "common.h"
-
-/* Formatting initializes the first ten bytes and clears the rest. */
-typedef struct {
-    u32 status, size;
-    u16 next;
-    u8 rest[22];
-} CardFormatEntry;
+#include "sdk_internal.h"
 
 CardFormatEntry cardFormatEntries[15];
 int cardReplacementSectors[20];
