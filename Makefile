@@ -122,6 +122,7 @@ toolchain:
 	bash tools/get_toolchain.sh 2.8.1-psx
 	bash tools/get_toolchain.sh 2.7.2-psx
 	bash tools/get_toolchain.sh 2.7.2-cdk
+	bash tools/get_toolchain.sh 2.6.3-psx
 
 ## split: regenerate asm and the linker scripts from the target images
 split: $(CONFIG)
@@ -279,6 +280,13 @@ $(BUILD)/src/libspu_s_snc.c.o: ASSEMBLER := gas
 
 # Preserve the compiler's return delay slot and natural wrapper sizes.
 $(BUILD)/src/ace3/libsn_divdi3.c.o $(BUILD)/src/ace3/libsn_udivdi3.c.o: GAS_CFLAGS := $(filter-out -O2,$(GAS_CFLAGS)) -O1 -no-pad-sections
+# The wide division helper matches with the older scheduler and ASPSX
+# constant expansion. Keep both callers on their own CDK settings.
+$(BUILD)/src/ace3/libsn_udivmod.c.o: COMPILER := gcc-2.6.3-psx
+$(BUILD)/src/ace3/libsn_udivmod.c.o: CC1FLAGS += -mmips-as
+$(BUILD)/src/ace3/libsn_udivmod.c.o: ASSEMBLER := maspsx
+$(BUILD)/src/ace3/libsn_udivmod.c.o: ASPSX_VER := 2.21
+
 
 # Both GPU objects call LIBC2 for three fixed-size copies. GCC would inline
 # them with the shared memcpy prototype. Game units still need built-in abs.

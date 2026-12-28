@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 966064,
+"matched_code": 967616,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2913,
-"complete_code": 671248,
-"complete_data": 250251,
+"matched_functions": 2914,
+"complete_code": 672800,
+"complete_data": 250507,
 "total_units": 758,
-"complete_units": 554,
-"fuzzy_match_percent": 98.78763089005236,
-"matched_code_percent": 98.78763089005236,
+"complete_units": 555,
+"fuzzy_match_percent": 98.94633507853403,
+"matched_code_percent": 98.94633507853403,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 95.53952115447687,
-"complete_code_percent": 68.64037958115183,
-"complete_data_percent": 20.34466695445821
+"matched_functions_percent": 95.5723187930469,
+"complete_code_percent": 68.79908376963351,
+"complete_data_percent": 20.365478998127728
 },
 "units": [
 {
@@ -29486,22 +29486,22 @@
 {
 "name": "ace3/libsn_udivmod",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 1552,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 1552,
+"matched_code_percent": 100.0,
 "total_data": 256,
 "matched_data": 256,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 1552,
+"complete_code_percent": 100.0,
+"complete_data": 256,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -29514,14 +29514,14 @@
 {
 "name": "__udivmoddi4",
 "size": 1552,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148133480
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52229,21 +52229,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 555652,
+"matched_code": 557204,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1619,
-"complete_code": 499212,
-"complete_data": 194690,
+"matched_functions": 1620,
+"complete_code": 500764,
+"complete_data": 194946,
 "total_units": 403,
-"complete_units": 289,
-"fuzzy_match_percent": 98.01310952592624,
-"matched_code_percent": 98.01310952592624,
+"complete_units": 290,
+"fuzzy_match_percent": 98.28687142363242,
+"matched_code_percent": 98.28687142363242,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 93.80069524913094,
-"complete_code_percent": 88.05748999851829,
-"complete_data_percent": 96.29633293434499
+"matched_functions_percent": 93.85863267670915,
+"complete_code_percent": 88.33125189622449,
+"complete_data_percent": 96.42295403060669
 }
 },
 {
