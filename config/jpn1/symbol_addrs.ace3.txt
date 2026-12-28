@@ -2713,3 +2713,4 @@ trapIntr = 0x800A2514; // type:func
 padPatchRecord = 0x800CBFB8; // size:0x10
 installPadPatchInterrupt = 0x800AFA4C; // type:func
 buildDirectPadActuatorMask = 0x8009E158; // type:func
+cdStartRead = 0x800A5910; // type:func

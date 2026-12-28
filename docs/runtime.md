@@ -4056,6 +4056,17 @@ bringing its state to 56 bytes. The completion callback and read flags
 are a separate pair of words in each program. Bit zero of the flags
 selects DMA delivery.
 
+CdRead selects 512, 585 or 582 words per sector from the original mode
+bits 0x30 (zero, 0x20, or either remaining combination) before forcing
+bit 0x20. Both programs save the callbacks before starting the read.
+A retry pauses the drive, seeks to the last position and sends the mode
+again. Failed seek and mode commands both set the remaining count to -1.
+
+In the game, an outstanding Pause waits up to 120 ticks. A timeout
+restores the sync callback and clears the pending flag. CdReadBreak
+issues another Pause when none was pending or when that wait timed out.
+It skips the second Pause if the pending one completed during the wait.
+
 For a 512-word sector the game reads three header words and checks the
 position first. In DMA mode it removes the data callback for this header
 transfer, waits and reinstalls it. Only the payload completion advances

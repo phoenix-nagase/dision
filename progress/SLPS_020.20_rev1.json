@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 936652,
+"matched_code": 939344,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2872,
-"complete_code": 608672,
-"complete_data": 247067,
+"matched_functions": 2878,
+"complete_code": 613144,
+"complete_data": 247227,
 "total_units": 758,
-"complete_units": 532,
-"fuzzy_match_percent": 95.78002290575917,
-"matched_code_percent": 95.78002290575917,
+"complete_units": 534,
+"fuzzy_match_percent": 96.05530104712042,
+"matched_code_percent": 96.05530104712042,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 94.19481797310594,
-"complete_code_percent": 62.24149214659686,
-"complete_data_percent": 20.08581716131854
+"matched_functions_percent": 94.39160380452607,
+"complete_code_percent": 62.698789267015705,
+"complete_data_percent": 20.09882468861199
 },
 "units": [
 {
@@ -2308,22 +2308,22 @@
 {
 "name": "main/libcd_cdread",
 "measures": {
-"fuzzy_match_percent": 30.08130081300813,
+"fuzzy_match_percent": 100.0,
 "total_code": 1968,
-"matched_code": 592,
-"matched_code_percent": 30.08130081300813,
+"matched_code": 1968,
+"matched_code_percent": 100.0,
 "total_data": 80,
 "matched_data": 80,
 "matched_data_percent": 100.0,
 "total_functions": 8,
-"matched_functions": 5,
-"matched_functions_percent": 62.5,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 8,
+"matched_functions_percent": 100.0,
+"complete_code": 1968,
+"complete_code_percent": 100.0,
+"complete_data": 80,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -2334,9 +2334,9 @@
 ],
 "functions": [
 {
-"name": "func_8012BF68",
+"name": "cdReadReady",
 "size": 632,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148712296
 }
@@ -2350,9 +2350,9 @@
 }
 },
 {
-"name": "func_8012C2B4",
+"name": "cdStartRead",
 "size": 488,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148713140
 }
@@ -2368,7 +2368,7 @@
 {
 "name": "CdRead",
 "size": 256,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148713768
 }
@@ -2399,7 +2399,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -26162,22 +26162,22 @@
 {
 "name": "ace3/libcd_cdread",
 "measures": {
-"fuzzy_match_percent": 47.44408945686901,
+"fuzzy_match_percent": 100.0,
 "total_code": 2504,
-"matched_code": 1188,
-"matched_code_percent": 47.44408945686901,
+"matched_code": 2504,
+"matched_code_percent": 100.0,
 "total_data": 80,
 "matched_data": 80,
 "matched_data_percent": 100.0,
 "total_functions": 9,
-"matched_functions": 6,
-"matched_functions_percent": 66.66666666666667,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 9,
+"matched_functions_percent": 100.0,
+"complete_code": 2504,
+"complete_code_percent": 100.0,
+"complete_data": 80,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -26212,9 +26212,9 @@
 }
 },
 {
-"name": "func_800A5910",
+"name": "cdStartRead",
 "size": 488,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148161808
 }
@@ -26222,7 +26222,7 @@
 {
 "name": "CdReadBreak",
 "size": 416,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148162296
 }
@@ -26230,7 +26230,7 @@
 {
 "name": "CdRead",
 "size": 412,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148162712
 }
@@ -26261,7 +26261,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -52207,21 +52207,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 64248,
+"matched_code": 65624,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 318,
-"complete_code": 40104,
-"complete_data": 32516,
+"matched_functions": 321,
+"complete_code": 42072,
+"complete_data": 32596,
 "total_units": 225,
-"complete_units": 160,
-"fuzzy_match_percent": 82.6107082240395,
-"matched_code_percent": 82.6107082240395,
+"complete_units": 161,
+"fuzzy_match_percent": 84.37998251298669,
+"matched_code_percent": 84.37998251298669,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 86.64850136239782,
-"complete_code_percent": 51.56611634007098,
-"complete_data_percent": 5.0974785384176435
+"matched_functions_percent": 87.46594005449592,
+"complete_code_percent": 54.09659003240241,
+"complete_data_percent": 5.110020003637025
 }
 },
 {
@@ -52229,21 +52229,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 539172,
+"matched_code": 540488,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1598,
-"complete_code": 465076,
-"complete_data": 192938,
+"matched_functions": 1601,
+"complete_code": 467580,
+"complete_data": 193018,
 "total_units": 403,
-"complete_units": 278,
-"fuzzy_match_percent": 95.10615329255128,
-"matched_code_percent": 95.10615329255128,
+"complete_units": 279,
+"fuzzy_match_percent": 95.3382864480805,
+"matched_code_percent": 95.3382864480805,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 92.58400926998841,
-"complete_code_percent": 82.03613939278482,
-"complete_data_percent": 95.4297698068039
+"matched_functions_percent": 92.75782155272306,
+"complete_code_percent": 82.4778274030015,
+"complete_data_percent": 95.46933889938569
 }
 },
 {
