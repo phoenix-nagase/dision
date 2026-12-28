@@ -1,3 +1,4 @@
+import csv
 import json
 import unittest
 
@@ -8,6 +9,40 @@ class TrackerTest(unittest.TestCase):
     def setUp(self):
         self.raw = json.loads(RAW.read_text())
         self.spans = inventory()
+
+    def test_retained_code(self):
+        # Keep the C and retained assembly counts independent of the badge.
+        reviewed = set()
+        for prog in ('main', 'ace3'):
+            with (RAW.parents[1] / 'config' / 'jpn1' / f'hasm.{prog}.tsv').open() as stream:
+                for row in csv.DictReader(stream, delimiter='\t'):
+                    self.assertTrue(row['evidence'].strip())
+                    span = (prog, row['name'], int(row['address'], 0), int(row['size']))
+                    self.assertNotIn(span, reviewed)
+                    reviewed.add(span)
+        units = self.raw['units']
+        def identity(u, f):
+            return (u['metadata']['module_name'], f['name'],
+                    f['metadata']['virtual_address'], f['size'])
+        standalone = {identity(u, f) for u in units if u['name'].endswith('/asm')
+                      for f in u['functions'] if f['fuzzy_match_percent'] == 100}
+        self.assertEqual(standalone, reviewed)
+        self.assertEqual((len(reviewed), sum(r[3] for r in reviewed)), (128, 8648))
+        retained = {
+            ('main', 'setjmp', 0x8012D068, 60), ('main', 'longjmp', 0x8012D0A4, 60),
+            ('ace3', 'setjmp', 0x800AF248, 60), ('ace3', 'longjmp', 0x800AF284, 60),
+            ('ace3', '_ExitCard', 0x800AD788, 112),
+            ('ace3', 'RotMatrix', 0x800A7488, 652), ('ace3', 'RotMatrixYXZ', 0x800A7718, 652),
+        }
+        matched = {identity(u, f) for u in units for f in u['functions']
+                   if f['fuzzy_match_percent'] == 100}
+        self.assertTrue(retained <= matched)
+        c = matched - reviewed - retained
+        self.assertEqual((len(c), sum(r[3] for r in c)), (2914, 967616))
+        m = self.raw['measures']
+        self.assertEqual((len(matched), sum(r[3] for r in matched)),
+                         (m['matched_functions'], m['matched_code']))
+        self.assertEqual((m['total_functions'], m['total_code']), (3049, 977920))
 
     def test_totals(self):
         view = project(self.raw, self.spans)
