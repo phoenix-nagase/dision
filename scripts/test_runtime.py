@@ -100,6 +100,44 @@ int main(void) {
                       definition(source, "void updateTargetHud(void)\n{"), check,
                       flags=("-D" + release,))
 
+    def test_stream_deadline(self):
+        source = (ROOT / "src/ace3/game_80028848.c").read_text()
+        helpers = """
+#include "ace3/structs.h"
+#include "psyq/libcd.h"
+static CdDriveState drive, *cdDriveStatePtr = &drive;
+static CdReadRequest request, *cdReadRequestPtr = &request;
+static StreamChannels *streamChannelsPtr;
+int CdGetSector(void *data, int words) {
+    assert(words == 3);
+    ((u8 *)data)[6] = 8;
+    return 1;
+}
+int CdPosToInt(CdlLOC *pos) { return 40; }
+int CdGetSector2(void *data, int words) { assert(0); }
+void readStreamChunkSector(u8 *sub) { assert(0); }
+void setSpuCdMixMuted(int muted) { assert(0); }
+CdlCB CdReadyCallback(CdlCB cb) { assert(0); }
+int CdControlF(u_char cmd, u_char *param) { assert(0); }
+"""
+        check = """
+int main(void) {
+    int tick = 9;
+    drive.tick = &tick;
+    request.flags = 0x400;
+    for (int n = 1; n <= 151; ++n) {
+        request.endSector = 40 + n;
+        readStreamSector();
+        assert(request.remaining == n);
+        assert(request.deadlineTick == tick + 2 + n * TICKS / 150);
+    }
+}
+"""
+        for release, ticks in (("USA", 60), ("EUR", 50), ("JPN", 60), ("JPN1", 60)):
+            with self.subTest(release=release):
+                run_c(helpers, definition(source, "void readStreamSector("), check,
+                      flags=("-DREGION_" + release, f"-DTICKS={ticks}"), display=False)
+
     def test_third_pad_hold_counter(self):
         source = (ROOT / "src/ace3/game_80028848.c").read_text()
         macros = source[source.index("#define CLEAR_PAD_INPUT"):source.index("void mapPadInput(")]
@@ -122,7 +160,7 @@ int main(void) {
     pad.held = 2;
     for (int i = 1; i <= 7; ++i) {
         mapPadInput(&pad, &st, profiles);
-#ifdef REGION_JPN
+#ifndef REGION_JPN1
         assert(st.held == (i == 7 ? 0x2000 : 0));
 #else
         assert(st.held == 0x400000);
@@ -130,7 +168,7 @@ int main(void) {
     }
     pad.held = 0;
     mapPadInput(&pad, &st, profiles);
-#ifdef REGION_JPN
+#ifndef REGION_JPN1
     assert(st.held == 0x400000 && !st.holdC);
     st.holdA = 7;
     st.holdC = 1;
@@ -142,7 +180,7 @@ int main(void) {
 #endif
 }
 """
-        for release in ("REGION_JPN", "REGION_JPN1"):
+        for release in ("REGION_JPN", "REGION_JPN1", "REGION_USA", "REGION_EUR"):
             with self.subTest(release=release):
                 run_c(helpers, macros, definition(source, "void mapPadInput("),
                       check, flags=("-D" + release,))

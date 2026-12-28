@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import re
 import struct
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -64,6 +65,12 @@ class InternationalDiscTest(unittest.TestCase):
                     owners = {Path(f).stem for f in game.region_sources(prog.name, tag)}
                     # Some files supply only data, such as the controller tables.
                     selected = [name for _, k, name in rows if k in ("c", ".rodata", ".data")]
+                    # A cleared owner may have no loaded section. These
+                    # rows use explicit VRAM and share a single file offset.
+                    for line in cfg:
+                        match = re.search(r"type: \.(?:s?bss|sdata), .*?name: (\w+)", line)
+                        if match:
+                            selected.append(match[1])
                     self.assertEqual(owners, set(selected))
                     for addr, kind, name in rows:
                         if kind in (".rodata", ".data"):

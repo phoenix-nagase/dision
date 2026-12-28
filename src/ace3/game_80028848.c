@@ -17,25 +17,41 @@ _Static_assert(__builtin_offsetof(GameDisplayState, input.flags) == 0x120, "effe
 #endif
 
 short padMapMode1[32] = {
+#ifdef REGION_INTERNATIONAL
+    16, 64, 128, 32, 16392, 4096, 8, 1,
+#else
     16, 64, 128, 32, 8200, 16384, 8, 1,
+#endif
     1024, 2048, 0, 16384, 8192, 0, 1, -32768,
     0, 0, 0, 0, 0, 4096, 0, 64,
     16, 128, 32, 2048, 1024, 256, 512, 0,
 };
 short padMapModes2And4[32] = {
+#ifdef REGION_INTERNATIONAL
+    16, 64, 128, 32, 16392, 4096, 8, 1,
+#else
     16, 64, 128, 32, 8200, 16384, 8, 1,
+#endif
     1024, 2048, 0, 16384, 8192, 0, 1, -32768,
     16, 64, 128, 32, 4, 4096, 0, 0,
     0, 0, 0, 2048, 1024, 256, 512, 0,
 };
 short padMapMode8[32] = {
+#ifdef REGION_INTERNATIONAL
+    16, 64, 128, 32, -16376, 4096, 8, 1,
+#else
     16, 64, 128, 32, -24568, 16384, 8, 1,
+#endif
     1024, 2048, 0, -32768, 16384, 0, 1, 4096,
     16, 64, 128, 32, 0, 8192, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
 };
 short padMapMode16[32] = {
+#ifdef REGION_INTERNATIONAL
+    16, 64, 128, 32, 8200, 4096, 8, 0,
+#else
     16, 64, 128, 32, 8200, 20480, 8, 0,
+#endif
     1024, 2048, 0, 2048, 8192, 0, 0, 4096,
     0, 0, 0, 0, 0, 1024, 0, 64,
     16, 0, 0, 16384, -32768, 128, 32, 0,
@@ -334,7 +350,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
             st->holdA = 0;
         }
     }
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
     if (cfg->flags & 0x10) {
         if (mapped & 0x400000) {
             mapped &= ~0x400000;
@@ -790,7 +806,12 @@ void readStreamSector(void)
     cdReadRequestPtr->lastSector = pos;
     cdReadRequestPtr->lastSectorTick = *cdDriveStatePtr->tick;
     cdReadRequestPtr->deadlineTick = cdReadRequestPtr->lastSectorTick + 2;
+#ifdef REGION_EUR
+    /* 50 ticks per second at 150 sectors per second. */
+    cdReadRequestPtr->deadlineTick += cdReadRequestPtr->remaining / 3;
+#else
     cdReadRequestPtr->deadlineTick += (cdReadRequestPtr->remaining * 6) / 15;
+#endif
     if (channel == 0 && (cdReadRequestPtr->flags & 0x4000)) {
         CdGetSector2(streamChannelsPtr, 0x81);
     } else if ((~cdReadRequestPtr->flags & 0x400) &&
