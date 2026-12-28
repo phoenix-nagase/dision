@@ -453,7 +453,7 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
             gte_dpct_b();
             a = xy0 >> 16;
             b = xy1 >> 16;
-            if ((a > 0x78 && b > 0x78) || (a < -0x78 && b < -0x78))
+            if ((a > RENDER_CENTER_Y && b > RENDER_CENTER_Y) || (a < -RENDER_CENTER_Y && b < -RENDER_CENTER_Y))
             {
                 goto skip; /* FAKE(goto): both rejections share the read of MAC1 below */
             }
@@ -561,11 +561,11 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                     goto next;
                 }
                 y = SPH(5);
-                if (y + w0 > 0x78 && SPH(7) + w1 > 0x78)
+                if (y + w0 > RENDER_CENTER_Y && SPH(7) + w1 > RENDER_CENTER_Y)
                 {
                     goto next;
                 }
-                if (y - w0 < -0x78 && SPH(7) - w1 < -0x78)
+                if (y - w0 < -RENDER_CENTER_Y && SPH(7) - w1 < -RENDER_CENTER_Y)
                 {
                     goto next;
                 }
@@ -661,11 +661,11 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                     goto next;
                 }
                 y = SPH(5);
-                if (y + w0 > 0x78 && SPH(7) + w1 > 0x78)
+                if (y + w0 > RENDER_CENTER_Y && SPH(7) + w1 > RENDER_CENTER_Y)
                 {
                     goto next;
                 }
-                if (y - w0 < -0x78 && SPH(7) - w1 < -0x78)
+                if (y - w0 < -RENDER_CENTER_Y && SPH(7) - w1 < -RENDER_CENTER_Y)
                 {
                     goto next;
                 }
@@ -726,7 +726,7 @@ u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
             {
                 y = x >> 16;
                 x = (s16)x;
-                if (abs(x) < 0xAB && abs(y) < 0x83)
+                if (abs(x) < 0xAB && abs(y) < RENDER_CENTER_Y + 11)
                 {
                     if (s < 0x1C)
                     {
@@ -841,11 +841,11 @@ u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                     goto next;
                 }
                 y = SPH(5);
-                if (y + w0 > 0x78 && SPH(7) + w1 > 0x78)
+                if (y + w0 > RENDER_CENTER_Y && SPH(7) + w1 > RENDER_CENTER_Y)
                 {
                     goto next;
                 }
-                if (y - w0 < -0x78 && SPH(7) - w1 < -0x78)
+                if (y - w0 < -RENDER_CENTER_Y && SPH(7) - w1 < -RENDER_CENTER_Y)
                 {
                     goto next;
                 }
@@ -1337,16 +1337,16 @@ int clipLineEffectToFrustum(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
     }
     gte_cfc2(z0, 26);
     work[0].vx = 0xB8;
-    work[0].vy = 0x90;
+    work[0].vy = (RENDER_CENTER_Y + 24);
     work[0].vz = z0;
     work[1].vx = -0xB8;
-    work[1].vy = 0x90;
+    work[1].vy = (RENDER_CENTER_Y + 24);
     work[1].vz = z0;
     work[2].vx = -0xB8;
-    work[2].vy = -0x90;
+    work[2].vy = -(RENDER_CENTER_Y + 24);
     work[2].vz = z0;
     work[3].vx = 0xB8;
-    work[3].vy = -0x90;
+    work[3].vy = -(RENDER_CENTER_Y + 24);
     work[3].vz = z0;
     for (i = 0; i < 4; i++)
     {
@@ -1632,9 +1632,9 @@ void stepTerrainStrikeEffect(TerrainStrike *a0)
         {
             r = (RECT *)0x1F800000;
             r->x = -160;
-            r->y = -120;
+            r->y = -RENDER_CENTER_Y;
             r->w = 0x140;
-            r->h = 0xF0;
+            r->h = RENDER_HEIGHT;
             stageScene->packetCursor = drawSignedFadeRect(stageScene->activeOrderingTable + 2, stageScene->packetCursor, (u_long *)0x1F800000, (0x400 >> (t - 4)) + 0x100);
         }
         if (t == 9)
@@ -2163,6 +2163,9 @@ void emitMovieLineEffect(void *arg)
     }
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", drawLetterbox);
+#else
 u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
 {
     u_long *p1;
@@ -2183,7 +2186,7 @@ u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
         amount = ((const s16 (*)[2])anglePairs)[amount >> 2][0];
     h1 = (amount << 5) >> 12;
     h2 = (amount * 48) >> 12;
-    b = 0xF0 - h2;
+    b = RENDER_HEIGHT - h2;
     pageY = (gameDisplayState->displayBufferIndex != 0) << 8;
     prim[0] = 0x02000000;
     y = pageY + h1;
@@ -2212,6 +2215,7 @@ u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
     linkOrderingEntry(o, link);
     return prim + 13;
 }
+#endif
 
 u_long *drawSignedFadeRect(u_long *ot, u_long *prim, u_long *a2, int a3)
 {
@@ -2254,7 +2258,7 @@ u_long *drawMovieFade(u_long *ot, u_long *prim, int a2, int a3)
     }
     r = (s32 *)0x1F800000;
     r[0] = 0;
-    r[1] = 0x00F00140;
+    r[1] = RENDER_SIZE_WH;
     a3 = 0x1000 - a3;
     if (a2 == 0)
     {
@@ -2288,14 +2292,19 @@ u_long *drawRedScreenFlash(u_long *ot, u_long *prim, int a2)
     gte_dpcs_b();
     p[0] = *ot | 0x03000000;
     *ot = (u_long)p << 8 >> 8;
-    p[2] = 0xFF88FF60;
-    p[3] = 0x00F00140;
+    p[2] = RENDER_ORIGIN_XY;
+    p[3] = RENDER_SIZE_WH;
     gte_strgbo(p, 4);
     return prim;
 }
 
 void emitMoviePulseParticles(int x, int y, int z, int flag)
 {
+#ifdef REGION_INTERNATIONAL
+    enum { PULSE_SHORT_LIFE = 9, PULSE_LONG_LIFE = 20, PULSE_BASE_SIZE = 1200 };
+#else
+    enum { PULSE_SHORT_LIFE = 12, PULSE_LONG_LIFE = 30, PULSE_BASE_SIZE = 1600 };
+#endif
     Unk800BCF90_1098 *e;
 
     if ((flag & 1) && (e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7)) != 0)
@@ -2303,7 +2312,7 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
         if (rand() & 1)
         {
             e->age = -1;
-            e->lifetime = (rand() & 7) + 0xC;
+            e->lifetime = (rand() & 7) + PULSE_SHORT_LIFE;
             e->x = x + ((rand() - 0x4000) << 9);
             e->y = y;
             e->z = z + ((rand() - 0x4000) << 9);
@@ -2314,13 +2323,13 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
         else
         {
             e->age = -1;
-            e->lifetime = (rand() & 7) + 0x1E;
+            e->lifetime = (rand() & 7) + PULSE_LONG_LIFE;
             e->x = x + ((rand() - 0x4000) << 9);
             e->y = y;
             e->z = z + ((rand() - 0x4000) << 9);
             e->motionFlagsOrBurstSize = 0;
             e->drawParams = 0x210;
-            e->baseSize = (rand() & 0xFF) + 0x640;
+            e->baseSize = (rand() & 0xFF) + PULSE_BASE_SIZE;
         }
     }
     if ((rand() & 1) && (e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7)) != 0)
@@ -2477,6 +2486,9 @@ void triggerMovieSparkGroup(int a0)
     }
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", queueRangeCopies);
+#else
 u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 {
     s16 *depth = stageScene->rangeThresholds;
@@ -2592,7 +2604,12 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     p = (u_long *)(restore + 1);
     return p;
 }
+#endif
 
+#ifdef REGION_INTERNATIONAL
+void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1);
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", initSkyBandView);
+#else
 void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     a0->cameraX = stageScene->activeCamera->positionX >> 12;
@@ -2612,8 +2629,8 @@ void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     *(s32 *)&a1->projectedEdgeMask = 0;
     a1->screenCorners[0].v.x = a1->screenCorners[3].v.x = -160;
     a1->screenCorners[1].v.x = a1->screenCorners[2].v.x = 160;
-    a1->screenCorners[0].v.y = a1->screenCorners[1].v.y = -120;
-    a1->screenCorners[2].v.y = a1->screenCorners[3].v.y = 120;
+    a1->screenCorners[0].v.y = a1->screenCorners[1].v.y = -RENDER_CENTER_Y;
+    a1->screenCorners[2].v.y = a1->screenCorners[3].v.y = RENDER_CENTER_Y;
     a1->effectFlags = stageEffects->effectFlags;
     if ((a1->effectFlags & 1) || (stageScene->terrain.environment->skyFlags & 0x400))
     {
@@ -2624,6 +2641,7 @@ void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
         a1->enableBand5 = 0;
     }
 }
+#endif
 
 void projectAndClipSkyEdges(SkyEffectScratch *a0, int n)
 {
@@ -2650,7 +2668,7 @@ void projectAndClipSkyEdges(SkyEffectScratch *a0, int n)
         gte_rtpt();
         if (bad == 0)
         {
-            clipCenteredScreenSegment(q - 2, q - 1, 0xA0, 0x78);
+            clipCenteredScreenSegment(q - 2, q - 1, 0xA0, RENDER_CENTER_Y);
         }
         gte_cfc2_n(bad, 31);
         bad &= 0x6000;
@@ -2665,7 +2683,7 @@ void projectAndClipSkyEdges(SkyEffectScratch *a0, int n)
     }
     if (bad == 0)
     {
-        clipCenteredScreenSegment(q - 2, q - 1, 0xA0, 0x78);
+        clipCenteredScreenSegment(q - 2, q - 1, 0xA0, RENDER_CENTER_Y);
     }
 }
 
@@ -2728,6 +2746,10 @@ void classifySkyBandCorners(SkyEffectScratch *a0)
 
 #define PT(i, k) ((s16 *)a1->edgeXY[i])[k]
 
+#ifdef REGION_INTERNATIONAL
+int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1);
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", buildGradientSkyEdges);
+#else
 int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     int h;
@@ -2793,7 +2815,12 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     }
     return w;
 }
+#endif
 
+#ifdef REGION_INTERNATIONAL
+void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1);
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", buildSkyGradientColors);
+#else
 void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     int k;
@@ -2849,6 +2876,7 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
         }
     }
 }
+#endif
 
 void fadeSkyColorByAltitude(u8 *a0, int a1)
 {
@@ -2999,7 +3027,7 @@ void emitGradientSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
             p[0] = ((u_long)(p + 4) << 8 >> 8) | 0x03000000;
             p[1] = col | 0x60000000;
             p[2] = a1->screenCorners[0].w;
-            p[3] = 0x00F00140;
+            p[3] = RENDER_SIZE_WH;
             a0->packetCursor = p + 4;
         }
         if (k != 0)
@@ -3264,6 +3292,10 @@ typedef struct {
 /* A halfword of the work words. */
 #define R_H(r, n) (((s16 *)(r)->vertexXY)[n])
 
+#ifdef REGION_INTERNATIONAL
+void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r);
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", emitTexturedSkyArc);
+#else
 void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
 {
     StageScene *ctx;
@@ -3402,6 +3434,7 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
     }
     sp->packetCursor = p;
 }
+#endif
 
 void emitSkyPoints(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int a2)
 {
@@ -3478,7 +3511,7 @@ void emitSkyPoints(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int a2)
         a1->angleOrPoint.vz = (((u16)a1->pointOffset[2] + t) & 0x1FFF) - 0x1000;
         gte_mfc2(t, 14);
         gte_mfc2(depth, 19);
-        if (abs(t >> 16) < 0x79 && abs((short)t) < 0xA1) {
+        if (abs(t >> 16) < RENDER_CENTER_Y + 1 && abs((short)t) < 0xA1) {
             d = depth - 0x2000;
             if (d < 0) {
                 d = 0x2000 - depth;
@@ -3606,7 +3639,7 @@ void emitCellSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
         p[0] = ((u_long)next << 8 >> 8) | 0x03000000;
         p[1] = a1->gradient[1] | 0x60000000;
         p[2] = a1->screenCorners[0].w;
-        p[3] = 0x00F00140;
+        p[3] = RENDER_SIZE_WH;
         a0->packetCursor = next;
     }
 }
@@ -3709,11 +3742,11 @@ int getCenteredScreenOutcode(short *a0)
         r = 2;
     }
     y = a0[1];
-    if (y < -120)
+    if (y < -RENDER_CENTER_Y)
     {
         r |= 4;
     }
-    else if (y > 120)
+    else if (y > RENDER_CENTER_Y)
     {
         r |= 8;
     }
@@ -4760,8 +4793,8 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     sp->orderingTable = ot;
     sp->packetCursor = q;
     q[0] = ((u_long)(prim + 6) << 8 >> 8) | 0x03000000;
-    *(s32 *)(q + 2) = 0xFF88FF60; /* FAKE(expr): stores through a cast, which keep the load of stageScene below them */
-    *(s32 *)(q + 3) = 0x00F00140;
+    *(s32 *)(q + 2) = RENDER_ORIGIN_XY; /* FAKE(expr): stores through a cast, which keep the load of stageScene below them */
+    *(s32 *)(q + 3) = RENDER_SIZE_WH;
     q[1] = 0x60000000;
     sp->packetCursor = prim + 6;
     sp->cameraAngleX = stageScene->activeCamera->angleX;
@@ -4846,8 +4879,8 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     q[1] = 0xE1000200;
     r[0] = ((u_long)s << 8 >> 8) | 0x04000000;
     r[1] = 0x60000000;
-    r[2] = 0xFF88FF60;
-    r[3] = 0x00F00140;
+    r[2] = RENDER_ORIGIN_XY;
+    r[3] = RENDER_SIZE_WH;
     sp->packetCursor = s;
     gte_SetRotMatrix(&stageScene->viewMatrix);
     gte_SetTransMatrix(&stageScene->viewMatrix);
@@ -5069,11 +5102,11 @@ void projectWireGridRow(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
         {
             z = 2;
         }
-        if (y < -120)
+        if (y < -RENDER_CENTER_Y)
         {
             z |= 4;
         }
-        else if (y > 120)
+        else if (y > RENDER_CENTER_Y)
         {
             z |= 8;
         }
@@ -6006,6 +6039,10 @@ typedef struct {
         BEST_9A944((void *)a, w); \
     }
 
+#ifdef REGION_INTERNATIONAL
+int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, TerrainCastRecord *record);
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", castTerrainRecords);
+#else
 int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, TerrainCastRecord *record)
 {
     SVECTOR dir;
@@ -6091,6 +6128,7 @@ int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, Terrai
     }
     return best;
 }
+#endif
 
 
 int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int cell)
@@ -6227,6 +6265,10 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     return r;
 }
 
+#ifdef REGION_INTERNATIONAL
+int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, void *a4, SVECTOR *a5);
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", castModelFaces);
+#else
 int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, void *a4, SVECTOR *a5)
 {
     SVECTOR dir;
@@ -6312,6 +6354,7 @@ int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, v
     }
     return best;
 }
+#endif
 
 int castSegmentAgainstObject(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *a4)
 {
@@ -6379,6 +6422,9 @@ void clearOverlayReadPending(s32 result)
     overlayReadPending = 0;
 }
 
+#ifdef REGION_EUR
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", beginOverlayLoad);
+#else
 int beginOverlayLoad(int a0, int a1)
 {
     int h;
@@ -6411,7 +6457,11 @@ int beginOverlayLoad(int a0, int a1)
     enqueueOverlayRead(a0, a1, clearOverlayReadPending);
     return 0x4000000;
 }
+#endif
 
+#ifdef REGION_EUR
+INCLUDE_ASM(RESIDENT_ASM "/game_80090210", pollOverlayLoad);
+#else
 int pollOverlayLoad(int overlay, int loadAddress)
 {
     int t;
@@ -6455,6 +6505,7 @@ int pollOverlayLoad(int overlay, int loadAddress)
     displayControl->requestFlags |= 8;
     return 0x2000000;
 }
+#endif
 
 void clearAssetReadPending(s32 result)
 {

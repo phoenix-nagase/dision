@@ -2435,7 +2435,7 @@ u_long *drawProjectedDotField(u_long *ot, u_long *buf)
     head[1] = 0xE1000240;
     head[2] = 0x620F1F1F;
     head[3] = 0;
-    head[4] = 0xF00140;
+    head[4] = RENDER_SIZE_WH;
     g = head + 7;
     head[5] = ((u_long)g << 8 >> 8) | 0x01000000;
     q[1] = 0xE1000220;
@@ -2474,7 +2474,7 @@ u_long *drawProjectedDotField(u_long *ot, u_long *buf)
         gte_mfc2(x, 14);
         gte_mfc2(y, 19);
         c = x >> 16;
-        if ((u32)c < 0xF1) {
+        if ((u32)c < RENDER_HEIGHT + 1) {
             c = (s16)x;
             if ((u32)c < 0x141) {
                 d = y - 0x1C00;
@@ -2575,7 +2575,7 @@ u_long *drawScreenNoise(u_long *ot, u_long *buf, int a2)
     buf[3] = 0;
     gte_ldrgbdir(0x66838383);
     gte_lddp(0x1000 - a2);
-    q = appendNoiseSprites(p, 0x46D6, 0xFF88FF60, 0xF00140);
+    q = appendNoiseSprites(p, 0x46D6, RENDER_ORIGIN_XY, RENDER_SIZE_WH);
     q[1] = 0xE1000220;
     q[0] = 0x03000000;
     q[2] = 0xE2000000;
@@ -2618,7 +2618,7 @@ u_long *drawScreenNoiseFade(u_long *ot, u_long *buf, s32 arg2)
     t[3] = 0;
     gte_ldrgbdir(0x64838383);
     gte_mtc2z(8);
-    t = appendNoiseSprites(q, 0x401D, 0xFF88FF60, 0xF00140);
+    t = appendNoiseSprites(q, 0x401D, RENDER_ORIGIN_XY, RENDER_SIZE_WH);
     t[1] = 0xE1000220;
     t[0] = 0x03000000;
     t[2] = 0xE2000000;
@@ -2694,7 +2694,7 @@ int drawGreenScreenNoise(int a0, int a1, int a2)
     buf[3] = 0;
     gte_ldrgbdir(0x66008300);
     gte_lddp(0x1000 - a2);
-    q = appendNoiseSprites(p, 0x46D6, 0xFF88FF60, 0xF00140);
+    q = appendNoiseSprites(p, 0x46D6, RENDER_ORIGIN_XY, RENDER_SIZE_WH);
     q[1] = 0xE1000220;
     q[0] = 0x03000000;
     q[2] = 0xE2000000;
@@ -2736,22 +2736,30 @@ void compressOrderingTableLinks(int *base, int n)
 
 void resetEffectPools(void)
 {
+    /* The International code retains the pool pointer across all three loops. */
+#ifdef REGION_INTERNATIONAL
+    StageEffects *pools = stageEffects;
+#define POOLS pools
+#else
+#define POOLS stageEffects
+#endif
     int i;
 
     for (i = 0; i < 3; i++) {
-        stageEffects->pointPool.activeMasks[i] = 0;
-        stageEffects->pointPool.movieFrameMasks[i] = 0;
+        POOLS->pointPool.activeMasks[i] = 0;
+        POOLS->pointPool.movieFrameMasks[i] = 0;
     }
     for (i = 9; i >= 0; i--)
-        stageEffects->particleMasks[i] = 0;
-    stageEffects->callbackMask = 0;
+        POOLS->particleMasks[i] = 0;
+    POOLS->callbackMask = 0;
     for (i = 31; i >= 0; i--)
-        stageEffects->callbacks[i].callback = 0;
-    stageEffects->burstMask = 0;
-    stageEffects->gun.tick = 0;
-    stageEffects->gun.command.packed = 0;
-    stageEffects->lineMasks = 0;
-    stageEffects->strike.active = 0;
+        POOLS->callbacks[i].callback = 0;
+    POOLS->burstMask = 0;
+    POOLS->gun.tick = 0;
+    POOLS->gun.command.packed = 0;
+    POOLS->lineMasks = 0;
+    POOLS->strike.active = 0;
+#undef POOLS
 }
 
 void initStageEffects(void)
@@ -2764,17 +2772,29 @@ void initStageEffects(void)
     copyEffectParams(&stageEffects->gun);
     resetEffectPools();
 
+#ifdef REGION_INTERNATIONAL
+    if (((u32)gameDisplayState->menuModeFlags & 0x10) == 0)
+#else
     if (((u32)gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) == 0)
+#endif
         return;
 
     a0 = gameDisplayState->missionSlot;
     a1 = gameDisplayState->padInput[0].held;
 
+#ifdef REGION_INTERNATIONAL
+    if (a0 == 0x13 || a0 == 0x11 || a0 == 0x10)
+#else
     if (a0 == 0xD || a0 == 0x2A || a0 == 0x38)
+#endif
         return;
 
     if ((a1 & 0x1008) == 0x1008) {
+#ifdef REGION_INTERNATIONAL
+        if (a0 != 0x22 && a0 != -1 && a0 != 0x21 && a0 != 0x20) {
+#else
         if (a0 != 0x20 && a0 != 0x2F && a0 != 0x35 && a0 != 0x37) {
+#endif
             gameDisplayState->primaryWeaponId = 7;
             gameDisplayState->alternateWeaponId = 7;
             return;
@@ -2928,7 +2948,11 @@ void tryEmitPlayerSpeedTrail(s32 missionSlot, s32 stageEntryId)
     VECTOR *pos;
     s32 x, y, z;
 
+#ifdef REGION_INTERNATIONAL
+    if (missionSlot != 37) {
+#else
     if (missionSlot != 58) {
+#endif
 checkEntry:
         if (stageEntryId != 25 && stageEntryId != 26)
             return;
@@ -2938,7 +2962,7 @@ checkEntry:
         throttleLimit = 1920;
         speedLimit = 30;
         preset = 5;
-        goto ready; /* FAKE(goto): slot 58 skips the entry-based preset. */
+        goto ready; /* FAKE(goto): the special mission skips the entry-based preset. */
     }
     preset = stageEntryId - 19;
 ready:
@@ -2954,6 +2978,22 @@ ready:
     if (gteVectorLength(x >> 12, y >> 12, z >> 12) < speedLimit)
         return;
     pos = (VECTOR *)0x1F800000;
+#ifdef REGION_INTERNATIONAL
+    {
+        VECTOR *src = &(*sceneObjectSlots)->position;
+        s32 px = src->vx;
+        s32 py = src->vy;
+        s32 pz = src->vz;
+        if ((u32)(stageEntryId - 25) >= 3) {
+            px -= x - (x >> 2);
+            py -= y - (y >> 2);
+            pz -= z - (z >> 2);
+        }
+        pos->vx = px;
+        pos->vy = py;
+        pos->vz = pz;
+    }
+#else
     pos->vx = (*sceneObjectSlots)->position.vx;
     pos->vy = (*sceneObjectSlots)->position.vy;
     pos->vz = (*sceneObjectSlots)->position.vz;
@@ -2962,9 +3002,13 @@ ready:
         pos->vy -= y - (y >> 2);
         pos->vz -= z - (z >> 2);
     }
+#endif
     recordAndEmitPresetTrailParticle(pos, velocity, preset);
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8007F9E8", updateStageEffects);
+#else
 void updateStageEffects(void)
 {
     Unk800BCE4C *e;
@@ -2988,12 +3032,16 @@ void updateStageEffects(void)
     ageLineEffectMasks((u16 *)&stageEffects->lineMasks);
     stepTerrainStrikeEffect(&stageEffects->strike);
 }
+#endif
 
 struct Unk8008BA8C_e;
 struct Unk8008B310;
 struct Unk800854B8;
 struct Unk8008700C;
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8007F9E8", drawStageEffects);
+#else
 u_long *drawStageEffects(u_long *arg0, u_long *arg1)
 {
     /* The scratchpad header the effect routines share: the ordering table,
@@ -3065,6 +3113,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     }
     return sp->packetCursor;
 }
+#endif
 
 /* One point of drawActivePointEffects's input. */
 typedef struct {
@@ -3187,7 +3236,7 @@ void drawActivePointEffects(Unk800854B8 *a0)
             if (abs(a) > size + 0xA0)
                 continue;
             a = c >> 16;
-            if (abs(a) > size + 0x78)
+            if (abs(a) > size + RENDER_CENTER_Y)
                 continue;
             b = (b >> 3) - 1;
             work->projectedPoints[n].xy = c;
@@ -3654,7 +3703,7 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     if (near < ((s16)sp->projectionScale >> 4))
         return;
     gte_mfc2_n(c, 14);
-    if (abs(c >> 16) > a + 0x78)
+    if (abs(c >> 16) > a + RENDER_CENTER_Y)
         return;
     if (abs((s16)c) > a + 0xA0)
         return;
@@ -3975,7 +4024,7 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     if (near < ((s16)sp->projectionScale >> 4))
         return;
     gte_mfc2_n(c, 14);
-    if (abs(c >> 16) > a + 0x78)
+    if (abs(c >> 16) > a + RENDER_CENTER_Y)
         return;
     if (abs((s16)c) > a + 0xA0)
         return;
@@ -5543,7 +5592,7 @@ void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
     n = rsin((m << 10) / d) * n / 4096;
     if (abs(w->center.xy.x) > n + 0xA0)
         return;
-    if (abs(w->center.xy.y) > n + 0x78)
+    if (abs(w->center.xy.y) > n + RENDER_CENTER_Y)
         return;
     w->outerRadius = n;
     n = (sz >> 3) - 0xC;
@@ -5845,7 +5894,7 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
         return;
     if (y >= 0xB5)
         y = 0xB4;
-    if (abs(x >> 16) - y >= 0x79)
+    if (abs(x >> 16) - y >= RENDER_CENTER_Y + 1)
         return;
     if (abs((s16)x) - y >= 0xA1)
         return;
@@ -6110,7 +6159,7 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
     scale = work->fanScale.vy;
     if (abs(work->centerXY.v.vx) > scale + 0xA0)
         return;
-    if (abs(work->centerXY.v.vy) > scale + 0x78)
+    if (abs(work->centerXY.v.vy) > scale + RENDER_CENTER_Y)
         return;
     gte_ldfc0();
     gte_ldrgbdir(a1);
@@ -6176,7 +6225,13 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
     addPrims_l(ot, first, p, tmp);
     sp->packetCursor = p + 2;
     gte_SetRotMatrix(&stageScene->viewMatrix);
+#ifdef REGION_INTERNATIONAL
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+#else
     gte_SetTransMatrix(&stageScene->viewMatrix);
+#endif
 }
 
 
@@ -6317,6 +6372,10 @@ void emitFlareLayers(Unk8008BA8C_w *P, Unk8008BA8C_sp *b)
     }
 }
 
+#ifdef REGION_INTERNATIONAL
+void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth);
+INCLUDE_ASM(RESIDENT_ASM "/game_8007F9E8", drawStageFlare);
+#else
 void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
 {
     Unk8008BA8C_w *w = (Unk8008BA8C_w *)0x1F80001C;
@@ -6488,6 +6547,7 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
         emitFlareLayers(w, sp);
     }
 }
+#endif
 
 /* The drawing context drawTrailSprites appends to. */
 typedef struct {
@@ -6826,10 +6886,10 @@ void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
             gte_swc2o(a1, 14, 0x5C);
             v = a1->screenX;
             w = (u16)a1->screenX;
-            if (abs(v) < 0x99 && abs(a1->screenY) < 0x77) {
+            if (abs(v) < 0x99 && abs(a1->screenY) < RENDER_CENTER_Y - 1) {
                 a1->screenX = w - 8;
                 *(u16 *)&p[3] = (w + 0x98) & 0x3FF;
-                w = t + 0x78;
+                w = t + RENDER_CENTER_Y;
                 *(u16 *)((char *)p + 0xE) = (a1->screenY + w) & 0x1FF;
                 a1->screenY -= 2;
                 w = *(s32 *)&a1->screenX;
@@ -7436,6 +7496,10 @@ typedef struct {
 } Unk8008D9F4_1C;
 
 /* Draw two layers of depth-cued textured quads from the packed noise coordinates. */
+#ifdef REGION_INTERNATIONAL
+void drawLayeredStageQuads(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_8007F9E8", drawLayeredStageQuads);
+#else
 void drawLayeredStageQuads(void)
 {
     Unk8008D9F4_1C *work;
@@ -7563,7 +7627,7 @@ void drawLayeredStageQuads(void)
             gte_mfc2_n(a, 14);
             if (abs((s16)a) >= 0xF1)
                 goto next_n;
-            if (abs(a >> 16) >= 0xC9)
+            if (abs(a >> 16) >= RENDER_CENTER_Y + 81)
                 goto next_n;
             gte_lwc2o(work, 0, 8);
             gte_lwc2o(work, 1, 0xC);
@@ -7656,6 +7720,7 @@ void drawLayeredStageQuads(void)
     }
     sp->packetCursor = p;
 }
+#endif
 
 /* A segment for setSegmentQuadVertices: its direction, the two ends and the half width at each. */
 typedef struct {
@@ -7867,7 +7932,7 @@ void drawCameraMotionStreaks(void)
         gte_swc2o(work, 13, 0x28);
         if (abs((s16)work->screenSegment.startX) >= 0xF1)
             continue;
-        if (abs((s16)work->screenSegment.startY) >= 0xC9)
+        if (abs((s16)work->screenSegment.startY) >= RENDER_CENTER_Y + 81)
             continue;
         p[1] = col;
         gte_swc2o(work, 14, 0x2C);
@@ -7995,8 +8060,8 @@ void drawTintedStageStreaks(void)
         gte_dpcs_b();
         p[0] = sp->orderingTable[1] | 0x03000000;
         sp->orderingTable[1] = (u_long)p << 8 >> 8;
-        p[2] = 0xFF88FF60;
-        p[3] = 0x00F00140;
+        p[2] = RENDER_ORIGIN_XY;
+        p[3] = RENDER_SIZE_WH;
         gte_swc2o(p, 22, 4);
     }
     gte_ldrgbdir(0x52534333);
@@ -8394,7 +8459,7 @@ void drawFallingStageQuads(void)
         gte_dpcs_b();
         if (sz < 2)
             sz = 2;
-        if (abs(work->screenCenter.vx) - sz < 0xA1 && abs(work->screenCenter.vy) - sz < 0x79) {
+        if (abs(work->screenCenter.vx) - sz < 0xA1 && abs(work->screenCenter.vy) - sz < RENDER_CENTER_Y + 1) {
             next = p + 1;
             *(u_long *)p = ((u_long)next << 8 >> 8) | 0x09000000;
             h = sz >> 1;
@@ -8522,7 +8587,7 @@ void drawHorizontalStageQuads(void)
         gte_swc2o(work, 14, 0x70);
         if (yOrDepth <= 0)
             continue;
-        if (abs(work->screen.vy) >= 0xA1)
+        if (abs(work->screen.vy) >= RENDER_CENTER_Y + 41)
             continue;
         if (abs(work->screen.vx) >= 0xFB)
             continue;
@@ -8616,7 +8681,7 @@ u_long *drawFrameStrips(u_long *ot, u_long *buf, u_long *a2)
         q[2] = 0x66838383;
         q[3] = x;
         *(u16 *)&q[4] = 0;
-        q[5] = 0xF00100;
+        q[5] = (RENDER_HEIGHT << 16) | 256;
         q += 6;
     }
     p = q;
@@ -8675,11 +8740,11 @@ u_long *drawWeightedFrameStrips(u_long *ot, u_long *buf, u_long *a2, int a3)
         q[3] = x;
         *(u16 *)&q[8] = 0;
         if (x != 0) {
-            q[9] = 0xF00040;
-            q[4] = 0xF00040;
+            q[9] = (RENDER_HEIGHT << 16) | 64;
+            q[4] = (RENDER_HEIGHT << 16) | 64;
         } else {
-            q[9] = 0xF00100;
-            q[4] = 0xF00100;
+            q[9] = (RENDER_HEIGHT << 16) | 256;
+            q[4] = (RENDER_HEIGHT << 16) | 256;
         }
         q += 10;
     }
@@ -8729,7 +8794,7 @@ u_long *drawFrameBlend(u_long *ot, u_long *buf, int a)
     r = (POLY_FT4 *)(buf + 7);
     buf[3] = ((u_long)r << 8 >> 8) | 0x03000000;
     q[2] = 0;
-    q[3] = 0xF00140;
+    q[3] = RENDER_SIZE_WH;
     if (a < 0x1000)
         gte_strgbo(q, 4);
     else
@@ -8756,15 +8821,15 @@ u_long *drawFrameBlend(u_long *ot, u_long *buf, int a)
                 r->x1 = 0xA0;
             }
             if (i & 1) {
-                r->y1 = 0x78;
-                r->y0 = 0x78;
-                r->y3 = 0xF0;
-                r->y2 = 0xF0;
+                r->y1 = RENDER_CENTER_Y;
+                r->y0 = RENDER_CENTER_Y;
+                r->y3 = RENDER_HEIGHT;
+                r->y2 = RENDER_HEIGHT;
             } else {
                 r->y1 = 0;
                 r->y0 = 0;
-                r->y3 = 0x78;
-                r->y2 = 0x78;
+                r->y3 = RENDER_CENTER_Y;
+                r->y2 = RENDER_CENTER_Y;
             }
         }
         gte_mfc2(v, 22);
@@ -8775,20 +8840,20 @@ u_long *drawFrameBlend(u_long *ot, u_long *buf, int a)
         *(s32 *)&r[0].r0 = v;
         *(s16 *)&r[0].u0 = 0x203;
         *(s16 *)&r[0].u1 = 0x3A1;
-        *(s16 *)&r[0].u2 = 0x7905;
-        *(s16 *)&r[0].u3 = 0x79A1;
-        *(s16 *)&r[1].u0 = 0x7705;
-        *(s16 *)&r[1].u1 = 0x77A1;
-        *(s16 *)&r[1].u2 = -0x11FD;
-        *(s16 *)&r[1].u3 = -0x125F;
+        *(s16 *)&r[0].u2 = (s16)(((RENDER_CENTER_Y + 1) << 8) | 0x05);
+        *(s16 *)&r[0].u3 = (s16)(((RENDER_CENTER_Y + 1) << 8) | 0xA1);
+        *(s16 *)&r[1].u0 = (s16)(((RENDER_CENTER_Y - 1) << 8) | 0x05);
+        *(s16 *)&r[1].u1 = (s16)(((RENDER_CENTER_Y - 1) << 8) | 0xA1);
+        *(s16 *)&r[1].u2 = (s16)(((RENDER_HEIGHT - 2) << 8) | 0x03);
+        *(s16 *)&r[1].u3 = (s16)(((RENDER_HEIGHT - 3) << 8) | 0xA1);
         *(s16 *)&r[2].u0 = 0x31F;
         *(s16 *)&r[2].u1 = 0x2BD;
-        *(s16 *)&r[2].u2 = 0x791F;
-        *(s16 *)&r[2].u3 = 0x79BB;
-        *(s16 *)&r[3].u0 = 0x771F;
-        *(s16 *)&r[3].u1 = 0x77BB;
-        *(s16 *)&r[3].u2 = -0x12E1;
-        *(s16 *)&r[3].u3 = -0x1143;
+        *(s16 *)&r[2].u2 = (s16)(((RENDER_CENTER_Y + 1) << 8) | 0x1F);
+        *(s16 *)&r[2].u3 = (s16)(((RENDER_CENTER_Y + 1) << 8) | 0xBB);
+        *(s16 *)&r[3].u0 = (s16)(((RENDER_CENTER_Y - 1) << 8) | 0x1F);
+        *(s16 *)&r[3].u1 = (s16)(((RENDER_CENTER_Y - 1) << 8) | 0xBB);
+        *(s16 *)&r[3].u2 = (s16)(((RENDER_HEIGHT - 3) << 8) | 0x1F);
+        *(s16 *)&r[3].u3 = (s16)(((RENDER_HEIGHT - 2) << 8) | 0xBD);
     } else {
         last = (u_long *)r;
     }

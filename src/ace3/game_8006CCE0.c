@@ -67,6 +67,31 @@ AircraftSpec *aircraftSpecForId(int a0)
 {
     int i;
     switch (a0) {
+#ifdef REGION_INTERNATIONAL
+    case 3: case 22: i = 3; break;
+    case 4: case 23: i = 4; break;
+    case 7: case 24: i = 7; break;
+    case 8: case 25: i = 8; break;
+    case 30: i = 9; break;
+    case 9: case 26: i = 10; break;
+    case 10: case 27: i = 11; break;
+    case 16: case 28: case 40: i = 19; break;
+    case 17: case 29: i = 12; break;
+    case 1: i = 1; break;
+    case 2: i = 2; break;
+    case 5: case 31: i = 5; break;
+    case 6: case 32: i = 6; break;
+    case 11: i = 13; break;
+    case 14: case 41: i = 18; break;
+    case 12: case 33: i = 15; break;
+    case 13: case 34: i = 16; break;
+    case 15: case 35: case 42: i = 20; break;
+    case 37: i = 14; break;
+    case 18: case 36: i = 17; break;
+    case 19: i = 22; break;
+    case 20: i = 21; break;
+    case 21: i = 23; break;
+#else
     case 1: case 12: i = 3; break;
     case 2: case 13: i = 4; break;
     case 3: i = 7; break;
@@ -90,6 +115,7 @@ AircraftSpec *aircraftSpecForId(int a0)
     case 25: i = 0x16; break;
     case 26: i = 0x15; break;
     case 27: i = 0x17; break;
+#endif
     default: i = 0; break;
     }
     return aircraftSpecs[i];
@@ -261,7 +287,11 @@ void updatePlayerFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFi
 
     p->x += x >> 3;
     p->y += y >> 2;
+#ifdef REGION_INTERNATIONAL
+    p->z += z >> 3;
+#else
     p->z += z >> 5;
+#endif
     p->throttle += throttle >> 5;
     clamp_axes(p, maxX, maxY, maxZ);
 
@@ -377,6 +407,11 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
     }
 }
 
+#ifdef REGION_INTERNATIONAL
+void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
+                   Unk800BCE4C *player, s32 *rates, PlayerFlightState *settings);
+INCLUDE_ASM(RESIDENT_ASM "/game_8006CCE0", updateBankAssistedFlightAxes);
+#else
 void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
                    Unk800BCE4C *player, s32 *rates, PlayerFlightState *settings)
 {
@@ -549,6 +584,7 @@ void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, 
     out->z = p->z;
     out->throttle = p->throttle;
 }
+#endif
 
 #undef AXIS_ABS
 
@@ -796,6 +832,10 @@ void playFlightPadEffect(int);
    bank, the nose is drawn toward the aim angles, the stick axes scaled by
    the rate limits feed the running turn rates (clamped, then decayed), and
    thrust from computeWingedThrust plus two drag terms change the velocity. */
+#ifdef REGION_INTERNATIONAL
+void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFlightState *st);
+INCLUDE_ASM(RESIDENT_ASM "/game_8006CCE0", stepWingedFlight);
+#else
 void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFlightState *st)
 {
     SVECTOR sv;
@@ -1254,6 +1294,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
     updateRelativeAimAngles(player, st);
     playFlightPadEffect(0x1000 - ctl);
 }
+#endif
 
 /* One step of flight control. The three stick axes scaled by their rate
    limits are added to the running turn rates, which are clamped, applied to
@@ -2093,7 +2134,11 @@ void firePlayerQuickTargetStrike(char *a0)
             playerFlightState->flightEventFlags |= 0x4000;
             playerFlightOutput->weaponAmmo--;
             s0 = *sceneObjectSlots;
+#ifdef REGION_EUR
+            playGameSample(0x5E);
+#else
             playGameSample(0x58);
+#endif
             spawnQuickTargetStrike(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->lockedTargetSlot);
         }
     }
@@ -2526,9 +2571,17 @@ void updatePlayerFlight(void)
                     player->hitPoints = -1;
                 } else if (r == 1) {
                     playerFlightState->controlFlags |= 0x80;
+#ifdef REGION_EUR
+                    playGameSample(0x5F);
+#else
                     playGameSample(0x5A);
+#endif
                     if (flightTargetMode == r) {
+#ifdef REGION_EUR
+                        playGameSample(0x62);
+#else
                         playGameSample(0x5B);
+#endif
                     }
                 } else {
                     playerFlightState->controlFlags |= 0x100;

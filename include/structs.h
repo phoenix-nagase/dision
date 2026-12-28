@@ -339,7 +339,9 @@ typedef struct {
      * confirmed by the resident code are named here. */
     u8 pad3BC[0x958 - 0x3BC];
     s16 menuEntryMode;
-    u8 pad95A[0x962 - 0x95A];
+    u8 pad95A[2];
+    u16 stageCrashCount;
+    u8 pad95E[4];
     u8 pictureListIndex;
     u8 pad963[0x970 - 0x963];
     s32 menuModeFlags;
@@ -381,6 +383,7 @@ _Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AE, "
 _Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AF, "alternate weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x398, "active difficulty");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
+_Static_assert(__builtin_offsetof(GameDisplayState, stageCrashCount) == 0x95C, "stage crash counter");
 _Static_assert(__builtin_offsetof(GameDisplayState, pictureListIndex) == 0x962, "picture list");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuModeFlags) == 0x970, "menu mode flags");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageIndex) == 0xF7C, "stage index");

@@ -8,6 +8,11 @@
 #define REGION_JAPAN 1
 #elif defined(REGION_USA) || defined(REGION_EUR)
 #define REGION_INTERNATIONAL 1
+#ifdef REGION_USA
+#define RESIDENT_ASM "asm/usa/ace3/nonmatchings"
+#else
+#define RESIDENT_ASM "asm/eur/ace3/nonmatchings"
+#endif
 #endif
 
 #endif
