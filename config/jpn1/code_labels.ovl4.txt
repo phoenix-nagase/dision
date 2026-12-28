@@ -26,3 +26,4 @@ gameDisplayState = 0x800BCE60;
 setGameCdVolume = 0x8002D844;
 drawSignedFadeRect = 0x80093B2C;
 displayControl = 0x800BCE48;
+restartGameSample = 0x8002DBE0;

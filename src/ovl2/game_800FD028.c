@@ -7,7 +7,128 @@
 extern unsigned char *recordPageState;
 extern MenuMovieDecoder *menuMovieDecoder;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD028);
+extern MovieRequest *movieRequest;
+
+extern int peekResidentArena(int);
+extern char *initPictureMovieDecoderArena(int, int, char *, unsigned, unsigned,
+                                          unsigned, int, int, int, int);
+extern void queuePictureMoviePlayback(void);
+extern int primePictureMovieFrame(int);
+extern int decodeAvailablePictureMovieFrame(int);
+extern int syncPictureMovieFrameOutput(MenuMovieDecoder *, int);
+extern int stopMovieDecoder(void);
+extern int getMovieDisplayPage(void);
+
+#define SET_MOVIE_ORIGIN() do { \
+    screen = displayControl; \
+    screen->movieDisplay.screen.x = screen->screenX; \
+    screen->movieDisplay.screen.y = screen->screenY; \
+} while (0)
+
+/* The interlace byte store precedes both pointer reloads. */
+#define SET_MOVIE_FLAGS(dest, slot) do { \
+    (dest)->movieDisplay.isinter = 0; \
+    /* FAKE(asm): keep the request address out of v1 during pointer reloads. */ \
+    __asm__ volatile("" : : : "$3"); \
+    displayControl->movieDisplay.isrgb24 = (*(slot))->rgb24; \
+} while (0)
+
+#define SET_MOVIE_DISPLAY() do { \
+    DisplayControl *dest; \
+    MovieRequest **slot; \
+    getMovieDisplayPage(); \
+    dest = displayControl; \
+    slot = &movieRequest; \
+    SET_MOVIE_FLAGS(dest, slot); \
+    /* FAKE(asm): leave the display address high half in a2. */ \
+    __asm__ volatile("" : : : "$4", "$5"); \
+    SET_MOVIE_ORIGIN(); \
+    screen->movieDraw.isbg = 1; \
+    displayControl->movieDraw.r0 = 0; \
+    displayControl->movieDraw.g0 = 0; \
+    displayControl->movieDraw.b0 = 0; \
+} while (0)
+
+int stepPictureMoviePlayback(int mask)
+{
+    MenuMovieDecoder *decoder;
+    RECT r;
+    int page;
+    /* FAKE(asm): both origin updates use a1 as the display pointer. */
+    register DisplayControl *screen __asm__("$5");
+
+    switch (movieRequest->state) {
+    case 0:
+        initPictureMovieDecoderArena(
+            movieRequest->streamId, movieRequest->rgb24,
+            (char *)peekResidentArena(0), 0x12300, 0xC404,
+            movieRequest->rgb24 ? 0x1800 : 0x1000,
+            movieRequest->pos[0].x + movieRequest->offsetX,
+            movieRequest->pos[0].y + movieRequest->offsetY,
+            movieRequest->pos[1].x + movieRequest->offsetX,
+            movieRequest->pos[1].y + movieRequest->offsetY);
+        queuePictureMoviePlayback();
+        movieRequest->state = 1;
+        break;
+
+    case 1:
+        if (OVL2_CX->displayBufferIndex == 0 && primePictureMovieFrame(1)) {
+            movieRequest->state = 2;
+            SET_MOVIE_DISPLAY();
+        }
+        if (menuMovieDecoder->stopRequested != 1)
+            return 0;
+        stopMovieDecoder();
+        movieRequest->state = 3;
+        break;
+
+    case 2:
+        if (OVL2_CX->pressed & mask)
+            menuMovieDecoder->stopRequested = 1;
+        if (menuMovieDecoder->stopRequested == 1) {
+            stopMovieDecoder();
+            movieRequest->state = 3;
+        }
+        /* Continue through the latch check even after setting state 3. */
+        decoder = menuMovieDecoder;
+        if (decoder->decodeStopLatched == 0) {
+            if (decodeAvailablePictureMovieFrame(1))
+                menuMovieDecoder->decodeStopLatched = 1;
+        } else if (decoder->outputDone == 1) {
+            syncPictureMovieFrameOutput(decoder, 0);
+            stopMovieDecoder();
+            page = getMovieDisplayPage();
+            r.x = movieRequest->pos[page].x;
+            r.y = movieRequest->pos[page].y;
+            r.h = movieRequest->height;
+            if (movieRequest->rgb24) {
+                int w = movieRequest->width;
+
+                w = w * 3 >> 1;
+                r.w = w;
+            } else {
+                r.w = movieRequest->width;
+            }
+            ClearImage(&r, 0, 0, 0);
+            movieRequest->state = 3;
+            break;
+        }
+        SET_MOVIE_DISPLAY();
+        break;
+
+    case 3:
+        movieRequest->state = 4;
+        break;
+
+    case 4:
+        return 1;
+    }
+    return 0;
+}
+
+#undef SET_MOVIE_DISPLAY
+#undef SET_MOVIE_FLAGS
+#undef SET_MOVIE_ORIGIN
 
 int stepPictureMovie(int mask)
 {
@@ -20,7 +141,7 @@ int stepPictureMovie(int mask)
         finishPictureMovie();
         return 1;
     }
-    if (func_800FD028(mask)) {
+    if (stepPictureMoviePlayback(mask)) {
         OVL2_GS->pictureMovieState = 0x10000;
     }
     return 0;

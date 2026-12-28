@@ -30,7 +30,7 @@ void handleConsoleControl(int arg)
     }
 }
 
-extern s32 func_8002DBE0(s32);
+extern s32 restartGameSample(s32);
 
 void writeConsoleChar(int arg)
 {
@@ -41,7 +41,7 @@ void writeConsoleChar(int arg)
     if (arg < 0x20) {
         handleConsoleControl(arg);
         if (arg != 0)
-            func_8002DBE0(0x3F);
+            restartGameSample(0x3F);
     } else {
         p = consoleTextState;
         row = p->row;
@@ -51,7 +51,7 @@ void writeConsoleChar(int arg)
         if (column >= 44)
             advanceConsoleLine();
         consoleTextState->cursorFrame = 0;
-        func_8002DBE0(0x3F);
+        restartGameSample(0x3F);
     }
 }
 
@@ -163,7 +163,7 @@ void writeConsolePlayerNameChar(ConsoleCommand *script)
         if (column >= 44)
             advanceConsoleLine();
         consoleTextState->cursorFrame = 0;
-        func_8002DBE0(0x3F);
+        restartGameSample(0x3F);
     }
 }
 

@@ -1224,3 +1224,4 @@ linkLostLabel = 0x800CD678; // type:u8 size:0x10 force_not_migration:True
 debriefHeading = 0x800CD224; // type:u8 size:0xC force_not_migration:True
 
 overlayTag = 0x800CBFE8; // size:0x4
+stepPictureMoviePlayback = 0x800FD028; // type:func

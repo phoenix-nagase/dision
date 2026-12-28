@@ -1930,7 +1930,7 @@ int playGameSample(int a0)
     int c;
 
     if ((unsigned)(a0 - 0x2E) < 4)
-        func_8002DBE0(a0);
+        restartGameSample(a0);
     c = *(u8 *)&gameSampleDescriptors[a0];
     if (c != 0xFF || (c = reservePooledVoice()) != 0xFF) {
         initGameVoice(a0, c);
@@ -1939,7 +1939,40 @@ int playGameSample(int a0)
     return 0xFF;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DBE0);
+int findPooledVoiceBySample(int);
+
+s32 restartGameSample(s32 id)
+{
+    int voice = *(u8 *)&gameSampleDescriptors[id];
+    /* FAKE(asm): keep the two sentinel lifetimes separate in s1 and s3.
+     * Reload the sample ID in a0 after each call for the next delay slot. */
+    register int invalid __asm__("$17");
+    register int failure __asm__("$19");
+    register int arg __asm__("$4");
+    __asm__ volatile("" : : : "$4");
+    invalid = 0xFF;
+    arg = id;
+
+    if (voice == invalid) {
+        failure = invalid;
+        voice = findPooledVoiceBySample(arg);
+        arg = id;
+
+        if (voice == invalid) {
+            voice = reservePooledVoice();
+            arg = id;
+            if (voice == failure)
+                goto failed; /* FAKE(goto): the failure exit follows the success path. */
+        }
+    }
+    initGameVoice(arg, voice);
+    return voice;
+
+failed:
+    /* FAKE(asm): keep the failure return out of the preceding branch slot. */
+    __asm__ volatile("" : : : "memory");
+    return 0xFF;
+}
 
 int playGameSampleOnVoice(int a0, int a1)
 {
@@ -2739,7 +2772,7 @@ void retriggerGameSampleAtPosition(s32 a0, void *a1, s32 a2)
     unsigned char t = a2;
     void *p = a1;
 
-    h = func_8002DBE0(a0);
+    h = restartGameSample(a0);
     if (h != 0xFF) {
         updateSoundDirection(&v, &stageScene->activeCamera->positionX, p);
         attenuateGameVoiceByDistance(h, &v, t);

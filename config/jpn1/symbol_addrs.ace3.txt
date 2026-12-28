@@ -2709,3 +2709,7 @@ psyqStamp07 = 0x800BB914; // size:0x8
 psyqStamp0E = 0x800BBBBC; // size:0x8
 psyqStamp03 = 0x800BCA44; // size:0x8
 psyqStamp02 = 0x800BCB04; // size:0x8
+restartGameSample = 0x8002DBE0; // type:func
+rasterizeTerrainGrid = 0x80060CB8; // type:func
+buildScaledParticleRotation = 0x800867E4; // type:func
+emitFlareLayers = 0x8008B7AC; // type:func

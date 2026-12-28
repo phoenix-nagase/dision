@@ -4580,7 +4580,97 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
 #undef TRAIL_XY
 #undef TRAIL_ROWS
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", updateNarrowEffectTrails);
+typedef struct {
+    MATRIX rotation;
+    Unk800BD0B0_Msg sample;
+    VECTOR rotated;
+} NarrowTrailScratch;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(NarrowTrailScratch, sample) == 0x20, "narrow sample");
+_Static_assert(__builtin_offsetof(NarrowTrailScratch, rotated) == 0x40, "rotated offset");
+#endif
+
+void updateNarrowEffectTrails(void)
+{
+    int i;
+    Unk800BCE4C *p;
+    int s;
+    SVECTOR *t;
+    u32 x, y, z;
+    u32 tx, ty, tz;
+    /* FAKE(asm): materialize the scratch matrix directly in argument a1. */
+    register MATRIX *m __asm__("$5");
+    NarrowTrailScratch *b;
+    SVECTOR *rot;
+    u32 ax, ay, cx, cy, bx, by, bz;
+    u32 mz, sum;
+
+    for (i = 0; i < 0x20; i++) {
+        p = sceneObjectSlots[i];
+        if ((p->flags & 0x14000) == 0x14000 && (p->modelFlags & 8)) {
+            s = p->objectTypeId;
+            b = (NarrowTrailScratch *)0x1F800000;
+            if (s * 2 >= 0x3E)
+                continue;
+            rot = &p->rotation;
+
+            if (s < 0)
+                continue;
+            m = &b->rotation;
+            /* FAKE(asm): load a1 before calculating the offset pair address. */
+            __asm__ volatile("" : : "r"(m));
+            s <<= 4;
+            ax = (s32)narrowChannelOffsets; /* FAKE(var): reuse the first scratch load variable to keep the table base in the loop. */
+            t = (SVECTOR *)(s + ax);
+            buildYxzRotationQ12(rot, m);
+            gte_SetRotMatrix(&b->rotation);
+            x = p->position.vx;
+            y = p->position.vy;
+            z = p->position.vz;
+            gte_ldv0(t);
+            gte_rtv0();
+            gte_stlvnl(&b->rotated);
+            ax = b->rotated.vx;
+            tz = b->rotated.vz;
+            tx = ax << 3;
+            ay = b->rotated.vy;
+            tz <<= 3;
+            ty = ay << 3;
+            sum = tx + x;
+            b->sample.point0X = sum;
+            b->sample.point0Y = ty + y;
+            b->sample.point0Z = tz + z;
+            gte_ldv0(t + 1);
+            gte_rtv0();
+            gte_stlvnl(&b->rotated);
+            cx = b->rotated.vx;
+            mz = b->rotated.vz;
+            tx = cx << 3;
+            mz <<= 3;
+            /* FAKE(var): copies put the rotated offsets first in the adds. */
+            bx = x;
+            x = tx + bx;
+            cy = b->rotated.vy;
+            b->sample.point1X = x;
+            ty = cy << 3;
+            bz = z;
+            z = mz + bz;
+            by = y;
+            y = ty + by;
+            b->sample.point1Y = y;
+            b->sample.point1Z = z;
+            tz = i & 1; /* FAKE(var): reuse the rotated z temporary to keep it in v1. */
+            if ((stageScene->sceneTicks & 1) == tz) {
+                messageChannels->narrowSlots[i] = appendNarrowChannelMessage(messageChannels->narrowSlots[i], &b->sample);
+            } else if (messageChannels->narrowSlots[i] >= 0) {
+                updateLastChannelMessage(messageChannels->narrowSlots[i], &b->sample);
+            }
+        } else {
+            messageChannels->narrowSlots[i] = -1;
+        }
+    }
+}
 
 void resetMessageChannels(void)
 {

@@ -596,7 +596,7 @@ void updateApproachWarning(void)
                         if (m < 2)
                             m = 2;
                         if (sharedHudState.timerFrames % m == 0)
-                            func_8002DBE0(0x2C);
+                            restartGameSample(0x2C);
                     }
                 }
             }
@@ -2781,9 +2781,9 @@ s32 updateLockReticle(void)
         return 0;
     }
     if (reticle.state == 1 && !(stageScene->sceneTicks & 7))
-        func_8002DBE0(0x2D);
+        restartGameSample(0x2D);
     if (r->state == 2 && !(stageScene->sceneTicks & 7))
-        func_8002DBE0(0x32);
+        restartGameSample(0x32);
     if (r->state == 2) {
         r->x = target->projectedX;
         r->y = target->projectedY;

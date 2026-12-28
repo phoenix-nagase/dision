@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
@@ -659,7 +660,258 @@ void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, Te
 
 const char terrainGridErrorFormat[] = "Error test_makegrid: nx(%d),ny(%d)\n";
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8005F124", func_80060CB8);
+int printf(const char *fmt, ...);
+
+/* DVECTOR.vy carries Z. Preserve the PSX stack layout here. Aligned
+ * edges can index across work arrays and the R3000 uses only the low
+ * five bits of a variable shift count, including a count of -1. */
+typedef struct {
+    s32 unused[32];
+    u32 mask[32];
+    s32 rows[32];
+    s32 x1[7];
+    s32 y1[7];
+    s32 x0[7];
+    s32 y0[7];
+    DVECTOR min;
+    DVECTOR max;
+    DVECTOR lo;
+    DVECTOR hi;
+    DVECTOR org[14];
+    DVECTOR p;
+    char pad23C[4];
+} GridWork;
+
+static inline void clearGridBounds(TerrainGrid *grid)
+{
+    grid->startX = 0;
+    grid->startZ = 0;
+    grid->endX = 0;
+    grid->endZ = 0;
+    grid->width = 0;
+    grid->height = 0;
+}
+
+void rasterizeTerrainGrid(TerrainGrid *grid)
+{
+    GridWork work;
+    GridWork *w;
+    DVECTOR *pts;
+    DVECTOR *p;
+    s32 n;
+    s32 nx;
+    s32 ny;
+    s32 hiX;
+    s32 loX;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 x0;
+    s32 x1;
+    s32 y0;
+    s32 y1;
+    u32 bits;
+    s32 row;
+    s32 prev;
+    s32 m;
+    s32 side;
+    u32 bit;
+    s32 k;
+    s32 scan, xmax, ymax;
+
+    w = &work;
+    n = grid->count;
+    if (n == 0) {
+        clearGridBounds(grid);
+        /* Copy the old word at frame +0x90 before the workspace is cleared.
+         * This preserves its representation without assigning a mask value. */
+        for (i = 0; i < 1; ++i)
+            memcpy(&grid->masks[i], &w->mask[i], sizeof(grid->masks[i]));
+        return;
+    }
+    pts = grid->points;
+    for (i = 0; i < 32; i++) {
+        w->mask[i] = 0;
+        w->unused[i] = -1;
+    }
+    w->min.vx = w->min.vy = 0x7FFF;
+    w->max.vx = w->max.vy = -0x8000;
+    for (i = 0, p = pts; i < n; i++, p++) {
+        if (p->vx > w->max.vx) {
+            w->max.vx = p->vx;
+        }
+        if (p->vy > w->max.vy) {
+            w->max.vy = p->vy;
+        }
+        if (p->vx < w->min.vx) {
+            w->min.vx = p->vx;
+        }
+        if (p->vy < w->min.vy) {
+            w->min.vy = p->vy;
+        }
+    }
+    /* Round outward to 2048-unit tile boundaries before taking differences. */
+    w->lo.vx = w->min.vx & ~0x7FF;
+    w->lo.vy = w->min.vy & ~0x7FF;
+    w->hi.vx = (w->max.vx + 0x7FF) & ~0x7FF;
+    w->hi.vy = (w->max.vy + 0x7FF) & ~0x7FF;
+    hiX = w->hi.vx;
+    loX = w->lo.vx;
+    nx = hiX - loX;
+    nx >>= 11;
+    ny = w->hi.vy - w->lo.vy;
+    /* FAKE(asm): keep high X live in a1 through the width subtraction. */
+    __asm__ volatile("" : : "r"(hiX));
+    ny >>= 11;
+    if (nx < 0 || ny < 0 || nx >= 32 || ny >= 32) {
+        printf(terrainGridErrorFormat, nx, ny);
+        clearGridBounds(grid);
+        return;
+    }
+    for (i = 0; i < n; i++) {
+        DVECTOR *p0 = &pts[i % n];
+        DVECTOR *p1 = &pts[(i + 1) % n];
+        s32 xmin, ymin;
+
+        /* The first X sample dies before the upper Z bound is needed. */
+        ymax = p0->vx;
+        if (ymax > p1->vx) {
+            xmax = ymax;
+            xmin = p1->vx;
+        } else {
+            xmax = p1->vx;
+            xmin = ymax;
+        }
+        y = p0->vy;
+        if (y > p1->vy) {
+            ymax = y;
+            ymin = p1->vy;
+        } else {
+            ymax = p1->vy;
+            ymin = y;
+        }
+        xmin &= ~0x7FF;
+        ymin &= ~0x7FF;
+        xmax = (xmax + 0x7FF) & ~0x7FF;
+        ymax = (ymax + 0x7FF) & ~0x7FF;
+        xmax -= xmin;
+        ymax -= ymin;
+        xmax >>= 11;
+        ymax >>= 11;
+        w->org[i].vx = xmin;
+        w->org[i].vy = ymin;
+        w->x0[i] = (xmin - w->lo.vx) >> 11;
+        w->y0[i] = (ymin - w->lo.vy) >> 11;
+        w->x1[i] = w->x0[i] + xmax;
+        w->y1[i] = w->y0[i] + ymax;
+    }
+    for (i = 0; i < n; i++) {
+        DVECTOR *p0 = &pts[i % n];
+        DVECTOR *p1 = &pts[(i + 1) % n];
+
+        gte_mtc2(*(s32 *)p0, 12);
+        gte_mtc2(*(s32 *)p1, 13);
+        x0 = w->x0[i];
+        x1 = w->x1[i];
+        y0 = w->y0[i];
+        y1 = w->y1[i];
+        w->p.vy = w->org[i].vy;
+        for (y = y0; y <= y1; y++) {
+            x = x0;
+            w->p.vx = w->org[i].vx;
+            bits = 0;
+            gte_mtc2(*(s32 *)&w->p, 14);
+            for (; x <= x1; x++) {
+                gte_nclip_b();
+                w->p.vx += 0x800;
+                gte_mfc2_n(side, 24);
+                if (side > 0) {
+                    bits |= 1u << x;
+                }
+                gte_mtc2(*(s32 *)&w->p, 14);
+            }
+            w->rows[y] = ~bits;
+            w->p.vy += 0x800;
+        }
+        for (y = y0 + 1; y < y1; y++) {
+            x = x0 + 1;
+            row = w->rows[y];
+            for (; x < x1; x++) {
+                if (((row >> (x - 1)) ^ (row >> x)) & 1) {
+                    w->mask[y - 1] |= 1u << (x - 1);
+                    w->mask[y] |= 1u << (x - 1);
+                    break;
+                }
+            }
+        }
+        for (x = x0 + 1; x < x1; x++) {
+            row = w->rows[y0];
+            bit = 1u << x;
+            for (y = y0 + 1; y < y1; y++) {
+                prev = row;
+                row = w->rows[y];
+                if ((prev ^ row) & bit) {
+                    w->mask[y - 1] |= 3u << (x - 1);
+                    break;
+                }
+            }
+        }
+        if (x1 - x0 >= 2) {
+            for (x = x0 + 1; x < x1; x++) {
+                u32 column = 1u << x;
+                if ((w->rows[y1 - 1] ^ w->rows[y1]) & column) {
+                    w->mask[y1 - 1] |= 3u << (x - 1);
+                }
+            }
+        } else {
+            w->mask[y1 - 1] |= 1u << x0;
+        }
+        x = x1;
+        if (y1 - y0 >= 2) {
+            for (k = y0 + 1; k < y1; k++) {
+                s32 last = w->rows[k];
+                if (((last >> (x1 - 1)) ^ (last >> x)) & 1) {
+                    w->mask[k - 1] |= 1u << (x1 - 1);
+                    w->mask[k] |= 1u << (x1 - 1);
+                }
+            }
+        } else {
+            w->mask[y0] |= 1u << (x1 - 1);
+        }
+    }
+    for (k = 0; k < ny; k++) {
+        m = 1;
+        row = w->mask[k];
+        for (scan = 0; scan < nx; scan++) {
+            if (m & row) {
+                w->rows[k] = m >> 1;
+                break;
+            }
+            m |= (u32)m << 1;
+        }
+    }
+    for (k = 0; k < ny; k++) {
+        s32 value;
+        scan = 0x80000000;
+        value = w->mask[k];
+        for (m = 31; m >= 0; m--) {
+            if (scan & value) {
+                w->mask[k] = ~(w->rows[k] | ((u32)scan << 1));
+                break;
+            }
+            scan |= scan >> 1;
+        }
+    }
+    /* The end coordinates at +0x50 and +0x54 are exclusive. */
+    grid->startX = w->lo.vx >> 11;
+    grid->startZ = w->lo.vy >> 11;
+    grid->endX = w->hi.vx >> 11;
+    grid->endZ = w->hi.vy >> 11;
+    grid->width = nx;
+    grid->height = ny;
+    for (i = 0; i < ny; ++i)
+        grid->masks[i] = w->mask[i];
+}
 
 /* Minimum X and Z of the projected points, set by projectTerrainFootprint. */
 s32 terrainFootprintMinX;
@@ -699,7 +951,7 @@ void buildTerrainVisibilityGrid(VECTOR *position, SVECTOR *rotation, RECT *view,
         grid->vertices[i].vz = grid->points[i].vy;
     }
     placeTerrainGrid(grid);
-    func_80060CB8(grid);
+    rasterizeTerrainGrid(grid);
 }
 
 /* A terrain vertex as the triangle writers take it: the model position, the
@@ -2578,7 +2830,6 @@ void beginAvionicsHudPackets(void)
     aviPackets = p->buffers[gameDisplayState->displayBufferIndex];
 }
 
-int printf(const char *fmt, ...);
 
 void linkAvionicsHudPackets(void)
 {

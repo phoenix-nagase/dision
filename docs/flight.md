@@ -134,7 +134,7 @@ the offset is `(s & 2047) - 1024`. Add the uncentered remainder
 the rounded grid edges to -16 through 15. A zero-point return leaves
 the previous minima in place, even though 0x80061614 still calls placement.
 
-The rasterizer at 0x80060CB8 writes signed local tile coordinates.
+`rasterizeTerrainGrid` at 0x80060CB8 writes signed local tile coordinates.
 The starts at +0x48 and +0x4C are inclusive. The ends at +0x50 and
 +0x54 are exclusive. For each axis, round the minimum down and the
 maximum up to multiples of 2048, then shift right by 11. The dimensions
