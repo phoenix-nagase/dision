@@ -19,7 +19,7 @@ int handlePadPatchVBlank(void);   /* _Pad1 */
 extern volatile unsigned int *padPatchIrqRegs;   /* isvsync_intr_regs */
 extern volatile unsigned short *padPatchSerialRegs;   /* pad1_port_regs */
 extern int padInitFlag;   /* pad_init_flag */
-extern void *padPatchRecordLink;   /* link at the head of the pad patch interrupt record */
+extern PadVsync padPatchRecord;
 
 void SetInitPadFlag(int value) {
     padInitFlag = value;
@@ -36,7 +36,7 @@ void PAD_init(int a, int b, int c, int d)
     _patch_pad();
     ExitCriticalSection();
     ChangeClearPAD(0);
-    func_800AFA4C();
+    installPadPatchInterrupt();
     PAD_init2(a, b, c, d);
     padInitFlag = 1;
 }
@@ -48,7 +48,7 @@ int InitPAD(char *a, int b, char *c, int d)
     _patch_pad();
     ExitCriticalSection();
     ChangeClearPAD(0);
-    func_800AFA4C();
+    installPadPatchInterrupt();
     InitPAD2(a, b, c, d);
     padInitFlag = 1;
     return 1;
@@ -73,12 +73,35 @@ void StopPAD(void)
     padInitFlag = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", func_800AFA4C);
+void SysEnqIntRP(int, void *);
+
+int installPadPatchInterrupt(void)
+{
+    /* FAKE(asm): set the interrupt priority in a0 before loading the record. */
+    register int slot __asm__("$4");
+    int (**fields)(void);
+    PadVsync *record;
+
+    EnterCriticalSection();
+    slot = 1;
+    fields = &padPatchRecord.handler;
+    /* FAKE(asm): both callbacks use the handler address as their base. */
+    __asm__ volatile("" : "=r"(fields) : "0"(fields));
+    record = (PadVsync *)((char *)fields - sizeof(record->link));
+    record->handler = handlePadPatchVBlank;
+    record->poll = isPadVBlankPending;
+    padPatchRecord.link = 0;
+    padPatchRecord.reserved = 0;
+    SysDeqIntRP(slot, record);
+    SysEnqIntRP(1, record);
+    ExitCriticalSection();
+    return 1;
+}
 
 /* RemovePatchPad */
 int dequeuePadPatchInterrupt(void) {
     EnterCriticalSection();
-    SysDeqIntRP(1, &padPatchRecordLink);
+    SysDeqIntRP(1, &padPatchRecord);
     ExitCriticalSection();
     return 1;
 }
