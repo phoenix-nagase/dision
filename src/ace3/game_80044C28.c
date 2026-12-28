@@ -442,6 +442,20 @@ void flushPendingObjectRemovals(void)
 /* All three weapon records store the unsigned damage halfword at offset 2. */
 #define WEAPON_DAMAGE(record) (*(u16 *)((u8 *)(record) + 2))
 
+#ifdef REGION_EUR
+enum { HIT_SAMPLE = 100 };
+#else
+enum { HIT_SAMPLE = 88 };
+#endif
+#ifdef REGION_INTERNATIONAL
+extern u8 activeMissionId;
+#define HIT_MISSION activeMissionId
+#define HIT_EXEMPT(id) ((id) == 86 || (id) == 87)
+#else
+#define HIT_MISSION gameDisplayState->missionSlot
+#define HIT_EXEMPT(id) ((id) == 0x46)
+#endif
+
 void applyObjectHits(void)
 {
     Unk800BCE4C *o;
@@ -465,7 +479,7 @@ void applyObjectHits(void)
         src = o->hitSourceFlags & 0x3F;
         flags = o->motionAndHitFlags;
         if (flags & 0x3F) {
-            if ((stageScene->sceneState & 4) && gameDisplayState->missionSlot != 0xD && !(gameDisplayState->missionSlot == 0x16 && o->objectTypeId == 0x46)) {
+            if ((stageScene->sceneState & 4) && HIT_MISSION != 0xD && !(HIT_MISSION == 0x16 && HIT_EXEMPT(o->objectTypeId))) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -503,8 +517,8 @@ void applyObjectHits(void)
             }
         dead:
             if (o->hitPoints <= 0) {
-                if (gameDisplayState->missionSlot == 0x2A) {
-                    playGameSampleAtPosition(0x58, &o->position, 0);
+                if (HIT_MISSION == 0x2A) {
+                    playGameSampleAtPosition(HIT_SAMPLE, &o->position, 0);
                 } else if (i < 0x20) {
                     playGameSampleAtPosition(0x1B, &o->position, 0);
                 } else {
@@ -513,7 +527,7 @@ void applyObjectHits(void)
             }
         }
         if (o->motionAndHitFlags & 0x7FC0) {
-            if ((stageScene->sceneState & 4) && !(gameDisplayState->missionSlot == 0x16 && o->objectTypeId == 0x46 && (~o->motionAndHitFlags & 0x4000))) {
+            if ((stageScene->sceneState & 4) && !(HIT_MISSION == 0x16 && HIT_EXEMPT(o->objectTypeId) && (~o->motionAndHitFlags & 0x4000))) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -557,8 +571,8 @@ void applyObjectHits(void)
             }
         hit:
             if (!(o->motionAndHitFlags & 0x4000)) {
-                if (gameDisplayState->missionSlot == 0x2A) {
-                    playGameSampleAtPosition(0x58, &o->position, 0);
+                if (HIT_MISSION == 0x2A) {
+                    playGameSampleAtPosition(HIT_SAMPLE, &o->position, 0);
                 } else if (i < 0x20) {
                     playGameSampleAtPosition(0x1B, &o->position, 0);
                 } else {
@@ -566,6 +580,7 @@ void applyObjectHits(void)
                 }
             }
         }
+#ifndef REGION_INTERNATIONAL
         if (o->motionAndHitFlags & 0x8000) {
             if (objectSlotFlags[i] & 0x800000) {
                 requestPanelCue(5, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
@@ -574,12 +589,15 @@ void applyObjectHits(void)
         if ((objectSlotFlags[i] & 0x800000) && o->hitPoints > 0 && (o->motionAndHitFlags & 0x7FC0) && (o->flags & 0x80)) {
             requestPanelCue(9, 0, primaryObjectBindings[src].kindParams->panelCueSelector);
         }
+#endif
         if (o->motionAndHitFlags & 0x7FFF) {
+#ifndef REGION_INTERNATIONAL
             if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->hitPoints <= 0) {
                 requestPanelCue(4, 0, primaryObjectBindings[src].kindParams->panelCueSelector);
             }
-#ifdef REGION_JPN
-            if (gameDisplayState->missionSlot == 9) {
+#endif
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
+            if (HIT_MISSION == 9) {
                 if (o->flags & 0x40) {
                     if (o->hitPoints <= 70) {
                         selectDisplayMessage(52);
@@ -587,9 +605,9 @@ void applyObjectHits(void)
                         selectDisplayMessage(53);
                     }
                 }
-            } else if (gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
+            } else if (HIT_MISSION == 0x29 || HIT_MISSION == 0x2B) {
 #else
-            if (gameDisplayState->missionSlot == 9 || gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
+            if (HIT_MISSION == 9 || HIT_MISSION == 0x29 || HIT_MISSION == 0x2B) {
 #endif
                 if (o->flags & 0x40) {
                     if (o->hitPoints <= 20) {
@@ -605,6 +623,8 @@ void applyObjectHits(void)
     }
 }
 
+#undef HIT_MISSION
+#undef HIT_EXEMPT
 #undef WEAPON_DAMAGE
 
 
@@ -689,7 +709,11 @@ int chooseObjectParent(s32 slot)
                 continue;
             if (objectLinks[slot].c == i || objectLinks[slot].d == i)
                 continue;
+#ifdef REGION_INTERNATIONAL
+            if (group == 0x40 && (flags & 0x100) && activeMissionId != 0x1E)
+#else
             if (group == 0x40 && (flags & 0x100) && gameDisplayState->missionSlot != 0x1E)
+#endif
                 continue;
             if (abs((child->position.vx - candidate->position.vx) >> 12) > bestDistance)
                 continue;
@@ -779,6 +803,9 @@ int clearObjectSlotLinks(int a0)
     return 0xFF;
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80044C28", updateObjectLinksAndRangesAfterMotion);
+#else
 void updateObjectLinksAndRangesAfterMotion(void)
 {
     StageScene *scene;
@@ -792,9 +819,17 @@ void updateObjectLinksAndRangesAfterMotion(void)
         }
     }
 }
+#endif
 
 void handlePrimaryObjectHpDepletion(void)
 {
+#ifdef REGION_INTERNATIONAL
+    enum { HIT_EVENT_TYPE = 21, HIT_NO_TRACK_TYPE = 62 };
+#define HIT_MISSION activeMissionId
+#else
+    enum { HIT_EVENT_TYPE = 0x1B, HIT_NO_TRACK_TYPE = 0x2C };
+#define HIT_MISSION gameDisplayState->missionSlot
+#endif
     int i;
     Unk800BCE4C *o;
 
@@ -810,13 +845,13 @@ void handlePrimaryObjectHpDepletion(void)
             runMissionScript(missionScriptState->eventScripts[3]);
             o->hitPoints = primaryObjectBindings[i].kindParams->initialHitPoints;
             objectSlotFlags[i] &= ~0x80000;
-            if (o->objectTypeId == 0x1B && (gameDisplayState->missionSlot == 0x21 || gameDisplayState->missionSlot == 0x3A)) {
+            if (o->objectTypeId == HIT_EVENT_TYPE && (HIT_MISSION == 0x21 || HIT_MISSION == 0x3A)) {
                 objectSlotFlags[i] |= 0x800;
                 recordDebriefEvent(i);
             }
             continue;
         }
-        if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40) && o->objectTypeId != 0x2C) {
+        if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40) && o->objectTypeId != HIT_NO_TRACK_TYPE) {
             if (gameDisplayState->f39D & 1)
                 tryStartTargetTrackingCamera(o->flags);
             if (o->flags & 0x80) {
@@ -831,6 +866,7 @@ void handlePrimaryObjectHpDepletion(void)
         if (primaryObjectBindings[i].destructionScript)
             runMissionScript(primaryObjectBindings[i].destructionScript);
     }
+#undef HIT_MISSION
 }
 
 int advanceObjectStep(int);

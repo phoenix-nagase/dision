@@ -8,8 +8,8 @@
 "matched_functions": 3049,
 "complete_code": 683224,
 "complete_data": 250563,
-"total_units": 760,
-"complete_units": 562,
+"total_units": 761,
+"complete_units": 563,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
 "matched_data_percent": 38.548288098596416,
@@ -16770,18 +16770,18 @@
 "name": "ace3/game_800469EC",
 "measures": {
 "fuzzy_match_percent": 100.0,
-"total_code": 29260,
-"matched_code": 29260,
+"total_code": 11296,
+"matched_code": 11296,
 "matched_code_percent": 100.0,
-"total_data": 532,
-"matched_data": 532,
+"total_data": 456,
+"matched_data": 456,
 "matched_data_percent": 100.0,
-"total_functions": 77,
-"matched_functions": 77,
+"total_functions": 22,
+"matched_functions": 22,
 "matched_functions_percent": 100.0,
-"complete_code": 29260,
+"complete_code": 11296,
 "complete_code_percent": 100.0,
-"complete_data": 532,
+"complete_data": 456,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
@@ -16789,12 +16789,7 @@
 "sections": [
 {
 "name": ".rodata",
-"size": 524,
-"fuzzy_match_percent": 100.0
-},
-{
-"name": ".sbss",
-"size": 8,
+"size": 456,
 "fuzzy_match_percent": 100.0
 }
 ],
@@ -16973,446 +16968,6 @@
 "fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147783940
-}
-},
-{
-"name": "steerToSampledGoal",
-"size": 96,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147784408
-}
-},
-{
-"name": "stepAimThenAdjustHeight",
-"size": 512,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147784504
-}
-},
-{
-"name": "stepFormationAlignment",
-"size": 432,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147785016
-}
-},
-{
-"name": "stepPointSteering",
-"size": 220,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147785448
-}
-},
-{
-"name": "stepBankedGoalTracking",
-"size": 340,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147785668
-}
-},
-{
-"name": "stepGoalYawAndHeight",
-"size": 476,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147786008
-}
-},
-{
-"name": "stepLevelAndHold",
-"size": 156,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147786484
-}
-},
-{
-"name": "stepSteeringHold",
-"size": 116,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147786640
-}
-},
-{
-"name": "stepHighSpeedPointSteering",
-"size": 224,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147786756
-}
-},
-{
-"name": "stepMotionReset",
-"size": 168,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147786980
-}
-},
-{
-"name": "stepTurnAndApproach",
-"size": 536,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147787148
-}
-},
-{
-"name": "stepFullPitchTurn",
-"size": 188,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147787684
-}
-},
-{
-"name": "stepHalfPitchTurn",
-"size": 224,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147787872
-}
-},
-{
-"name": "stepPositionBasedRoll",
-"size": 248,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147788096
-}
-},
-{
-"name": "stepRollWithLocalYSpeed",
-"size": 268,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147788344
-}
-},
-{
-"name": "stepRollAndPitch",
-"size": 368,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147788612
-}
-},
-{
-"name": "stepPitchAndSpeedRecovery",
-"size": 596,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147788980
-}
-},
-{
-"name": "stepSpiralDescent",
-"size": 596,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147789576
-}
-},
-{
-"name": "stepVerticalClimb",
-"size": 264,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147790172
-}
-},
-{
-"name": "updateDelayedPose",
-"size": 532,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147790436
-}
-},
-{
-"name": "stepVerticalLimitRecovery",
-"size": 348,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147790968
-}
-},
-{
-"name": "stepMissionBoundaryTurn",
-"size": 512,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147791316
-}
-},
-{
-"name": "stepImmediateDestruction",
-"size": 192,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147791828
-}
-},
-{
-"name": "stepDelayedDestruction",
-"size": 272,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147792020
-}
-},
-{
-"name": "stepSpinningDestruction",
-"size": 524,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147792292
-}
-},
-{
-"name": "stepBankingDestruction",
-"size": 424,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147792816
-}
-},
-{
-"name": "stepAccelerationAndPitchUp",
-"size": 384,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147793240
-}
-},
-{
-"name": "updateActiveObjectGroups",
-"size": 112,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147793624
-}
-},
-{
-"name": "updateObjectGroup",
-"size": 668,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147793736
-}
-},
-{
-"name": "getGroupMemberOffset",
-"size": 80,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147794404
-}
-},
-{
-"name": "getGroupMemberRoll",
-"size": 64,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147794484
-}
-},
-{
-"name": "releaseObjectGroup",
-"size": 140,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147794548
-}
-},
-{
-"name": "markActiveMissionLinks",
-"size": 160,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147794688
-}
-},
-{
-"name": "applyMissionObjectLinks",
-"size": 1012,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147794848
-}
-},
-{
-"name": "enableMissionObjectLink",
-"size": 112,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147795860
-}
-},
-{
-"name": "disableMissionObjectLink",
-"size": 140,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147795972
-}
-},
-{
-"name": "propagateLinkedObjectDestruction",
-"size": 500,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147796112
-}
-},
-{
-"name": "copyLinkedTargetRanges",
-"size": 308,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147796612
-}
-},
-{
-"name": "initDisplayMessageBuffers",
-"size": 312,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147796920
-}
-},
-{
-"name": "beginDisplayMessageFrame",
-"size": 52,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147797232
-}
-},
-{
-"name": "getDisplayMessageId",
-"size": 20,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147797284
-}
-},
-{
-"name": "submitDisplayMessagePrimitives",
-"size": 300,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147797304
-}
-},
-{
-"name": "updateAndDrawDisplayMessage",
-"size": 144,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147797604
-}
-},
-{
-"name": "buildAndStepMessageGlyphs",
-"size": 1140,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147797748
-}
-},
-{
-"name": "clearDisplayMessage",
-"size": 20,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147798888
-}
-},
-{
-"name": "selectDisplayMessage",
-"size": 392,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147798908
-}
-},
-{
-"name": "appendMessageLine",
-"size": 236,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147799300
-}
-},
-{
-"name": "messageGlyphIndex",
-"size": 136,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147799536
-}
-},
-{
-"name": "initMissionObjects",
-"size": 804,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147799672
-}
-},
-{
-"name": "initPrimaryObjectBindings",
-"size": 432,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147800476
-}
-},
-{
-"name": "initSecondaryObjectBindings",
-"size": 276,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147800908
-}
-},
-{
-"name": "resetPlayerFlightFromMissionPose",
-"size": 108,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147801184
-}
-},
-{
-"name": "resetObjectSlotState",
-"size": 76,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147801292
-}
-},
-{
-"name": "initPrimaryObjectSlots",
-"size": 756,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147801368
-}
-},
-{
-"name": "applyPrimaryObjectEvents",
-"size": 248,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147802124
 }
 }
 ],
@@ -31676,6 +31231,489 @@
 "ace3"
 ],
 "source_path": "src/ace3/object_state.c"
+}
+},
+{
+"name": "ace3/object_steering",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 17964,
+"matched_code": 17964,
+"matched_code_percent": 100.0,
+"total_data": 76,
+"matched_data": 76,
+"matched_data_percent": 100.0,
+"total_functions": 55,
+"matched_functions": 55,
+"matched_functions_percent": 100.0,
+"complete_code": 17964,
+"complete_code_percent": 100.0,
+"complete_data": 76,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 68,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".sbss",
+"size": 8,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
+{
+"name": "steerToSampledGoal",
+"size": 96,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147784408
+}
+},
+{
+"name": "stepAimThenAdjustHeight",
+"size": 512,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147784504
+}
+},
+{
+"name": "stepFormationAlignment",
+"size": 432,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147785016
+}
+},
+{
+"name": "stepPointSteering",
+"size": 220,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147785448
+}
+},
+{
+"name": "stepBankedGoalTracking",
+"size": 340,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147785668
+}
+},
+{
+"name": "stepGoalYawAndHeight",
+"size": 476,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147786008
+}
+},
+{
+"name": "stepLevelAndHold",
+"size": 156,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147786484
+}
+},
+{
+"name": "stepSteeringHold",
+"size": 116,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147786640
+}
+},
+{
+"name": "stepHighSpeedPointSteering",
+"size": 224,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147786756
+}
+},
+{
+"name": "stepMotionReset",
+"size": 168,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147786980
+}
+},
+{
+"name": "stepTurnAndApproach",
+"size": 536,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147787148
+}
+},
+{
+"name": "stepFullPitchTurn",
+"size": 188,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147787684
+}
+},
+{
+"name": "stepHalfPitchTurn",
+"size": 224,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147787872
+}
+},
+{
+"name": "stepPositionBasedRoll",
+"size": 248,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147788096
+}
+},
+{
+"name": "stepRollWithLocalYSpeed",
+"size": 268,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147788344
+}
+},
+{
+"name": "stepRollAndPitch",
+"size": 368,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147788612
+}
+},
+{
+"name": "stepPitchAndSpeedRecovery",
+"size": 596,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147788980
+}
+},
+{
+"name": "stepSpiralDescent",
+"size": 596,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147789576
+}
+},
+{
+"name": "stepVerticalClimb",
+"size": 264,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147790172
+}
+},
+{
+"name": "updateDelayedPose",
+"size": 532,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147790436
+}
+},
+{
+"name": "stepVerticalLimitRecovery",
+"size": 348,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147790968
+}
+},
+{
+"name": "stepMissionBoundaryTurn",
+"size": 512,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147791316
+}
+},
+{
+"name": "stepImmediateDestruction",
+"size": 192,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147791828
+}
+},
+{
+"name": "stepDelayedDestruction",
+"size": 272,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147792020
+}
+},
+{
+"name": "stepSpinningDestruction",
+"size": 524,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147792292
+}
+},
+{
+"name": "stepBankingDestruction",
+"size": 424,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147792816
+}
+},
+{
+"name": "stepAccelerationAndPitchUp",
+"size": 384,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147793240
+}
+},
+{
+"name": "updateActiveObjectGroups",
+"size": 112,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147793624
+}
+},
+{
+"name": "updateObjectGroup",
+"size": 668,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147793736
+}
+},
+{
+"name": "getGroupMemberOffset",
+"size": 80,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147794404
+}
+},
+{
+"name": "getGroupMemberRoll",
+"size": 64,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147794484
+}
+},
+{
+"name": "releaseObjectGroup",
+"size": 140,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147794548
+}
+},
+{
+"name": "markActiveMissionLinks",
+"size": 160,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147794688
+}
+},
+{
+"name": "applyMissionObjectLinks",
+"size": 1012,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147794848
+}
+},
+{
+"name": "enableMissionObjectLink",
+"size": 112,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147795860
+}
+},
+{
+"name": "disableMissionObjectLink",
+"size": 140,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147795972
+}
+},
+{
+"name": "propagateLinkedObjectDestruction",
+"size": 500,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147796112
+}
+},
+{
+"name": "copyLinkedTargetRanges",
+"size": 308,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147796612
+}
+},
+{
+"name": "initDisplayMessageBuffers",
+"size": 312,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147796920
+}
+},
+{
+"name": "beginDisplayMessageFrame",
+"size": 52,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147797232
+}
+},
+{
+"name": "getDisplayMessageId",
+"size": 20,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147797284
+}
+},
+{
+"name": "submitDisplayMessagePrimitives",
+"size": 300,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147797304
+}
+},
+{
+"name": "updateAndDrawDisplayMessage",
+"size": 144,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147797604
+}
+},
+{
+"name": "buildAndStepMessageGlyphs",
+"size": 1140,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147797748
+}
+},
+{
+"name": "clearDisplayMessage",
+"size": 20,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147798888
+}
+},
+{
+"name": "selectDisplayMessage",
+"size": 392,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147798908
+}
+},
+{
+"name": "appendMessageLine",
+"size": 236,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147799300
+}
+},
+{
+"name": "messageGlyphIndex",
+"size": 136,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147799536
+}
+},
+{
+"name": "initMissionObjects",
+"size": 804,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147799672
+}
+},
+{
+"name": "initPrimaryObjectBindings",
+"size": 432,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147800476
+}
+},
+{
+"name": "initSecondaryObjectBindings",
+"size": 276,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147800908
+}
+},
+{
+"name": "resetPlayerFlightFromMissionPose",
+"size": 108,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147801184
+}
+},
+{
+"name": "resetObjectSlotState",
+"size": 76,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147801292
+}
+},
+{
+"name": "initPrimaryObjectSlots",
+"size": 756,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147801368
+}
+},
+{
+"name": "applyPrimaryObjectEvents",
+"size": 248,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147802124
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/object_steering.c"
 }
 },
 {
@@ -52315,8 +52353,8 @@
 "matched_functions": 1726,
 "complete_code": 510456,
 "complete_data": 195002,
-"total_units": 404,
-"complete_units": 295,
+"total_units": 405,
+"complete_units": 296,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
 "matched_data_percent": 96.94815019927017,

@@ -77,6 +77,7 @@ segments:
       - [0x13BC8, .rodata, game_800399D4]
       - [0x13E04, .rodata, game_80044C28]
       - [0x13E30, .rodata, game_800469EC]
+      - [0x13FF8, .rodata, object_steering]
       # displayText00 through displayText30 are referenced by mission_tables.
       # Their original rodata owner is unknown.
       - [0x1403C, rodata]
@@ -132,6 +133,7 @@ segments:
       - [0x299D4, c, game_800399D4]
       - [0x34C28, c, game_80044C28]
       - [0x369EC, c, game_800469EC]
+      - [0x3960C, c, object_steering]
       - [0x3DC38, c, game_8004DC38]
       - [0x46AC8, c, game_80056AC8]
       - [0x481C4, c, game_800581C4]
@@ -522,7 +524,7 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800BCFCC, name: after_panel_buffers}
       - {start: 0xACE40, type: .bss, vram: 0x800BCFD0, name: panel_indicator}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCFE0, name: game_800399D4, linker_section_order: .bss}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE8, name: game_800469EC, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE8, name: object_steering, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BCFF0, name: source_effects}
       - {start: 0xACE40, type: .bss, vram: 0x800BCFFC, name: formation_effects}
       - {start: 0xACE40, type: bss, vram: 0x800BD00C, name: after_formation_effects}

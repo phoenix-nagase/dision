@@ -14,7 +14,9 @@ extern RECT movieBackupRect[];
 DisplayControl *displayControl;
 RECT movieClearRect;
 extern s32 streamSectorPending;
+#ifndef REGION_INTERNATIONAL
 static s32 movieInputWaitFrames;
+#endif
 MenuStreamRecord *menuStreamTable;
 s32 movieUploadPage;
 
@@ -270,6 +272,10 @@ s32 expandMovieFrameVlc(MovieDecoder *arg0)
     return 1;
 }
 
+#ifdef REGION_INTERNATIONAL
+void beginStageMovie(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", beginStageMovie);
+#else
 void beginStageMovie(void)
 {
     DrawSync(0);
@@ -324,7 +330,12 @@ void beginStageMovie(void)
         requestSceneChange(0x8000, stageScene->sceneArgument);
     }
 }
+#endif
 
+#ifdef REGION_EUR
+void finishStageMovie(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", finishStageMovie);
+#else
 void finishStageMovie(void)
 {
     gameDisplayState->flags &= ~0x10000000;
@@ -344,6 +355,7 @@ void finishStageMovie(void)
     ClearImage(&movieClearRect, 1, 1, 1);
     dispatchNextMissionScene();
 }
+#endif
 
 /* Show the frame buffer just decoded and aim the drawing at the other one. */
 #define MOVIE_FLIP() \
@@ -366,6 +378,10 @@ void finishStageMovie(void)
     displayControl->movieDraw.g0 = 0; \
     displayControl->movieDraw.b0 = 0
 
+#ifdef REGION_INTERNATIONAL
+s32 stepMoviePlayback(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", stepMoviePlayback);
+#else
 s32 stepMoviePlayback(void)
 {
     s32 n;
@@ -438,6 +454,7 @@ s32 stepMoviePlayback(void)
     }
     return 0;
 }
+#endif
 
 #undef MOVIE_FLIP
 #undef ENV
@@ -469,6 +486,9 @@ void markMovieInputReadComplete(s32 result)
     streamRequestPtr->inputReadPending = 0;
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", beginMovieInputRead);
+#else
 s32 beginMovieInputRead(void)
 {
     s32 n;
@@ -501,6 +521,7 @@ s32 beginMovieInputRead(void)
     }
     return 0x4000000;
 }
+#endif
 
 s32 pollMovieInputUpload(void)
 {
@@ -518,6 +539,9 @@ s32 pollMovieInputUpload(void)
     return 0;
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", prepareRgb24Movie);
+#else
 s32 prepareRgb24Movie(void)
 {
     RECT r;
@@ -580,6 +604,7 @@ s32 prepareRgb24Movie(void)
     }
     return 0x4000000;
 }
+#endif
 
 s32 restoreRgb24MovieVram(void)
 {

@@ -337,7 +337,8 @@ typedef struct {
 #ifdef REGION_INTERNATIONAL
     /* The menu and replay storage differs from Japan. Only the offsets
      * confirmed by the resident code are named here. */
-    u8 pad3BC[0x958 - 0x3BC];
+    ReplayData replay;
+    u8 pad94C[0x958 - 0x94C];
     s16 menuEntryMode;
     u8 pad95A[2];
     u16 stageCrashCount;
@@ -383,6 +384,7 @@ _Static_assert(__builtin_offsetof(GameDisplayState, primaryWeaponId) == 0x3AE, "
 _Static_assert(__builtin_offsetof(GameDisplayState, alternateWeaponId) == 0x3AF, "alternate weapon");
 _Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x398, "active difficulty");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
+_Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3BC, "mission result");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageCrashCount) == 0x95C, "stage crash counter");
 _Static_assert(__builtin_offsetof(GameDisplayState, pictureListIndex) == 0x962, "picture list");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuModeFlags) == 0x970, "menu mode flags");
