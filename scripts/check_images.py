@@ -1,0 +1,33 @@
+"""Require all reference images, even if the local extraction manifest lost a program."""
+import hashlib
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def fingerprints(region):
+    path = ROOT / "config" / region / "images.sha256"
+    expected = {}
+    for line in path.read_text().splitlines():
+        digest, name = line.split()
+        if name in expected or Path(name).name != name or len(bytes.fromhex(digest)) != 32:
+            raise ValueError(f"Invalid fingerprint in {path}: {name}")
+        expected[name] = digest
+    if not expected:
+        raise ValueError(f"Empty image list in {path}")
+    return expected
+
+
+def check_images(folder, expected):
+    for name, digest in expected.items():
+        path = folder / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Wrong image for this release: {path}")
+
+
+if __name__ == "__main__":
+    try:
+        check_images(ROOT / "disc" / sys.argv[1], fingerprints(sys.argv[1]))
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))

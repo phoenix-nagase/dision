@@ -23,7 +23,7 @@ The badge uses `matched_code_percent`. The report's separate
 both complete.
 
 Non-asset data includes tables, variables and zero-initialized storage.
-It has its own completion measure. **2,383 bytes** remain unresolved.
+It has its own completion measure. **2,382 bytes** remain unresolved.
 
 ### Embedded assets
 
@@ -62,7 +62,8 @@ synthetic state. Full image verification still requires your own disc.
 ## Building
 
 Requirements: Python 3.12+, `clang`, `git`, and GNU binutils for
-`mipsel-linux-gnu` in `PATH`.
+`mipsel-linux-gnu` in `PATH`. On macOS, install `byacc` before building
+the CDK compiler.
 
 ```sh
 git clone --recurse-submodules https://github.com/phoenix-nagase/dision.git
@@ -78,6 +79,11 @@ make                # build and verify
 `make` ends with `Ace Combat 3: Electrosphere [jpn1] rebuilds byte-identical.`
 `make diff` shows where a build diverges and `make progress` prints
 detailed counts.
+
+Verification requires all six programs. The [Rev 1 baseline](config/jpn1/images.sha256)
+pins the six images and their executable forms, including the synthetic overlay
+headers. The tracker tests also check code boundaries independently of symbol
+names so regional work can rename functions without moving them in Rev 1.
 
 For direct Stagecoach compiler probes, run
 `export MASPSX_DIR=scripts/assembler` in this checkout first. This selects
