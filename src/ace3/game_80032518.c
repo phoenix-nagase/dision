@@ -7,6 +7,7 @@
 #include "ace3/chase_view.h"
 #include "psyq/string.h"
 #include "psyq/inline_c.h"
+#include "ace3/viewport.h"
 
 FadeState *stageFadePtr;
 #if defined(__clang__) && defined(__mips__)
@@ -25,6 +26,7 @@ extern u8 stageMovieIndices[60][4];
 extern u8 stageStreamIndices[60][2];
 MissionBlock *missionBlock;
 
+#ifndef REGION_INTERNATIONAL
 typedef struct {
     u8 id[38];
 } PlayerAircraftIds;
@@ -37,12 +39,17 @@ static const PlayerAircraftIds playerAircraftIds = {{
     30,  4,  6, 16, 20, 22, 23,  0
 }};
 
+#endif
 void configureStageBounds(int a0)
 {
     int *r = (int *)stageScene->activeCamera;
 
     switch (a0) {
+#ifdef REGION_INTERNATIONAL
+    case 10:
+#else
     case 6:
+#endif
         stageScene->bounds.minX = 0x80000001;
         stageScene->bounds.maxX = 0x7FFFFFFF;
         stageScene->bounds.minY = 0x80000001;
@@ -57,9 +64,14 @@ void configureStageBounds(int a0)
         r[0x90/4] = 0xFFEF8000;
         r[0x94/4] = 0x7FFFFFFF;
         return;
+#ifdef REGION_INTERNATIONAL
+    case 33:
+    case 34:
+#else
     case 32:
     case 47:
     case 53:
+#endif
         stageScene->bounds.minX = 0x80000001;
         stageScene->bounds.maxX = 0x7FFFFFFF;
         stageScene->bounds.minY = 0xFF48A000;
@@ -74,7 +86,11 @@ void configureStageBounds(int a0)
         r[0x90/4] = 0xFFEF8000;
         r[0x94/4] = 0x11764000;
         return;
+#ifdef REGION_INTERNATIONAL
+    case 32:
+#else
     case 55:
+#endif
         stageScene->bounds.minX = 0x80000001;
         stageScene->bounds.maxX = 0x7FFFFFFF;
         stageScene->bounds.minY = 0xFF48A000;
@@ -89,8 +105,13 @@ void configureStageBounds(int a0)
         r[0x90/4] = 0xFFEF8000;
         r[0x94/4] = 0x7FFFFFFF;
         return;
+#ifdef REGION_INTERNATIONAL
+    case 17:
+    case 37:
+#else
     case 42:
     case 58:
+#endif
         {
             StageScene *d = stageScene;
             d->bounds.minX = 0x80000001;
@@ -214,6 +235,9 @@ typedef struct {
 #define CAM ((Unk80032754_54 *)stageScene)
 #define SYS ((Unk80032754_50 *)displayScene)
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", initStageScene);
+#else
 int initStageScene(void)
 {
     SVECTOR v;
@@ -417,6 +441,7 @@ int initStageScene(void)
     CAM->sceneArgument = SYS->pendingArgument;
     return handleMissionSceneChange(0, 0);
 }
+#endif
 
 void requestSceneChange(s32 arg0, s32 arg1)
 {
@@ -797,7 +822,7 @@ void renderStageFrame(StageSetup setup)
         ((TILE *)p)->x0 = 0;
         ((TILE *)p)->y0 = 0;
         ((TILE *)p)->w = stageScene->centerOffsetX;
-        ((TILE *)p)->h = 0xF0;
+        ((TILE *)p)->h = RENDER_HEIGHT;
         addPrim(stageScene->activeOrderingTable, p);
         p += 4;
     }
@@ -848,7 +873,7 @@ void renderStageFrame(StageSetup setup)
         q += 3;
         s->packetCursor = q;
     }
-    SetGeomOffset(0xA0, 0x78);
+    SetGeomOffset(0xA0, RENDER_CENTER_Y);
     updateFrameBlend();
     updateAndDrawStageMessages();
     updateAndDrawStageInputSprites();
@@ -930,6 +955,9 @@ int stepMovieCommandScene(void)
 extern u_long *drawTitleRule(u_long *, u_long *, int);
 extern u_long *drawExitPrompt(u_long *, u_long *);
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", stepMissionReplayScene);
+#else
 int stepMissionReplayScene(void)
 {
     stageScene->flags &= ~2;
@@ -954,6 +982,7 @@ int stepMissionReplayScene(void)
     }
     return updateSceneTransition();
 }
+#endif
 
 int stepMissionGuidanceScene(void)
 {
@@ -1020,6 +1049,7 @@ int stepMissionConfirmScene(void)
     return updateSceneTransition();
 }
 
+#ifndef REGION_INTERNATIONAL
 u_long *emitPauseSprite(s32 x, s32 y, u32 ot, u_long *prim, PauseSprite *uv, s32 shade)
 {
     ((s16 *)prim)[4] = x;
@@ -1033,6 +1063,8 @@ u_long *emitPauseSprite(s32 x, s32 y, u32 ot, u_long *prim, PauseSprite *uv, s32
 }
 
 /* Links a three-word packet in front of an ordering table entry. */
+#endif
+
 #define ADD_LEN3(ot, p) (*(u_long *)(p) = *(u_long *)(ot) | 0x03000000, *(u_long *)(ot) = (u_long)(p) << 8 >> 8)
 
 u_long *emitPausePanel(u32 ot, u_long *prim, RECT *rect, s32 mode)
@@ -1050,19 +1082,19 @@ u_long *emitPausePanel(u32 ot, u_long *prim, RECT *rect, s32 mode)
 
     switch (mode) {
     case 1:
-        clut = 0x5DD6;
+        clut = PAUSE_CLUT + 0x80;
         corner = 0x76808080;
         edge = 0x62000000;
         fill = 0x62484848;
         break;
     case 2:
-        clut = 0x5D56;
+        clut = PAUSE_CLUT;
         corner = 0x76808080;
         edge = 0x62000098;
         fill = 0x620030F8;
         break;
     default:
-        clut = 0x5D56;
+        clut = PAUSE_CLUT;
         corner = 0x74808080;
         edge = 0x60000098;
         fill = 0x600030F8;
@@ -1222,6 +1254,9 @@ extern RECT pauseFrame[];
 extern RECT pauseHighlight[];
 u_long *emitPausePanel(u32 ot, u_long *prim, RECT *rect, s32 arg3);
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawPauseMenu);
+#else
 u_long *drawPauseMenu(u32 a0, u_long *a1)
 {
     RECT frame = pauseFrame[0];
@@ -1282,6 +1317,7 @@ u_long *drawPauseMenu(u32 a0, u_long *a1)
     a1 = emitPauseSprite(0x7D, 0x4A, a0, a1, &pauseSprites[0], 0xC0);
     return (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x15);
 }
+#endif
 
 void updateMissionConfirmInput(void *arg0, void *arg1)
 {
@@ -1333,6 +1369,9 @@ extern RECT confirmHighlight[];
 /* The two rows' vertical offsets; retail indexes them from their own address. */
 extern s32 confirmRows[];
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawMissionConfirmPrompt);
+#else
 u_long *drawMissionConfirmPrompt(int a0, u_long *a1)
 {
     RECT frame = confirmFrame[0];
@@ -1360,14 +1399,24 @@ u_long *drawMissionConfirmPrompt(int a0, u_long *a1)
     a1 = emitPauseSprite(0x7D, 0x5A, a0, a1, &pauseSprites[14], 0xC0);
     return (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x15);
 }
+#endif
 
 extern char stageRetryPrompt[];
 extern char stageExitPrompt[];
 extern char stageTitleText[];
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_RODATA(RESIDENT_ASM "/game_80032518", stageLabelData);
+INCLUDE_RODATA(RESIDENT_ASM "/game_80032518", stageTitleText);
+#else
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageRetryPrompt);
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageExitPrompt);
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", stageTitleText);
+#endif
+
+#ifdef REGION_INTERNATIONAL
+u_long *drawLocalizedPrompt(u_long *, u_long *, int, int, int, int, int);
+#endif
 
 u_long *drawRetryPrompt(u_long *a0, u_long *a1)
 {
@@ -1378,15 +1427,26 @@ u_long *drawRetryPrompt(u_long *a0, u_long *a1)
     x = (short)x >> 2;
     if (x < 0) x = -x;
     y = (x >> 6) << 8;
+#ifdef REGION_INTERNATIONAL
+    a1 = drawLocalizedPrompt(a0, a1, 160, 212, y, 1, 11);
+    return (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x35);
+#else
     return drawPromptText(a0, a1, 0x28, 0xD4, y, stageRetryPrompt);
+#endif
 }
 
 extern PauseSprite exitSprites[];
 
 u_long *drawExitPrompt(u_long *ot, u_long *prim)
 {
-    s16 shade;
     s32 fade;
+#ifdef REGION_INTERNATIONAL
+    prim = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)prim, 0x35);
+    prim = drawLocalizedPrompt(ot, prim, 16, 28, 0x808080, 0, 2);
+    prim = drawLocalizedPrompt(ot, prim, 17, 29, 0x800000, 0, 2);
+    prim = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)prim, 0x15);
+#else
+    s16 shade;
 
     shade = angleSinTable[((u32)gameDisplayState->frameCounter << 9) & 0x3E00];
     shade = (((shade >> 3) + 0x800) * 9) >> 8;
@@ -1394,16 +1454,27 @@ u_long *drawExitPrompt(u_long *ot, u_long *prim)
     prim = emitPauseSprite(0x10, 0x1C, (u32)ot, prim, &exitSprites[0], shade);
     prim = emitPauseSprite(0x2D, 0x1C, (u32)ot, prim, &exitSprites[1], shade);
     prim = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)prim, 0x35);
+#endif
     fade = stageScene->sceneTicks;
     if (fade >= 91) {
         fade = (fade - 90) << 2;
         if (fade >= 65) {
             fade = 64;
         }
+#ifdef REGION_INTERNATIONAL
+        prim = drawLocalizedPrompt(ot, prim, 160, RENDER_HEIGHT - 28, fade << 8, 1, 11);
+    }
+    return (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)prim, 0x35);
+#else
         prim = drawPromptText(ot, prim, 0x30, 0xD4, fade << 8, stageExitPrompt);
     }
     return prim;
+#endif
 }
+
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawLocalizedLabelPair);
+#endif
 
 u_long *drawTitleRule(u_long *ot, u_long *prim, int fade)
 {
@@ -1419,7 +1490,7 @@ u_long *drawTitleRule(u_long *ot, u_long *prim, int fade)
 
     color <<= 8;
     prim[1] = 0x62000000 | color;
-    ((short *)prim)[5] = 0xD8;
+    ((short *)prim)[5] = RENDER_HEIGHT - 24;
     ((short *)prim)[6] = 0x140;
     ((short *)prim)[4] = 0;
     ((short *)prim)[7] = 2;
@@ -1431,7 +1502,7 @@ u_long *drawTitleRule(u_long *ot, u_long *prim, int fade)
     color = fade / 64;
     color >>= 1;
     color <<= 8;
-    return drawPromptText(ot, prim, 0xE0, 0xD0, color, stageTitleText);
+    return drawPromptText(ot, prim, 0xE0, RENDER_HEIGHT - 32, color, stageTitleText);
 }
 
 u_long *drawPromptText(u_long *ot, u_long *p, int x, int y, int color, char *text)
@@ -1469,13 +1540,58 @@ u_long *drawPromptText(u_long *ot, u_long *p, int x, int y, int color, char *tex
 void setStageHudVisible(s32 arg0)
 {
     if (arg0 == 0 ||
-        ((u8 *)gameDisplayState)[0x39E] != 0 ||
+        ((PadX *)gameDisplayState)->hudHidden != 0 ||
         (stageScene->activeCamera->mode & 0x800)) {
         stageScene->flags |= 1;
     } else {
         stageScene->flags &= -2;
     }
 }
+
+#ifdef REGION_INTERNATIONAL
+typedef struct {
+    s16 clut;
+    u16 uv;
+    u8 width, height;
+    s16 yOffset;
+} PromptGlyph;
+
+extern PromptGlyph promptGlyphs[];
+extern const u8 **promptTranslations[];
+
+u_long *drawLocalizedGlyphs(u_long *ot, u_long *p, int x, int y, int color, const u8 *text);
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawLocalizedGlyphs);
+
+int measureLocalizedPrompt(const u8 *text)
+{
+    int w = 0;
+    int c;
+    while ((c = *text++) != 0) {
+        c -= ' ';
+        if (c != 0)
+            w += promptGlyphs[c].width;
+        else
+            w += 6;
+    }
+    return w;
+}
+
+u_long *drawLocalizedPrompt(u_long *ot, u_long *p, int x, int y, int color, int align, int id)
+{
+    const u8 *text = promptTranslations[id][gameDisplayState->languageId];
+
+    switch (align) {
+    case 1:
+        x -= measureLocalizedPrompt(text) >> 1;
+        break;
+    case 2:
+        x -= measureLocalizedPrompt(text);
+        break;
+    }
+    p = drawLocalizedGlyphs(ot, p, x, y, color, text);
+    return p;
+}
+#endif
 
 void clearStageReadPending(s32 result)
 {
@@ -1718,8 +1834,13 @@ void advanceStageEntry(void)
 {
     int i;
 
+#ifdef REGION_INTERNATIONAL
+    if (gameDisplayState->stageCycleIndex >= 16)
+        gameDisplayState->stageCycleIndex = 1;
+#else
     gameDisplayState->stageCycleIndex++;
     gameDisplayState->stageCycleIndex %= 37U;
+#endif
     i = gameDisplayState->stageCycleIndex;
     gameDisplayState->missionSlot = stageEntries[i].first;
     gameDisplayState->stageEntryId = stageEntries[i].second;
@@ -1768,7 +1889,7 @@ u_long *queueFadeTile(u_long *ot, u_long *buf, int v)
     tile->tag = 0x03000000;
     ((u_long *)tile)[1] = (v | ((u32)v << 8) | ((u32)v << 16)) | 0x62000000;
     tile->w = 0x140;
-    tile->h = 0xF0;
+    tile->h = RENDER_HEIGHT;
     restore = (u_long *)(tile + 1);
     restore[0] = 0x02000000;
     tile->x0 = 0;
@@ -1796,7 +1917,7 @@ u_long *queueVramCopy(u_long *ot, u_long *buf, int sx, int sy, int dx, int dy, i
 
 u_long *copyDisplayBuffer(u_long *ot, u_long *buf)
 {
-    int height = 240;
+    int height = RENDER_HEIGHT;
     displayControl->requestFlags |= 4;
     if (!gameDisplayState->displayBufferIndex)
         return queueVramCopy(ot, buf, 0, 0, 0, 256, 320, height);
@@ -1827,7 +1948,7 @@ u_long *drawStageLoadDotField(u_long *ot, u_long *cursor)
     gte_ctc2(rotation.vz, 7);
     distance = (rcos(tick << 4) >> 6) + 300;
     gte_ctc2(distance, 26);
-    SetGeomOffset(160, 120);
+    SetGeomOffset(160, RENDER_CENTER_Y);
     /* FAKE(asm): keep cursor in s4 and ot in s5 across the setup calls. */
     __asm__ volatile("" : : "r"(cursor));
     return drawProjectedDotField(ot, cursor);
@@ -1839,8 +1960,8 @@ u_long *emitStageEdgeGradients(u_long *ot, u_long *prim, s32 n, u32 inner, u32 o
 {
     s32 x = (n * 160) / 4096;
     s32 rx = 320 - x;
-    s32 y = (n * 120) / 4096;
-    s32 ry = 240 - y;
+    s32 y = (n * RENDER_CENTER_Y) / 4096;
+    s32 ry = RENDER_HEIGHT - y;
     POLY_G4 *q = (POLY_G4 *)prim;
 
     setPolyG4(q);
@@ -1864,9 +1985,9 @@ u_long *emitStageEdgeGradients(u_long *ot, u_long *prim, s32 n, u32 inner, u32 o
     *(u_long *)&q->r2 = outer;
     *(u_long *)&q->r3 = outer;
     q->x0 = 320;
-    q->y0 = 240;
+    q->y0 = RENDER_HEIGHT;
     q->x1 = 0;
-    q->y1 = 240;
+    q->y1 = RENDER_HEIGHT;
     q->x2 = rx;
     q->y2 = ry;
     q->x3 = x;
@@ -1879,7 +2000,7 @@ u_long *emitStageEdgeGradients(u_long *ot, u_long *prim, s32 n, u32 inner, u32 o
     *(u_long *)&q->r2 = outer;
     *(u_long *)&q->r3 = outer;
     q->x0 = 0;
-    q->y0 = 240;
+    q->y0 = RENDER_HEIGHT;
     q->x1 = 0;
     q->y1 = 0;
     q->x2 = x;
@@ -1896,7 +2017,7 @@ u_long *emitStageEdgeGradients(u_long *ot, u_long *prim, s32 n, u32 inner, u32 o
     q->x0 = 320;
     q->y0 = 0;
     q->x1 = 320;
-    q->y1 = 240;
+    q->y1 = RENDER_HEIGHT;
     q->x2 = rx;
     q->y2 = y;
     q->x3 = rx;
@@ -1910,6 +2031,10 @@ extern const char *levelTitles[];
 extern const char *stageTitles[];
 extern char stageTitleMarker[];
 
+#ifdef REGION_INTERNATIONAL
+u_long *drawStageTitle(u_long *ot, u_long *prim);
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawStageTitle);
+#else
 u_long *drawStageTitle(u_long *ot, u_long *prim)
 {
     int len;
@@ -1949,6 +2074,7 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
     }
     return prim;
 }
+#endif
 
 void initStageFade(void)
 {
@@ -2054,8 +2180,8 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
     if (rect.w > 0x140) {
         rect.w = 0x140;
     }
-    rect.h = (t * 0xF0) / 4096;
-    rect.y = (0xF0 - rect.h) >> 1;
+    rect.h = (t * RENDER_HEIGHT) / 4096;
+    rect.y = (RENDER_HEIGHT - rect.h) >> 1;
     rect.x = (0x140 - rect.w) >> 1;
     k = inv << 1;
     prim = drawStageNoiseRect(ot, prim, &rect, k);
@@ -2071,6 +2197,7 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
 }
 
 /* Display strings in link order. Several stage IDs share a title. */
+#ifndef REGION_INTERNATIONAL
 extern const char stageLabel55[], stageLabel53[], stageLabel51[];
 extern const char stageLabel50[], stageLabel49[], stageLabel48[];
 extern const char stageLabel46[], stageLabel45[], stageLabel44[];
@@ -2149,6 +2276,7 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", levelLabel2);
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", levelLabel1);
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", levelLabel0);
 
+#endif
 typedef struct {
     DVECTOR steps[17];
 } StageZoom;
@@ -2187,10 +2315,10 @@ u_long *drawStageZoom(u_long *ot, u_long *prim)
     scale = &zoom.steps[idx];
     w = scale->vx * 320 / 4096;
     rect.w = w;
-    h = scale->vy * 240 / 4096;
+    h = scale->vy * RENDER_HEIGHT / 4096;
     rect.h = h;
     rect.x = (320 - w) >> 1;
-    rect.y = (240 - h) >> 1;
+    rect.y = (RENDER_HEIGHT - h) >> 1;
     prim = drawStageNoiseRect(ot, prim, &rect, remaining * 2);
     stageFadePtr->drawFrames = stageFadePtr->drawFrames + 1;
     return prim;
@@ -2233,9 +2361,11 @@ void drawStageLoadDisplay(void)
     }
 }
 
+#ifndef REGION_INTERNATIONAL
 static s32 missionExitTick;
 static s32 missionBlendTick;
 static s32 displayMessageFrame;
+#endif
 u8 missionBlendStarted;
 u8 transitionBlendStep;
 void resetPlayerFlightAtPose(ObjectPose *);
@@ -2248,6 +2378,9 @@ void resetPanelSelection(void);
 void flushPendingObjectRemovals(void);
 void queueRadioCue(s32 arg0, s32 arg1);
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", updateMissionScene);
+#else
 s32 updateMissionScene(void)
 {
     Unk800BCE4C *o = sceneObjectSlots[0];
@@ -2513,6 +2646,7 @@ s32 updateMissionScene(void)
     }
     return ret;
 }
+#endif
 
 extern void setMissionTransitionCameraMode(void);
 extern void selectStageMovie(int, int);
@@ -2521,6 +2655,10 @@ extern int selectStageStream(int, int);
 /* jpn1 mission scripts supply routes 0..5. Initialization and resident
  * overrides also supply 0 and 9. When no low flag is set, this function
  * requires one of those routes. The original has no fallback. */
+#ifdef REGION_INTERNATIONAL
+void dispatchNextMissionScene(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", dispatchNextMissionScene);
+#else
 void dispatchNextMissionScene(void)
 {
     s32 next;
@@ -2590,12 +2728,16 @@ void dispatchNextMissionScene(void)
     }
     requestSceneChange(next, argument);
 }
+#endif
 
 void selectStageMovie(int idx, int off)
 {
     gameDisplayState->stageIndex = stageMovieIndices[idx][off];
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", selectStageStream);
+#else
 int selectStageStream(int a0, int a1)
 {
     GameDisplayState *ctx = gameDisplayState;
@@ -2603,6 +2745,7 @@ int selectStageStream(int a0, int a1)
     ctx->menuStreamIndex = v;
     return v;
 }
+#endif
 
 void updatePrimaryObjectBehavior(void) {
     objectViewState.warningFlags &= ~1;
@@ -2612,9 +2755,15 @@ void updatePrimaryObjectBehavior(void) {
     dispatchObjectActions();
     updateObjectSteering();
     updateNearestObjectVoices();
+#ifndef REGION_INTERNATIONAL
     updatePanelCue();
+#endif
 }
 
+#ifdef REGION_INTERNATIONAL
+void updateLinkedObjectFlags(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", updateLinkedObjectFlags);
+#else
 void updateLinkedObjectFlags(void)
 {
     int i;
@@ -2660,6 +2809,7 @@ void updateLinkedObjectFlags(void)
         }
     }
 }
+#endif
 
 int markObjectDying(int index)
 {
@@ -2699,6 +2849,10 @@ void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 void recordAndEmitPresetTrailParticle(void *a0, void *a1, int a2);
 void recordAndEmitReverseTrailParticle(void *a0, void *a1);
 
+#ifdef REGION_INTERNATIONAL
+void applyPrimaryObjectMotion(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", applyPrimaryObjectMotion);
+#else
 void applyPrimaryObjectMotion(void)
 {
     Unk800BCE4C *o;
@@ -2833,6 +2987,7 @@ void applyPrimaryObjectMotion(void)
         }
     }
 }
+#endif
 
 void updatePrimaryObjects(void)
 {
@@ -2882,6 +3037,9 @@ void bindCameraToPlayerPose(char *a0)
     *(int *)(a0 + 0x34) = v;
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_80032518", initMissionRuntime);
+#else
 void initMissionRuntime(void)
 {
     char *p;
@@ -2907,6 +3065,7 @@ void initMissionRuntime(void)
     resetPanelCue();
     resetSecondarySourceVoice();
 }
+#endif
 
 void initMissionPhaseState(void)
 {
@@ -3153,6 +3312,7 @@ extern const char stageLabel29[];
 extern const char stageLabel17[];
 extern const char stageLabel2[];
 
+#ifndef REGION_INTERNATIONAL
 const char *stageTitles[] = {
     stageLabel0, stageLabel1, stageLabel2, stageLabel3,
     stageLabel4, stageLabel5, stageLabel6, stageLabel7,
@@ -3175,5 +3335,6 @@ const char *levelTitles[] = {
     levelLabel0, levelLabel1, levelLabel2, levelLabel3,
 };
 
+#endif
 extern FadeState stageFade;
 FadeState *stageFadePtr = &stageFade;

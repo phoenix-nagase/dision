@@ -71,6 +71,12 @@ typedef struct {
     char pad48[8];
 } CdReadRequest;
 
+#ifdef REGION_INTERNATIONAL
+enum { PAUSE_CLUT = 0x5754 };
+#else
+enum { PAUSE_CLUT = 0x5D56 };
+#endif
+
 typedef union {
     struct { u8 u, v; u16 clut, w, h; } rect;
     struct { u32 uv, wh; } packet;
@@ -238,13 +244,40 @@ typedef s32 HudMarkerResult;
 #define HUD_MARKER_STATUS(value) (value)
 #endif
 
+#ifdef REGION_EUR
+enum { SECONDARY_SAMPLE = 0x5B };
+#else
+enum { SECONDARY_SAMPLE = 0x5C };
+#endif
+
+/* Three secondary object updates have ignored integer results in Japan.
+ * International callers still ignore the result and the routines no
+ * longer set the return register on early exits. */
+#ifdef REGION_INTERNATIONAL
+typedef void SecondaryUpdateResult;
+#else
+typedef s32 SecondaryUpdateResult;
+#endif
+
+#ifdef REGION_INTERNATIONAL
+enum {
+    STEERING_OBJECT = 0x3E, SECONDARY_OBJECT_A = 0x51, SECONDARY_OBJECT_B = 0x4E,
+    VOICE_OBJECT_A = 0x32, VOICE_OBJECT_B = 0x33, VOICE_OBJECT_C = 0x3D, ATTACK_OBJECT = 0x46
+};
+#else
+enum {
+    STEERING_OBJECT = 0x2C, SECONDARY_OBJECT_A = 0x41, SECONDARY_OBJECT_B = 0x3E,
+    VOICE_OBJECT_A = 0x23, VOICE_OBJECT_B = 0x24, VOICE_OBJECT_C = 0x2B, ATTACK_OBJECT = 0x36
+};
+#endif
+
 #ifdef REGION_INTERNATIONAL
 /* Scene setup maps the selected slot to this byte before rendering. */
 extern u8 activeMissionId;
-#define HUD_MISSION activeMissionId
+#define CURRENT_MISSION activeMissionId
 enum { HUD_EXCLUDED_TYPE = 0x64 };
 #else
-#define HUD_MISSION gameDisplayState->missionSlot
+#define CURRENT_MISSION gameDisplayState->missionSlot
 enum { HUD_EXCLUDED_TYPE = 0x51 };
 #endif
 
@@ -1255,6 +1288,9 @@ typedef struct { u8 mode, reserved, slots[2]; } MissionActorGroup;
 typedef struct {
     s32 f0, objectOffset, primaryFlightProfilesOffset;
     s32 scriptDirectoryOffset, missionParametersOffset, radioCuesOffset;
+#ifdef REGION_EUR
+    s32 displayMessagesOffset;
+#endif
 } MissionBlock;
 
 #if defined(__clang__) && defined(__mips__)
@@ -1757,7 +1793,11 @@ typedef struct {
     char pad4[0x128];
     u32 pressed;
     u32 pressedOrRepeat;
+#ifdef REGION_INTERNATIONAL
+    char pad134[0x26D];
+#else
     char pad134[0x269];
+#endif
     u8 targetTrackingCameraEnabled;
     u8 hudHidden;
 } PadX;

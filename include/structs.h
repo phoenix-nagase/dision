@@ -340,14 +340,17 @@ typedef struct {
     ReplayData replay;
     char playerName[12];
     s16 menuEntryMode;
-    u8 pad95A[2];
+    u8 pad95A;
+    u8 f957; /* Transition flag at 0x95B on International discs. */
     u16 stageCrashCount;
     u8 radarMapDisabled;
     u8 pad95F[3];
     u8 pictureListIndex;
     u8 pad963[0x970 - 0x963];
     s32 menuModeFlags;
-    u8 pad974[0xF7C - 0x974];
+    u8 pad974[0xD50 - 0x974];
+    u8 missionRanks[35]; /* The rank-set branch checks slots 1 through 34. */
+    u8 padD73[0xF7C - 0xD73];
 #else
     ReplayData replay;
     char playerName[12];
@@ -388,6 +391,8 @@ _Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x94C, "HUD n
 _Static_assert(__builtin_offsetof(GameDisplayState, radarMapDisabled) == 0x95E, "radar map setting");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
 _Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3BC, "mission result");
+_Static_assert(__builtin_offsetof(GameDisplayState, f957) == 0x95B, "transition flag");
+_Static_assert(__builtin_offsetof(GameDisplayState, missionRanks) == 0xD50, "mission ranks");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageCrashCount) == 0x95C, "stage crash counter");
 _Static_assert(__builtin_offsetof(GameDisplayState, pictureListIndex) == 0x962, "picture list");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuModeFlags) == 0x970, "menu mode flags");

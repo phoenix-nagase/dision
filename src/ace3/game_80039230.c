@@ -9,6 +9,27 @@ void *(*movieCommandHandlers[9])(void *) = {
     skipMovieCommandWord, readCameraCommand, readMovieLineCommand,
 };
 
+#ifdef REGION_INTERNATIONAL
+enum { RED_PULSE_STAGE = 22 };
+s16 movieStreamIds[30] = {
+#ifdef REGION_EUR
+    0, 2091, 2092, 2093, 2094, 2095, 2096, 2097, 2098, 2099,
+    2100, 2101, 2102, 2103, 2104, 2105, 2106, 2107, 2108, 2109,
+    2110, 2111, 2112, 2113, 2114, 2115, 2116, 2117, 2118, 0,
+#else
+    0, 2098, 2099, 2100, 2101, 2102, 2103, 2104, 2105, 2106,
+    2107, 2108, 2109, 2110, 2111, 2112, 2113, 2114, 2115, 2116,
+    2117, 2118, 2119, 2120, 2121, 2122, 2123, 2124, 2125, 0,
+#endif
+};
+
+u8 movieSlotIndices[30] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 1, 0, 0, 0, 0, 0, 1, 2, 3,
+    0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+};
+#else
+enum { RED_PULSE_STAGE = 0x26 };
 s16 movieStreamIds[96] = {
     0x1847, 0x1848, 0x1849, 0x1849, 0x184A, 0x184B, 0x184C, 0x184E,
     0x184F, 0x1850, 0x1851, 0x1852, 0x1853, 0x1853, 0x1854, 0x1855,
@@ -33,6 +54,7 @@ u8 movieSlotIndices[96] = {
     1, 0, 0, 0, 0, 1, 2, 0, 0, 0, 1, 0, 0, 1, 1, 3,
 };
 
+#endif
 volatile int movieReadComplete;
 
 extern void emitMovieFramePoint(Unk8009351C *, int);
@@ -143,10 +165,12 @@ extern int initMovieSounds(void);
 extern void resetEffectPools(void);
 
 void startMovieCommandPlayback(void) {
+#ifndef REGION_INTERNATIONAL
     int idx;
+    int h;
+#endif
     int **tbl;
     void *p;
-    int h;
     int k;
 
     movieFrameAddress = 0x80201000;
@@ -167,9 +191,14 @@ void startMovieCommandPlayback(void) {
     resetEffectPools();
     resetMessageChannels();
     resetParticlePools();
+#ifndef REGION_USA
     setInputSpriteLayout(1, 0, 0);
+#endif
+#ifndef REGION_INTERNATIONAL
     h = gameDisplayState->f3AC;
+#endif
     movieStreamPrimed = 0;
+#ifndef REGION_INTERNATIONAL
     if (h != 0) {
         idx = gameDisplayState->stageIndex;
         switch (idx) {
@@ -181,6 +210,7 @@ void startMovieCommandPlayback(void) {
             return;
         }
     }
+#endif
     requestSceneChange(0x20, stageScene->sceneArgument);
     movieTransitionState = 0;
 }
@@ -194,7 +224,9 @@ void finishMovieCommandPlayback(void)
     u8 idx;
     u32 *base;
     GameDisplayState *p;
+#ifndef REGION_INTERNATIONAL
     int flag;
+#endif
 
     requestStreamReset(0, 0);
     idx = movieSlotIndices[gameDisplayState->stageIndex];
@@ -203,10 +235,15 @@ void finishMovieCommandPlayback(void)
     clearActiveEffectMask();
     clearObjectDrawFlags();
     dispatchMovieCommands((void *)movieFrameAddress);
+#ifndef REGION_USA
     setInputSpriteLayout(0xFF, 0, 0);
+#endif
     stopMovieSounds();
     p = gameDisplayState;
     p->flags &= ~0x10000000;
+#ifdef REGION_INTERNATIONAL
+    restoreSceneAfterMovie(0);
+#else
     switch (p->stageIndex) {
     case 2:
     case 4:
@@ -221,6 +258,7 @@ void finishMovieCommandPlayback(void)
         break;
     }
     restoreSceneAfterMovie(flag);
+#endif
 }
 
 extern void updateMovieTransition(void);
@@ -257,9 +295,11 @@ void stepMovieCommandPlayback(void)
         movieTransitionState = 0;
         return;
     }
+#ifndef REGION_INTERNATIONAL
     if (movieFramesLeft < 0x17) {
         setInputSpriteLayout(0xFF, 0, 0);
     }
+#endif
     updateMovieTransition();
     ready = getReadyStreamChunkCount();
     if (movieStreamPrimed != 0) {
@@ -281,11 +321,14 @@ void stepMovieCommandPlayback(void)
         }
         movieFrameAddress = (u32)movieChunkData + movieChunkIndex * 0x23C;
         movieFramesLeft = movieChunkHeader->chunkKey - movieChunkIndex;
-        if (gameDisplayState->stageIndex == 0x26) {
+        if (gameDisplayState->stageIndex == RED_PULSE_STAGE) {
             stepRedMoviePulse(movieLastFrame.value - movieFramesLeft + 2);
-        } else if (gameDisplayState->stageIndex == 0x48) {
+        }
+#ifndef REGION_INTERNATIONAL
+        else if (gameDisplayState->stageIndex == 0x48) {
             triggerMovieSparkGroup(movieLastFrame.value - movieFramesLeft + 2);
         }
+#endif
     } else {
         if (ready >= 4 || movieReadComplete == 1) {
             movieStreamPrimed = 1;
@@ -309,10 +352,14 @@ void stepMovieCommandPlayback(void)
     clearMovieFrameEffects();
     dispatchMovieCommands((void *)(movieFrameAddress + 4));
     updateStageEffects();
+#ifdef REGION_INTERNATIONAL
+    applyMovieSlots((void *)(movieFrameAddress + ((u32)size >> 2 << 2)));
+#else
     mode = gameDisplayState->stageIndex;
     if (mode != 0x4B && mode != 0x25) {
         applyMovieSlots((void *)(movieFrameAddress + ((u32)size >> 2 << 2)));
     }
+#endif
     movieChunkIndex++;
     if (movieChunkIndex >= movieChunkFrames) {
         releaseStreamChunk(movieChunkHeader);

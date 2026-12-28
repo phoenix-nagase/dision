@@ -36,6 +36,172 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_international_prompts_and_alignment(self):
+        src = (ROOT / "src/ace3/game_80032518.c").read_text()
+        start = src.index("typedef struct {\n    s16 clut;")
+        end = src.index("INCLUDE_ASM", start)
+        run_c(src[start:end], """
+PromptGlyph promptGlyphs[96];
+static const u8 *rows[] = {(const u8 *)"A", (const u8 *)"A B"};
+const u8 **promptTranslations[] = {0, rows};
+static u_long packets[4];
+static int expected;
+u_long *drawLocalizedGlyphs(u_long *ot, u_long *p, int x, int y, int color, const u8 *text) {
+    assert(ot == packets && p == packets + 1 && x == expected);
+    assert(y == 60 && color == 17 && text == rows[context.languageId]);
+    return p + 1;
+}
+""", definition(src, "int measureLocalizedPrompt("),
+              definition(src, "u_long *drawLocalizedPrompt(u_long *ot,"), """
+int main(void) {
+    _Static_assert(sizeof(PromptGlyph) == 8, "glyph stride");
+    promptGlyphs['A' - ' '].width = 5;
+    promptGlyphs['B' - ' '].width = 8;
+    assert(measureLocalizedPrompt(rows[1]) == 19);
+    for (int lang = 0; lang < 2; ++lang) {
+        context.languageId = lang;
+        int w = lang ? 19 : 5;
+        for (int align = 0; align < 3; ++align) {
+            expected = 160 - (align == 1 ? w / 2 : align == 2 ? w : 0);
+            assert(drawLocalizedPrompt(packets, packets + 1, 160, 60, 17, align, 1) == packets + 2);
+        }
+    }
+}
+""", flags=("-DREGION_EUR",))
+
+    def test_international_stage_index_and_glyphs(self):
+        stage = (ROOT / "src/ace3/game_80032518.c").read_text()
+        text = (ROOT / "src/ace3/object_steering.c").read_text()
+        for region in ("USA", "EUR"):
+            run_c("static StageEntry stageEntries[16];",
+                  definition(stage, "void advanceStageEntry(void)\n{"),
+                  definition(text, "s32 messageGlyphIndex(u8 c)\n{"), """
+int main(void) {
+    for (int i = 0; i < 16; i++) {
+        stageEntries[i].first = 31 - i;
+        stageEntries[i].second = i + 2;
+    }
+    for (int i = 0; i < 256; i++) {
+        context.stageCycleIndex = i;
+        advanceStageEntry();
+        int row = i < 16 ? i : 1;
+        assert(context.stageCycleIndex == row);
+        assert(context.missionSlot == 31 - row && context.stageEntryId == row + 2);
+    }
+    assert(messageGlyphIndex('A') == 0 && messageGlyphIndex('Z') == 25);
+    assert(messageGlyphIndex(' ') == 0x80 && messageGlyphIndex('-') == 30);
+    assert(messageGlyphIndex(0xC0) == 0x1F00 && messageGlyphIndex(0xD6) == 0x220E);
+    assert(messageGlyphIndex('1') == -1 && messageGlyphIndex(0xFF) == -1);
+}
+""", flags=("-DREGION_" + region,))
+
+    def test_european_mission_messages(self):
+        src = (ROOT / "src/ace3/object_steering.c").read_text()
+        start = src.rindex("typedef struct {", 0, src.index("} LocalizedLine;"))
+        select = definition(src, "void selectDisplayMessage(")
+        # Preserve host pointer width for the PSX address calculation.
+        select = select.replace("(s32)messages", "(long)messages")
+        run_c("""
+#include <stddef.h>
+#include "ace3/mission_tables.h"
+""", src[src.index("typedef struct { u8 phase;"):src.index("} DisplayMessageState;") + len("} DisplayMessageState;")],
+              src[start:src.index("extern MessageLine localizedMessageLines", start)], """
+static DisplayMessageState state, *displayMessageState = &state;
+static MissionBlock *missionBlock;
+static MessageLine localizedMessageLines[2];
+static int sample;
+void playGameSample(int id) { sample = id; }
+void appendMessageLine(MessageLine *line) {
+    assert(line == &localizedMessageLines[state.glyphCount]);
+    state.glyphCount++;
+}
+""", select, """
+int main(void) {
+    struct Messages {
+        s32 offsets[3];
+        MessageTiming timing[8];
+        LocalizedMessage rows[55];
+        u8 text[12];
+    };
+    struct Mission { MissionBlock header; struct Messages data; } m = {0};
+    missionBlock = &m.header;
+    missionBlock->displayMessagesOffset = offsetof(struct Mission, data);
+    m.data.offsets[0] = offsetof(struct Messages, timing);
+    m.data.offsets[2] = offsetof(struct Messages, rows);
+    m.data.timing[7].holdTicks = 42;
+    m.data.timing[7].clutOffset = 9;
+    m.data.rows[7] = (LocalizedMessage){2, {{11, 20, 3}, {90, 21, 8}}};
+    context.languageId = 1;
+    selectDisplayMessage(0xFF);
+    assert(!state.messageId);
+    selectDisplayMessage(7);
+    assert(state.holdTicks == 42 && state.clutOffset == 9 && sample == 0x67);
+    assert(state.glyphCount == 2 && state.glyphs[1].phase == 2);
+    assert(localizedMessageLines[0].x == 11 && localizedMessageLines[0].text == m.data.text + 3);
+    assert(localizedMessageLines[1].y == 21 && localizedMessageLines[1].text == m.data.text + 8);
+    sample = 0;
+    selectDisplayMessage(7);
+    assert(!sample);
+    selectDisplayMessage(6);
+    assert(sample == 0x66 && state.glyphCount == 1 && !state.glyphs[1].phase);
+}
+""", flags=("-DREGION_EUR",))
+
+    def test_international_radio_and_rank_branches(self):
+        src = (ROOT / "src/ace3/game_8004DC38.c").read_text()
+        style = (ROOT / "src/ace3/game_800581C4.c").read_text()
+        start = style.rindex("typedef struct {", 0, style.index("} CaptionStyle;"))
+        radio = src.index("typedef struct { s16 first, count; } CaptionRange;")
+        run_c(style[start:style.index("INCLUDE_ASM", start)], """
+CaptionStyle captionStyle;
+static int rank;
+static u8 *branch;
+s32 calculateMissionRank(void) { return rank; }
+u8 *runMissionScript(u8 *p) { return branch = p; }
+u_long *emitCaptionText(u_long *ot, u_long *p, u8 *text);
+""", definition(src, "u8 *runMissionRankSetBranch("),
+              definition(src, "u8 *runMissionMenuFlagBranch("),
+              src[radio:src.index("INCLUDE_ASM", radio)],
+              definition(src, "u_long *drawRadioCaption("),
+              definition(src, "int isRadioCaptionActive("), """
+u_long *emitCaptionText(u_long *ot, u_long *p, u8 *text) {
+    assert(text == captionText + 7 && captionStyle.x == 132 && captionStyle.y == 18);
+    assert(!captionStyle.r && captionStyle.g == 115 && !captionStyle.b);
+    return p + 1;
+}
+int main(void) {
+    u8 code[8] = {7, 4};
+    u_long buf[2];
+    u8 text[16];
+    CaptionRange ranges[] = {{1, 2}};
+    CaptionStep steps[] = {{0, 0}, {3, 4}, {7, 6}};
+    for (int i = 1; i <= 34; ++i) context.missionRanks[i] = 1 + (i & 1);
+    rank = 2;
+    assert(runMissionRankSetBranch(code) == code + 7 && branch == code + 2);
+    rank = 3;
+    assert(runMissionRankSetBranch(code) == code + 7 && branch == code + 5);
+    rank = 1;
+    context.missionRanks[34] = 0;
+    assert(runMissionRankSetBranch(code) == code + 7 && branch == code + 5);
+    assert(runMissionMenuFlagBranch(code) == code + 7 && branch == code + 5);
+    context.menuModeFlags = 0x10;
+    assert(runMissionMenuFlagBranch(code) == code + 7 && branch == code + 2);
+    initCaptionStyle();
+    assert(captionStyle.r == 131 && !captionStyle.x && !captionStyle.y);
+    selectRadioCaption(-1);
+    assert(!isRadioCaptionActive() && drawRadioCaption(buf, buf) == buf);
+    captionRanges = ranges;
+    captionSteps = steps;
+    captionText = text;
+    captionElapsed = 9;
+    captionIndex = 4;
+    selectRadioCaption(0);
+    assert(isRadioCaptionActive() && !captionIndex && !captionElapsed);
+    captionIndex = 1;
+    assert(drawRadioCaption(buf, buf) == buf + 1 && captionStep == 2);
+}
+""", flags=("-DREGION_USA",))
+
     def test_international_voice_masks(self):
         src = (ROOT / "src/libsnd_vm_f.c").read_text()
         start = src.index("#ifdef REGION_INTERNATIONAL", src.index("    SpuSetKey(1,"))
@@ -666,7 +832,7 @@ int resetFlightSounds(void) {
     return 0;
 }
 """
-        run_c(callbacks, definition(source, "void dispatchNextMissionScene("), """
+        run_c(callbacks, definition(source, "void dispatchNextMissionScene(void)\n{"), """
 typedef struct { int state, arg; const char *events; } Transition;
 static const Transition routes[] = {
     [0] = {2, 2, "S"},          [1] = {0x10, 3, "AS"},

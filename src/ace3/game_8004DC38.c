@@ -7,53 +7,66 @@
 #include "psyq/libgpu.h"
 #include "psyq/stdio.h"
 
+/* The streams use the same links and timings. The Japanese and US IDs
+ * have exceptions to the usual offset, notably entries 12 and 15.
+ * Every European ID in both tables is seven below its US counterpart. */
+#if defined(REGION_EUR)
+#define MISSION_STREAM(jp, us) ((us) - 7)
+#elif defined(REGION_USA)
+#define MISSION_STREAM(jp, us) (us)
+#else
+#define MISSION_STREAM(jp, us) (jp)
+#endif
+
 Track missionTracks[43] = {
-    {0x831, 0, 0, 0, &missionTracks[0]},
-    {0x832, 0, 0, 0, &missionTracks[1]},
-    {0x833, 0, 0, 0, &missionTracks[2]},
-    {0x834, 0, 0, 0, &missionTracks[3]},
-    {0x831, 0, 0, 0, &missionTracks[4]},
-    {0x835, 0, 0, 0, &missionTracks[5]},
-    {0x831, 0, 0, 0, &missionTracks[6]},
-    {0x836, 0, 0, 0, &missionTracks[7]},
-    {0x837, 0, 0, 0, &missionTracks[8]},
-    {0x838, 0, 0, 0, &missionTracks[9]},
-    {0x839, 0, 0, 0, &missionTracks[10]},
-    {0x831, 0, 0, 0, &missionTracks[11]},
-    {0x83A, 0, 0, 0, &missionTracks[12]},
-    {0x83B, 0, 0, 0, &missionTracks[13]},
-    {0x831, 0, 0, 0, &missionTracks[14]},
-    {0x831, 0, 0, 0, &missionTracks[15]},
-    {0x83D, 0, 0, 0, &missionTracks[16]},
-    {0x83E, 0, 0, 0, &missionTracks[17]},
-    {0x83F, 0, 0, 0, &missionTracks[18]},
-    {0x840, 0, 0, 0, &missionTracks[20]},
-    {0x828, 0, 0, 0, &missionTracks[20]},
-    {0x841, 0, 0, 0, &missionTracks[21]},
-    {0x831, 0, 0, 0, &missionTracks[22]},
-    {0x827, 0, 0, 0, &missionTracks[23]},
-    {0x828, 0, 0, 0, &missionTracks[24]},
-    {0x829, 0, 0, 0, &missionTracks[25]},
-    {0x827, 0, 0, 0, &missionTracks[26]},
-    {0x827, 0, 0, 0, &missionTracks[27]},
-    {0x82A, 0, 0, 0, &missionTracks[28]},
-    {0x82B, 0, 0, 0, &missionTracks[29]},
-    {0x82C, 0, 0, 0, &missionTracks[30]},
-    {0x82D, 0, 0, 0, &missionTracks[31]},
-    {0x82E, 0, 0, 0, &missionTracks[32]},
-    {0x82F, 0, 0, 0, &missionTracks[33]},
-    {0x830, 0, 0, 0, &missionTracks[34]},
-    {0x824, 0, 0, 0, &missionTracks[35]},
-    {0x825, 0, 0, 0, &missionTracks[36]},
-    {0x826, 0, 0, 0, &missionTracks[38]},
-    {0x826, 1, 90, 360, &missionTracks[38]},
-    {0x846, 0, 0, 0, &missionTracks[39]},
-    {0x844, 0, 0, 0, &missionTracks[40]},
-    {0x845, 0, 0, 0, &missionTracks[41]},
-    {0x842, 0, 0, 0, &missionTracks[42]},
+    {MISSION_STREAM(0x831, 0x817), 0, 0, 0, &missionTracks[0]},
+    {MISSION_STREAM(0x832, 0x818), 0, 0, 0, &missionTracks[1]},
+    {MISSION_STREAM(0x833, 0x819), 0, 0, 0, &missionTracks[2]},
+    {MISSION_STREAM(0x834, 0x81A), 0, 0, 0, &missionTracks[3]},
+    {MISSION_STREAM(0x831, 0x817), 0, 0, 0, &missionTracks[4]},
+    {MISSION_STREAM(0x835, 0x81B), 0, 0, 0, &missionTracks[5]},
+    {MISSION_STREAM(0x831, 0x817), 0, 0, 0, &missionTracks[6]},
+    {MISSION_STREAM(0x836, 0x81C), 0, 0, 0, &missionTracks[7]},
+    {MISSION_STREAM(0x837, 0x81D), 0, 0, 0, &missionTracks[8]},
+    {MISSION_STREAM(0x838, 0x81E), 0, 0, 0, &missionTracks[9]},
+    {MISSION_STREAM(0x839, 0x81F), 0, 0, 0, &missionTracks[10]},
+    {MISSION_STREAM(0x831, 0x817), 0, 0, 0, &missionTracks[11]},
+    {MISSION_STREAM(0x83A, 0x84E), 0, 0, 0, &missionTracks[12]},
+    {MISSION_STREAM(0x83B, 0x821), 0, 0, 0, &missionTracks[13]},
+    {MISSION_STREAM(0x831, 0x817), 0, 0, 0, &missionTracks[14]},
+    {MISSION_STREAM(0x831, 0x822), 0, 0, 0, &missionTracks[15]},
+    {MISSION_STREAM(0x83D, 0x823), 0, 0, 0, &missionTracks[16]},
+    {MISSION_STREAM(0x83E, 0x824), 0, 0, 0, &missionTracks[17]},
+    {MISSION_STREAM(0x83F, 0x825), 0, 0, 0, &missionTracks[18]},
+    {MISSION_STREAM(0x840, 0x826), 0, 0, 0, &missionTracks[20]},
+    {MISSION_STREAM(0x828, 0x80E), 0, 0, 0, &missionTracks[20]},
+    {MISSION_STREAM(0x841, 0x827), 0, 0, 0, &missionTracks[21]},
+    {MISSION_STREAM(0x831, 0x817), 0, 0, 0, &missionTracks[22]},
+    {MISSION_STREAM(0x827, 0x80D), 0, 0, 0, &missionTracks[23]},
+    {MISSION_STREAM(0x828, 0x80E), 0, 0, 0, &missionTracks[24]},
+    {MISSION_STREAM(0x829, 0x80F), 0, 0, 0, &missionTracks[25]},
+    {MISSION_STREAM(0x827, 0x80D), 0, 0, 0, &missionTracks[26]},
+    {MISSION_STREAM(0x827, 0x80D), 0, 0, 0, &missionTracks[27]},
+    {MISSION_STREAM(0x82A, 0x810), 0, 0, 0, &missionTracks[28]},
+    {MISSION_STREAM(0x82B, 0x811), 0, 0, 0, &missionTracks[29]},
+    {MISSION_STREAM(0x82C, 0x812), 0, 0, 0, &missionTracks[30]},
+    {MISSION_STREAM(0x82D, 0x813), 0, 0, 0, &missionTracks[31]},
+    {MISSION_STREAM(0x82E, 0x814), 0, 0, 0, &missionTracks[32]},
+    {MISSION_STREAM(0x82F, 0x815), 0, 0, 0, &missionTracks[33]},
+    {MISSION_STREAM(0x830, 0x816), 0, 0, 0, &missionTracks[34]},
+    {MISSION_STREAM(0x824, 0x80A), 0, 0, 0, &missionTracks[35]},
+    {MISSION_STREAM(0x825, 0x80B), 0, 0, 0, &missionTracks[36]},
+    {MISSION_STREAM(0x826, 0x80C), 0, 0, 0, &missionTracks[38]},
+    {MISSION_STREAM(0x826, 0x80C), 1, 90, 360, &missionTracks[38]},
+    {MISSION_STREAM(0x846, 0x82C), 0, 0, 0, &missionTracks[39]},
+    {MISSION_STREAM(0x844, 0x82A), 0, 0, 0, &missionTracks[40]},
+    {MISSION_STREAM(0x845, 0x82B), 0, 0, 0, &missionTracks[41]},
+    {MISSION_STREAM(0x842, 0x828), 0, 0, 0, &missionTracks[42]},
 };
 
-Track singlePlayTrack = {0x8E7, 0, 0, 0, 0};
+Track singlePlayTrack = {MISSION_STREAM(0x8E7, 0x82F), 0, 0, 0, 0};
+
+#undef MISSION_STREAM
 
 Track *missionTrackLists[41] = {
     &missionTracks[0], &missionTracks[1], &missionTracks[2],
@@ -129,7 +142,7 @@ void prepareMissionGuidanceActors(void)
     u8 m;
 
     m = r->mode;
-    if (m == 2 || m == 3 || m == 0 || m == 1 || (m == 7 && gameDisplayState->missionSlot != 7)) {
+    if (m == 2 || m == 3 || m == 0 || m == 1 || (m == 7 && CURRENT_MISSION != 7)) {
         for (i = 2; i < 0x20; i++) {
             o = sceneObjectSlots[i];
             if ((o->flags & 0x40) && (objectSlotFlags[i] & 0x400000)) {
@@ -378,16 +391,16 @@ void applySecondaryObjectEvents(void)
             }
         }
     }
-    if (gameDisplayState->missionSlot == 0xD && stageScene->sceneArgument == 0) {
+    if (CURRENT_MISSION == 0xD && stageScene->sceneArgument == 0) {
         resetFormationCounters();
     }
-    if (gameDisplayState->missionSlot == 0x15 && stageScene->sceneArgument == 1) {
+    if (CURRENT_MISSION == 0x15 && stageScene->sceneArgument == 1) {
         runMissionEventScriptZero();
     }
-    if (gameDisplayState->missionSlot == 0x2B && stageScene->sceneArgument == 0) {
+    if (CURRENT_MISSION == 0x2B && stageScene->sceneArgument == 0) {
         resetWaypointEventFlags();
     }
-    if (gameDisplayState->missionSlot == 0x37 && stageScene->sceneArgument == 0) {
+    if (CURRENT_MISSION == 0x37 && stageScene->sceneArgument == 0) {
         shuffleSecondarySequenceRecords();
     }
     resetSecondarySourceVoice();
@@ -660,7 +673,7 @@ s32 stepPlayerFollowAction(s32 arg0)
                 p->steeringGoal.rotation.vy = 0;
                 p->steeringGoal.rotation.vz = v;
                 p->requestedSteeringId = 0xC;
-            } else if (gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
+            } else if (CURRENT_MISSION == 0x20 || CURRENT_MISSION == 0x2F || CURRENT_MISSION == 0x35) {
                 p->steeringGoal.rotation.vx = 0x2000;
                 p->steeringGoal.rotation.vy = 0;
                 if (stageScene->sceneTicks & 1) {
@@ -746,6 +759,9 @@ extern s32 actorPitchShift[];
 /* The per-object indices at +8 correspond to ParticlePools.slots[64]. */
 typedef struct { char pad0[8]; u8 projectileSlotByTarget[0x40]; } Unk800BD080_8;
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", stepThreatResponseAction);
+#else
 s32 stepThreatResponseAction(s32 arg0)
 {
     PrimaryBehaviorProfile *w = primaryObjectBindings[arg0].behaviorParams;
@@ -893,6 +909,7 @@ s32 stepThreatResponseAction(s32 arg0)
         }
     }
 }
+#endif
 
 s32 stepVerticalLimitAction(s32 arg0)
 {
@@ -931,9 +948,17 @@ void stepDyingObjectAction(s32 arg0)
         s32 k = primaryObjectBindings[arg0].flightParams->flightMode;
         if (k == 1 || k == 3) {
             p->requestedSteeringId = 0x2B;
+#ifdef REGION_INTERNATIONAL
+        } else if (o->objectTypeId == 20 || o->objectTypeId == 21) {
+#else
         } else if (o->objectTypeId == 0x1A) {
+#endif
             p->requestedSteeringId = 0x2A;
+#ifdef REGION_INTERNATIONAL
+        } else if (o->objectTypeId == 62) {
+#else
         } else if (o->objectTypeId == 0x2C) {
+#endif
             p->requestedSteeringId = 0x28;
         } else {
             p->requestedSteeringId = rand() % 3 + 0x28;
@@ -1066,7 +1091,7 @@ void stepDelayedPitchUpAction(s32 arg0)
     ObjectController *p = &objectControllers[arg0];
     s32 v = p->actionPhase;
     if (v == 0) {
-        s32 m = gameDisplayState->missionSlot;
+        s32 m = CURRENT_MISSION;
         p->requestedSteeringId = 0x32;
         if (m == 7) {
             p->actionCounter = 0x96;
@@ -1092,7 +1117,7 @@ void stepDelayedPitchUpAction(s32 arg0)
         p->requestedSteeringId = 0x34;
         p->steeringGoal.position.vy = 0;
         p->steeringGoal.position.vx = 0;
-        if (gameDisplayState->missionSlot == 0x1F) {
+        if (CURRENT_MISSION == 0x1F) {
             p->steeringGoal.position.vz = 0x200000;
         } else {
             p->steeringGoal.position.vz = 0x800000;
@@ -1137,9 +1162,9 @@ void stepHudCueRollAndPitchAction(s32 arg0)
         ObjectSlotState *e = objectSlotState[arg0];
         if (e->playerDistance <= 0x1000 || (e->trackingFlags & 2)) {
             if (!(missionPhaseState->guidanceCounter & 0xF)) {
-                if (gameDisplayState->missionSlot == 7) {
+                if (CURRENT_MISSION == 7) {
                     startHudCueMessage(7);
-                } else if (gameDisplayState->missionSlot == 0x2C) {
+                } else if (CURRENT_MISSION == 0x2C) {
                     startHudCueMessage(8);
                 } else {
                     startHudCueMessage(6);
@@ -1153,9 +1178,9 @@ void stepHudCueRollAndPitchAction(s32 arg0)
         }
     }
     if ((stageScene->sceneState & 0x2000) && missionPhaseState->mode7Result == 1 && !(*(s32 *)&stageScene->sceneTicks & 0xF)) {
-        if (gameDisplayState->missionSlot == 7) {
+        if (CURRENT_MISSION == 7) {
             startHudCueMessage(0xF);
-        } else if (gameDisplayState->missionSlot == 0x2C) {
+        } else if (CURRENT_MISSION == 0x2C) {
             startHudCueMessage(0x10);
         } else {
             startHudCueMessage(0xE);
@@ -1434,7 +1459,7 @@ s32 updateScriptedSteeringTask(s32 arg0)
     }
     o = sceneObjectSlots[arg0];
     pl = sceneObjectSlots[0];
-    if (o->objectTypeId == 0x2C && pl->hitPoints < 0) {
+    if (o->objectTypeId == STEERING_OBJECT && pl->hitPoints < 0) {
         p->requestedSteeringId = 0x32;
         p->speedMode = 9;
         return 0;
@@ -1494,7 +1519,7 @@ s32 updateScriptedPathTask(s32 arg0)
     s32 dx;
     s32 dy;
     s32 dz;
-    if (gameDisplayState->missionSlot == 3) {
+    if (CURRENT_MISSION == 3) {
         o->modelFlags |= 8;
     }
     tbl = objectPaths[primaryObjectBindings[arg0].activeStep->tableIndex];
@@ -1559,14 +1584,14 @@ s32 selectProfileAndStageAction(s32 arg0)
     } else if (k == 8) {
         p->requestedActionId = 0xF;
     } else if (k == 6) {
-        if (gameDisplayState->missionSlot == 0x1C) {
+        if (CURRENT_MISSION == 0x1C) {
             p->requestedActionId = 0x10;
             p->actionTargetSlot = p->stepTargetSlot;
-        } else if (gameDisplayState->missionSlot == 0x24) {
+        } else if (CURRENT_MISSION == 0x24) {
             p->requestedActionId = 0x11;
             p->actionTargetSlot = p->stepTargetSlot;
         }
-    } else if (gameDisplayState->missionSlot == 6 || gameDisplayState->missionSlot == 0x37) {
+    } else if (CURRENT_MISSION == 6 || CURRENT_MISSION == 0x37) {
         p->requestedActionId = 0x12;
         p->actionTargetSlot = p->stepTargetSlot;
     }
@@ -1580,6 +1605,9 @@ s32 finishTaskOnActionEnd(s32 arg0)
         p->taskId = v;
         return 0;
     }
+#ifdef REGION_INTERNATIONAL
+    return 1;
+#endif
 }
 
 void updateSecondaryObjectBehavior(void)
@@ -1590,7 +1618,7 @@ void updateSecondaryObjectBehavior(void)
             updateSecondaryObjectSlot(i);
         }
     }
-    if (gameDisplayState->missionSlot != 0x29) {
+    if (CURRENT_MISSION != 0x29) {
         updateNearestSecondaryVoice();
     }
 }
@@ -1634,11 +1662,11 @@ void applySecondaryObjectMotion(void)
             o->motionAndHitFlags &= 0xFF000000;
         }
     }
-    m = gameDisplayState->missionSlot;
+    m = CURRENT_MISSION;
     if (m == 8) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->objectTypeId == 0x41) {
+            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->objectTypeId == SECONDARY_OBJECT_A) {
                 emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 0);
             }
         }
@@ -1646,7 +1674,7 @@ void applySecondaryObjectMotion(void)
     if (m == 0x30) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->objectTypeId == 0x3E) {
+            if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->objectTypeId == SECONDARY_OBJECT_B) {
                 emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 1);
             }
         }
@@ -1678,7 +1706,7 @@ void updateNearestSecondaryVoice(void)
     nearestSecondaryDistance = 0x100000;
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = extendedSceneObjects[i];
-        if ((~o->flags & 0xC000) == 0 && (o->objectTypeId == 0x23 || o->objectTypeId == 0x24 || o->objectTypeId == 0x2B)) {
+        if ((~o->flags & 0xC000) == 0 && (o->objectTypeId == VOICE_OBJECT_A || o->objectTypeId == VOICE_OBJECT_B || o->objectTypeId == VOICE_OBJECT_C)) {
             ObjectSlotState *e = objectSlotState[i + 0x20];
             if (e != 0 && nearestSecondaryDistance > e->playerDistance) {
                 nearestSecondarySlot = i + 0x20;
@@ -1695,7 +1723,7 @@ void updateNearestSecondaryVoice(void)
         s32 k = secondarySourceVoice;
         if (k == 0xFF) {
             if (nearestSecondaryDistance < 0x2000) {
-                secondarySourceVoice = playGameSampleOnFreeVoice(0x5C);
+                secondarySourceVoice = playGameSampleOnFreeVoice(SECONDARY_SAMPLE);
             }
             if (secondarySourceVoice == k) {
                 return;
@@ -1732,16 +1760,23 @@ s32 updateSecondaryObjectSlot(s32 arg0)
     if (stageScene->sceneState == 4 && r->attackParams != 0) {
         updateSecondaryAttack(arg0);
     }
+#ifdef REGION_INTERNATIONAL
+    return 0;
+#endif
 }
 
-s32 advanceSecondaryFrameSequence(s32 arg0)
+SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
     SecondaryFrameSequence *q = r->sequenceParams;
     s32 i = arg0 + 0x20;
     if (q == 0 && q->endMode == 0) {
+#ifdef REGION_INTERNATIONAL
+        return;
+#else
         return 0;
+#endif
     }
     o->modelFlags |= 4;
     o->modelFrameQ12 = (o->f60 << 12) / q->frameDurations[o->f59] + (o->f59 << 12);
@@ -1786,6 +1821,9 @@ s32 advanceSecondaryFrameSequence(s32 arg0)
     }
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", applySecondaryDestruction);
+#else
 s32 applySecondaryDestruction(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
@@ -1813,6 +1851,7 @@ s32 applySecondaryDestruction(s32 arg0)
     }
     emitSecondaryDestructionEffect(arg0);
 }
+#endif
 
 void startSecondaryRemovalCountdown(s32 arg0)
 {
@@ -1826,7 +1865,7 @@ void startSecondaryRemovalCountdown(s32 arg0)
     objectCountdowns[i] = 0x96;
 }
 
-s32 emitSecondaryDestructionEffect(s32 arg0)
+SecondaryUpdateResult emitSecondaryDestructionEffect(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     SecondaryFrameSequence *q = secondaryObjectBindings[arg0].sequenceParams;
@@ -1834,10 +1873,16 @@ s32 emitSecondaryDestructionEffect(s32 arg0)
         VECTOR *v = &o->position;
         s32 n = q->destructionEffectCode;
         if (n != 0) {
+#ifdef REGION_INTERNATIONAL
+            recordAndDispatchCoordinateEffect(v, (n & 0x7F) - 1);
+#else
             return recordAndDispatchCoordinateEffect(v, (n & 0x7F) - 1);
+#endif
         }
     }
+#ifndef REGION_INTERNATIONAL
     return 0;
+#endif
 }
 
 void checkInactiveSecondaryRemoval(s32 arg0)
@@ -1849,6 +1894,9 @@ void checkInactiveSecondaryRemoval(s32 arg0)
     }
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", handleSecondaryObjectHpDepletion);
+#else
 s32 handleSecondaryObjectHpDepletion(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
@@ -1882,6 +1930,7 @@ s32 handleSecondaryObjectHpDepletion(s32 arg0)
         }
     }
 }
+#endif
 
 s32 formationBlendStrength;
 void applyPlayerHazardDamage(void);
@@ -1901,8 +1950,8 @@ typedef struct {
     s32 thirdWaypoint[3];
 } Unk800522B0;
 
-/* PROTO: early exit returns zero, normal path has no result. Caller ignores it. */
-s32 updateSecondaryMovement(s32 arg0)
+/* PROTO: Japanese builds return zero on early exit only. The caller ignores the result. */
+SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
 {
     SecondaryObjectBinding *e = &secondaryObjectBindings[arg0];
     Unk800BCE4C *o = extendedSceneObjects[arg0];
@@ -1921,7 +1970,11 @@ s32 updateSecondaryMovement(s32 arg0)
     Unk800BCE4C *p;
 
     if (objectSlotFlags[arg0 + 0x20] & 0x400000) {
+#ifdef REGION_INTERNATIONAL
+        return;
+#else
         return 0;
+#endif
     }
     switch (q->movementKind) {
     case 0:
@@ -1968,7 +2021,7 @@ s32 updateSecondaryMovement(s32 arg0)
             b.vy = q->secondWaypoint[1];
             b.vz = q->secondWaypoint[2];
         } else {
-            if (o->f58 != 2 && gameDisplayState->missionSlot == 0x2B) {
+            if (o->f58 != 2 && CURRENT_MISSION == 0x2B) {
                 a.vx = q->secondWaypoint[0];
                 a.vy = q->secondWaypoint[1];
                 a.vz = q->secondWaypoint[2];
@@ -1984,7 +2037,7 @@ s32 updateSecondaryMovement(s32 arg0)
         if (o->f58 < 3 && r < q->speed) {
             o->f58++;
         }
-        if (gameDisplayState->missionSlot == 0x2B && o->f58 == 3 && r == 0) {
+        if (CURRENT_MISSION == 0x2B && o->f58 == 3 && r == 0) {
             if ((o->flags & 0x40) && (~waypointEventFlags & 0x40)) {
                 runMissionScript(missionScriptState->eventScripts[0]);
                 waypointEventFlags |= 0x40;
@@ -2105,7 +2158,7 @@ s32 updateSecondaryMovement(s32 arg0)
                 formationCounters[selectedFormation] = 0;
             }
             if (stageScene->sceneState == 4) {
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
                 if (stageScene->sceneTicks == 0) {
                     formationBlendStrength = 0;
                 }
@@ -2189,7 +2242,7 @@ s32 updateSecondaryAttack(s32 arg0)
     if (c->weaponKind == 0) {
         return 0;
     }
-    if (gameDisplayState->missionSlot == 0xC && o->objectTypeId == 0x36) {
+    if (CURRENT_MISSION == 0xC && o->objectTypeId == ATTACK_OBJECT) {
         s32 x = o->position.vx;
         if (x >= -0x1B000000 && x <= -0x19000000) {
             return 0;
@@ -2485,6 +2538,9 @@ void resetWaypointEventFlags(void)
     waypointEventFlags = 0;
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", initMissionScriptState);
+#else
 void initMissionScriptState(void)
 {
     missionParameters = (MissionParameters *)((char *)missionBlock + missionBlock->missionParametersOffset);
@@ -2534,6 +2590,7 @@ void initMissionScriptState(void)
     missionPhaseState->dispatchCount = 0;
     runMissionScript(missionScriptState->initScript);
 }
+#endif
 
 void resetMissionPhaseClock(void)
 {
@@ -2610,8 +2667,10 @@ void resolveMissionScripts(void)
     }
 }
 
+#ifndef REGION_INTERNATIONAL
 static s32 mission13EventTicks;
 static s32 screenNoiseLevel;
+#endif
 void selectPanelMessagePair(s32 arg0);
 void updateRadioCueQueue(void);
 void queueSinglePlayTrack(void);
@@ -2619,6 +2678,9 @@ void queueSinglePlayTrack(void);
 /* The two frame counts of what missionParameters points to that updateMissionEvents reads. */
 typedef struct { char pad0[0x20]; s16 eventWaitFrames; s16 eventCountdownFrames; } Unk800540E0;
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", updateMissionEvents);
+#else
 void updateMissionEvents(void)
 {
     s32 mode = stageScene->sceneState;
@@ -2864,6 +2926,7 @@ void updateMissionEvents(void)
         updateRadioCueQueue();
     }
 }
+#endif
 
 s32 calculateMissionRank(void)
 {
@@ -2942,6 +3005,9 @@ u8 *runMissionDifficultyBranch(u8 *arg0);
 /* The bytes of what gameDisplayState points to that runMissionScript writes. */
 typedef struct { char pad0[0x3BD]; u8 nextMissionSlot; char pad3BE[0x598]; u8 debriefMediaVariant; } Unk80054EBC;
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", runMissionScript);
+#else
 u8 *runMissionScript(u8 *p)
 {
     u8 op;
@@ -3343,6 +3409,7 @@ u8 *runMissionScript(u8 *p)
     }
     return p;
 }
+#endif
 
 u8 *runMissionClockBranch(u8 *arg0, s32 arg1)
 {
@@ -3445,7 +3512,11 @@ u8 *runMissionLastRankBranch(u8 *arg0)
     u8 a = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
+#ifdef REGION_INTERNATIONAL
+    if (gameDisplayState->missionRanks[a] != 0) {
+#else
     if (gameDisplayState->menuRecordBlock.lastRank[a] != 0) {
+#endif
         runMissionScript(arg0 + 1);
     } else {
         runMissionScript(arg0 + *arg0);
@@ -3504,6 +3575,40 @@ u8 *runMissionDifficultyBranch(u8 *arg0)
     return end;
 }
 
+#ifdef REGION_INTERNATIONAL
+u8 *runMissionRankSetBranch(u8 *p)
+{
+    u8 *end = p + *p;
+    u8 ok = 1;
+    int i;
+    p++;
+    for (i = 1; i < 35; i++) {
+        if ((u32)(gameDisplayState->missionRanks[i] - 1) >= 2) {
+            ok = 0;
+            break;
+        }
+    }
+    if ((u8)(calculateMissionRank() - 1) >= 2)
+        ok = 0;
+    if (ok)
+        runMissionScript(p + 1);
+    else
+        runMissionScript(p + *p);
+    return end;
+}
+
+u8 *runMissionMenuFlagBranch(u8 *p)
+{
+    u8 *end = p + *p;
+    p++;
+    if (gameDisplayState->menuModeFlags & 0x10)
+        runMissionScript(p + 1);
+    else
+        runMissionScript(p + *p);
+    return end;
+}
+#endif
+
 short readMissionScriptS16(char *p)
 {
     return (short)((unsigned char)p[0] | ((unsigned char)p[1] << 8));
@@ -3519,6 +3624,9 @@ s32 readMissionScriptS32(u8 *p)
     return v;
 }
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", initRadioCueQueue);
+#else
 void initRadioCueQueue(void)
 {
     s32 i;
@@ -3536,6 +3644,7 @@ void initRadioCueQueue(void)
     initRadioScriptState();
     radioCueState = RADIO_IDLE;
 }
+#endif
 
 void queueRadioCue(s32 arg0, s32 arg1)
 {
@@ -3550,6 +3659,49 @@ void queueRadioCue(s32 arg0, s32 arg1)
     }
 }
 
+#ifdef REGION_INTERNATIONAL
+typedef struct { s16 first, count; } CaptionRange;
+typedef struct { s16 offset, ticks; } CaptionStep;
+CaptionRange *captionRanges;
+CaptionStep *captionSteps;
+u8 *captionText;
+int activeCaption, captionIndex, captionElapsed, captionStep;
+
+void selectRadioCaption(int id)
+{
+    activeCaption = id;
+    captionIndex = 0;
+    captionElapsed = 0;
+}
+
+int advanceRadioCaption(void);
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", advanceRadioCaption);
+
+u_long *drawRadioCaption(u_long *ot, u_long *p)
+{
+    if (activeCaption == -1)
+        return p;
+    captionStep = captionRanges[activeCaption].first + captionIndex;
+    setCaptionColor(0, 115, 0);
+    setCaptionPosition(132, 18);
+    return emitCaptionText(ot, p, captionText + captionSteps[captionStep].offset);
+}
+
+u_long *stepRadioCaption(u_long *ot, u_long *p)
+{
+    advanceRadioCaption();
+    return drawRadioCaption(ot, p);
+}
+
+int isRadioCaptionActive(void)
+{
+    return activeCaption != -1;
+}
+#endif
+
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", updateRadioCueQueue);
+#else
 void updateRadioCueQueue(void)
 {
     s32 i;
@@ -3605,6 +3757,7 @@ void updateRadioCueQueue(void)
         }
     }
 }
+#endif
 
 s32 getRadioCueState(void)
 {
@@ -3614,6 +3767,12 @@ s32 getRadioCueState(void)
 s32 cancelRadioCues(void)
 {
     s32 i;
+#ifdef REGION_INTERNATIONAL
+    activeCaption = -1;
+    captionStep = 0;
+    captionIndex = 0;
+    captionElapsed = 0;
+#else
     if (radioCueState == RADIO_STREAM) {
         requestStreamFadeOut(0);
     } else if (radioCueState == RADIO_SCRIPT) {
@@ -3621,7 +3780,9 @@ s32 cancelRadioCues(void)
             requestGameVoiceKeyOff(radioScriptState->voiceSlot);
         }
         setRadioScript(0);
-    } else if (radioCueState == RADIO_WAIT_PANEL) {
+    } else
+#endif
+    if (radioCueState == RADIO_WAIT_PANEL) {
         radioCueState = RADIO_IDLE;
         requestPanelClose();
     }
@@ -3635,6 +3796,7 @@ s32 cancelRadioCues(void)
     return 0;
 }
 
+#ifndef REGION_INTERNATIONAL
 void startRadioStream(s32 arg0)
 {
     radioCueState = RADIO_STREAM;
@@ -3729,6 +3891,7 @@ s32 updateRadioScript(void)
     }
     return 1;
 }
+#endif
 
 int missionTrackIndex(int mission)
 {
@@ -3748,11 +3911,13 @@ s32 selectMissionTrackList(s32 arg0)
     return arg0;
 }
 
+#ifndef REGION_USA
 void queueSinglePlayTrack(void)
 {
     requestStreamFadeOut(0);
     enqueueStreamTrackList(&singlePlayTrack, 0, 0);
 }
+#endif
 
 void onRadioStreamComplete(s32 result)
 {
@@ -3761,10 +3926,14 @@ void onRadioStreamComplete(s32 result)
 
 s32 queueMissionCueStream(s32 arg0, s32 arg1)
 {
+#ifdef REGION_INTERNATIONAL
+    return 0xFF;
+#else
     requestStreamFadeOut(0);
     if (arg1 != 0xFF) {
         Track *p = missionCueLists[arg0];
         enqueueStreamTrackList(&p[arg1], 1, onRadioStreamComplete);
         return arg1;
     }
+#endif
 }
