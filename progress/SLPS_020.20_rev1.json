@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 941416,
+"matched_code": 942832,
 "total_data": 1230057,
 "matched_data": 474168,
 "total_functions": 3049,
-"matched_functions": 2880,
+"matched_functions": 2882,
 "complete_code": 625120,
 "complete_data": 247723,
 "total_units": 758,
 "complete_units": 536,
-"fuzzy_match_percent": 96.26717931937172,
-"matched_code_percent": 96.26717931937172,
+"fuzzy_match_percent": 96.41197643979058,
+"matched_code_percent": 96.41197643979058,
 "matched_data_percent": 38.548457510505614,
-"matched_functions_percent": 94.45719908166612,
+"matched_functions_percent": 94.52279435880617,
 "complete_code_percent": 63.92342931937173,
 "complete_data_percent": 20.139148023221686
 },
@@ -2488,16 +2488,16 @@
 {
 "name": "main/libcd_iso9660",
 "measures": {
-"fuzzy_match_percent": 40.26622296173045,
+"fuzzy_match_percent": 69.7171381031614,
 "total_code": 2404,
-"matched_code": 968,
-"matched_code_percent": 40.26622296173045,
+"matched_code": 1676,
+"matched_code_percent": 69.7171381031614,
 "total_data": 496,
 "matched_data": 496,
 "matched_data_percent": 100.0,
 "total_functions": 6,
-"matched_functions": 4,
-"matched_functions_percent": 66.66666666666667,
+"matched_functions": 5,
+"matched_functions_percent": 83.33333333333333,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2532,7 +2532,7 @@
 {
 "name": "isoLoadPathTable",
 "size": 708,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148710400
 }
@@ -26350,16 +26350,16 @@
 {
 "name": "ace3/libcd_iso9660",
 "measures": {
-"fuzzy_match_percent": 40.26622296173045,
+"fuzzy_match_percent": 69.7171381031614,
 "total_code": 2404,
-"matched_code": 968,
-"matched_code_percent": 40.26622296173045,
+"matched_code": 1676,
+"matched_code_percent": 69.7171381031614,
 "total_data": 496,
 "matched_data": 496,
 "matched_data_percent": 100.0,
 "total_functions": 6,
-"matched_functions": 4,
-"matched_functions_percent": 66.66666666666667,
+"matched_functions": 5,
+"matched_functions_percent": 83.33333333333333,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -26394,7 +26394,7 @@
 {
 "name": "isoLoadPathTable",
 "size": 708,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148159264
 }
@@ -52207,19 +52207,19 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 66660,
+"matched_code": 67368,
 "total_data": 637884,
 "matched_data": 248248,
 "total_functions": 367,
-"matched_functions": 322,
+"matched_functions": 323,
 "complete_code": 48056,
 "complete_data": 32844,
 "total_units": 225,
 "complete_units": 162,
-"fuzzy_match_percent": 85.71208146890912,
-"matched_code_percent": 85.71208146890912,
+"fuzzy_match_percent": 86.62243480944299,
+"matched_code_percent": 86.62243480944299,
 "matched_data_percent": 38.91742072226298,
-"matched_functions_percent": 87.73841961852861,
+"matched_functions_percent": 88.0108991825613,
 "complete_code_percent": 61.79087589363781,
 "complete_data_percent": 5.148898545817108
 }
@@ -52229,19 +52229,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 541524,
+"matched_code": 542232,
 "total_data": 202178,
 "matched_data": 196010,
 "total_functions": 1726,
-"matched_functions": 1602,
+"matched_functions": 1603,
 "complete_code": 473572,
 "complete_data": 193266,
 "total_units": 403,
 "complete_units": 280,
-"fuzzy_match_percent": 95.52102957051838,
-"matched_code_percent": 95.52102957051838,
+"fuzzy_match_percent": 95.6459157970493,
+"matched_code_percent": 95.6459157970493,
 "matched_data_percent": 96.94922296194443,
-"matched_functions_percent": 92.81575898030127,
+"matched_functions_percent": 92.87369640787949,
 "complete_code_percent": 83.5347741111558,
 "complete_data_percent": 95.59200308638923
 }

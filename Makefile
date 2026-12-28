@@ -244,6 +244,8 @@ $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
 # CD SYS uses the PSX hard-float allocation for the control loops.
 $(BUILD)/src/libcd_sys.c.o $(BUILD)/src/ace3/libcd_sys.c.o: CC1FLAGS += -mhard-float
+# ISO path scanning uses the same register allocation as CD SYS.
+$(BUILD)/src/libcd_iso9660.c.o $(BUILD)/src/ace3/libcd_iso9660.c.o: CC1FLAGS += -mhard-float
 # Align RATAN text independently. The 1,025 halfwords occupy exactly 2,050 bytes.
 $(BUILD)/src/ace3/libgte_ratan.c.o: GAS_CFLAGS += -no-pad-sections
 $(BUILD)/src/ace3/libgte_ratan.c.o: GAS_TEXT_ALIGN := 16
