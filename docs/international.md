@@ -87,6 +87,15 @@ The International noise and reverb getters read pairs of SPU halfwords
 at indices `0xCA–0xCB` and `0xCC–0xCD`. Each reads the upper halfword
 first and keeps its low eight bits for voices 16–23.
 
+The International boot sound driver preserves the noise and reverb
+settings of voices at or above the configured limit. It clamps the
+unsigned pitch shift to 127. The Japanese driver writes all 24 bits.
+
+The bank loader rounds each allocation up to 64 bytes. The stored body
+size and sample offsets still use the unrounded lengths. Closing a bank
+frees either a ready or a pending bank and clears the transfer flag
+when it is set. The Japanese driver only frees ready banks.
+
 ## Controller and CD timing
 
 Both discs use the first Japanese release's third hold counter. A seven-sample

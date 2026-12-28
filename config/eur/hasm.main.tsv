@@ -23,6 +23,9 @@ address	name	size	evidence
 0x801743E0	DisableEvent	12	vector B0 selector 0D in delay slot
 0x80175040	WaitEvent	12	vector B0 selector 0A in delay slot
 0x80175620	TestEvent	12	vector B0 selector 0B in delay slot
+0x80176210	bootStartup	168	crt0 clears BSS, loads sp and gp, saves ra in BSS, calls InitHeap and main
+0x801762B8	bootInitHooks	112	crt0 one-time hook walker, linker count zero, jalr t0 inside private stack frame
+0x80176328	bootGuardedHooks	104	paired crt0 hook walker, linker count zero, same private call frame
 0x80176390	InitHeap	12	vector A0 selector 39 in delay slot
 0x80177630	SysEnqIntRP	12	vector C0 selector 02 in delay slot
 0x80177640	SysDeqIntRP	12	vector C0 selector 03 in delay slot

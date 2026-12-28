@@ -139,13 +139,27 @@ inventory. The local tracker counts these spans separately from matching C.
 
 | Program | US | Europe | Entries per release | Bytes per release |
 | --- | --- | --- | ---: | ---: |
-| Boot | [US boot](../config/usa/hasm.main.tsv) | [European boot](../config/eur/hasm.main.tsv) | 27 | 424 |
+| Boot | [US boot](../config/usa/hasm.main.tsv) | [European boot](../config/eur/hasm.main.tsv) | 30 | 808 |
 | Resident | [US resident](../config/usa/hasm.ace3.tsv) | [European resident](../config/eur/hasm.ace3.tsv) | 104 | 9,688 |
 
 The boot group contains 22 BIOS trampolines, two critical section traps,
-the API library record and both context routines. Two trampolines select
-A0 services 51 and 71 (hexadecimal). The boot API record ends in 0x45.
-The boot startup code still needs separate review.
+the API record, two context routines and three startup spans. Two
+trampolines select A0 services 51 and 71 (hexadecimal). The boot API
+record ends in 0x45.
+
+The entry point clears BSS, sets the stack and global pointers, saves
+the return address in BSS, calls `InitHeap` and transfers control to
+`main`. It traps if `main` returns. The call at `80163590` in both
+images enters the first of two adjacent runtime hook walkers.
+
+Both walkers save `s0`, `s1` and `ra` at offsets 4, 8 and 12 within a
+16-byte frame. That uses the space normally reserved for outgoing
+arguments. They call through `t0` and decrement the count in the delay
+slot. Each loads the start of the data section and a two-instruction
+linker constant of zero for the count. The loops therefore call no hooks
+in these images. The paired register convention and link-time table
+setup support retaining them with startup assembly. The second walker
+tests the same flag with the opposite condition. Its caller is unknown.
 
 In the resident program the startup labels, vector normalization paths,
 adjacent BIOS calls and API record have distinct boundaries. Intervening

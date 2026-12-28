@@ -35,7 +35,7 @@ class InternationalDiscTest(unittest.TestCase):
                         self.assertTrue(row['evidence'].strip())
                         end = address + size
                         total += size
-                    self.assertEqual((len(spans), total), (27, 424) if prog == 'main' else (104, 9688))
+                    self.assertEqual((len(spans), total), (30, 808) if prog == 'main' else (104, 9688))
 
     @staticmethod
     def packed(stream, image):

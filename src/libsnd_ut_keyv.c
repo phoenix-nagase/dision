@@ -68,6 +68,9 @@ s16 SsUtKeyOnV(short ch, short bank, short prog, short tone, short note, short f
     soundVoices[ch].keyState = 1;
     soundVoices[ch].f2 = 0;
     soundVoices[ch].tone = toneId;
+#ifdef REGION_INTERNATIONAL
+    soundVoices[ch].f36 = (s8)(u8)bootVoiceState.volume;
+#endif
     _SsVmDoAllocate();
     if (bootVoiceState.sample == 255)
         vmNoiseOn(ch);

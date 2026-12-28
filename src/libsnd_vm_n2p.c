@@ -17,7 +17,14 @@ u16 SsPitchFromNote(short, short, u8, u8);
 
 u16 note2pitch(void)
 {
+#ifdef REGION_INTERNATIONAL
+    u8 shift = bootVoiceState.shift;
+    if (shift >= 128)
+        shift = 127;
+    return SsPitchFromNote(bootVoiceState.note, 0, bootVoiceState.center, shift);
+#else
     return SsPitchFromNote(bootPitch.note, 0, bootPitch.center, bootPitch.shift);
+#endif
 }
 
 u16 note2pitch2(u16 note, u16 fine)

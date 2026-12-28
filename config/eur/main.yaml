@@ -89,7 +89,7 @@ segments:
       - [0xEF30, c, libetc_intr_dma]
       - [0xF1D0, c, obj_8012D4A8]
       - [0xF200, c, libsnd_ssinit_c]
-      - [0xF240, asm, after_libsnd_ssinit_c]
+      - [0xF240, c, libsnd_ssinit]
       - [0xF2E0, c, libsnd_sssattr]
       - [0xF3A0, c, libsnd_sssmv]
       - [0xF3F0, c, libsnd_ssstart]
@@ -106,18 +106,20 @@ segments:
       - [0x108A0, c, libsnd_sssv]
       - [0x109B0, c, libsnd_sstick]
       - [0x10B00, c, libsnd_tempo]
-      - [0x10D20, asm, after_libsnd_tempo]
+      - [0x10D20, c, libsnd_ut_keyv]
       - [0x110F0, c, libsnd_vm_aloc2]
       - [0x112C0, c, obj_8012F5D8]
-      - [0x112D0, asm, after_obj_8012F5D8]
+      - [0x112D0, c, libsnd_vm_f]
+      - [0x117A0, c, libsnd_vm_init]
+      - [0x11AF0, c, libsnd_vm_n2p]
       - [0x11CD0, c, libsnd_vm_no1]
       - [0x12240, c, libsnd_vm_nowof]
       - [0x12300, c, libsnd_vm_nowon]
       - [0x127D0, c, libsnd_vm_seq]
       - [0x12EE0, c, libsnd_vm_vsu]
-      - [0x12FA0, asm, after_libsnd_vm_vsu]
+      - [0x12FA0, c, libsnd_vs_vab]
       - [0x13050, c, libsnd_vs_vh2]
-      - [0x130F0, asm, after_libsnd_vs_vh2]
+      - [0x130F0, c, libsnd_vs_vh]
       - [0x13550, c, libsnd_vs_vtb]
       - [0x13610, c, libsnd_vs_vtc]
       - [0x13640, c, obj_801318F8]
@@ -200,10 +202,14 @@ segments:
       - [0x76C84, .data, obj_8012D4A8]
       - [0x76C94, .data, voice_exclusion]
       - [0x76C98, data]
+      - [0x76CA0, .data, libsnd_ssinit]
+      - [0x76CC0, data]
       - [0x76CC4, .data, sound_tick]
       - [0x76CDC, data]
       - [0x76CE4, .data, counter_ports]
       - [0x76CFC, data]
+      - [0x76D04, .data, sound_pitch]
+      - [0x76E1C, data]
       - [0x76E2C, .data, spu_driver_state]
       - [0x76E44, data]
       - [0x76E48, .data, spu_reverb_state]
@@ -240,7 +246,7 @@ segments:
       - {start: 0x77540, type: bss, vram: 0x801E851C, name: after_cd_results}
       - {start: 0x77540, type: .bss, vram: 0x801EA930, name: midi_callbacks}
       - {start: 0x77540, type: .bss, vram: 0x801EA9C4, name: sequence_state}
-      - {start: 0x77540, type: bss, vram: 0x801EA9D0, name: after_sequence_state}
+      - {start: 0x77540, type: .bss, vram: 0x801EA9D0, name: sound_rows}
       - {start: 0x77540, type: .bss, vram: 0x801EB250, name: sequence_limits}
       - {start: 0x77540, type: bss, vram: 0x801EB254, name: after_sequence_limits}
       - {start: 0x77540, type: .bss, vram: 0x801EB258, name: voice_masks}
@@ -251,6 +257,8 @@ segments:
       - {start: 0x77540, type: .bss, vram: 0x801EB950, name: voice_history}
       - {start: 0x77540, type: .bss, vram: 0x801EB990, name: voice_key_off}
       - {start: 0x77540, type: bss, vram: 0x801EB994, name: after_voice_key_off}
+      - {start: 0x77540, type: .bss, vram: 0x801EB998, name: boot_reverb}
+      - {start: 0x77540, type: bss, vram: 0x801EB9A4, name: after_boot_reverb}
       - {start: 0x77540, type: .bss, vram: 0x801EB9B0, name: vab_tables}
       - {start: 0x77540, type: bss, vram: 0x801EBA34, name: after_vab_tables}
       - {start: 0x77540, type: .bss, vram: 0x801EBAB8, name: vab_state}
@@ -259,6 +267,7 @@ segments:
       - {start: 0x77540, type: bss, vram: 0x801EBB14, name: after_vab_count}
       - {start: 0x77540, type: .bss, vram: 0x801EBB18, name: vab_addresses}
       - {start: 0x77540, type: bss, vram: 0x801EBB58, name: after_vab_addresses}
+      - {start: 0x77540, type: .bss, vram: 0x801EBB60, name: spu_blocks}
       - {start: 0x77540, type: .bss, vram: 0x801EBC68, name: spu_requests}
       - {start: 0x77540, type: bss, vram: 0x801EBC7C, name: after_spu_requests}
       - {start: 0x77540, type: .bss, vram: 0x801EBC88, name: pad_interrupt}

@@ -51,6 +51,9 @@ void _SsVmInit(int voices)
         soundVoices[i].volume = 0;
         soundVoices[i].trackGainIndex = 0;
         soundVoices[i].pan = 64;
+#ifdef REGION_INTERNATIONAL
+        soundVoices[i].f36 = 0;
+#endif
         soundVoices[i].f1E = 0;
         soundVoices[i].f20 = 0;
         soundVoices[i].f22 = 0;
@@ -79,6 +82,9 @@ void _SsVmInit(int voices)
     pendingNoiseHigh = 0;
     skipSilentVoiceCleanup = 0;
     voiceMono = 0;
+#ifdef REGION_INTERNATIONAL
+    vabResetWord = 0;
+#endif
     vabProgramLimit = 128;
     _SsVmFlush();
 }

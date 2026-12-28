@@ -5,6 +5,10 @@
 extern void SpuGetVoiceEnvelope(int, short *);
 extern int SpuSetNoiseVoice(int, int);
 extern unsigned long SpuSetReverbVoice(long, unsigned long);
+#ifdef REGION_INTERNATIONAL
+extern unsigned long SpuGetReverbVoice(void);
+extern unsigned long SpuGetNoiseVoice(void);
+#endif
 extern u32 zeroEnvelopeIndex;
 extern u32 zeroEnvelopeHistory[16];
 extern s8 skipSilentVoiceCleanup;
@@ -25,6 +29,10 @@ void _SsVmFlush(void)
     /* FAKE(asm): keep byte offsets independent of the voice number. */
     register int zero __asm__("$0");
     SpuVoiceAttr attr;
+#ifdef REGION_INTERNATIONAL
+    int mask;
+    u32 bits, preserve;
+#endif
 
     zeroEnvelopeIndex = (zeroEnvelopeIndex + 1) & 15;
     zeroEnvelopeHistory[zeroEnvelopeIndex] = 0;
@@ -106,8 +114,18 @@ void _SsVmFlush(void)
     }
     SpuSetKey(0, ((pendingKeyOffHigh & 255) << 16) | pendingKeyOffLow);
     SpuSetKey(1, ((pendingKeyOnHigh & 255) << 16) | pendingKeyOnLow);
+#ifdef REGION_INTERNATIONAL
+    /* Leave the voices above the sequence manager's limit untouched. */
+    mask = 0xFFFFFF >> (SOUND_VOICES - voiceLimit);
+    preserve = ~mask;
+    bits = (((u32)voiceReverbHigh << 16) | voiceReverbLow) & mask;
+    SpuSetReverbVoice(8, bits | (SpuGetReverbVoice() & preserve));
+    bits = (((u32)pendingNoiseHigh << 16) | pendingNoiseLow) & mask;
+    SpuSetNoiseVoice(8, bits | (SpuGetNoiseVoice() & preserve));
+#else
     SpuSetReverbVoice(8, ((voiceReverbHigh & 255) << 16) | voiceReverbLow);
     SpuSetNoiseVoice(8, ((pendingNoiseHigh & 255) << 16) | pendingNoiseLow);
+#endif
     pendingKeyOffLow = 0;
     pendingKeyOffHigh = 0;
     pendingKeyOnLow = 0;
