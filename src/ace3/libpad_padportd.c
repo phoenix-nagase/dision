@@ -90,7 +90,52 @@ void resetDirectPadPort(void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", func_8009DF98);
+extern int padCurrentPort, padSerialStep, padLastPort, padPendingSlots[2];
+extern volatile PadSerial *padDirectSerialRegs;
+void _dirFailAuto(PadPort *);
+int _padInitSioMode(PadPort *);
+
+void func_8009DF98(int arg)
+{
+    /* FAKE(asm): carry the serial result around the loop in a1. */
+    register int mode __asm__("$5") = arg;
+    PadPort *ports = directPadPorts;
+    /* FAKE(asm): keep the skip code live across the port callbacks. */
+    register int skip __asm__("$19") = -9;
+    int i, result;
+    /* FAKE(asm): clear the pending count from the hardware zero. */
+    register int zero __asm__("$0");
+    PadPort *p;
+
+    /* FAKE(asm): read the architectural constant. */
+    __asm__ ("" : "=r"(zero));
+    do {
+        i = padCurrentPort;
+        p = (PadPort *)(i * sizeof(PadPort) + (unsigned long)ports);
+        if (mode != skip) {
+            if (mode == 0)
+                padPendingSlots[i] = zero;
+            else {
+                _dirFailAuto(p);
+                latchDirectPadCommand(p);
+            }
+        }
+        padSerialStep = 0;
+        padDirectSerialRegs->control = 0;
+        /* FAKE(asm): complete the serial reset before advancing. */
+        __asm__ ("" : : "m"(padDirectSerialRegs->control));
+        i = padCurrentPort + 1;
+        padCurrentPort = i;
+        /* A failed initialization processes the next port as a failure. */
+        if (i <= padLastPort) {
+            result = _padInitSioMode((PadPort *)(i * sizeof(PadPort) + (unsigned long)ports));
+            mode = 0xFFFF;
+        } else {
+            result = 1;
+            mode = 0xFFFF;
+        }
+    } while (!result);
+}
 
 void latchDirectPadCommand(PadPort *p)
 {
