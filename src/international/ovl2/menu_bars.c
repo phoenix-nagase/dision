@@ -4,9 +4,7 @@
 
 extern int menuOptionOffset, menuOptionSlides[6];
 extern int menuBarsPhase;
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
 
 /* Clamp each edge independently. A plain block lets the PSX compiler

@@ -9,12 +9,8 @@ static const char menuProgressFormat[] __attribute__((aligned(4))) = "%2d/%2d";
 extern char menuNoTime[];
 INCLUDE_RODATA(INTL_OVL2_ASM "/menu_records", menuNoTime);
 
-extern int menuMissionSlot(int);
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
 extern int sprintf(char *, const char *, ...);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 
 #ifdef REGION_USA
 #define FPS 30

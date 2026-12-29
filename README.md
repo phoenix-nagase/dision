@@ -18,7 +18,9 @@ The code badge counts matching C and [reviewed assembly](docs/assembly.md).
 C accounts for **967,616 of 977,920 code bytes** in Rev 1 and **967,780
 of 978,084** in the original. Both retain 10,304 bytes of assembly and
 embedded records. Together they cover **100% of tracked code**.
-`make progress` prints C coverage by program, then the tracker totals.
+After building, `make progress REGION=<region>` prints matching C, retained
+assembly and unmatched code bytes by program, then the tracker totals.
+It uses the linked build, including code compiled from shared include files.
 The badge uses `matched_code_percent`. The report's separate
 `complete_code_percent` counts only units whose code **and** data are
 both complete.
@@ -140,9 +142,11 @@ accounts for **899,700 of 910,848 bytes** in the US and **893,512 of
 
 Each release has its own link maps and embedded resource inventory
 ([US](config/usa/assets.tsv), [Europe](config/eur/assets.tsv)).
-After building, run `python3 scripts/tracker.py --region usa --live` or
-use `--region eur` for a local breakdown. Published reports cover the
-two Japanese releases.
+Use `make progress REGION=usa` or `make progress REGION=eur` for the
+linked build. To export a local categorized report, run
+`python3 scripts/tracker.py --region usa --live build/usa/report.json`
+or substitute `eur` in both places. Published reports cover the two
+Japanese releases.
 See the [regional differences](docs/international.md) for timing, overlays
 and archive layout.
 

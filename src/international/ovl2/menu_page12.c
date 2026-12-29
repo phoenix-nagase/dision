@@ -5,8 +5,6 @@
 
 extern MenuPage12 *menuPage12;
 extern int (*menuPage12Handlers[])(void);
-extern void setMenuDrawOffset(int, int, int);
-extern void clearMenuLabels(void);
 extern void bindCommonMenuList(void);
 
 int initMenuPage12(void)

@@ -4,8 +4,6 @@
 #include "ovl2/international_menu.h"
 #include "ovl2/international_menu_page1.h"
 
-extern void setMenuDrawValue(int, int);
-
 #define PAGE menuPage1
 
 void ignoreMenuPageCommand(MenuPageCommand *cmd)

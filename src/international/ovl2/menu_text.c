@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl2/international_menu.h"
 #include "ovl2/variables.h"
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)

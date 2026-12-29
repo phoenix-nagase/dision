@@ -15,7 +15,7 @@ int beginMenuControls(void)
     PAGE->phase = PAGE->step = 0;
     PAGE->editing = PAGE->flags = PAGE->options = 0;
     PAGE->selection = 1;
-    initMenuTimBatch(menuFrame->f200C0, 0x9000, 6);
+    initMenuTimBatch(menuFrame->controlTimBatch, 0x9000, 6);
     /* The PSX caller reserves v0 as for an implicit int return. The
      * sprite routine has no result and nothing reads that register. */
     ((int (*)(void))retractMenuPathSprites)();

@@ -1,7 +1,7 @@
 #ifndef INTERNATIONAL_CARD_PAGE_H
 #define INTERNATIONAL_CARD_PAGE_H
 
-#include "types.h"
+#include "ovl2/international_menu.h"
 
 typedef struct {
     int result, flags;
@@ -9,8 +9,6 @@ typedef struct {
     int status[2], port, slot;
     int fade, slide, delay, choice;
 } MenuCardPage;
-
-typedef int (*MenuPageStep)(void);
 
 #if defined(__clang__)
 _Static_assert(sizeof(MenuCardPage) == 0x2C, "card page state");

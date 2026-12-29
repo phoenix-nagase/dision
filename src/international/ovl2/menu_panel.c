@@ -2,8 +2,6 @@
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 
-extern void getMenuDrawOffset(int, short *, short *);
-
 void stepMenuPanel(int active)
 {
     int i;

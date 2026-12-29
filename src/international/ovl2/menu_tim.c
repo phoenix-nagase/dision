@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl2/international_menu.h"
 #include "ovl2/international_storage.h"
 #include "ace3/resident.h"
 #include "ace3/offset_list.h"

@@ -3,15 +3,10 @@
 #include "ovl2/international_menu.h"
 #include "ovl2/international_pages.h"
 
-typedef int (*MenuPageStep)(void);
 extern MenuDifficultyPage *menuDifficultyPage;
 extern MenuPageStep *menuDifficultyHandlers[];
-extern int menuMissionIndex(int);
 extern int drawMenuPanel(int, int, int);
-extern void uploadMenuTim(s32 **, int, int, RECT *, int);
-extern void setMenuDrawValue(int, int);
 extern RECT menuBackupRects[3][2];
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 
@@ -21,7 +16,7 @@ int initMenuDifficultyPage(void)
     int index = menuMissionIndex(DISPLAY->missionSlot);
 
     menuFrame->packet = drawMenuPanel(menuFrame->packet, 0, 1);
-    uploadMenuTim(menuFrame->f200A4, index - 1, 0x1480, 0, 1);
+    uploadMenuTim(menuFrame->missionTims, index - 1, 0x1480, 0, 1);
     setMenuDrawValue(1, 3);
     setMenuDrawValue(2, 4);
     setMenuDrawValue(3, 4);

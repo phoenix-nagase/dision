@@ -6,14 +6,10 @@
 #define PAGE menuControls
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
 extern int playGameSample(int);
 
 extern int readMenuBindings(void);
-extern void uploadMenuTim(s32 **, int, int, RECT *, int);
-extern void setMenuDrawOffset(int, int, int);
 
 int resetMenuControlCheck(void)
 {
@@ -77,7 +73,7 @@ int loadMenuControlProfile(void)
 
 int uploadMenuControlImage(void)
 {
-    uploadMenuTim(menuFrame->f200A0, PAGE->profile, 0x5528, 0, 1);
+    uploadMenuTim(menuFrame->controlProfileTims, PAGE->profile, 0x5528, 0, 1);
     setMenuDrawValue(121, PAGE->profile);
     return 2;
 }

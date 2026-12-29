@@ -4,10 +4,7 @@
 #include "ovl2/international_card.h"
 #include "psyq/string.h"
 
-extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
-extern int menuMissionIndex(int);
-extern void uploadMenuTim(s32 **, int, int, RECT *, int);
 extern void drawMenuRecords(int);
 extern void retractMenuPathSprites(void);
 extern void startMenuPathSprites(void);
@@ -46,7 +43,7 @@ int initMenuPage7(void)
     for (i = 0; i < 16; i++)
         if (records->stageOptionFlags[i] == 1)
             menuPage7->options++;
-    uploadMenuTim(menuFrame->f200A4, menuPage7->index - 1, 0x1480, 0, 0);
+    uploadMenuTim(menuFrame->missionTims, menuPage7->index - 1, 0x1480, 0, 0);
     return 1;
 }
 
@@ -105,7 +102,7 @@ int stepMenuPage7(void)
         }
     }
     if (menuPage7->flags & 2) {
-        uploadMenuTim(menuFrame->f200A4, menuPage7->index - 1, 0x1480, 0, 0);
+        uploadMenuTim(menuFrame->missionTims, menuPage7->index - 1, 0x1480, 0, 0);
         menuPage7->flags &= ~2;
     }
     return 0;

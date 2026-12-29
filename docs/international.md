@@ -380,6 +380,36 @@ Both releases select stream 1 for ID 46 and stream 2 for IDs 54 and
 through 10 respectively. All other IDs select 0. Neither release
 uses the second argument to index Japan's stream table.
 
+### Overlay 2 common menu resources
+
+[The loader](../src/international/ovl2/menu_load.c) reads stream slot
+`0x48` after loading the mission resources. It converts offsets in the
+outer list to pointers. The entries below use zero-based indices in that
+list. [MenuFrame](../include/ovl2/international_menu.h) keeps the pointers
+used by later pages.
+
+| Entry | Purpose | Access |
+|---|---|---|
+| 0 | Mission TIMs | Mission number minus one |
+| 1, 2 | Large and small aircraft TIMs | Aircraft index in equipment and rewards |
+| 4, 5 | Controller and option TIM batches | Up to six or ten images per update, respectively |
+| 6 | Controller profile TIMs | Profile index |
+| 7, 8 | Localized label text and row definitions | Row lookup selects text for the current language |
+| 9, 10 | Sample bank and shared TIM batch | Upload the images before loading the bank |
+| 11, 12 | Memory card icons | The copy routine receives entry 12 first |
+
+The loader relocates the inner lists for entries 0, 1, 2 and 6 immediately.
+[The batch uploader](../src/international/ovl2/menu_tim.c) relocates entries
+4, 5 and 10 when each batch starts. It takes the count from the first word
+and reuses the arena mark between updates. The US build waits for the GPU
+on completion. The European build restores the mark without that final wait.
+Both wait after individual uncompressed TIMs in a batch.
+
+Confirming a difficulty sets bit 0 of `difficultySlideFlags`. On reentry
+the page slides in over 25 updates, starting at an X offset of -625. The
+selection phase clears the bit. The field at offset `0x200A8` has no
+confirmed link to common entry 3.
+
 ### Overlay 2 mission list
 
 The [mission list](../src/international/ovl2/menu_mission_list.c) scans
@@ -478,6 +508,14 @@ Unresolved data includes storage with no proven owner, bytes after
 terminated strings and gaps after packed drawing commands. These count
 against data progress. Linker fill between input sections falls outside
 the object totals.
+
+Each release has 1,262 unresolved bytes in 161 storage and alignment gaps.
+A read or write inside a gap, a bounded array access or an original
+object boundary can establish its owner. A run of zeros alone cannot.
+Two more spans of 76 bytes each follow the 64 verified table entries in
+the title and mission overlays. Identical bytes in both copies establish
+a shared layout. Extending the tables would require evidence that a
+consumer indexes beyond the verified entries.
 
 ## Credits playback
 

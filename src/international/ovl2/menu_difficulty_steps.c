@@ -4,12 +4,9 @@
 #include "ace3/resident.h"
 #include "ovl2/international_pages.h"
 
-typedef int (*MenuPageStep)(void);
 extern MenuDifficultyPage *menuDifficultyPage;
 extern RECT menuBackupRects[3][2];
-extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern MenuPageStep *menuLoadSteps[];
 
 #define PAGE menuDifficultyPage
@@ -17,7 +14,7 @@ extern MenuPageStep *menuLoadSteps[];
 
 int beginMenuDifficulty(void)
 {
-    if (menuFrame->f200E4 & 1) {
+    if (menuFrame->difficultySlideFlags & 1) {
         PAGE->slide = 25;
         setMenuDrawOffset(2, -625, 0);
         playGameSample(90);
@@ -29,7 +26,7 @@ int openMenuDifficulty(void)
 {
     int t;
 
-    if (!(menuFrame->f200E4 & 1))
+    if (!(menuFrame->difficultySlideFlags & 1))
         return 2;
     if (PAGE->slide > 0) {
         PAGE->slide--;
@@ -44,7 +41,7 @@ int openMenuDifficulty(void)
 
 int clearMenuDifficultySlide(void)
 {
-    menuFrame->f200E4 &= ~1;
+    menuFrame->difficultySlideFlags &= ~1;
     return 1;
 }
 
@@ -55,7 +52,7 @@ int chooseMenuDifficulty(void)
     if (DISPLAY->input.pressed & 16) {
         PAGE->flags |= 1;
         DISPLAY->difficulty = PAGE->difficulty;
-        menuFrame->f200E4 |= 1;
+        menuFrame->difficultySlideFlags |= 1;
         playGameSample(60);
         return 2;
     }

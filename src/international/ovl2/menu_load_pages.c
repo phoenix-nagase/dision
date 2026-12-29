@@ -13,16 +13,10 @@ extern char *menuPage15Labels[], *menuPage13Labels[];
 extern void setMenuLoadList(int);
 extern int playGameSample(int);
 extern void getMenuLoadProgress(int *, int *);
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern void bindCommonMenuList(void);
 extern void saveMenuTextures(void);
 extern void pulseMenuDrawColor(int, CVECTOR *, CVECTOR *);
 extern void unlockMenuLoadout(int);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
-extern void setMenuClearColor(int, int, int);
-extern int menuMissionIndex(int);
-extern int menuMissionSlot(int);
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 

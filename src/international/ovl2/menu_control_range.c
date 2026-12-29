@@ -7,7 +7,6 @@
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 
 extern void applyMenuControlProfile(void);
-extern void clearMenuLabels(void);
 extern int playGameSample(int);
 
 /* Reuse the packet variables across links. The PSX compiler keeps the

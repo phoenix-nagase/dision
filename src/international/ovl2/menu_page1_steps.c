@@ -4,13 +4,9 @@
 #include "ovl2/international_menu.h"
 #include "ovl2/international_menu_page1.h"
 
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern void setMenuDrawColor(int, int, int, int);
 extern void (*menuPageCommands[])(MenuPageCommand *);
 extern char *menuResultLine(int, int, s32 *);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
-extern char *menuLanguageText(int, s32 *);
 extern void encodeMenuSpaces(char *);
 extern int sprintf(char *, const char *, ...);
 
@@ -321,7 +317,7 @@ int inspectMenuPageObject(void)
     short x, z;
     char *text;
 
-    text = menuLanguageText(9, menuFrame->f200B4);
+    text = menuLanguageText(9, menuFrame->labelText);
 #ifdef REGION_USA
     menuFrame->packet = drawMenuText(16, text, menuFrame->ot, menuFrame->packet, 26, 320, 0x808080);
 #else
@@ -421,8 +417,6 @@ int finishMenuPageExit(void)
         return 8;
     return 4;
 }
-
-typedef int (*MenuPageStep)(void);
 
 MenuPageStep menuPageOpening[4] = {
     resetMenuPageView, openMenuPagePanels, advanceMenuPageReveal, zoomMenuPageView,

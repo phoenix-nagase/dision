@@ -1,13 +1,11 @@
 #include "common.h"
+#include "ovl2/international_menu.h"
 #include "ovl2/international_storage.h"
 #include "ovl2/variables.h"
 #include "psyq/string.h"
 
 extern MenuLabels menuLabelStorage;
 MenuLabels *menuLabels = &menuLabelStorage;
-extern char *menuLanguageText(int, s32 *);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
-extern void getMenuDrawOffset(int, short *, short *);
 extern int sprintf(char *, const char *, ...);
 
 void initMenuLabels(void)

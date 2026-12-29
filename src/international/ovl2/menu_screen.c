@@ -3,10 +3,7 @@
 #include "ovl2/international_menu.h"
 
 extern int menuScreenPhase, menuPreviousX, menuPreviousY;
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
-extern void setMenuClearColor(int, int, int);
 extern int playGameSample(int);
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)

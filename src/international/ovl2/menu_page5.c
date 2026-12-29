@@ -3,11 +3,9 @@
 #include "ovl2/international_menu.h"
 #include "ovl2/international_pages.h"
 
-typedef int (*MenuPageStep)(void);
 extern MenuPage5 *menuPage5;
 extern MenuPageStep *menuPage5Handlers[];
 extern int drawMenuPanel(int, int, int);
-extern void setMenuDrawValue(int, int);
 extern void startMenuPathSprites(void);
 
 int initMenuPage5(void)

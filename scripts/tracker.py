@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from objdiff_report import P, add, measures, report as build_report
+from objdiff_report import HASM, P, add, measures, report as build_report
 
 REPORTS = {tag: ROOT / "progress" / (P.release(tag).version + ".json")
            for tag in ("jpn1", "jpn")}
@@ -95,19 +95,63 @@ def project(report, spans):
     return dict(report, units=units, categories=categories, measures=total)
 
 
+def check_text(name, bounds, spans, image=None):
+    """Offsets are relative to the start of the text section, not the image."""
+    start, end = bounds
+    if image is not None and len(image) != end - start:
+        raise ValueError(f"truncated text in {name}")
+    cursor = start
+    for addr, size in sorted(spans):
+        if not start <= addr < addr + size <= end:
+            raise ValueError(f"function outside text range in {name}")
+        if addr < cursor:
+            raise ValueError(f"overlapping functions in {name} at {addr:#x}")
+        if image is not None and any(image[cursor-start:addr-start]):
+            raise ValueError(f"unreported code in {name} before {addr:#x}")
+        cursor = addr + size
+    if image is not None and any(image[cursor-start:]):
+        raise ValueError(f"unreported code at end of {name}")
+
+
+def code_counts(report):
+    """Count linked entries by owner, including C from shared .inc files."""
+    counts = {c["id"]: [0, 0, 0] for c in report["categories"]
+              if c["id"] not in ("assets", "nonasset")}
+    for unit in report["units"]:
+        if not unit["functions"]:
+            continue
+        meta = unit["metadata"]
+        source = meta.get("source_path")
+        retained = set(HASM.findall((ROOT / source).read_text())) if source else set()
+        row = counts[meta["module_name"]]
+        for f in unit["functions"]:
+            if f["fuzzy_match_percent"] != 100:
+                row[2] += f["size"]
+            elif not source or f["name"] in retained:
+                row[1] += f["size"]
+            else:
+                row[0] += f["size"]
+    return counts
+
+
 def selected_report(region, live=False):
     if not live and region not in REPORTS:
         raise ValueError(f"{region} requires --live and a linked build")
     raw = build_report(region) if live else json.loads(REPORTS[region].read_text())
-    expected = {name: bounds for name, bounds, _ in P.program_ranges(region)}
-    if {c["id"] for c in raw["categories"]} != set(expected):
+    programs = {p.name: p for p in P.region_programs(region)}
+    if {c["id"] for c in raw["categories"]} != set(programs):
         raise ValueError(f"incomplete program set for {region}")
+    spans = {name: [] for name in programs}
     for unit in raw["units"]:
-        start, end = expected[unit["metadata"]["module_name"]]
-        for f in unit["functions"]:
-            addr = f["metadata"]["virtual_address"]
-            if not start <= addr < addr + f["size"] <= end:
-                raise ValueError(f"{region} function outside text range in {unit['name']}")
+        spans[unit["metadata"]["module_name"]].extend(
+            (f["metadata"]["virtual_address"], f["size"]) for f in unit["functions"])
+    for name, prog in programs.items():
+        text = None
+        if live:
+            image = (ROOT / "build" / region / (name + ".text")).read_bytes()
+            start, end = prog.text
+            text = image[start - prog.load:end - prog.load]
+        check_text(name, prog.text, spans[name], text)
     return project(raw, inventory(ROOT / "config" / region / "assets.tsv"))
 
 
@@ -118,6 +162,7 @@ def main():
     versions = {P.release(tag).version: tag for tag in REPORTS}
     source.add_argument("--version", choices=versions, help="select the CI upload by version")
     parser.add_argument("--live", action="store_true", help="read the linked build")
+    parser.add_argument("--by-program", action="store_true", help="show the code byte breakdown")
     parser.add_argument("output", nargs="?", type=Path)
     args = parser.parse_args()
     region = versions[args.version] if args.version else args.region
@@ -125,6 +170,13 @@ def main():
         parser.error(f"{region} requires --live and a linked build")
     result = selected_report(region, args.live)
     print(f"{P.release(region).version} ({region})")
+    if args.by_program:
+        counts = code_counts(result)
+        print(f'{"Program":8} {"C bytes":>10} {"Retained":>10} {"Unmatched":>10}')
+        for name, (code, kept, left) in counts.items():
+            print(f"{name:8} {code:10,d} {kept:10,d} {left:10,d}")
+        code, kept, left = map(sum, zip(*counts.values()))
+        print(f'{"Total":8} {code:10,d} {kept:10,d} {left:10,d}')
     m = result["measures"]
     print(f'Code {m["matched_code"]}/{m["total_code"]} ({m["matched_code_percent"]:.2f}%)')
     print(f'All data {m["matched_data"]}/{m["total_data"]} ({m["matched_data_percent"]:.2f}%)')

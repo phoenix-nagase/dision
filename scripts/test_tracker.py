@@ -9,7 +9,7 @@ import unittest
 
 from check_images import check_images, fingerprints
 from credits_text import ROWS, fields
-from tracker import RAW, REPORTS, inventory, project, selected_report
+from tracker import RAW, REPORTS, code_counts, inventory, project, selected_report
 from project import load
 from ac3disc import RELEASES, unpack_psy
 
@@ -264,6 +264,8 @@ class TrackerTest(unittest.TestCase):
         self.check_retained("jpn", selected_report("jpn"), -12, 967780)
 
     def check_retained(self, region, report, sdk_delta, c_bytes):
+        self.assertEqual(list(map(sum, zip(*code_counts(report).values()))),
+                         [c_bytes, 10304, 0])
         # Keep the C and retained assembly counts independent of the badge.
         reviewed = set()
         for prog in ('main', 'ace3'):

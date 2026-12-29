@@ -4,6 +4,8 @@
 #include "types.h"
 #include "../structs.h"
 
+typedef int (*MenuPageStep)(void);
+
 typedef struct {
     short page, step, previous, selection, f8;
     u8 padA[2];
@@ -12,22 +14,25 @@ typedef struct {
     u_long *ot;
     u8 buffers[2][0x10000];
     int packet;
-    /* Menu resource pointers start at 0x20098. */
+    /* Mission and common resources are installed by separate loads. */
     s32 *briefingHeights, *briefingCommands;
-    s32 **f200A0, **f200A4;
+    s32 **controlProfileTims, **missionTims;
     int f200A8;
-    s32 **f200AC, **f200B0;
-    s32 *f200B4, *resultText;
+    s32 **aircraftLargeTims, **aircraftSmallTims;
+    s32 *labelText, *resultText;
     s32 **briefingUnitNames;
-    s32 *f200C0, *f200C4;
+    s32 *controlTimBatch, *optionTimBatch;
     u_long *images[3], *palettes[3];
     void *arenaMark;
-    int f200E4;
+    int difficultySlideFlags;
 } MenuFrame;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(MenuFrame) == 0x200E8, "International menu allocation");
 _Static_assert(__builtin_offsetof(MenuFrame, packet) == 0x20094, "menu packet cursor");
+_Static_assert(__builtin_offsetof(MenuFrame, missionTims) == 0x200A4, "mission TIM list");
+_Static_assert(__builtin_offsetof(MenuFrame, labelText) == 0x200B4, "localized menu text");
+_Static_assert(__builtin_offsetof(MenuFrame, difficultySlideFlags) == 0x200E4, "difficulty slide flags");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuReopenFlags) == 0x964, "page requests");
 #endif
 
@@ -117,7 +122,18 @@ extern MenuFrame *menuFrame;
 void bindMenuDrawList(void *);
 void selectMenuDrawList(int);
 void setMenuEntryValue(int, int);
-void initMenuTimBatch(s32 *, int, int);
+void setMenuDrawValue(int index, int value);
+void setMenuDrawOffset(int index, int x, int y);
+void getMenuDrawOffset(int index, short *x, short *y);
+void setMenuClearColor(int red, int green, int blue);
+void clearMenuLabels(void);
+char *menuLanguageText(int index, s32 *data);
+int drawMenuText(int font, char *text, u_long *ot, int packet, int left, int top, int color);
+
+int menuMissionIndex(int slot);
+int menuMissionSlot(int index);
+void uploadMenuTim(s32 **list, int index, int bytes, RECT *clear, int sync);
+void initMenuTimBatch(s32 *list, int unused, int perFrame);
 int stepMenuTimBatch(void);
 
 #endif

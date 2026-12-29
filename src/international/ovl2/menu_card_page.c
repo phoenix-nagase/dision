@@ -1,10 +1,10 @@
 #include "common.h"
+#include "ovl2/international_menu.h"
 #include "ovl2/variables.h"
 #include "ovl2/international_card_page.h"
 
 extern void initMenuSaveState(s32 *, s32 *);
 extern void enableMenuCardEvents(void);
-extern void clearMenuLabels(void);
 extern void updateMenuCardPortPolling(void);
 extern int getMenuCardPortStatus(int);
 extern void setSmallMenuEntryValue(int, int);

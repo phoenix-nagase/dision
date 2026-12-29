@@ -6,9 +6,7 @@
 #define PAGE menuControls
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
 extern int playGameSample(int);
 
 void updateMenuControlTabs(void)

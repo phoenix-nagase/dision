@@ -3,12 +3,10 @@
 #include "ovl2/international_menu.h"
 #include "ovl2/international_equipment.h"
 
-typedef int (*MenuPageStep)(void);
 extern MenuPageStep *menuPage2Handlers[];
 extern void setMenuTrack(int);
 extern void enableMenuTrack(void);
 extern void resetMenuTrack(void);
-extern void clearMenuLabels(void);
 extern void fadeMenuTrailVoices(int, int);
 extern void retractMenuPathSprites(void);
 

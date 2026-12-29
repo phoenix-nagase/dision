@@ -9,10 +9,7 @@ extern int menuOptionPhase, menuOptionOffset, menuOptionStep, menuOptionBrowsing
 extern int menuOptionSlides[6];
 extern int menuOptionItems[5], menuOptionLabels[5];
 extern MenuOptionStep *menuOptionHandlers[], *menuGridHandlers[];
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
@@ -23,7 +20,7 @@ int beginMenuOptions(void)
     menuOptionStep = 0;
     menuOptionPhase = 0;
     menuOptionBrowsing = 1;
-    initMenuTimBatch(menuFrame->f200C4, 0x9000, 10);
+    initMenuTimBatch(menuFrame->optionTimBatch, 0x9000, 10);
     clearMenuLabels();
     return 2;
 }
