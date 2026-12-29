@@ -36,6 +36,66 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_international_console_messages(self):
+        source = (ROOT / "src/international/ovl4/console_messages.c").read_text()
+        run_c("""
+#include <stdio.h>
+#include <string.h>
+#include "ovl4/structs.h"
+static Ovl4Context context, *gameDisplayState = &context;
+static int consoleFile, consoleLine, consoleBank[8192], reads;
+static char consoleLang0[1], consoleLang1[1], consoleLang2[1], consoleLang3[1], consoleLang4[1];
+#define missionMessagePath "stage%d"
+#define extraMessagePath "extra"
+#define networkMessagePath "net"
+#define titleMessagePath "title"
+static char consoleFileError[] = "%s", consoleMessageCount[] = "%d/%d";
+static char *expected;
+static int open(char *name, int flags) {
+    assert(flags == 1 && !strcmp(name, expected));
+    return 7;
+}
+static void read(int fd, void *dest, int size) {
+    assert(fd == 7 && dest == consoleBank && size == 32768);
+    reads++;
+}
+static void close(int fd) { assert(fd == 7); }
+static char *menuLanguageText(int line, int *bank) {
+    assert(line == consoleLine && bank == consoleBank);
+    return consoleLang0;
+}
+static int drawMenuText(int font, char *text, u_long *ot, int packet, int x, int y, int color) {
+    assert(font == 2 && x == 8 && color == 0x808080);
+    return packet + 1;
+}
+""", next(line for line in source.splitlines() if line.startswith("#define DRAW(")),
+              definition(source, "int drawConsoleMessages("), """
+int main(void) {
+    context.held = 16;
+    context.pressed = 4;
+    assert(drawConsoleMessages(2, 5) == 8 && context.languageId == 4);
+    context.pressed = 8;
+    assert(drawConsoleMessages(2, 5) == 8 && context.languageId == 0);
+    context.held = 0;
+    consoleBank[1] = 24;
+    consoleBank[6] = 3;
+    context.pressed = 4;
+    assert(drawConsoleMessages(2, 5) == 9 && consoleLine == 2 && reads == 0);
+    context.held = 32;
+    consoleFile = 1;
+    expected = "title";
+    assert(drawConsoleMessages(2, 5) == 8 && consoleLine == 0 && consoleFile == 33);
+    expected = "net";
+    drawConsoleMessages(2, 5);
+    expected = "extra";
+    drawConsoleMessages(2, 5);
+    expected = "stage30";
+    drawConsoleMessages(2, 5);
+    assert(consoleFile == 30 && reads == 4);
+    return 0;
+}
+""", display=False)
+
     def test_international_credits_scroll(self):
         scroll = (ROOT / "src/international/ovl3/credits_scroll.inc").read_text()
         for tag in ("USA", "EUR"):

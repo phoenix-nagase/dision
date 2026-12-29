@@ -381,3 +381,17 @@ advance. Europe advances on even elapsed ticks. Selectors 0 and 1 draw
 text and selectors 2 through 5 draw sprites. The penultimate row is
 centered using its measured width. The frame compositor and glyph
 renderer remain in assembly.
+
+### Sample playback and console messages
+
+Overlay 4 uses 34 stream requests and reads the eight-byte track labels in
+reverse slot order. European stream IDs are seven below the US IDs, including
+the out-of-order request at index 9. Playback time uses 50 ticks per second
+in Europe and 60 in the US.
+
+Console setup opens four font files and reads a 32 KiB message file into
+scratch memory beyond the loaded overlay. The message browser has a separate
+bank. It selects one of five languages and one of 33 files, with the last
+three slots reserved for extra, network and title messages. Both paths
+continue to read and close after logging a failed open. These simulator
+paths alone do not establish that players can enter the console.

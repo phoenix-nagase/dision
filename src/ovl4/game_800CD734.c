@@ -16,6 +16,27 @@ void initSamplePlayer(void)
 }
 
 /* One three-word stream request per track. */
+#ifdef REGION_INTERNATIONAL
+/* The European stream IDs are seven lower throughout this table. */
+#ifdef REGION_EUR
+#define SAMPLE_REQUEST(id) {(id) - 7, 0, 0}
+#else
+#define SAMPLE_REQUEST(id) {id, 0, 0}
+#endif
+
+int sampleRequests[34][3] = {
+    SAMPLE_REQUEST(0x817), SAMPLE_REQUEST(0x818), SAMPLE_REQUEST(0x819), SAMPLE_REQUEST(0x81A),
+    SAMPLE_REQUEST(0x81B), SAMPLE_REQUEST(0x81C), SAMPLE_REQUEST(0x81D), SAMPLE_REQUEST(0x81E),
+    SAMPLE_REQUEST(0x81F), SAMPLE_REQUEST(0x84E), SAMPLE_REQUEST(0x821), SAMPLE_REQUEST(0x823),
+    SAMPLE_REQUEST(0x824), SAMPLE_REQUEST(0x825), SAMPLE_REQUEST(0x826), SAMPLE_REQUEST(0x827),
+    SAMPLE_REQUEST(0x828), SAMPLE_REQUEST(0x829), SAMPLE_REQUEST(0x80D), SAMPLE_REQUEST(0x80E),
+    SAMPLE_REQUEST(0x80F), SAMPLE_REQUEST(0x810), SAMPLE_REQUEST(0x811), SAMPLE_REQUEST(0x812),
+    SAMPLE_REQUEST(0x813), SAMPLE_REQUEST(0x814), SAMPLE_REQUEST(0x815), SAMPLE_REQUEST(0x816),
+    SAMPLE_REQUEST(0x80A), SAMPLE_REQUEST(0x80B), SAMPLE_REQUEST(0x80C), SAMPLE_REQUEST(0x82C),
+    SAMPLE_REQUEST(0x82A), SAMPLE_REQUEST(0x82B),
+};
+#undef SAMPLE_REQUEST
+#else
 int sampleRequests[34][3] = {
     {0x831, 0, 0}, {0x832, 0, 0}, {0x833, 0, 0}, {0x834, 0, 0}, {0x835, 0, 0},
     {0x836, 0, 0}, {0x837, 0, 0}, {0x838, 0, 0}, {0x839, 0, 0}, {0x83A, 0, 0},
@@ -25,6 +46,7 @@ int sampleRequests[34][3] = {
     {0x82E, 0, 0}, {0x82F, 0, 0}, {0x830, 0, 0}, {0x824, 0, 0}, {0x825, 0, 0},
     {0x826, 0, 0}, {0x846, 0, 0}, {0x844, 0, 0}, {0x845, 0, 0},
 };
+#endif
 
 /* The sample label pointers visit the slots in reverse storage order. */
 extern const char sampleTrackCodes[34][8];
@@ -83,8 +105,20 @@ static const char sampleAttenuationFormat[] = "AT-VOL : %3d%%[%02XH] %s\n";
 extern char sampleMonoLabel[];
 extern char sampleStereoLabel[];
 
+#ifdef REGION_INTERNATIONAL
+/* Keep the retail spelling and the trailing bytes after the format on disc. */
+extern char sampleTransferFormat[];
+#else
+#define sampleTransferFormat "TRF : %4d %4d %4d [%2d %2d %2d %2d %2d %2d %2d]\n"
 INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CD734", sampleMonoLabel);
 INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CD734", sampleStereoLabel);
+#endif
+
+#ifdef REGION_EUR
+#define SAMPLE_HZ 50
+#else
+#define SAMPLE_HZ 60
+#endif
 
 void updateSamplePlayer(void)
 {
@@ -166,8 +200,8 @@ void updateSamplePlayer(void)
     } else queueTextf(sampleStoppedLabel);
     if ((~PLAYER->flags & 2) || (gameDisplayState->vsyncTick & 0x10)) {
         time = getCdStreamTicks();
-        queueTextf((char *)sampleTrackFormat, PLAYER->selected, time / 3600,
-                   time / 60 - (time / 3600) * 60, sampleLabels[PLAYER->playing]);
+        queueTextf((char *)sampleTrackFormat, PLAYER->selected, time / (60 * SAMPLE_HZ),
+                   time / SAMPLE_HZ - (time / (60 * SAMPLE_HZ)) * 60, sampleLabels[PLAYER->playing]);
     }
     queueTextf((char *)sampleLineBreak);
     queueTextf((char *)sampleVolumeFormat, PLAYER->volume * 100 / 32767, PLAYER->volume);
@@ -175,7 +209,7 @@ void updateSamplePlayer(void)
                PLAYER->mono ? sampleMonoLabel : sampleStereoLabel);
     tr = (Transfer *)getBusyStreamSlot();
     if (tr) {
-        queueTextf("TRF : %4d %4d %4d [%2d %2d %2d %2d %2d %2d %2d]\n",
+        queueTextf(sampleTransferFormat,
                        tr->valid, tr->id, tr->value, tr->f8, tr->fA[0], tr->fA[1], tr->fA[2],
                        tr->fA[3], tr->fA[4], tr->fA[5]);
     }
@@ -198,6 +232,7 @@ void clearConsoleText(void)
     }
 }
 
+#ifndef REGION_INTERNATIONAL
 void scrollConsoleUp(void)
 {
     Ovl4Text *base;
@@ -284,3 +319,4 @@ void setConsoleCursor(int a0, int a1)
     consoleTextState->column = a0;
     consoleTextState->row = a1;
 }
+#endif
