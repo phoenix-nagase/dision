@@ -546,7 +546,7 @@ s32 stepMoviePlayback(void);
 void enableSecondaryObjectModel(s32 arg0);
 SecondaryUpdateResult advanceSecondaryFrameSequence(s32);
 void checkInactiveSecondaryRemoval(s32);
-s32 handleSecondaryObjectHpDepletion(s32);
+SecondaryUpdateResult handleSecondaryObjectHpDepletion(s32);
 SecondaryUpdateResult updateSecondaryMovement(s32);
 s32 updateSecondaryAttack(s32);
 s32 applyTerrainTileChanges(s32 arg0);

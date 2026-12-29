@@ -548,11 +548,7 @@ Unk800BD080_C8 *spawnUnguidedProjectile(s32, void *, void *, s32);
 Unk800BD080_C8 *spawnQuickLaunchMissile(s32, void *, void *, s32);
 s32 spawnTerrainGuidedMissile(s32, void *, void *, s32);
 
-/* The caller ignores v0. Some paths leave it unspecified. */
-#ifdef REGION_INTERNATIONAL
-s32 updatePrimaryLauncher(s32 i);
-INCLUDE_ASM(RESIDENT_ASM "/game_800469EC", updatePrimaryLauncher);
-#else
+/* The caller ignores v0. Japanese builds leave it unspecified on some paths. */
 s32 updatePrimaryLauncher(s32 i)
 {
     ObjectController *p = &objectControllers[i];
@@ -567,7 +563,7 @@ s32 updatePrimaryLauncher(s32 i)
 
     if (!cfg || !cfg->launcherKind)
         return 0;
-    if (gameDisplayState->missionSlot == 0x17 && stageScene->sceneArgument == 0) {
+    if (CURRENT_MISSION == 0x17 && stageScene->sceneArgument == 0) {
         if (obj->position.vy > -0x3C00000)
             return 0;
         if (abs(obj->position.vx) < 0x9470000)
@@ -653,25 +649,30 @@ s32 updatePrimaryLauncher(s32 i)
             break;
         }
         p->weaponCounters.parts.timer = 0;
+#ifndef REGION_INTERNATIONAL
         if (objectSlotFlags[i] & 0x800000) {
             if ((sceneObjectSlots[i]->flags & 0x40) && p->pursuitTargetSlot < 32)
                 requestPanelCue(3, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
             if (sceneObjectSlots[i]->flags & 0x80)
                 requestPanelCue(7, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
         }
+#endif
     }
     if (p->pursuitTargetSlot)
         return 0;
     if (p->weaponCounters.parts.timer > (delay >> 1) && p->weaponCounters.parts.timer < params->launchDelayTicks)
         objectViewState.warningFlags |= 1;
+#ifdef REGION_INTERNATIONAL
+    return 0;
+#else
     if (p->weaponCounters.parts.timer == (delay >> 2)) {
         if ((objectSlotFlags[i] & 0x800000) && (obj->flags & 0x80))
             requestPanelCue(6, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
         else
             requestPanelCue(0, 0, 0);
     }
-}
 #endif
+}
 
 void updateNearestObjectVoices(void)
 {

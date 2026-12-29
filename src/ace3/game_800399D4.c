@@ -40,9 +40,6 @@ u_long *drawMovieFade(u_long *ot, u_long *prim, int a2, int a3);
 u_long *drawLetterbox(u_long *ot, u_long *prim, int a2);
 u_long *drawFrameBlend(u_long *ot, u_long *buf, int a);
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", updateMovieTransition);
-#else
 void updateMovieTransition(void)
 {
     s32 flags = 0;
@@ -106,6 +103,14 @@ void updateMovieTransition(void)
         movieLetterboxLevel = 0;
         movieTransitionFrame = 0;
     }
+#ifdef REGION_INTERNATIONAL
+    /* Retail still tests the states, even though both paths now clear flags. */
+    if (movieTransitionState >= 4 && movieTransitionState <= 5) {
+        flags = 0;
+    } else if (movieTransitionState == 1 || movieTransitionState == 3 || movieTransitionState == 0) {
+        flags = 0;
+    }
+#else
     if (movieTransitionState >= 4 && movieTransitionState <= 5) {
         switch (gameDisplayState->stageIndex) {
         case 9:
@@ -129,9 +134,28 @@ void updateMovieTransition(void)
     } else if (movieTransitionState == 1 || movieTransitionState == 3 || movieTransitionState == 0) {
         flags = gameDisplayState->stageIndex == 42;
     }
+#endif
     stageScene->packetCursor = drawMovieFade(gameDisplayState->frameOrderingTable, stageScene->packetCursor, flags, movieFadeLevel);
     stageScene->packetCursor = drawLetterbox(stageScene->activeOrderingTable, stageScene->packetCursor, movieLetterboxLevel - 0x800);
     flags = 0;
+#ifdef REGION_INTERNATIONAL
+    if (gameDisplayState->stageIndex == 23 && t >= 301 && t <= movieLastFrame.value) {
+        flags |= 2;
+        val = (movieTransitionFrame << 11) / (movieLastFrame.value - 300);
+    }
+    if (gameDisplayState->stageIndex == 24 && t >= 151 && t <= movieLastFrame.value) {
+        flags |= 2;
+        val = (movieTransitionFrame << 11) / (movieLastFrame.value - 150);
+    }
+    if (gameDisplayState->stageIndex == 25 && t >= 338 && t <= movieLastFrame.value) {
+        flags |= 2;
+        val = (movieTransitionFrame << 11) / (movieLastFrame.value - 337);
+    }
+    if (gameDisplayState->stageIndex == 27 && t >= 170 && t <= 243) {
+        flags |= 2;
+        val = (movieTransitionFrame << 11) / 74;
+    }
+#else
     switch (gameDisplayState->stageIndex) {
     case 39:
         if (t >= 0x97 && t <= movieLastFrame.value) {
@@ -189,6 +213,7 @@ void updateMovieTransition(void)
         }
         break;
     }
+#endif
     if (flags & 1) {
         stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 2, stageScene->packetCursor, val);
         movieTransitionFrame++;
@@ -199,7 +224,6 @@ void updateMovieTransition(void)
         movieTransitionFrame++;
     }
 }
-#endif
 
 #ifdef REGION_INTERNATIONAL
 void uppercaseHudName(void);
@@ -3492,17 +3516,15 @@ s32 drawPanelPortrait(void)
 
 s32 getDisplayMessageId(void);
 
-#ifdef REGION_INTERNATIONAL
-s32 stepAndDrawHudMessage(PanelIndicator *arg0);
-INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", stepAndDrawHudMessage);
-#else
 s32 stepAndDrawHudMessage(PanelIndicator *arg0)
 {
     u_long *ot = stageScene->activeOrderingTable;
     HudMessageLayout *r;
     SPRT *p;
     DR_TPAGE *dm;
+#ifndef REGION_INTERNATIONAL
     s32 kind;
+#endif
     s32 low;
     u8 *t;
 
@@ -3520,7 +3542,9 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
         if (arg0->elapsedTicks >= r->duration)
             arg0->active = 0;
     }
+#ifndef REGION_INTERNATIONAL
     kind = r->style & 0xF0;
+#endif
     low = r->style & 0xF;
     if (!(low == 1 ? arg0->elapsedTicks & 6 : low == 2 ? arg0->elapsedTicks & 2 : 1))
         goto end; /* FAKE(goto): the blink phase skips the drawing but still returns the live flag; an early return duplicates the load */
@@ -3550,6 +3574,7 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
         addPrim(ot, p);
         panelPacketLists[2]++;
     }
+#ifndef REGION_INTERNATIONAL
     if (kind != 0) {
         p++;
         if (r->palette == 0) {
@@ -3574,6 +3599,7 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
         addPrim(ot, p);
         panelPacketLists[2]++;
     }
+#endif
     dm = (DR_TPAGE *)(panelPacketBase + 0x1A8 + panelPacketLists[3] * 8);
     setlen(dm, 1);
     dm->code[0] = 0xE1000636;
@@ -3606,7 +3632,6 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
 end:
     return arg0->active;
 }
-#endif
 
 void resetPanelSelection(void)
 {
@@ -3619,9 +3644,6 @@ void resetPanelSelection(void)
 void selectPanelMessagePair(s32);
 s32 checkMissionBoundary(s32);
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800399D4", updatePanelSelection);
-#else
 void updatePanelSelection(Unk80063E4C *state)
 {
     Unk800BCE4C *player = sceneObjectSlots[0];
@@ -3634,19 +3656,21 @@ void updatePanelSelection(Unk80063E4C *state)
         selectPanelMessagePair(2);
     else if (state->damageAndAuthorityFlags & 7) {
         selectPanelMessagePair(0);
+#ifndef REGION_INTERNATIONAL
         if (state->damageAndAuthorityFlags & 2)
             requestPanelCue(1, 60, 0);
         if (state->damageAndAuthorityFlags & 4)
             requestPanelCue(2, 60, 0);
-    } else if (checkMissionBoundary(0) == 1 && gameDisplayState->missionSlot != 32 &&
-               gameDisplayState->missionSlot != 47 && gameDisplayState->missionSlot != 53) {
+#endif
+    } else if (checkMissionBoundary(0) == 1 && CURRENT_MISSION != 32 &&
+               CURRENT_MISSION != 47 && CURRENT_MISSION != 53) {
         selectPanelMessagePair(3);
     } else if (player->position.vy < missionParameters->panel4YThreshold) {
         selectPanelMessagePair(4);
     } else if (state->damageAndAuthorityFlags & 0x18) {
         selectPanelMessagePair(5);
     } else if (state->groundClearance < -missionParameters->panel6YThreshold ||
-               ((gameDisplayState->missionSlot == 42 || gameDisplayState->missionSlot == 58) &&
+               ((CURRENT_MISSION == 42 || CURRENT_MISSION == 58) &&
                 player->position.vy > missionParameters->panel6YThreshold)) {
         active = 1;
         if (++panelSelectionTicks >= 30)
@@ -3659,7 +3683,7 @@ void updatePanelSelection(Unk80063E4C *state)
         if (gameDisplayState->input.pressed & 0x80000000)
             playGameSample(0x37);
         selectPanelMessagePair(9);
-    } else if ((missionPhaseState->eventFlags & 0x10) && gameDisplayState->missionSlot == 3 && !stageScene->sceneArgument) {
+    } else if ((missionPhaseState->eventFlags & 0x10) && CURRENT_MISSION == 3 && !stageScene->sceneArgument) {
         selectPanelMessagePair(10);
     }
     if (!active)
@@ -3677,7 +3701,6 @@ void updatePanelSelection(Unk80063E4C *state)
             panelSelection.choiceIndex = -1;
     }
 }
-#endif
 
 void selectPanelMessagePair(s32 arg0)
 {

@@ -270,14 +270,14 @@ s32 expandMovieFrameVlc(MovieDecoder *arg0)
     return 1;
 }
 
-#ifdef REGION_INTERNATIONAL
-void beginStageMovie(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", beginStageMovie);
-#else
 void beginStageMovie(void)
 {
     DrawSync(0);
+#ifdef REGION_INTERNATIONAL
+    if (gameDisplayState->menuStreamIndex == 2) {
+#else
     if (gameDisplayState->menuStreamIndex == 7 || gameDisplayState->menuStreamIndex == 0x10 || gameDisplayState->menuStreamIndex == 0xC) {
+#endif
         requestSceneChange(0x20000, stageScene->sceneArgument);
         return;
     }
@@ -298,7 +298,7 @@ void beginStageMovie(void)
     movieRequest->pos[1].x = 0;
     movieRequest->pos[1].y = 0x100;
     movieRequest->width = 0x140;
-    movieRequest->height = 0xF0;
+    movieRequest->height = RENDER_HEIGHT;
     movieRequest->offsetX = 0;
     movieRequest->offsetY = 0x20;
     movieRequest->streamId = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
@@ -308,7 +308,7 @@ void beginStageMovie(void)
     movieClearRect.x = 0;
     movieClearRect.y = 0;
     movieClearRect.w = 0x140;
-    movieClearRect.h = 0xF0;
+    movieClearRect.h = RENDER_HEIGHT;
     ClearImage(&movieClearRect, 1, 1, 1);
     movieClearRect.x = 0;
     movieClearRect.y = 0x100;
@@ -316,6 +316,14 @@ void beginStageMovie(void)
     if (streamRequestPtr->showInput != 0) {
         setInputSpriteLayout(7, 0, 0);
     }
+#ifdef REGION_INTERNATIONAL
+    /* The stream index is read again after the startup calls. */
+    if (gameDisplayState->menuStreamIndex == 2) {
+        requestSceneChange(0x10000, stageScene->sceneArgument);
+    } else {
+        requestSceneChange(0x8000, stageScene->sceneArgument);
+    }
+#else
     if (gameDisplayState->f3AC != 0) {
         if (gameDisplayState->menuStreamIndex == 0xC || gameDisplayState->menuStreamIndex == 0x1B) {
             requestSceneChange(0x10000, stageScene->sceneArgument);
@@ -327,8 +335,8 @@ void beginStageMovie(void)
     } else {
         requestSceneChange(0x8000, stageScene->sceneArgument);
     }
-}
 #endif
+}
 
 void finishStageMovie(void)
 {
@@ -371,10 +379,6 @@ void finishStageMovie(void)
     displayControl->movieDraw.g0 = 0; \
     displayControl->movieDraw.b0 = 0
 
-#ifdef REGION_INTERNATIONAL
-s32 stepMoviePlayback(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", stepMoviePlayback);
-#else
 s32 stepMoviePlayback(void)
 {
     s32 n;
@@ -382,8 +386,23 @@ s32 stepMoviePlayback(void)
 
     switch (movieRequest->state) {
     case 0:
-        initMovieDecoderArena(movieRequest->streamId, movieRequest->rgb24, (u8 *)peekResidentArena(0), 0x12300, 0x1B804,
-                      movieRequest->rgb24 != 0 ? 0x2100 : 0x1600,
+#ifdef REGION_INTERNATIONAL
+        if (!gameDisplayState->menuStreamIndex) {
+            if (movieRequest->rgb24)
+                movieRequest->offsetX += 12;
+            else
+                movieRequest->offsetX += 8;
+#ifndef REGION_EUR
+            movieRequest->offsetY = 8;
+#endif
+        }
+#endif
+        initMovieDecoderArena(movieRequest->streamId, movieRequest->rgb24, (u8 *)peekResidentArena(0), 0x12300,
+#ifdef REGION_INTERNATIONAL
+                      0x23004, movieRequest->rgb24 != 0 ? 0x2A00 : 0x1C00,
+#else
+                      0x1B804, movieRequest->rgb24 != 0 ? 0x2100 : 0x1600,
+#endif
                       movieRequest->pos[0].x + movieRequest->offsetX, movieRequest->pos[0].y + movieRequest->offsetY,
                       movieRequest->pos[1].x + movieRequest->offsetX, movieRequest->pos[1].y + movieRequest->offsetY);
         queueMoviePlayback();
@@ -447,7 +466,6 @@ s32 stepMoviePlayback(void)
     }
     return 0;
 }
-#endif
 
 #undef MOVIE_FLIP
 #undef ENV

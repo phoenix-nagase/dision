@@ -398,7 +398,7 @@ u_long *drawLocalizedGlyphs(u_long *ot, u_long *p, int x, int y, int color, cons
     assert(y == 60 && color == 17 && text == rows[context.languageId]);
     return p + 1;
 }
-""", definition(src, "int measureLocalizedPrompt("),
+""", definition(src, "int measureLocalizedPrompt(const u8 *text)"),
               definition(src, "u_long *drawLocalizedPrompt(u_long *ot,"), """
 int main(void) {
     _Static_assert(sizeof(PromptGlyph) == 8, "glyph stride");
@@ -536,6 +536,27 @@ int main(void) {
 }
 """, flags=("-DREGION_" + region,))
 
+    def test_international_composite_glyphs(self):
+        src = (ROOT / "src/ace3/object_steering.c").read_text()
+        run_c("""
+#include "ace3/mission_tables.h"
+""", src[src.index("typedef struct { u8 phase;"):src.index("} DisplayMessageState;") + len("} DisplayMessageState;")],
+              """
+static DisplayMessageState state, *displayMessageState = &state;
+u8 messageGlyphRects[35][4] = {[0] = {0, 0, 9, 8}, [31] = {0, 0, 4, 6}};
+""", definition(src, "s32 messageGlyphIndex(u8 c)\n{"),
+              definition(src, "void appendMessageLine(MessageLine *line)\n{"), """
+int main(void) {
+    const u8 text[] = {0xC0, ' ', 'A', 0xFF, 'A', 0};
+    MessageLine line = {10, 20, text};
+    appendMessageLine(&line);
+    assert(state.glyphCount == 3);
+    assert(state.glyphs[0].glyphIndex == 31 && state.glyphs[0].x == 12 && state.glyphs[0].y == 18);
+    assert(state.glyphs[1].glyphIndex == 0 && state.glyphs[1].x == 10 && state.glyphs[1].y == 20);
+    assert(state.glyphs[2].glyphIndex == 0 && state.glyphs[2].x == 28);
+}
+""", flags=("-DREGION_EUR",), display=False)
+
     def test_european_mission_messages(self):
         src = (ROOT / "src/ace3/object_steering.c").read_text()
         start = src.rindex("typedef struct {", 0, src.index("} LocalizedLine;"))
@@ -588,23 +609,65 @@ int main(void) {
 }
 """, flags=("-DREGION_EUR",))
 
+    def test_international_caption_packets(self):
+        src = (ROOT / "src/ace3/game_800581C4.c").read_text()
+        start = src.rindex("typedef struct {", 0, src.index("} CaptionStyle;"))
+        # Keep packet words at 32 bits and use the host width for the glyph table address.
+        emit = definition(src, "u_long *emitCaptionText(").replace("(u_long)table", "(uintptr_t)table")
+        run_c("""
+#include <stdint.h>
+#define u_long u32
+#include "psyq/libgpu.h"
+#undef setaddr
+#define setaddr(p, a) (((P_TAG *)(p))->addr = (unsigned int)(uintptr_t)(a))
+""", src[start:src.index("u_long *emitCaptionText(", start)], """
+CaptionStyle captionStyle;
+u8 captionGlyphs[35][4] = {{0, 0, 5, 10}, [33] = {8, 9, 7, 254}, [34] = {4, 2, 6, 1}};
+""", emit, r"""
+int main(void) {
+    u_long ot = 0x1234, packets[12] = {0};
+    SPRT *glyphs = (SPRT *)packets;
+    DR_TPAGE *page = (DR_TPAGE *)(glyphs + 2);
+    initCaptionStyle();
+    setCaptionPosition(2, 30);
+    assert(emitCaptionText(&ot, packets, (u8 *)" \t\n") == packets && ot == 0x1234);
+    assert(emitCaptionText(&ot, packets, (u8 *)"\tA\n B") == packets + 12);
+    assert(glyphs[0].x0 == 20 && glyphs[0].y0 == 28 && glyphs[0].w == 7);
+    assert(glyphs[1].x0 == 7 && glyphs[1].y0 == 41 && glyphs[1].h == 10);
+    assert(glyphs[0].code == 0x66 && glyphs[1].clut == 0x1E16);
+    assert(getaddr(glyphs) == 0x1234 && getaddr(glyphs + 1) == ((uintptr_t)glyphs & 0xFFFFFF));
+    assert(getaddr(page) == ((uintptr_t)(glyphs + 1) & 0xFFFFFF));
+    assert((ot & 0xFFFFFF) == ((uintptr_t)page & 0xFFFFFF) && page->code[0] == 0xE100023A);
+}
+""", flags=("-DREGION_USA",), display=False)
+
     def test_international_radio_and_rank_branches(self):
         src = (ROOT / "src/ace3/mission_runtime.c").read_text()
         style = (ROOT / "src/ace3/game_800581C4.c").read_text()
         start = style.rindex("typedef struct {", 0, style.index("} CaptionStyle;"))
         radio = src.index("typedef struct { s16 first, count; } CaptionRange;")
-        run_c(style[start:style.index("INCLUDE_ASM", start)], """
+        run_c(style[start:style.index("extern u8 captionGlyphs", start)], """
 CaptionStyle captionStyle;
 static int rank;
 static u8 *branch;
 s32 calculateMissionRank(void) { return rank; }
 u8 *runMissionScript(u8 *p) { return branch = p; }
 u_long *emitCaptionText(u_long *ot, u_long *p, u8 *text);
-""", definition(src, "u8 *runMissionRankSetBranch("),
-              definition(src, "u8 *runMissionMenuFlagBranch("),
-              src[radio:src.index("INCLUDE_ASM", radio)],
+""", definition(src, "u8 *runMissionRankSetBranch(u8 *p)"),
+              definition(src, "u8 *runMissionMenuFlagBranch(u8 *p)"),
+              src[radio:src.index("void initRadioCueQueue(", radio)],
+              definition(src, "void selectRadioCaption("),
+              definition(src, "int advanceRadioCaption("),
               definition(src, "u_long *drawRadioCaption("),
               definition(src, "int isRadioCaptionActive("), """
+static RadioCueQueue queue, *radioCueQueue = &queue;
+static StageScene scene, *stageScene = &scene;
+static int radioCueState, panel, opens, closes;
+void requestPanelOpen(void) { opens++; }
+void requestPanelClose(void) { closes++; }
+int getPanelTransitionState(void) { return panel; }
+void hidePanelPortrait(int mode) { assert(mode == 1); }
+""", definition(src[src.index("#else\nvoid updateRadioCueQueue"):], "void updateRadioCueQueue(void)\n{"), """
 u_long *emitCaptionText(u_long *ot, u_long *p, u8 *text) {
     assert(text == captionText + 7 && captionStyle.x == 132 && captionStyle.y == 18);
     assert(!captionStyle.r && captionStyle.g == 115 && !captionStyle.b);
@@ -638,8 +701,33 @@ int main(void) {
     captionIndex = 4;
     selectRadioCaption(0);
     assert(isRadioCaptionActive() && !captionIndex && !captionElapsed);
-    captionIndex = 1;
+    for (int i = 0; i < 4; i++) advanceRadioCaption();
+    assert(captionIndex == 0 && captionElapsed == 4);
+    advanceRadioCaption();
+    assert(captionIndex == 1 && !captionElapsed);
     assert(drawRadioCaption(buf, buf) == buf + 1 && captionStep == 2);
+    for (int i = 0; i < 7; i++) advanceRadioCaption();
+    assert(!isRadioCaptionActive() && !captionIndex && !captionStep);
+    assert(drawRadioCaption(buf, buf) == buf);
+
+    context.f39C = 1;
+    scene.sceneState = 4;
+    queue.activeCue = queue.queuedCue[1] = queue.queuedCue[2] = queue.queuedCue[3] = 0xFF;
+    queue.delay[0] = 1;
+    context.flags = 0x20000000;
+    updateRadioCueQueue();
+    assert(!queue.elapsed[0] && closes);
+    context.flags = 0;
+    updateRadioCueQueue();
+    assert(queue.elapsed[0] == 1 && radioCueState == RADIO_IDLE);
+    updateRadioCueQueue();
+    assert(opens && radioCueState == RADIO_WAIT_PANEL && queue.queuedCue[0] == 0);
+    panel = 2;
+    updateRadioCueQueue();
+    assert(radioCueState == RADIO_STREAM && queue.queuedCue[0] == 0xFF);
+    assert(queue.activeCue == 0 && context.flags == 0x10000000 && captionElapsed == 1);
+    for (int i = 0; i < 11; ++i) updateRadioCueQueue();
+    assert(radioCueState == RADIO_IDLE && queue.activeCue == 0xFF && !context.flags);
 }
 """, flags=("-DREGION_USA",))
 

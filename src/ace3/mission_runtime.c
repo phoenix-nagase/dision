@@ -238,8 +238,8 @@ void resolveMissionScripts(void)
     }
 }
 
-#ifndef REGION_INTERNATIONAL
 static s32 mission13EventTicks;
+#ifndef REGION_INTERNATIONAL
 static s32 screenNoiseLevel;
 #endif
 void selectPanelMessagePair(s32 arg0);
@@ -249,9 +249,6 @@ void queueSinglePlayTrack(void);
 /* The two frame counts of what missionParameters points to that updateMissionEvents reads. */
 typedef struct { char pad0[0x20]; s16 eventWaitFrames; s16 eventCountdownFrames; } Unk800540E0;
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/mission_runtime", updateMissionEvents);
-#else
 void updateMissionEvents(void)
 {
     s32 mode = stageScene->sceneState;
@@ -259,22 +256,22 @@ void updateMissionEvents(void)
     s32 i;
 
     if (mode == 2) {
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
         if (missionPhaseState->timerMode == 0) {
             missionPhaseState->timerFrames = missionPhaseState->frames.word;
         } else if (missionPhaseState->timerFrames < 0) {
             missionPhaseState->timerFrames = 0;
         }
-        if (gameDisplayState->missionSlot == 0xF && stageScene->sceneArgument == 0 && stageScene->sceneTicks == 0) {
+        if (CURRENT_MISSION == 0xF && stageScene->sceneArgument == 0 && stageScene->sceneTicks == 0) {
 #else
-        if (gameDisplayState->missionSlot == 0xF && k == 0 && stageScene->sceneTicks == 0) {
+        if (CURRENT_MISSION == 0xF && k == 0 && stageScene->sceneTicks == 0) {
 #endif
             schedulePositionEffectGroup(3);
         }
-        if (gameDisplayState->missionSlot == 0x23 && stageScene->sceneArgument == 0 && stageScene->sceneTicks == 0) {
+        if (CURRENT_MISSION == 0x23 && stageScene->sceneArgument == 0 && stageScene->sceneTicks == 0) {
             schedulePositionEffectGroup(4);
         }
-        if (gameDisplayState->missionSlot == 0x2E && stageScene->sceneTicks == 0) {
+        if (CURRENT_MISSION == 0x2E && stageScene->sceneTicks == 0) {
             if (stageScene->sceneArgument == 0) {
                 schedulePositionEffectGroup(1);
             }
@@ -296,7 +293,7 @@ void updateMissionEvents(void)
             if (missionPhaseState->secondGoalTarget != 0 && missionPhaseState->secondGoalTarget == missionPhaseState->secondGoalCount) {
                 runMissionScript(missionScriptState->secondGoalScripts[k]);
             }
-            if (gameDisplayState->missionSlot != 9 || stageScene->sceneArgument == 0) {
+            if (CURRENT_MISSION != 9 || stageScene->sceneArgument == 0) {
                 missionPhaseState->frames.word++;
             }
             missionPhaseState->phaseFrame++;
@@ -311,7 +308,7 @@ void updateMissionEvents(void)
             }
         }
         missionPhaseState->eventFlags &= ~0x10;
-        if (gameDisplayState->missionSlot == 3 && stageScene->sceneArgument == 0) {
+        if (CURRENT_MISSION == 3 && stageScene->sceneArgument == 0) {
             ObjectSlotState *e = objectSlotState[2];
             if ((~gameDisplayState->flags & 0x20000000) && e->playerDistance < 0x1000) {
                 s32 d = e->playerDistance;
@@ -326,12 +323,12 @@ void updateMissionEvents(void)
             }
         }
         if (~gameDisplayState->flags & 0x20000000) {
-            if ((gameDisplayState->missionSlot == 0xE || gameDisplayState->missionSlot == 0x35) && stageScene->sceneArgument == 0) {
+            if ((CURRENT_MISSION == 0xE || CURRENT_MISSION == 0x35) && stageScene->sceneArgument == 0) {
                 if (stageScene->sceneTicks == 0x3C) {
-                    if (gameDisplayState->missionSlot == 0xE) {
+                    if (CURRENT_MISSION == 0xE) {
                         missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x97;
                     }
-                    if (gameDisplayState->missionSlot == 0x35) {
+                    if (CURRENT_MISSION == 0x35) {
                         missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x79;
                     }
                     missionPhaseState->eventFlags &= ~2;
@@ -340,7 +337,7 @@ void updateMissionEvents(void)
                 if (missionPhaseState->eventFlags & 2) {
                     missionPhaseState->timerMode = 1;
                     missionPhaseState->timerFrames = ((Unk800540E0 *)missionParameters)->eventCountdownFrames - missionPhaseState->eventIntervalFrame;
-                    if (gameDisplayState->missionSlot == 0xE) {
+                    if (CURRENT_MISSION == 0xE) {
                         if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventCountdownFrames - 0x258) {
                             runMissionScript(missionScriptState->eventScripts[2]);
                         }
@@ -349,7 +346,7 @@ void updateMissionEvents(void)
                         }
                     }
                     if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventCountdownFrames) {
-                        if (gameDisplayState->missionSlot == 0x35) {
+                        if (CURRENT_MISSION == 0x35) {
                             runMissionScript(missionScriptState->eventScripts[2]);
                         }
                         missionPhaseState->eventIntervalFrame = 0;
@@ -366,14 +363,14 @@ void updateMissionEvents(void)
                         missionPhaseState->eventIntervalFrame = 0;
                         missionPhaseState->eventFlags |= 2;
                         n = 0x11;
-                        if (gameDisplayState->missionSlot == 0x35) {
+                        if (CURRENT_MISSION == 0x35) {
                             n = 0x20;
                         }
                         selectDisplayMessage(n);
                     }
                 }
             }
-            if (gameDisplayState->missionSlot == 0xE && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
+            if (CURRENT_MISSION == 0xE && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
                 if (!(missionPhaseState->eventFlags & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                     missionPhaseState->eventFlags |= 1;
                     runMissionScript(missionScriptState->eventScripts[3]);
@@ -382,11 +379,11 @@ void updateMissionEvents(void)
                     stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 1, stageScene->packetCursor, 0x2FD);
                 }
             }
-            if (gameDisplayState->missionSlot == 6 && sceneObjectSlots[0]->position.vy < -0xA00000) {
+            if (CURRENT_MISSION == 6 && sceneObjectSlots[0]->position.vy < -0xA00000) {
                 cancelRadioCues();
                 runMissionScript(missionScriptState->eventScripts[0]);
             }
-            if (gameDisplayState->missionSlot == 0xD) {
+            if (CURRENT_MISSION == 0xD) {
                 if (missionPhaseState->eventFlags & 0x20) {
                     mission13EventTicks++;
                 } else {
@@ -396,7 +393,7 @@ void updateMissionEvents(void)
                     runMissionScript(missionScriptState->eventScripts[0]);
                 }
             }
-            if (gameDisplayState->missionSlot == 0x2C && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
+            if (CURRENT_MISSION == 0x2C && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
                 Unk800BCE4C *o = sceneObjectSlots[0];
                 VECTOR *pos = &o->position;
                 if (pos->vy < -0x600000) {
@@ -411,7 +408,8 @@ void updateMissionEvents(void)
                     runMissionScript(missionScriptState->eventScripts[1]);
                 }
             }
-            if (gameDisplayState->missionSlot == 0x1E && stageScene->sceneArgument == 0 && (stageScene->sceneTicks >= 0x4B0 && stageScene->sceneTicks <= 0xF3C)) {
+#ifndef REGION_INTERNATIONAL
+            if (CURRENT_MISSION == 0x1E && stageScene->sceneArgument == 0 && (stageScene->sceneTicks >= 0x4B0 && stageScene->sceneTicks <= 0xF3C)) {
                 s32 r = rand();
                 s32 t;
                 gameDisplayState->flags |= 0x10000000;
@@ -444,7 +442,8 @@ void updateMissionEvents(void)
                 }
                 stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 1, stageScene->packetCursor, screenNoiseLevel);
             }
-            if (gameDisplayState->missionSlot == 0x2A) {
+#endif
+            if (CURRENT_MISSION == 0x2A) {
                 s32 y = sceneObjectSlots[0]->position.vy;
                 s32 t = stageScene->sceneTicks & 0x1F;
                 if (y >= 0 && t == 0) {
@@ -458,14 +457,14 @@ void updateMissionEvents(void)
                 }
             }
             missionPhaseState->eventFlags &= ~4;
-            if (gameDisplayState->missionSlot == 0x17 && stageScene->sceneArgument == 0) {
+            if (CURRENT_MISSION == 0x17 && stageScene->sceneArgument == 0) {
                 Unk800BCE4C *o = sceneObjectSlots[0];
                 VECTOR *pos = &o->position;
                 if (abs(o->position.vx) <= 0x946FFFF && abs(pos->vz) <= 0x946FFFF && pos->vy > -0x3C00000) {
                     missionPhaseState->eventFlags |= 4;
                 }
             }
-            if (gameDisplayState->missionSlot == 0x37) {
+            if (CURRENT_MISSION == 0x37) {
                 if (gameDisplayState->difficulty == 0) {
                     if (sceneObjectSlots[0]->position.vz > 0x11D28000) {
                         runMissionScript(missionScriptState->eventScripts[1]);
@@ -497,7 +496,6 @@ void updateMissionEvents(void)
         updateRadioCueQueue();
     }
 }
-#endif
 
 s32 calculateMissionRank(void)
 {
@@ -573,12 +571,16 @@ u8 *runMissionObjectHpBranch(u8 *arg0);
 u8 *runMissionSceneArgBranch(u8 *arg0);
 u8 *runMissionDifficultyBranch(u8 *arg0);
 
-/* The bytes of what gameDisplayState points to that runMissionScript writes. */
+#ifndef REGION_INTERNATIONAL
+/* The two Japanese display bytes written by the mission interpreter. */
 typedef struct { char pad0[0x3BD]; u8 nextMissionSlot; char pad3BE[0x598]; u8 debriefMediaVariant; } Unk80054EBC;
+#endif
 
 #ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/mission_runtime", runMissionScript);
-#else
+u8 *runMissionRankSetBranch(u8 *);
+u8 *runMissionMenuFlagBranch(u8 *);
+#endif
+
 u8 *runMissionScript(u8 *p)
 {
     u8 op;
@@ -646,13 +648,21 @@ u8 *runMissionScript(u8 *p)
             break;
         case 0x08:
             missionPhaseState->route = 9;
+#ifdef REGION_INTERNATIONAL
+            gameDisplayState->replay.nextMissionSlot = *p++;
+#else
             ((Unk80054EBC *)gameDisplayState)->nextMissionSlot = *p++;
+#endif
             break;
         case 0x09:
             missionPhaseState->pendingFlags |= 1;
             break;
         case 0x0A:
+#ifdef REGION_INTERNATIONAL
+            gameDisplayState->resultTextGroup = *p++;
+#else
             ((Unk80054EBC *)gameDisplayState)->debriefMediaVariant = *p++;
+#endif
             break;
         case 0x0B:
             p = runMissionClockBranch(p, missionPhaseState->phaseFrame);
@@ -976,11 +986,22 @@ u8 *runMissionScript(u8 *p)
             missionPhaseState->rankTwoThreshold = readMissionScriptS16((char *)p);
             p += 2;
             break;
+#ifdef REGION_INTERNATIONAL
+        case 0x4D:
+            p = runMissionRankSetBranch(p);
+            break;
+        case 0x4E:
+            if (~gameDisplayState->menuModeFlags & 0x10)
+                gameDisplayState->menuModeFlags |= 8;
+            break;
+        case 0x4F:
+            p = runMissionMenuFlagBranch(p);
+            break;
+#endif
         }
     }
     return p;
 }
-#endif
 
 u8 *runMissionClockBranch(u8 *arg0, s32 arg1)
 {
@@ -1195,9 +1216,7 @@ s32 readMissionScriptS32(u8 *p)
     return v;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/mission_runtime", initRadioCueQueue);
-#else
+#ifndef REGION_INTERNATIONAL
 void initRadioCueQueue(void)
 {
     s32 i;
@@ -1213,6 +1232,41 @@ void initRadioCueQueue(void)
         radioCueQueue->elapsed[i] = 0;
     }
     initRadioScriptState();
+    radioCueState = RADIO_IDLE;
+}
+#else
+typedef struct { s16 first, count; } CaptionRange;
+typedef struct { s16 offset, ticks; } CaptionStep;
+CaptionRange *captionRanges;
+CaptionStep *captionSteps;
+u8 *captionText;
+int activeCaption, captionIndex, captionElapsed, captionStep;
+
+void initRadioCueQueue(void)
+{
+    s32 i;
+    s32 *base = (s32 *)((u8 *)missionBlock + missionBlock->radioCuesOffset);
+    s32 *q = (s32 *)((u8 *)base + base[gameDisplayState->languageId]);
+    s32 *offsets;
+    int rangeOffset;
+
+    /* Skip the language block header. All three offsets use this origin. */
+    offsets = q + 1;
+    rangeOffset = offsets[0];
+    activeCaption = -1;
+    captionStep = 0;
+    captionIndex = 0;
+    captionElapsed = 0;
+    captionRanges = (CaptionRange *)((u8 *)offsets + rangeOffset);
+    captionSteps = (CaptionStep *)((u8 *)offsets + offsets[1]);
+    captionText = (u8 *)offsets + offsets[2];
+    radioCueQueue = allocResidentBytes(0x18);
+    radioCueQueue->activeCue = 0xFF;
+    for (i = 0; i < 4; i++) {
+        radioCueQueue->queuedCue[i] = 0xFF;
+        radioCueQueue->delay[i] = 0;
+        radioCueQueue->elapsed[i] = 0;
+    }
     radioCueState = RADIO_IDLE;
 }
 #endif
@@ -1231,13 +1285,6 @@ void queueRadioCue(s32 arg0, s32 arg1)
 }
 
 #ifdef REGION_INTERNATIONAL
-typedef struct { s16 first, count; } CaptionRange;
-typedef struct { s16 offset, ticks; } CaptionStep;
-CaptionRange *captionRanges;
-CaptionStep *captionSteps;
-u8 *captionText;
-int activeCaption, captionIndex, captionElapsed, captionStep;
-
 void selectRadioCaption(int id)
 {
     activeCaption = id;
@@ -1245,8 +1292,31 @@ void selectRadioCaption(int id)
     captionElapsed = 0;
 }
 
-int advanceRadioCaption(void);
-INCLUDE_ASM(RESIDENT_ASM "/mission_runtime", advanceRadioCaption);
+int advanceRadioCaption(void)
+{
+    CaptionRange *r;
+    int id = activeCaption;
+    unsigned long address;
+
+    if (id == -1)
+        return 0;
+    /* On PSX the byte offset is the first operand of the address add. */
+    address = id * sizeof(*r);
+    address += (unsigned long)captionRanges;
+    r = (CaptionRange *)address;
+    captionStep = r->first + captionIndex;
+    if (captionElapsed == captionSteps[captionStep].ticks) {
+        captionElapsed = 0;
+        if (++captionIndex >= r->count) {
+            captionStep = 0;
+            captionIndex = 0;
+            activeCaption = -1;
+        }
+    } else {
+        captionElapsed++;
+    }
+    return 0;
+}
 
 u_long *drawRadioCaption(u_long *ot, u_long *p)
 {
@@ -1270,9 +1340,7 @@ int isRadioCaptionActive(void)
 }
 #endif
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/mission_runtime", updateRadioCueQueue);
-#else
+#ifndef REGION_INTERNATIONAL
 void updateRadioCueQueue(void)
 {
     s32 i;
@@ -1318,6 +1386,56 @@ void updateRadioCueQueue(void)
     }
     if (radioCueQueue->activeCue == 0xFF && inputPortraitCode != 0) {
         inputPortraitCode = 0;
+        hidePanelPortrait(1);
+    }
+    if (gameDisplayState->f39C == 1) {
+        if (radioCueQueue->activeCue != 0xFF) {
+            requestPanelOpen();
+        } else {
+            requestPanelClose();
+        }
+    }
+}
+#else
+void updateRadioCueQueue(void)
+{
+    s32 i;
+    s32 k;
+    if (~gameDisplayState->flags & 0x20000000) {
+        for (i = 0; i < 4; i++) {
+            k = radioCueQueue->queuedCue[i];
+            if (k != 0xFF) {
+                if (radioCueQueue->elapsed[i] == radioCueQueue->delay[i]) {
+                    if (radioCueQueue->activeCue == 0xFF) {
+                        if (gameDisplayState->f39C == 1) {
+                            requestPanelOpen();
+                            if (getPanelTransitionState() != 2) {
+                                radioCueState = RADIO_WAIT_PANEL;
+                                continue;
+                            }
+                            /* International shows the selected caption in the panel. */
+                            selectRadioCaption(k);
+                            radioCueState = RADIO_STREAM;
+                            gameDisplayState->flags |= 0x10000000;
+                            radioCueQueue->activeCue = k;
+                        }
+                        radioCueQueue->queuedCue[i] = 0xFF;
+                    }
+                } else if (~gameDisplayState->flags & 0x20000000) {
+                    radioCueQueue->elapsed[i]++;
+                }
+            }
+        }
+    }
+    advanceRadioCaption();
+    if (!isRadioCaptionActive() && radioCueState != RADIO_WAIT_PANEL) {
+        if (radioCueState != RADIO_IDLE && (stageScene->sceneState & 4)) {
+            gameDisplayState->flags &= ~0x10000000;
+        }
+        radioCueState = RADIO_IDLE;
+        radioCueQueue->activeCue = 0xFF;
+    }
+    if (radioCueQueue->activeCue == 0xFF) {
         hidePanelPortrait(1);
     }
     if (gameDisplayState->f39C == 1) {

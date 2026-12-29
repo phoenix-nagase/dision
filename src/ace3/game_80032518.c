@@ -40,6 +40,17 @@ static const PlayerAircraftIds playerAircraftIds = {{
 }};
 
 #endif
+#ifdef REGION_INTERNATIONAL
+typedef struct {
+    u8 id[24];
+} InternationalAircraftIds;
+
+static const InternationalAircraftIds playerAircraftIds = {{
+     0,  1,  2,  3,  4,  5,  6,  7,  8,  9,
+    10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+    20, 21,  0,  0
+}};
+#endif
 void configureStageBounds(int a0)
 {
     int *r = (int *)stageScene->activeCamera;
@@ -235,15 +246,16 @@ typedef struct {
 #define CAM ((Unk80032754_54 *)stageScene)
 #define SYS ((Unk80032754_50 *)displayScene)
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", initStageScene);
-#else
 int initStageScene(void)
 {
     SVECTOR v;
     SVECTOR ang;
     MATRIX m;
+#ifdef REGION_INTERNATIONAL
+    InternationalAircraftIds aircraftIds;
+#else
     PlayerAircraftIds aircraftIds;
+#endif
     Unk800BCE4C *pl;
     Unk80032754_Stage *st;
     s32 i;
@@ -424,8 +436,13 @@ int initStageScene(void)
     for (i = 0; i < 2; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i];
 
+#ifdef REGION_INTERNATIONAL
+        o->f4A = 1;
+        o->f4C = 1;
+#else
         o->f4A = 0x36;
         o->f4C = 0x36;
+#endif
     }
     setStageHudVisible(1);
     configureStageBounds(gameDisplayState->missionSlot);
@@ -441,7 +458,6 @@ int initStageScene(void)
     CAM->sceneArgument = SYS->pendingArgument;
     return handleMissionSceneChange(0, 0);
 }
-#endif
 
 void requestSceneChange(s32 arg0, s32 arg1)
 {
@@ -1253,9 +1269,7 @@ extern RECT pauseFrame[];
 extern RECT pauseHighlight[];
 u_long *emitPausePanel(u32 ot, u_long *prim, RECT *rect, s32 arg3);
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawPauseMenu);
-#else
+#ifndef REGION_INTERNATIONAL
 u_long *drawPauseMenu(u32 a0, u_long *a1)
 {
     RECT frame = pauseFrame[0];
@@ -1316,6 +1330,65 @@ u_long *drawPauseMenu(u32 a0, u_long *a1)
     a1 = emitPauseSprite(0x7D, 0x4A, a0, a1, &pauseSprites[0], 0xC0);
     return (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x15);
 }
+#else
+extern const u8 **promptTranslations[];
+int measureLocalizedPrompt(const u8 *);
+u_long *drawLocalizedPrompt(u_long *, u_long *, int, int, int, int, int);
+
+u_long *drawPauseMenu(u32 ot, u_long *p)
+{
+    RECT frame = pauseFrame[0];
+    RECT box = pauseHighlight[0];
+    s16 *sel = &stageScene->menuRows.pauseRow;
+    int color;
+    int id;
+
+    p = drawLocalizedPrompt((u_long *)ot, p, box.x + 8, box.y + 2 + pauseRows[0], 0x808080, 0, 5);
+    if (*sel == 0)
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    else
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+
+    p = drawLocalizedPrompt((u_long *)ot, p, box.x + 8, box.y + 2 + pauseRows[1], 0x808080, 0, 6);
+    id = gameDisplayState->f39D ? 7 : 8;
+    p = drawLocalizedPrompt((u_long *)ot, p, box.x + box.w - 6, box.y + 2 + pauseRows[1], 0x808080, 2, id);
+    if (*sel == 1)
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    else
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+
+    p = drawLocalizedPrompt((u_long *)ot, p, box.x + 8, box.y + 2 + pauseRows[2], 0x808080, 0, 12);
+    id = gameDisplayState->f39E ? 8 : 7;
+    p = drawLocalizedPrompt((u_long *)ot, p, box.x + box.w - 6, box.y + 2 + pauseRows[2], 0x808080, 2, id);
+    if (*sel == 2)
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    else
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+
+    p = drawLocalizedPrompt((u_long *)ot, p, box.x + 8, box.y + 2 + pauseRows[3], 0x808080, 0, 9);
+    if (*sel == 3)
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    else
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+
+    p = drawLocalizedPrompt((u_long *)ot, p, box.x + 8, box.y + 2 + pauseRows[4], 0x808080, 0, 10);
+    if (*sel == 4)
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    else
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+    box.y += pauseRows[*sel];
+    p = emitPausePanel(ot, p, &box, 1);
+    p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+    p = emitPausePanel(ot, p, &frame, 2);
+    color = (gameDisplayState->presentationCount << 3) & 511;
+    if (color >= 256)
+        color = 511 - color;
+    color |= color << 8 | color << 16;
+    p = drawLocalizedPrompt((u_long *)ot, p, 160, 72, color, 1, 1);
+    color &= 0xFF0000;
+    p = drawLocalizedPrompt((u_long *)ot, p, 161, 73, color, 1, 1);
+    return (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x15);
+}
 #endif
 
 void updateMissionConfirmInput(void *arg0, void *arg1)
@@ -1368,9 +1441,7 @@ extern RECT confirmHighlight[];
 /* The two rows' vertical offsets; retail indexes them from their own address. */
 extern s32 confirmRows[];
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawMissionConfirmPrompt);
-#else
+#ifndef REGION_INTERNATIONAL
 u_long *drawMissionConfirmPrompt(int a0, u_long *a1)
 {
     RECT frame = confirmFrame[0];
@@ -1397,6 +1468,37 @@ u_long *drawMissionConfirmPrompt(int a0, u_long *a1)
     a1 = emitPausePanel(a0, a1, &frame, 2);
     a1 = emitPauseSprite(0x7D, 0x5A, a0, a1, &pauseSprites[14], 0xC0);
     return (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x15);
+}
+#else
+u_long *drawMissionConfirmPrompt(int ot, u_long *p)
+{
+    RECT frame = confirmFrame[0];
+    RECT box = confirmHighlight[0];
+    StageMenuRows *sel = &stageScene->menuRows;
+    int color;
+
+    p = drawLocalizedPrompt((u_long *)ot, p, 160, box.y + 2 + confirmRows[0], 0x808080, 1, 3);
+    if (sel->confirmRow == 0)
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    else
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+    p = drawLocalizedPrompt((u_long *)ot, p, 160, box.y + 2 + confirmRows[1], 0x808080, 1, 4);
+    if (sel->confirmRow == 1)
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    else
+        p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+    box.y += confirmRows[sel->confirmRow];
+    p = emitPausePanel(ot, p, &box, 1);
+    p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
+    p = emitPausePanel(ot, p, &frame, 2);
+    color = (gameDisplayState->presentationCount << 3) & 511;
+    if (color >= 256)
+        color = 511 - color;
+    color |= color << 8 | color << 16;
+    p = drawLocalizedPrompt((u_long *)ot, p, 160, 90, color, 1, 0);
+    color &= 0xFF0000;
+    p = drawLocalizedPrompt((u_long *)ot, p, 161, 91, color, 1, 0);
+    return (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x15);
 }
 #endif
 
@@ -1472,7 +1574,18 @@ u_long *drawExitPrompt(u_long *ot, u_long *prim)
 }
 
 #ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawLocalizedLabelPair);
+u_long *drawLocalizedLabelPair(u_long *ot, u_long *p, int x, int y, int difficulty)
+{
+    int color = 0x8000;
+    u8 labels[] = {14, 15, 16, 16};
+    const u8 *title = promptTranslations[13][gameDisplayState->languageId];
+
+    p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
+    p = drawLocalizedPrompt(ot, p, x, y, color, 0, 13);
+    x += measureLocalizedPrompt(title);
+    p = drawLocalizedPrompt(ot, p, x, y, color, 0, labels[difficulty]);
+    return (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x15);
+}
 #endif
 
 u_long *drawTitleRule(u_long *ot, u_long *prim, int fade)
@@ -1556,7 +1669,6 @@ typedef struct {
 } PromptGlyph;
 
 extern PromptGlyph promptGlyphs[];
-extern const u8 **promptTranslations[];
 
 u_long *drawLocalizedGlyphs(u_long *ot, u_long *p, int x, int y, int color, const u8 *text);
 INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawLocalizedGlyphs);
@@ -2030,10 +2142,6 @@ extern const char *levelTitles[];
 extern const char *stageTitles[];
 extern char stageTitleMarker[];
 
-#ifdef REGION_INTERNATIONAL
-u_long *drawStageTitle(u_long *ot, u_long *prim);
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", drawStageTitle);
-#else
 u_long *drawStageTitle(u_long *ot, u_long *prim)
 {
     int len;
@@ -2044,11 +2152,16 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
     char *p;
     unsigned char phase;
 
+#ifdef REGION_INTERNATIONAL
+    if (stageFadePtr->loadTicks < 40 && !gameDisplayState->replayCycleMode)
+        prim = drawLocalizedLabelPair(ot, prim, 170, 18, gameDisplayState->difficulty & 3);
+#else
     if (stageFadePtr->loadTicks < 40) {
         int difficulty = gameDisplayState->difficulty & 3;
         prim = drawPromptText(ot, prim, 0xBE, 0x12, 0x4000,
                            (char *)levelTitles[difficulty]);
     }
+#endif
     phase = stageFadePtr->readPhase;
     if ((phase == 1 && stageFadePtr->readProgress > 0) || phase == 2) {
         str = (char *)stageTitles[gameDisplayState->missionSlot];
@@ -2073,7 +2186,6 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
     }
     return prim;
 }
-#endif
 
 void initStageFade(void)
 {
@@ -2360,11 +2472,9 @@ void drawStageLoadDisplay(void)
     }
 }
 
-#ifndef REGION_INTERNATIONAL
 static s32 missionExitTick;
 static s32 missionBlendTick;
 static s32 displayMessageFrame;
-#endif
 u8 missionBlendStarted;
 u8 transitionBlendStep;
 void resetPlayerFlightAtPose(ObjectPose *);
@@ -2377,9 +2487,10 @@ void resetPanelSelection(void);
 void flushPendingObjectRemovals(void);
 void queueRadioCue(s32 arg0, s32 arg1);
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", updateMissionScene);
-#else
+#ifdef REGION_EUR
+void queueSinglePlayTrack(void);
+#endif
+
 s32 updateMissionScene(void)
 {
     Unk800BCE4C *o = sceneObjectSlots[0];
@@ -2396,9 +2507,9 @@ s32 updateMissionScene(void)
             stageScene->packetCursor = drawScreenNoiseFade(stageScene->activeOrderingTable + 1, stageScene->packetCursor, 0x1000 - (stageScene->sceneTicks << 8));
         }
         if (stageScene->sceneTicks == 0) {
-            if (gameDisplayState->missionSlot == 0x2A) {
+            if (CURRENT_MISSION == 0x2A) {
                 setZeroGravityTransitionControl();
-            } else if (stageScene->sceneArgument == 0 && (gameDisplayState->missionSlot == 6 || gameDisplayState->missionSlot == 0xE || gameDisplayState->missionSlot == 0x2C)) {
+            } else if (stageScene->sceneArgument == 0 && (CURRENT_MISSION == 6 || CURRENT_MISSION == 0xE || CURRENT_MISSION == 0x2C)) {
                 setNeutralOrLevelFlightControl(0);
             } else {
                 enterWeaponInhibitedFlight();
@@ -2413,7 +2524,7 @@ s32 updateMissionScene(void)
             cancelRadioCues();
             requestStreamFadeOut(0);
         } else if (stageScene->sceneTicks > 0x3C && getRadioCueState() == 0) {
-            if (gameDisplayState->missionSlot == 0x2A) {
+            if (CURRENT_MISSION == 0x2A) {
                 setZeroGravityFlightControl();
             } else {
                 enterArmedFlight();
@@ -2439,9 +2550,9 @@ s32 updateMissionScene(void)
             cancelRadioCues();
             requestStreamFadeOut(0);
         } else if (o->position.vx < missionParameters->minX || missionParameters->maxX < o->position.vx || o->position.vz < missionParameters->minZ || missionParameters->maxZ < o->position.vz
-                   || (gameDisplayState->missionSlot == 0x3A && o->position.vy > -0x300000)
-                   || (gameDisplayState->missionSlot == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
-            if (gameDisplayState->missionSlot != 0x20 && gameDisplayState->missionSlot != 0x2F && gameDisplayState->missionSlot != 0x35) {
+                   || (CURRENT_MISSION == 0x3A && o->position.vy > -0x300000)
+                   || (CURRENT_MISSION == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
+            if (CURRENT_MISSION != 0x20 && CURRENT_MISSION != 0x2F && CURRENT_MISSION != 0x35) {
                 missionPhaseState->pendingFlags = 5;
                 missionPhaseState->route = 9;
                 requestSceneChange(8, 8);
@@ -2452,7 +2563,7 @@ s32 updateMissionScene(void)
         } else if (missionPhaseState->route == 9) {
             requestSceneChange(8, missionPhaseState->interludeArg);
             gameDisplayState->flags |= 0x10000000;
-            if (gameDisplayState->missionSlot == 6) {
+            if (CURRENT_MISSION == 6) {
                 cancelRadioCues();
             }
             requestStreamFadeOut(0);
@@ -2485,7 +2596,7 @@ s32 updateMissionScene(void)
                 missionPhaseState->route = 9;
                 requestSceneChange(8, 1);
                 gameDisplayState->flags |= 0x10000000;
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
                 requestStreamFadeOut(0);
 #endif
                 missionPhaseState->blendActive = 0;
@@ -2505,10 +2616,10 @@ s32 updateMissionScene(void)
                 n = 2;
             }
             if (stageScene->sceneTicks == 0) {
-                if (gameDisplayState->missionSlot == 0x3A && (stageScene->sceneArgument & 8)) {
+                if (CURRENT_MISSION == 0x3A && (stageScene->sceneArgument & 8)) {
                     setNeutralOrLevelFlightControl(0);
                 } else if (~stageScene->sceneArgument & 1) {
-                    if (gameDisplayState->missionSlot == 0x2A) {
+                    if (CURRENT_MISSION == 0x2A) {
                         setZeroGravityTransitionControl();
                     } else {
                         enterWeaponInhibitedFlight();
@@ -2516,15 +2627,29 @@ s32 updateMissionScene(void)
                 }
                 missionBlendStarted = 0;
             }
-            if (gameDisplayState->missionSlot == 6) {
+            if (CURRENT_MISSION == 6) {
                 missionBlendTick = 0x3C;
                 displayMessageFrame = 0;
                 missionExitTick = 0x5A;
+#ifdef REGION_EUR
+            } else if (CURRENT_MISSION == 55) {
+                displayMessageFrame = 60;
+                missionBlendTick = 180;
+                missionExitTick = 210;
+            } else {
+                displayMessageFrame = 50;
+                missionBlendTick = 280;
+                missionExitTick = 310;
+            }
+            if (stageScene->sceneTicks == displayMessageFrame / 2 && (stageScene->sceneArgument & 0x22))
+                queueSinglePlayTrack();
+#else
             } else {
                 displayMessageFrame = 0x3C;
                 missionBlendTick = 0xB4;
                 missionExitTick = 0xD2;
             }
+#endif
             if (stageScene->sceneTicks == displayMessageFrame) {
                 selectDisplayMessage(n);
             }
@@ -2548,7 +2673,7 @@ s32 updateMissionScene(void)
         } else {
             if (stageScene->sceneTicks == 0) {
                 if (missionPhaseState->route != 0) {
-                    n = gameDisplayState->missionSlot;
+                    n = CURRENT_MISSION;
                     enterWeaponInhibitedFlight();
                     if (n == 6 && (missionPhaseState->pendingFlags & 2)) {
                         missionBlendTick = 0;
@@ -2585,7 +2710,7 @@ s32 updateMissionScene(void)
             }
         }
     } else if (mode & 0x10) {
-        if (stageScene->sceneTicks == 0 && gameDisplayState->missionSlot == 0x2E && stageScene->sceneArgument == 2) {
+        if (stageScene->sceneTicks == 0 && CURRENT_MISSION == 0x2E && stageScene->sceneArgument == 2) {
             applyTerrainTileChanges(0);
         }
     } else if (mode & 0x20) {
@@ -2604,7 +2729,7 @@ s32 updateMissionScene(void)
     } else if (mode & 0x100000) {
         if (stageScene->sceneTicks == 0) {
             transitionBlendStep = 0;
-            if (gameDisplayState->missionSlot == 6) {
+            if (CURRENT_MISSION == 6) {
                 pose.position.vx = 0xC7C00000;
                 pose.position.vy = 0xFF448000;
                 pose.position.vz = 0xD7C00000;
@@ -2612,7 +2737,7 @@ s32 updateMissionScene(void)
                 pose.rotation.vy = -0x2000;
                 pose.rotation.vz = 0;
                 resetPlayerFlightAtPose(&pose);
-            } else if (gameDisplayState->missionSlot == 9) {
+            } else if (CURRENT_MISSION == 9) {
                 pose.position.vx = 0;
                 pose.position.vy = 0xFE2B4000;
                 pose.position.vz = 0;
@@ -2645,7 +2770,6 @@ s32 updateMissionScene(void)
     }
     return ret;
 }
-#endif
 
 extern void setMissionTransitionCameraMode(void);
 extern void selectStageMovie(int, int);

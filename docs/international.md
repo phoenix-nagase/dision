@@ -418,3 +418,66 @@ throughout, just as in overlay 4.
 Previous restarts an active stream at 30 ticks or later. Earlier input
 selects the preceding entry. Stop clears playback first. A subsequent
 exit counts down for 20 updates including the triggering frame.
+
+## Radio captions and mission prompts
+
+The radio directory selects a block by language. The three offsets for
+cue ranges, timed steps and text start at the word after the block header.
+A delayed cue waits for panel state 2 when the panel is enabled. The
+caption advances when the elapsed count equals the step duration, so
+a zero-duration step still takes one update. The last step clears the
+active caption. The scene flag controls whether to clear the display bit.
+
+Mission messages emit an accent before its base glyph. Only the base
+advances the pen. A space advances ten pixels. The pause and confirmation
+menus use five and two row offsets, respectively. The stage title uses
+the low two difficulty bits to select labels 14, 15, 16 and 16.
+
+## Object behavior
+
+The primary launcher retains the nine-way weapon dispatch and warning
+flag update. It omits the Japanese panel cue requests. Threat response
+reads the active mission ID and returns zero even on fallthrough.
+For mission ID 22 the secondary destruction message checks object types
+0x56 and 0x57. The Japanese version checks type 0x46.
+
+## Replay camera and stage movies
+
+Replay mode 3 clears the camera's local held and pressed masks and
+skips the camera input call. The automatic interval is 750 updates.
+The subject swap uses presentation counter bit 9. Other replay modes
+still accept the manual camera selection.
+
+Stage movie stream 2 requests a scene change immediately. Stream 0
+moves the decoder origin right by 8 words, or 12 in 24-bit mode.
+Only the US release also changes Y to 8. The decoder receives a
+0x23004-byte buffer and a 0x1C00 or 0x2A00 slice parameter.
+
+## Stage setup and exit timing
+
+The aircraft lookup copies 24 bytes. Its first 22 entries map each
+index to itself. Stage bounds still take the mission slot, while flight
+guidance and the exit sequence compare the active mission ID. Autopilot
+prompts use two language-indexed lines and separate X coordinates.
+Their baselines are 42 and 28 pixels above the bottom of the viewport.
+
+Mission ID 6 uses message, blend and exit ticks 0, 60 and 90. The US
+default is 60, 180 and 210. Europe retains those values for ID 55 and
+otherwise uses 50, 280 and 310, apart from ID 6. Europe also requests
+a single-play track at half the message tick if the scene argument
+has either bit in mask 0x22 set.
+
+## Mission interpreter and HUD
+
+The International script dispatcher has 80 table entries. Opcode 0x4D
+tests the mission rank set, 0x4E sets menu bit 3 when bit 4 is clear,
+and 0x4F branches on bit 4. The script writes the next mission slot
+at display offset 0x3C1 and the result text group at 0x95A. It uses
+the active mission ID for the event checks. The Japanese mission 30
+noise sequence is absent from this update.
+
+The HUD keeps the blink test and skips the Japanese extra sprite for
+the high style nibble. Radio captions have their own four-byte glyph
+records. A tab advances to the next multiple of four spaces. The last
+byte of the space record supplies line height, while a visible glyph
+uses its last byte as a signed vertical offset.

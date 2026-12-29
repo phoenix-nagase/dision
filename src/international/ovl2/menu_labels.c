@@ -39,7 +39,13 @@ void enableMenuLabel(int index, int enabled)
     menuLabels->enabled[index] = enabled;
 }
 
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_labels", setMenuLabelFont);
+void setMenuLabelFont(int index, int font)
+{
+    /* The PSX compiler keeps the base in v0 for this byte address calculation. */
+    MenuLabel *row = (MenuLabel *)((u_long)menuLabels->rows + index * sizeof(MenuLabel));
+
+    row->font = font;
+}
 
 void clearMenuLabels(void)
 {
