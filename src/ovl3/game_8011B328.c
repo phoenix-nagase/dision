@@ -2,6 +2,7 @@
 #include "psyq/libgpu.h"
 #include "ovl3/structs.h"
 
+#ifndef REGION_INTERNATIONAL
 INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage0Pixels);
 
 INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage1Pixels);
@@ -40,6 +41,8 @@ INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage16Pixels)
 
 INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage17Pixels);
 
+#endif
+
 void initCreditsMarker(St_8011B328 *s)
 {
     int i;
@@ -66,6 +69,9 @@ void initCreditsMarker(St_8011B328 *s)
     s->elapsed = 0;
 }
 
+#ifdef REGION_INTERNATIONAL
+#include "../international/ovl3/credits_rows.inc"
+#else
 /* The initializer reads u and v as bytes at offsets 10 and 12. */
 typedef struct {
     s16 x, y;
@@ -588,3 +594,4 @@ void ovl3UploadImages(void)
 }
 
 #undef UPLOAD_IMAGE
+#endif

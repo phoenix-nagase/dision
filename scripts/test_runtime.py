@@ -36,6 +36,60 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_international_credits_scroll(self):
+        scroll = (ROOT / "src/international/ovl3/credits_scroll.inc").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "region.h"
+#include "ovl3/structs.h"
+static Ovl3State state;
+static int ovl3ScrollStep;
+#define ovl3Display (&state)
+static int calls, lastX, lastFont;
+int measureCreditsText(int f, char *s) { return 57; }
+u_long *drawMenuText(int f, char *s, u_long *ot, u_long *q, int x, int y, int color)
+{
+    calls++;
+    lastFont = f;
+    lastX = x;
+    return q + 1;
+}
+""", scroll, """
+int main(void)
+{
+    Ovl3Records *p = &state.records;
+    u_long ot = 0, packets[16] = {0};
+    state.start = 1;
+    p->font[0] = 1;
+    p->y[0] = 42;
+    p->y[1] = 500;
+    p->y[2] = 600;
+    drawScrollingPictures(p, &ot, packets);
+#ifdef REGION_USA
+    assert(CREDIT_ROWS == 194 && calls == 1 && p->y[0] == 42);
+    assert(lastX == 64 && lastFont == 21);
+#else
+    assert(CREDIT_ROWS == 197 && calls == 2 && p->y[0] == 40);
+    assert(lastX == 48 && lastFont == 21);
+#endif
+    p->elapsed = 1;
+    drawScrollingPictures(p, &ot, packets);
+    assert(p->y[0] == 40);
+    for (int i = 0; i < CREDIT_CENTER; i++)
+        p->y[i] = -300;
+    p->y[CREDIT_CENTER] = 200;
+    p->y[CREDIT_CENTER + 1] = 700;
+    calls = 0;
+    assert(drawScrollingPictures(p, &ot, packets) == packets + 1);
+    assert(calls == 1 && lastX == 132 && lastFont == CREDIT_FONT);
+    assert(p->firstPicture == CREDIT_CENTER && p->lastPicture == CREDIT_CENTER);
+    p->font[CREDIT_CENTER] = 5;
+    assert(drawScrollingPictures(p, &ot, packets) == packets + 7);
+    assert(packets[4] == (32 << 16 | 128) && packets[6] == 0xE100023E);
+}
+""", flags=("-DREGION_" + tag, "-Wno-pointer-to-int-cast"), display=False)
+
     def test_international_title_transitions(self):
         folder = ROOT / "src/international/ovl1"
         frame = (folder / "title_frame.c").read_text()

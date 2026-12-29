@@ -7,6 +7,37 @@
 #include "../structs.h"
 #include "../movie_stream.h"
 
+#ifdef REGION_INTERNATIONAL
+#define CREDITS_PACKET_BYTES 0x4000
+#define CREDITS_STREAM 2
+#else
+#define CREDITS_PACKET_BYTES 0x2000
+#define CREDITS_STREAM 30
+#endif
+
+/* The International images start 256 lines apart even on the US disc,
+ * where each rectangle still uploads just 240 lines. */
+#ifdef REGION_INTERNATIONAL
+#define CREDITS_PAGE_STRIDE 256
+#define CREDITS_CLUT_X 768
+#define CREDITS_CLUT_Y 1
+#define CREDITS_BANK0 112
+#define CREDITS_BANK1 176
+#define CREDITS_LAST_FRAME 19
+#else
+#define CREDITS_PAGE_STRIDE 240
+#define CREDITS_CLUT_X 0
+#define CREDITS_CLUT_Y 0x1FE
+#define CREDITS_BANK0 0x7F80
+#define CREDITS_BANK1 0x7FC0
+#define CREDITS_LAST_FRAME 0x17
+#endif
+#ifdef REGION_EUR
+#define CREDITS_PAGE_HEIGHT 256
+#else
+#define CREDITS_PAGE_HEIGHT 240
+#endif
+
 typedef struct {
     short x;
     short y;
@@ -27,8 +58,21 @@ typedef struct {
     int elapsed;
 } St_8011B328;
 
-/* What initCreditsPictures fills in. */
+#ifdef REGION_INTERNATIONAL
+#ifdef REGION_USA
+#define CREDIT_ROWS 194
+#else
+#define CREDIT_ROWS 197
+#endif
+#endif
+
 typedef struct {
+#ifdef REGION_INTERNATIONAL
+    int font[CREDIT_ROWS];
+    char text[CREDIT_ROWS][64];
+    int x[CREDIT_ROWS];
+    int y[CREDIT_ROWS];
+#else
     s32 x[0x153];
     s32 y[0x153];
     u16 w[0x153];
@@ -37,6 +81,7 @@ typedef struct {
     u8 v[0x153];
     s16 tpage[0x153];
     u16 clut;
+#endif
     s16 firstPicture;
     s16 lastPicture;
     s32 elapsed;
@@ -69,8 +114,18 @@ _Static_assert(sizeof(St_8011B328) == 0x2E8, "marker extent");
 _Static_assert(__builtin_offsetof(Ovl3State, cursor) == 0x3C, "packet cursor");
 _Static_assert(__builtin_offsetof(Ovl3State, marker) == 0x6C, "marker");
 _Static_assert(__builtin_offsetof(Ovl3State, records) == 0x354, "picture records");
+#ifdef REGION_INTERNATIONAL
+_Static_assert(__builtin_offsetof(Ovl3Records, x) == 68 * CREDIT_ROWS, "credit text buffers");
+_Static_assert(__builtin_offsetof(Ovl3Records, firstPicture) == 76 * CREDIT_ROWS, "credit scroll range");
+#ifdef REGION_USA
+_Static_assert(sizeof(Ovl3State) == 0x3CF8, "US overlay allocation");
+#else
+_Static_assert(sizeof(Ovl3State) == 0x3DDC, "European overlay allocation");
+#endif
+#else
 _Static_assert(__builtin_offsetof(Ovl3State, records.elapsed) == 0x188C, "elapsed frames");
 _Static_assert(sizeof(Ovl3State) == 0x1894, "overlay allocation");
+#endif
 #endif
 
 #endif /* OVL3_STRUCTS_H */
