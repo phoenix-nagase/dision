@@ -315,3 +315,9 @@ void closeMenuCardEventHandles(void)
     CloseEvent(menuSaveState->events[6]);
     ExitCriticalSection();
 }
+
+extern MenuSaveState menuCardStorage;
+MenuSaveState *menuSaveState = &menuCardStorage;
+
+/* The save header starts with the memory card signature. */
+const char menuCardMagic[] __attribute__((aligned(4))) = "SC";

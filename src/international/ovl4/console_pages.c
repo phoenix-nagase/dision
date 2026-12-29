@@ -10,7 +10,7 @@ typedef struct {
     RECT rect;
 } TimBlockHeader;
 
-extern char consolePagePath[];
+extern const char consolePagePath[];
 
 void loadConsolePages(int number)
 {

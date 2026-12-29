@@ -1,7 +1,9 @@
 #include "common.h"
 
+#ifndef REGION_INTERNATIONAL
 /* Initial row curve shared by the items and banner. */
 int bootInitialCurve = 132;
+#endif
 
 int bootPaletteX = 0;
 int bootPaletteY = 485;

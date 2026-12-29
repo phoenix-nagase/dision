@@ -357,9 +357,20 @@ $(BUILD)/sdk_atan.inc: scripts/angle_tables.py
 	@mkdir -p $(dir $@)
 	$(PYTHON) $< --ratan > $@.tmp && mv $@.tmp $@
 
+ifeq ($(REGION),usa)
+$(BUILD)/src/international/ovl1/title_card_pattern.c.o: disc/usa/ovl1.text
+$(BUILD)/src/ovl4/console_audio.c.o: disc/usa/ovl4.text
+endif
+
 # C goes through the period toolchain: cpp -> cc1 -> maspsx -> gas. maspsx
 # stands in for Sony's ASPSX (its delay-slot nops, load-delay nops and macro
 # expansions).
+$(BUILD)/src/international/ovl3/credits_table.c.o: $(BUILD)/credits_text.inc
+$(BUILD)/credits_text.inc: scripts/credits_text.py disc/$(REGION)/ovl3.text
+	@mkdir -p $(dir $@)
+	$(PYTHON) $< $(REGION) > $@.tmp && mv $@.tmp $@
+
+$(BUILD)/src/international/ovl2/menu_fonts.c.o $(BUILD)/src/international/ovl3/credits_fonts.c.o: src/international/ovl2/menu_metrics.inc include/ovl2/international_fonts.h
 $(BUILD)/src/international/ovl1/menu_draw.c.o $(BUILD)/src/international/ovl2/menu_draw.c.o: src/international/menu_draw.inc
 $(BUILD)/src/ovl2/menu_icons.c.o $(BUILD)/src/ovl2/picture_catalog.c.o $(BUILD)/src/ovl2/picture_copy.c.o: src/ovl2/picture_catalog.inc
 

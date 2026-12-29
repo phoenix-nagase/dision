@@ -1,14 +1,6 @@
 #include "ovl1/international_title.h"
 #include "ovl2/international_card.h"
 
-typedef struct {
-    int step, frame, ticks;
-} TitleScreen;
-
-typedef struct {
-    int selection, count;
-} TitleChoices;
-
 extern TitleScreen *titleScreen;
 extern TitleChoices *titleChoices;
 extern int (*titleScreenSteps[])(void);

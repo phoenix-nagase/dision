@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl2/international_fonts.h"
 #include "psyq/libgpu.h"
 #include "psyq/string.h"
 
@@ -677,21 +678,6 @@ int menuGlyphSpacing(int font, int current, int next)
     }
     return 0;
 }
-
-typedef struct {
-    u8 u, v, width;
-    s8 y;
-} MenuGlyph;
-
-typedef struct {
-    u8 u, v, width, height;
-    s8 lineHeight;
-    u16 tpage, clut;
-    MenuGlyph *glyphs;
-} MenuFont;
-
-extern MenuFont menuFonts[];
-extern u8 menuGlyphIds[];
 
 int drawMenuText(int font, char *text, u_long *ot, int packet, int left, int top, int color)
 {

@@ -304,6 +304,17 @@ int selectMenuPageObject(void)
     return 2;
 }
 
+static const char menuMissionFormat[] __attribute__((aligned(4))) = ": %s";
+#ifdef REGION_USA
+extern char menuUnitTypeLabel[];
+INCLUDE_RODATA(INTL_OVL2_ASM "/menu_page1_steps", menuUnitTypeLabel);
+#endif
+static const char menuCoordinatesFormat[] __attribute__((aligned(4))) = "(%4d,%4d)";
+#ifdef REGION_USA
+extern char menuCoordinatesLabel[];
+INCLUDE_RODATA(INTL_OVL2_ASM "/menu_page1_steps", menuCoordinatesLabel);
+#endif
+
 int inspectMenuPageObject(void)
 {
     char buf[80];
@@ -316,10 +327,10 @@ int inspectMenuPageObject(void)
 #else
     menuFrame->packet = drawMenuText(16, text, menuFrame->ot, menuFrame->packet, 25, 320, 0x808080);
 #endif
-    sprintf(buf, ": %s", menuMissions.data.rows[DISPLAY->missionSlot].name);
+    sprintf(buf, menuMissionFormat, menuMissions.data.rows[DISPLAY->missionSlot].name);
 #ifdef REGION_USA
     menuFrame->packet = drawMenuText(16, buf, menuFrame->ot, menuFrame->packet, 85, 320, 0x808080);
-    menuFrame->packet = drawMenuText(16, "Unit Type :", menuFrame->ot, menuFrame->packet, 35, 340, 0x808080);
+    menuFrame->packet = drawMenuText(16, menuUnitTypeLabel, menuFrame->ot, menuFrame->packet, 35, 340, 0x808080);
     menuFrame->packet = drawMenuText(16, (char *)menuFrame->briefingUnitNames[PAGE->selectedObject], menuFrame->ot,
                                      menuFrame->packet, 92, 340, 0x808080);
 #else
@@ -332,10 +343,10 @@ int inspectMenuPageObject(void)
 #endif
     x = PAGE->x / 128 + 128;
     z = PAGE->z / 128 + 128;
-    sprintf(buf, "(%4d,%4d)", x, z);
+    sprintf(buf, menuCoordinatesFormat, x, z);
     encodeMenuSpaces(buf);
 #ifdef REGION_USA
-    menuFrame->packet = drawMenuText(16, "Coordinates :", menuFrame->ot, menuFrame->packet, 25, 360, 0x808080);
+    menuFrame->packet = drawMenuText(16, menuCoordinatesLabel, menuFrame->ot, menuFrame->packet, 25, 360, 0x808080);
     menuFrame->packet = drawMenuText(16, buf, menuFrame->ot, menuFrame->packet, 91, 360, 0x808080);
 #else
     menuFrame->packet = drawMenuText(16, buf, menuFrame->ot, menuFrame->packet, 25, 360, 0x808080);

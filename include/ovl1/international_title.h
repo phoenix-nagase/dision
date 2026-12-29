@@ -22,6 +22,37 @@ typedef struct {
     int list;
 } TitleLoad;
 
+typedef struct {
+    int step, card, load, language, ticks;
+} TitleStart;
+
+typedef struct {
+    int step, phase, load;
+} TitlePrompt;
+
+typedef struct {
+    int step, frame, ticks;
+} TitleScreen;
+
+typedef struct {
+    int selection, count;
+} TitleChoices;
+
+typedef struct {
+    int flags;
+    short phase, step;
+    int status[2];
+    int port, slot, count;
+} TitleCard;
+
+typedef struct {
+    int step, frame, row;
+} TitleLanguage;
+
+typedef struct {
+    int step, value;
+} TitleDifficulty;
+
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(TitleFrame) == 0x809C, "title frame");
 _Static_assert(__builtin_offsetof(TitleFrame, packet) == 0x8090, "packet cursor");

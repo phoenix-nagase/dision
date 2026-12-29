@@ -1235,8 +1235,7 @@ void initRadioCueQueue(void)
     radioCueState = RADIO_IDLE;
 }
 #else
-typedef struct { s16 first, count; } CaptionRange;
-typedef struct { s16 offset, ticks; } CaptionStep;
+#include "ace3/caption_types.h"
 CaptionRange *captionRanges;
 CaptionStep *captionSteps;
 u8 *captionText;

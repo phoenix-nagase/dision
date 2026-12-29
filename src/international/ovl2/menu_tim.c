@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl2/international_storage.h"
 #include "ace3/resident.h"
 #include "ace3/offset_list.h"
 
@@ -6,20 +7,6 @@
 
 extern s32 func_800AFD08(s32, s32 *);
 extern void uploadTimAt(u_long *, short, short, short, short);
-
-typedef struct {
-    s32 **images;
-    int count;
-    s32 *buffer;
-    int fC;
-#ifdef REGION_USA
-    int f10;
-#endif
-    int perFrame, next;
-#ifdef REGION_USA
-    int parity;
-#endif
-} MenuTimBatch;
 
 #if defined(__clang__) && defined(__mips__)
 #ifdef REGION_USA
@@ -29,7 +16,8 @@ _Static_assert(sizeof(MenuTimBatch) == 0x18, "European TIM batch");
 #endif
 #endif
 
-extern MenuTimBatch *menuTimBatch;
+extern MenuTimBatch menuTimStorage;
+MenuTimBatch *menuTimBatch = &menuTimStorage;
 
 void initMenuTimBatch(s32 *list, int unused, int perFrame)
 {

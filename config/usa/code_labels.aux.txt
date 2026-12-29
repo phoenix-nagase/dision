@@ -1,0 +1,11 @@
+/* ResetGraph stores both dimensions in the shared GPU environment. */
+gpuFrameWidth = gpuEnv + 0x4;
+gpuFrameHeight = gpuEnv + 0x6;
+
+/* crt0 section records exclude small data and the first eight cleared bytes. */
+startupText = aux_TEXT_START;
+startupTextSize = aux_TEXT_SIZE;
+startupData = aux_DATA_START;
+startupDataSize = _gp - aux_DATA_START;
+startupBss = aux_BSS_START + 8;
+startupBssSize = aux_BSS_SIZE - 8;

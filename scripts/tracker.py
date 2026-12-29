@@ -1,4 +1,4 @@
-"""Partition the selected Japanese report into native objdiff progress categories."""
+"""Partition the selected release report into native objdiff progress categories."""
 import argparse
 import csv
 import json
@@ -96,6 +96,8 @@ def project(report, spans):
 
 
 def selected_report(region, live=False):
+    if not live and region not in REPORTS:
+        raise ValueError(f"{region} requires --live and a linked build")
     raw = build_report(region) if live else json.loads(REPORTS[region].read_text())
     expected = {name: bounds for name, bounds, _ in P.program_ranges(region)}
     if {c["id"] for c in raw["categories"]} != set(expected):
@@ -112,13 +114,15 @@ def selected_report(region, live=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
-    source.add_argument("--region", choices=REPORTS, default="jpn1")
+    source.add_argument("--region", choices=(*REPORTS, "usa", "eur"), default="jpn1")
     versions = {P.release(tag).version: tag for tag in REPORTS}
     source.add_argument("--version", choices=versions, help="select the CI upload by version")
     parser.add_argument("--live", action="store_true", help="read the linked build")
     parser.add_argument("output", nargs="?", type=Path)
     args = parser.parse_args()
     region = versions[args.version] if args.version else args.region
+    if not args.live and region not in REPORTS:
+        parser.error(f"{region} requires --live and a linked build")
     result = selected_report(region, args.live)
     print(f"{P.release(region).version} ({region})")
     m = result["measures"]

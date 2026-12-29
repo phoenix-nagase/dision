@@ -100,3 +100,5 @@ ovl3SecondClear = 0x800DEC64;
 ovl3PageRects = 0x800DEC6C;
 ovl3PageSources = 0x800DECBC;
 ovl3ScrollStep = 0x800DECE4;
+overlayTag = 0x800C9DC0; // size:0x4
+overlay3SceneHandlers = 0x800D9AA4; // size:0x8

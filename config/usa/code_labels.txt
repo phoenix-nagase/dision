@@ -23,3 +23,26 @@ D_801CE40E = soundVoices + 0x2E;
 D_801CE410 = soundVoices + 0x30;
 D_801CE412 = soundVoices + 0x32;
 firstVoiceF36 = soundVoices + 0x36;
+
+/* Directory and sector views of the ISO cache. */
+isoDirId = cdIsoCache + 0x600;
+isoSector = cdIsoCache + 0x1C00;
+
+/* Voice selection fields and the biased base used by buffered SPU writes. */
+bootProgramSelection = bootVoiceState + 0x1;
+bootPitchSelection = bootVoiceState + 0x7;
+bootSequenceNumber = bootVoiceState + 0x14;
+bootVoiceIndex = bootVoiceState + 0x18;
+spuBufferedRegisterBase = vabBodySize + 0x10;
+
+/* ResetGraph stores both dimensions in the shared GPU environment. */
+gpuFrameWidth = gpuEnv + 0x4;
+gpuFrameHeight = gpuEnv + 0x6;
+
+/* crt0 section records exclude small data and the first eight cleared bytes. */
+startupText = main_TEXT_START;
+startupTextSize = main_TEXT_SIZE;
+startupData = main_DATA_START;
+startupDataSize = _gp - main_DATA_START;
+startupBss = main_BSS_START + 8;
+startupBssSize = main_BSS_SIZE - 8;

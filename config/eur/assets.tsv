@@ -1,0 +1,260 @@
+unit	section	base	size	start	end	kind
+ace3/pause_menu	.rodata	8002356C	988	8002356C	80023770	text prompts
+ace3/pause_menu	.rodata	8002356C	988	80023770	8002377C	text title
+ace3/pause_menu	.rodata	8002356C	988	8002377C	80023948	text stage titles
+ace3/mission_hud	.rodata	80023F74	228	80023F74	8002402C	text autopilot prompts
+ace3/data/A9AB0.data	.data	800B9AB0	3604	800B9AB4	800BA8C1	vlc
+ace3/data/AAA40.sdata	.sdata	800BAA40	224	800BAA40	800BAB20	text prompts
+ace3/data/AAB48.sdata	.sdata	800BAB48	56	800BAB48	800BAB7C	text stage titles
+ace3/data/AAB48.sdata	.sdata	800BAB48	56	800BAB7C	800BAB80	text title marker
+ace3/data/AAB8C.sdata	.sdata	800BAB8C	8	800BAB8C	800BAB94	text score captions
+aux/data/6D78.data	.data	80016D78	153664	80016D78	8003C5B8	aux TIM
+main/data/7C.rodata	.rodata	8016007C	10448	8016007C	8016067C	boot upload
+main/data/7C.rodata	.rodata	8016007C	10448	8016067C	80160CDC	boot upload
+main/data/7C.rodata	.rodata	8016007C	10448	80160CDC	8016151C	boot upload
+main/data/7C.rodata	.rodata	8016007C	10448	8016151C	80161ABC	boot upload
+main/data/7C.rodata	.rodata	8016007C	10448	80161ABC	8016229C	boot upload
+main/data/7C.rodata	.rodata	8016007C	10448	8016229C	8016249C	boot upload
+main/data/7C.rodata	.rodata	8016007C	10448	801624AC	801624CC	boot upload
+main/data/7C.rodata	.rodata	8016007C	10448	801624CC	8016294C	boot upload
+main/data/18940.data	.data	80178940	378816	80178940	801D5100	boot VAB
+main/data/7510C.data	.data	801D510C	624	801D510C	801D537C	boot TIM
+ovl1/data/2C.rodata	.rodata	800C9DEC	52	800C9DEC	800C9E20	text card title
+ovl1/data/A4.rodata	.rodata	800C9E64	144	800C9E64	800C9E9C	text title prompts
+ovl1/data/A4.rodata	.rodata	800C9E64	144	800C9E9C	800C9EF0	text loading labels
+ovl1/data/DD4.rodata	.rodata	800CAB94	900	800CAB94	800CAF18	text aircraft and missions
+ovl1/data/117C.rodata	.rodata	800CAF3C	48	800CAF3C	800CAF6C	text language names
+ovl1/data/BBD0.data	.data	800D5990	2624	800D5990	800D63C4	draw scripts
+ovl2/data/2C.rodata	.rodata	800C9DEC	52	800C9DEC	800C9E20	text card title
+ovl2/data/A4.rodata	.rodata	800C9E64	240	800C9E64	800C9EA4	text result headings
+ovl2/data/A4.rodata	.rodata	800C9E64	240	800C9EA4	800C9F00	text connection labels
+ovl2/data/A4.rodata	.rodata	800C9E64	240	800C9F00	800C9F54	text loading labels
+ovl2/data/E54.rodata	.rodata	800CAC14	1272	800CAC14	800CAF98	text aircraft and missions
+ovl2/data/E54.rodata	.rodata	800CAC14	1272	800CAF98	800CB0E4	text result aircraft
+ovl2/data/E54.rodata	.rodata	800CAC14	1272	800CB0E4	800CB10C	text result objects
+ovl2/menu_records	.rodata	800CB1A0	56	800CB1B0	800CB1BC	text missing time
+ovl2/data/28090.data	.data	800F1E50	7024	800F1E50	800F39B8	draw scripts
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800C9DC4	800C9DE4	credits palette
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800C9DE4	800CC0F4	credits pixels
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CC0F4	800CC114	credits palette
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CC114	800CCB34	credits pixels
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CCB34	800CCB54	credits palette
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CCB54	800CD454	credits pixels
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CD454	800CD474	credits palette
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CD474	800CDC74	credits pixels
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CDC74	800CDC94	credits palette
+ovl3/data/4.rodata	.rodata	800C9DC4	48848	800CDC94	800D5C94	credits pixels
+ovl3/credits_playback	.rodata	800D5C9C	200	800D5CF4	800D5D48	text credits captions
+ovl3/credits_table	.data	800D9B2C	14328	800D9B30	800D9B70	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9B78	800D9BB8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9BC0	800D9C00	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9C08	800D9C48	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9C50	800D9C90	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9C98	800D9CD8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9CE0	800D9D20	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9D28	800D9D68	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9D70	800D9DB0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9DB8	800D9DF8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9E00	800D9E40	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9E48	800D9E88	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9E90	800D9ED0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9ED8	800D9F18	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9F20	800D9F60	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9F68	800D9FA8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9FB0	800D9FF0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800D9FF8	800DA038	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA040	800DA080	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA088	800DA0C8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA0D0	800DA110	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA118	800DA158	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA160	800DA1A0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA1A8	800DA1E8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA1F0	800DA230	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA238	800DA278	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA280	800DA2C0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA2C8	800DA308	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA310	800DA350	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA358	800DA398	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA3A0	800DA3E0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA3E8	800DA428	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA430	800DA470	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA478	800DA4B8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA4C0	800DA500	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA508	800DA548	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA550	800DA590	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA598	800DA5D8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA5E0	800DA620	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA628	800DA668	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA670	800DA6B0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA6B8	800DA6F8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA700	800DA740	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA748	800DA788	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA790	800DA7D0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA7D8	800DA818	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA820	800DA860	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA868	800DA8A8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA8B0	800DA8F0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA8F8	800DA938	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA940	800DA980	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA988	800DA9C8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DA9D0	800DAA10	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAA18	800DAA58	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAA60	800DAAA0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAAA8	800DAAE8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAAF0	800DAB30	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAB38	800DAB78	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAB80	800DABC0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DABC8	800DAC08	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAC10	800DAC50	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAC58	800DAC98	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DACA0	800DACE0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DACE8	800DAD28	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAD30	800DAD70	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAD78	800DADB8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DADC0	800DAE00	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAE08	800DAE48	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAE50	800DAE90	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAE98	800DAED8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAEE0	800DAF20	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAF28	800DAF68	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAF70	800DAFB0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DAFB8	800DAFF8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB000	800DB040	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB048	800DB088	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB090	800DB0D0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB0D8	800DB118	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB120	800DB160	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB168	800DB1A8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB1B0	800DB1F0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB1F8	800DB238	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB240	800DB280	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB288	800DB2C8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB2D0	800DB310	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB318	800DB358	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB360	800DB3A0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB3A8	800DB3E8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB3F0	800DB430	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB438	800DB478	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB480	800DB4C0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB4C8	800DB508	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB510	800DB550	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB558	800DB598	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB5A0	800DB5E0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB5E8	800DB628	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB630	800DB670	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB678	800DB6B8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB6C0	800DB700	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB708	800DB748	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB750	800DB790	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB798	800DB7D8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB7E0	800DB820	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB828	800DB868	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB870	800DB8B0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB8B8	800DB8F8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB900	800DB940	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB948	800DB988	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB990	800DB9D0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DB9D8	800DBA18	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBA20	800DBA60	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBA68	800DBAA8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBAB0	800DBAF0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBAF8	800DBB38	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBB40	800DBB80	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBB88	800DBBC8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBBD0	800DBC10	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBC18	800DBC58	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBC60	800DBCA0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBCA8	800DBCE8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBCF0	800DBD30	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBD38	800DBD78	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBD80	800DBDC0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBDC8	800DBE08	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBE10	800DBE50	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBE58	800DBE98	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBEA0	800DBEE0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBEE8	800DBF28	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBF30	800DBF70	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBF78	800DBFB8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DBFC0	800DC000	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC008	800DC048	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC050	800DC090	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC098	800DC0D8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC0E0	800DC120	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC128	800DC168	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC170	800DC1B0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC1B8	800DC1F8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC200	800DC240	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC248	800DC288	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC290	800DC2D0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC2D8	800DC318	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC320	800DC360	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC368	800DC3A8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC3B0	800DC3F0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC3F8	800DC438	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC440	800DC480	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC488	800DC4C8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC4D0	800DC510	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC518	800DC558	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC560	800DC5A0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC5A8	800DC5E8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC5F0	800DC630	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC638	800DC678	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC680	800DC6C0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC6C8	800DC708	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC710	800DC750	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC758	800DC798	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC7A0	800DC7E0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC7E8	800DC828	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC830	800DC870	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC878	800DC8B8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC8C0	800DC900	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC908	800DC948	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC950	800DC990	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC998	800DC9D8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DC9E0	800DCA20	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCA28	800DCA68	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCA70	800DCAB0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCAB8	800DCAF8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCB00	800DCB40	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCB48	800DCB88	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCB90	800DCBD0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCBD8	800DCC18	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCC20	800DCC60	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCC68	800DCCA8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCCB0	800DCCF0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCCF8	800DCD38	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCD40	800DCD80	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCD88	800DCDC8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCDD0	800DCE10	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCE18	800DCE58	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCE60	800DCEA0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCEA8	800DCEE8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCEF0	800DCF30	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCF38	800DCF78	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCF80	800DCFC0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DCFC8	800DD008	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD010	800DD050	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD058	800DD098	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD0A0	800DD0E0	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD0E8	800DD128	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD130	800DD170	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD178	800DD1B8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD1C0	800DD200	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD208	800DD248	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD250	800DD290	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD298	800DD2D8	text credits row
+ovl3/credits_table	.data	800D9B2C	14328	800DD2E0	800DD320	text credits row
+ovl4/data/4.rodata	.rodata	800C9DC4	360	800C9DC4	800C9ED4	text sample codes
+ovl4/data/4.rodata	.rodata	800C9DC4	360	800C9ED4	800C9F2C	text player captions
+ovl4/console_audio	.rodata	800C9F2C	149	800C9F80	800C9F90	text audio modes
+ovl4/data/204.rodata	.rodata	800C9FC4	5232	800C9FC4	800CA0B8	text console lines
+ovl4/data/204.rodata	.rodata	800C9FC4	5232	800CA0B8	800CB434	text purge names
+ovl4/data/16AC.rodata	.rodata	800CB46C	40	800CB46C	800CB494	text console languages
+ovl4/data/17F8.rodata	.rodata	800CB5B8	300	800CB5B8	800CB6E4	text console styles
+ovl4/data/19F8.rodata	.rodata	800CB7B8	12	800CB7B8	800CB7C4	text console preview
+ovl4/data/1A1C.rodata	.rodata	800CB7DC	88	800CB7DC	800CB830	text loading labels
+ovl4/data/5774.data	.data	800CF534	628	800CF534	800CF7A8	console script
+ovl5/data/4.rodata	.rodata	800C9DC4	484	800C9DC4	800C9F98	text music titles
+ovl5/data/4.rodata	.rodata	800C9DC4	484	800C9F98	800C9FA8	text music status
+ovl5/data/1F8.rodata	.rodata	800C9FB8	20	800C9FB8	800C9FC8	text music clock
+ovl5/data/109C.data	.data	800CAE5C	2400	800CAE5C	800CB7BC	indexed TIM

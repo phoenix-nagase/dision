@@ -10,7 +10,11 @@ typedef struct {
     int heapStart;
 } GameScene;
 
+#ifdef REGION_INTERNATIONAL
+extern GameScene gameScenes[10];
+#else
 extern GameScene gameScenes[9];
+#endif
 extern SceneStep stageSceneHandlers[18];
 extern SceneStep streamSceneHandlers[4];
 extern SceneStep menuStreamHandlers[2];

@@ -4,6 +4,11 @@
 #include "ovl2/international_card.h"
 #include "psyq/string.h"
 
+static const char menuCountFormat[] __attribute__((aligned(4))) = "%10d";
+static const char menuProgressFormat[] __attribute__((aligned(4))) = "%2d/%2d";
+extern char menuNoTime[];
+INCLUDE_RODATA(INTL_OVL2_ASM "/menu_records", menuNoTime);
+
 extern int menuMissionSlot(int);
 extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
@@ -53,16 +58,16 @@ void drawMenuRecords(int frame)
         if (i == PAGE->difficulty)
             enableMenuLabel(i + 194, 1);
     enableMenuLabel(189, 1);
-    sprintf(buf, "%10d", records->totalDebriefEvents);
+    sprintf(buf, menuCountFormat, records->totalDebriefEvents);
     TEXT(6, buf, left + 130, 120);
     enableMenuLabel(191, 1);
-    sprintf(buf, "%10d", records->menuCrashTotal);
+    sprintf(buf, menuCountFormat, records->menuCrashTotal);
     TEXT(6, buf, left + 130, 138);
     enableMenuLabel(190, 1);
-    sprintf(buf, "%2d/%2d", PAGE->stages, 21);
+    sprintf(buf, menuProgressFormat, PAGE->stages, 21);
     TEXT(6, buf, left + 155, 156);
     enableMenuLabel(192, 1);
-    sprintf(buf, "%2d/%2d", PAGE->options, 14);
+    sprintf(buf, menuProgressFormat, PAGE->options, 14);
     TEXT(6, buf, left + 155, 174);
     if (PAGE->flags & 1) {
         if (PAGE->difficulty == 0)
@@ -73,15 +78,15 @@ void drawMenuRecords(int frame)
             rank = records->bestRank[2][PAGE->index];
     } else {
         enableMenuLabel(200, 1);
-        sprintf(buf, "%10d", records->lastDebriefEventCount[PAGE->index]);
+        sprintf(buf, menuCountFormat, records->lastDebriefEventCount[PAGE->index]);
         TEXT(8, buf, right + 168, 274);
         enableMenuLabel(201, 1);
-        sprintf(buf, "%10d", records->missionCrashes[PAGE->index]);
+        sprintf(buf, menuCountFormat, records->missionCrashes[PAGE->index]);
         TEXT(8, buf, right + 168, 292);
         ticks = records->lastFrames[PAGE->index];
         enableMenuLabel(199, 1);
         if (!records->lastRank[PAGE->index]) {
-            TEXT(8, "--:--.--", right + 254, 250);
+            TEXT(8, menuNoTime, right + 254, 250);
         } else {
             sprintf(buf, "%2d:%2d.%2d", ticks / (60 * FPS), ticks / FPS % 60, FRAC(ticks));
             length = strlen(buf);
@@ -117,7 +122,7 @@ void drawMenuRecords(int frame)
                 buf[i] = '0';
         TEXT(11, buf, left + 240, 154);
     } else {
-        TEXT(11, "--:--.--", left + 240, 154);
+        TEXT(11, menuNoTime, left + 240, 154);
     }
     enableMenuLabel(203, 1);
     if (PAGE->flags & 1)

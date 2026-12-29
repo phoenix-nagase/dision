@@ -1184,12 +1184,7 @@ typedef struct {
     u8 phaseMessageIds[4];
 } MissionParameters;
 
-typedef struct {
-    s32 activeCue;
-    s16 elapsed[4];
-    s16 delay[4];
-    u8 queuedCue[4];
-} RadioCueQueue;
+#include "ace3/caption_types.h"
 
 enum {
     RADIO_IDLE = 0,

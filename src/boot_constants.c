@@ -2,7 +2,14 @@
 #include "boot.h"
 
 const int bootPhaseFrames[3] = {3, 120, 304};
+#ifdef REGION_INTERNATIONAL
+const BootPath bootExecutablePath = {"\\ACE.BIN;1"};
+const char bootFallbackPath[] = "cdrom:\\ACE.EXE;1";
+const char bootTimOpenError[] = "Can't open TIM [%08x]\n";
+const char bootTimReadError[] = "Can't read TIM [%08x]\n";
+#else
 const BootPath bootExecutablePath = {"\\ACE3.BIN;1"};
+#endif
 
 /* The draw routine repeats rows in symmetric pairs, starting at the
    center, then filling in progressively smaller gaps. */

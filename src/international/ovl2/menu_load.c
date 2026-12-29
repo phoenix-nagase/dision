@@ -1,16 +1,12 @@
 #include "common.h"
+#include "ovl2/international_storage.h"
 #include "ovl2/variables.h"
 #include "ace3/resident.h"
 #include "ace3/offset_list.h"
 #include "ovl2/international_menu.h"
 
-typedef struct {
-    s32 **mission, **common;
-    int list, frame;
-    int total, completed, origin, missionSize;
-} MenuLoad;
-
-extern MenuLoad *menuLoad;
+extern MenuLoad menuLoadStorage;
+MenuLoad *menuLoad = &menuLoadStorage;
 extern s32 menuLoadingList[];
 extern int menuMissionFile(int);
 extern void requestStreamReset(void *, void (*)(s32));
@@ -20,12 +16,7 @@ extern void loadSampleBank(void *);
 extern void initMenuTrailVoices(void);
 extern void readMenuTrailPalette(void);
 
-/* Each image is followed by its palette. Widths count VRAM words. */
-RECT menuBackupRects[3][2] = {
-    {{512, 0, 64, 154}, {768, 500, 256, 1}},
-    {{477, 212, 13, 10}, {384, 13, 16, 1}},
-    {{448, 220, 26, 8}, {416, 50, 16, 1}}
-};
+extern RECT menuBackupRects[3][2];
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #define SLOT displayScene->streamReadSlot

@@ -8,7 +8,7 @@
 
 extern const char menuCardMagic[3] __attribute__((aligned(4)));
 extern const char menuCardTitle[49] __attribute__((aligned(4)));
-extern const char menuCardMarker[5] __attribute__((aligned(4)));
+const char menuCardMarker[] __attribute__((aligned(4))) = "CRD0";
 
 void copyMenuCardIcons(s32 *icons, s32 *extra)
 {

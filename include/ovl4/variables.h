@@ -16,7 +16,7 @@ extern Ovl4Text *consoleTextState;
 extern ConsolePosition consolePositions[10];
 extern int consoleScroll[2];
 extern char consoleMessages[32768];
-extern char consoleOpenError[];
+extern const char consoleOpenError[];
 #endif
 
 #endif /* OVL4_VARIABLES_H */

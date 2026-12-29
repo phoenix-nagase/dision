@@ -58,3 +58,6 @@ int drawMenuPanelQuads(int packet, u_long *ot)
     }
     return packet;
 }
+
+extern MenuPanel menuPanelStorage;
+MenuPanel *menuPanel = &menuPanelStorage;

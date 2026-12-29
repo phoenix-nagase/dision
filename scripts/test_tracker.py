@@ -8,12 +8,49 @@ from pathlib import Path
 import unittest
 
 from check_images import check_images, fingerprints
+from credits_text import ROWS, fields
 from tracker import RAW, REPORTS, inventory, project, selected_report
 from project import load
 from ac3disc import RELEASES, unpack_psy
 
 
 class InternationalDiscTest(unittest.TestCase):
+    def test_credit_fields(self):
+        # Embedded quotes, a backslash and high bytes must survive preprocessing.
+        label = bytes([34, 92, 255, 0]) + bytes(range(60))
+        src = bytes(4) + label + bytes(4)
+        rows = list(fields(src * 2, 0, 2))
+        self.assertEqual(rows[1::2], ["DISC_TEXT(0);", "DISC_TEXT(1);"])
+        for row in rows[::2]:
+            escaped = re.findall(r"\\([0-7]{3})", row)
+            self.assertEqual(bytes(int(n, 8) for n in escaped), label)
+        for invalid in (src[:67], bytes([1]) * 72):
+            with self.assertRaises(ValueError):
+                list(fields(invalid, 0, 1))
+
+    def test_international_assets(self):
+        for tag, (offset, rows) in ROWS.items():
+            with self.subTest(region=tag):
+                with self.assertRaisesRegex(ValueError, "live"):
+                    selected_report(tag)
+                root = RAW.parents[1] / "config" / tag
+                assets = inventory(root / "assets.tsv")
+                intervals = {}
+                for (unit, section), spans in assets.items():
+                    module = unit.split("/")[0]
+                    for base, size, lo, hi in spans:
+                        intervals.setdefault(module, []).append((lo, hi))
+                for spans in intervals.values():
+                    spans.sort()
+                    self.assertTrue(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])))
+                addr = int(re.search(r"creditsRows = (0x[0-9A-Fa-f]+);",
+                                     (root / "symbol_addrs.ovl3.txt").read_text())[1], 16)
+                self.assertEqual(addr, (0x800CA908 if tag == "usa" else 0x800C9DC0) + offset)
+                self.assertEqual(assets["ovl3/credits_table", ".data"], [
+                    (addr, 72 * rows, addr + 72 * i + 4, addr + 72 * i + 68)
+                    for i in range(rows)
+                ])
+
     def test_international_retained_assembly(self):
         root = RAW.parents[1] / 'config'
         for tag in ('usa', 'eur'):

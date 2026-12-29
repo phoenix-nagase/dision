@@ -1,10 +1,6 @@
 #include "ovl1/international_title.h"
 #include "ovl2/international_card.h"
 
-typedef struct {
-    int step, value;
-} TitleDifficulty;
-
 extern TitleDifficulty *titleDifficulty;
 extern int (*titleDifficultySteps[])(void);
 extern int playGameSample(int);

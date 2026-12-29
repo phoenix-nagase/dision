@@ -70,14 +70,19 @@ segments:
       - [0x2C5E8, .data, libc2_ctype]
       - [0x2C678, .data, libc2_putchar]
       - [0x2C680, data]
+      - [0x2C688, .data, ace3/psyq_stamp_07]
       - [0x2C690, .data, ace3/libgpu_sys]
-      - [0x2C6D0, data]
+      - [0x2C6D0, .data, gpu_environment]
       - [0x2C770, .data, gpu_order_packets]
       - [0x2C7AC, .data, gpu_display_ranges]
       - [0x2C7DC, .data, gpu_ports]
       - [0x2C81C, data]
+      - [0x2C828, .data, ace3/psyq_stamp_06]
       - [0x2C830, .data, libetc_vsync]
       - [0x2C840, data]
+      - [0x2C848, .data, ace3/psyq_stamp_02]
+      - [0x2C850, data]
+      - [0x2C858, .data, psyq_notice]
       - [0x2C8B0, .data, interrupt_state]
       - [0x2D918, .data, libetc_intr]
       - [0x2D948, .data, intr_counter]
@@ -90,9 +95,10 @@ segments:
       - [0x2D9AC, .data, intr_madr]
       - [0x2D9B0, data]
       - [0x2D9B8, .data, libetc_vmode]
-      - [0x2D9C8, data]
+      - [0x2D9C8, .data, international/startup]
       - {start: 0x2D9F4, type: .sdata, name: international/aux/display, linker_section_order: .data}
-      - {start: 0x2DA00, type: bss, vram: 0x8003DA00, name: aux_state}
+      - {start: 0x2DA00, type: .bss, vram: 0x8003DA00, name: startup_return}
+      - {start: 0x2DA00, type: bss, vram: 0x8003DA04, name: after_startup_return}
       - {start: 0x2DA00, type: .bss, vram: 0x8003DA08, name: console_buffer}
       - {start: 0x2DA00, type: .bss, vram: 0x8003DA28, name: gpu_clear}
       - {start: 0x2DA00, type: bss, vram: 0x8003DA4C, name: after_gpu_clear}
@@ -101,5 +107,6 @@ segments:
       - {start: 0x2DA00, type: .bss, vram: 0x8003DA70, name: gpu_control}
       - {start: 0x2DA00, type: bss, vram: 0x8003DB70, name: after_gpu_control}
       - {start: 0x2DA00, type: .bss, vram: 0x8003DB78, name: gpu_queue}
-      - {start: 0x2DA00, type: bss, vram: 0x8003F378, name: after_gpu_queue}
+      - {start: 0x2DA00, type: .bss, vram: 0x8003F378, name: ace3/gpu_cursors}
+      - {start: 0x2DA00, type: bss, vram: 0x8003F38C, name: after_gpu_queue}
   - [0x2E000]

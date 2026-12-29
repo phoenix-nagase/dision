@@ -259,3 +259,7 @@ int readMenuPageButton(void)
     return 0x200;
     return 0;
 }
+
+MenuStep menuEntryPoints[4] = {
+    initInternationalMenu, runMenuFrame, advanceMenuStep, readMenuPageButton
+};

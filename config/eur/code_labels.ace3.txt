@@ -1,2 +1,13 @@
 /* The startup code takes the image base, also the first C jump table. */
 jtbl_80010000 = ace3_RODATA_START;
+/* The SPU indexes halfwords 0xC4 through 0xCD from this base. */
+spuBufferedRegisterBase = spuRequests - 0x188;
+isoDirId = cdIsoCache + 0x600;
+isoSector = cdIsoCache + 0x1C00;
+
+/* The cosine occupies the second halfword of each pair. */
+anglePairCos = anglePairs + 0x2;
+
+/* The frame dimensions are fields of the active GPU environment. */
+gpuFrameWidth = gpuEnv + 0x4;
+gpuFrameHeight = gpuEnv + 0x6;

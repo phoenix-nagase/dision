@@ -30,10 +30,13 @@ segments:
     start: 0x0
     vram: 0x800C9DC0
     subsegments:
-      - [0x0, rodata]
+      - [0x0, .rodata, international/ovl5/overlay_tag]
+      - [0x4, rodata]
+      - [0x1E8, .rodata, international/ovl5/player_scene]
+      - [0x1F8, rodata]
       - [0x20C, .rodata, international/ovl5/music_player]
       - [0x220, c, international/ovl5/music_player]
-      - [0x1094, data]
+      - [0x1094, .data, international/ovl5/player_scene]
+      - [0x109C, data]
       - [0x19FC, .data, international/ovl5/music_player]
-      - [0x1C70, data]
   - [0x1C78]

@@ -1,18 +1,9 @@
 #include "common.h"
+#include "ovl2/international_storage.h"
 #include "psyq/libspu.h"
 
-typedef struct {
-    short track, f2, f4, f6;
-    int f8;
-} MenuTrack;
-
-typedef struct {
-    int flags;
-    SpuDecodedData samples;
-    MenuTrack request;
-} InternationalMenuAudio;
-
-extern InternationalMenuAudio *menuAudio;
+extern InternationalMenuAudio menuAudioStorage;
+InternationalMenuAudio *menuAudio = &menuAudioStorage;
 extern int syncStreamQueue(int);
 extern void requestStreamReset(void *, void (*)(s32));
 extern void enqueueStreamTrackList(void *, int, void (*)(s32));

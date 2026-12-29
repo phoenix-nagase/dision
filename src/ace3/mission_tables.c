@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ace3/mission_tables.h"
 
+#ifndef REGION_INTERNATIONAL
 u8 panelCueSlots[8] = {
     255, 2, 1, 0, 1, 3, 0, 255,
 };
@@ -84,6 +85,8 @@ u8 panelCueLabels[8] = {
     0, 4, 7, 8, 1, 2, 5, 0,
 };
 
+#endif
+
 VECTOR groupOffsets[9] = {
     {-409600, 81920, 0, 0},
     {-409600, 81920, -409600, 0},
@@ -123,6 +126,19 @@ u8 groupRollIndices[8][8] = {
     {0, 0, 0, 0, 0, 0, 0, 0},
 };
 
+#ifdef REGION_INTERNATIONAL
+u8 messageGlyphRects[35][4] = {
+    {0, 160, 20, 20}, {20, 160, 20, 20}, {40, 160, 20, 20}, {60, 160, 20, 20},
+    {80, 160, 20, 20}, {100, 160, 20, 20}, {120, 160, 20, 20}, {140, 160, 20, 20},
+    {160, 160, 16, 20}, {176, 160, 20, 20}, {0, 182, 20, 20}, {20, 182, 20, 20},
+    {40, 182, 22, 20}, {62, 182, 20, 20}, {82, 182, 20, 20}, {102, 182, 20, 20},
+    {122, 182, 20, 20}, {142, 182, 20, 20}, {162, 182, 20, 20}, {0, 204, 20, 20},
+    {20, 204, 20, 20}, {40, 204, 23, 20}, {64, 204, 23, 20}, {88, 204, 20, 20},
+    {108, 204, 20, 20}, {128, 204, 20, 20}, {150, 204, 10, 20}, {160, 204, 9, 20},
+    {170, 204, 19, 20}, {86, 226, 7, 12}, {184, 182, 9, 15}, {20, 226, 13, 12},
+    {34, 226, 13, 12}, {48, 226, 18, 12}, {66, 226, 19, 12},
+};
+#else
 u8 messageGlyphRects[39][4] = {
     {0, 160, 20, 22}, {20, 160, 20, 22}, {40, 160, 20, 22},
     {60, 160, 20, 22}, {80, 160, 20, 22}, {100, 160, 20, 22},
@@ -138,7 +154,16 @@ u8 messageGlyphRects[39][4] = {
     {76, 226, 20, 22}, {96, 226, 20, 22}, {116, 226, 20, 22},
     {136, 226, 20, 22}, {156, 226, 20, 22}, {176, 226, 20, 22},
 };
+#endif
 
+/* Europe gets the localized lines and timing from the current mission block. */
+#ifndef REGION_EUR
+#ifdef REGION_USA
+u8 messageStreamCommands[8][12] = {
+    {0x4F, 8}, {0x50, 8}, {0x51, 8}, {0x52, 8},
+    {0x53, 8}, {0x54, 8}, {0x55, 8}, {0x56, 8},
+};
+#else
 u8 messageStreamCommands[8][12] = {
     {9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     {10, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -149,6 +174,7 @@ u8 messageStreamCommands[8][12] = {
     {15, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     {16, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 };
+#endif
 
 extern const u8 displayText00[];
 extern const u8 displayText01[];
@@ -222,7 +248,11 @@ DisplayMessage displayMessages[DISPLAY_MESSAGE_COUNT] = {
     {1, 60, 1, 1, {{104, 100, displayText58}, {0, 0, displayText57}}, 82},
     {1, 60, 0, 2, {{102, 100, displayText56}, {102, 120, displayText55}}, 83},
     {1, 30, 1, 1, {{114, 100, displayText54}, {0, 0, displayText57}}, 75},
+#ifdef REGION_USA
+    {1, 30, 1, 1, {{78, 100, displayText28}, {0, 0, displayText57}}, 76},
+#else
     {1, 30, 1, 1, {{80, 100, displayText28}, {0, 0, displayText57}}, 76},
+#endif
     {1, 60, 0, 1, {{102, 100, displayText53}, {0, 0, displayText57}}, 111},
     {1, 60, 1, 1, {{76, 100, displayText27}, {0, 0, displayText57}}, 80},
     {1, 60, 0, 1, {{88, 100, displayText26}, {0, 0, displayText57}}, 81},
@@ -267,11 +297,13 @@ DisplayMessage displayMessages[DISPLAY_MESSAGE_COUNT] = {
     {1, 60, 1, 1, {{88, 100, displayText23}, {0, 0, displayText57}}, 112},
     {0, 60, 1, 2, {{56, 100, displayText31}, {106, 120, displayText00}}, 0},
     {1, 60, 1, 2, {{96, 100, displayText38}, {82, 120, displayText20}}, 98},
-#ifdef REGION_JPN
+#if DISPLAY_MESSAGE_COUNT == 54
     {1, 60, 0, 1, {{102, 100, displayText53}, {0, 0, displayText57}}, 99},
     {1, 60, 0, 1, {{122, 100, displayText35}, {0, 0, displayText57}}, 100},
 #endif
 };
+
+#endif
 
 u8 objectEventMasks[4] = {
     17, 33, 34, 49,

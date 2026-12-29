@@ -1946,3 +1946,9 @@ int drawMenuEffects(int prim)
     (((MenuEffectState *)s)->effectFrame)++;
     return prim;
 }
+
+#ifdef REGION_INTERNATIONAL
+/* Image and palette rectangles saved before the menu's trail effects. */
+RECT menuTrailRects[2] = {{896, 0, 8, 64}, {432, 63, 16, 1}};
+RECT menuSpriteRects[2] = {{904, 0, 4, 16}, {432, 62, 16, 1}};
+#endif
