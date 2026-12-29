@@ -1735,6 +1735,98 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,), display=False)
 
+    def test_international_rewards(self):
+        src = (ROOT / "src/international/ovl2/menu_rewards.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c(src[src.index('#include "ovl2/international_menu.h"'):src.index("#define PAGE")], """
+static MenuRecords fixture;
+#undef MENU_RECORDS
+#define MENU_RECORDS (&fixture)
+static MenuPage12 state;
+MenuPage12 *menuPage12 = &state;
+MenuMissionTable menuMissions;
+MenuAircraft menuAircraftTable[21];
+MenuLoadout menuLoadouts[21];
+""", src[src.index("#define PAGE"):src.index("void requestMenuRewardImage(")], """
+int main(void) {
+    menuMissions.data.rows[0].index = menuMissions.data.rows[1].index = 1;
+    menuMissions.data.rows[0].group = menuMissions.data.rows[1].group = 3;
+    menuAircraftTable[0] = (MenuAircraft){.id = 5, .group = 3, .points = 3};
+    menuAircraftTable[1] = (MenuAircraft){.id = 6, .group = 3, .points = 4};
+    fixture.lastRank[1] = 1;
+    collectMenuGroupAircraft(1);
+    assert(state.count == 1 && state.aircraft[0] == 0);
+    applyMenuAircraftUnlocks();
+    assert(fixture.stageEntryFlags[5] && fixture.slotEntryFlags[5]);
+    menuLoadouts[1] = (MenuLoadout){.id = 5, .guns = 1, .missiles = 1,
+                                    .gunIds = {3}, .missileIds = {4}};
+    applyMenuOptionUnlocks(18);
+    assert(fixture.stageOptionFlags[3] && fixture.stageOptionFlags[10]);
+    assert(fixture.stageOptionFlags[13] && !fixture.stageOptionFlags[11]);
+    state.count = 0;
+    state.mode = 1;
+    fixture.stageEntryFlags[5] = fixture.slotEntryFlags[5] = 0;
+    fixture.bestRank[1][1] = 1;
+    collectMenuGroupAircraft(1);
+    assert(!state.count);
+    fixture.bestRank[0][1] = 2;
+    context.menuModeFlags = 8;
+    context.difficulty = 2;
+    collectMenuAircraftUnlocks(99, 1);
+    assert(state.count == 1 && fixture.stageEntryFlags[5] && !fixture.slotEntryFlags[5]);
+    assert(fixture.stageOptionFlags[12]);
+#ifdef REGION_USA
+    assert(fixture.flags == 4);
+#else
+    assert(fixture.flags == 3);
+#endif
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
+    def test_international_mission_list_input(self):
+        src = (ROOT / "src/international/ovl2/menu_mission_list.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_menu.h"
+#include "ovl2/international_pages.h"
+static MenuFrame frame;
+MenuFrame *menuFrame = &frame;
+static MenuPage5 state, *menuPage5 = &state;
+static int image, cue, labels[11];
+static int menuMissionSlot(int mission) { return mission + 3; }
+static int playGameSample(int id) { return cue = id; }
+static void uploadMenuTim(s32 **src, int id, int x, RECT *area, int mode) { image = id; }
+static void setMenuDrawValue(int id, int value) { labels[id] = value; }
+static int drawMenuMissionList(int p, u_long *ot, u8 *missions, int count, int i) { return p; }
+""", src[src.index("#define PAGE"):src.index("int drawMenuMissionList(")],
+                      definition(src, "int chooseMenuMission("),
+                      definition(src, "int acceptMenuMission("), """
+int main(void) {
+    state.count = 6;
+    state.index = 2;
+    state.missions[5] = 9;
+    context.input.pressed = 512;
+    assert(!chooseMenuMission());
+    assert(state.index == 5 && image == 8 && cue == 61);
+    assert(labels[7] == 2 && labels[8] == 1 && !labels[9] && !labels[10]);
+#ifdef REGION_USA
+    assert(state.flash == 29);
+#else
+    assert(state.flash == 24);
+#endif
+    context.input.pressed = 32;
+    assert(chooseMenuMission() == 2 && cue == 59);
+    assert(acceptMenuMission() == 4 && !context.missionSlot);
+    context.input.pressed = 16;
+    assert(chooseMenuMission() == 2 && cue == 60);
+    assert(acceptMenuMission() == 4 && context.missionSlot == 12);
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_equipment(self):
         src = (ROOT / "src/international/ovl2/menu_equipment.c").read_text()
         for tag in ("USA", "EUR"):
@@ -1811,7 +1903,7 @@ int main(void) {
             with self.subTest(tag=tag):
                 run_c('#include "ovl2/international_menu.h"',
                       two[two.index('#include "ovl2/international_equipment.h"'):two.index("int initMenuPage2(")],
-                      five[five.index("typedef struct"):five.index("typedef int")],
+                      '#include "ovl2/international_pages.h"',
                       five[five.index("extern MenuPage5"):five.index("int initMenuPage5(")],
                       definition(two, "int stepMenuPage2("),
                       definition(five, "int stepMenuPage5("), """

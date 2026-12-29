@@ -22,7 +22,7 @@ extern void setMenuDrawOffset(int, int, int);
 extern void bindCommonMenuList(void);
 extern void saveMenuTextures(void);
 extern void pulseMenuDrawColor(int, CVECTOR *, CVECTOR *);
-extern void func_800DC8C4(int);
+extern void unlockMenuLoadout(int);
 extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern void setMenuClearColor(int, int, int);
 extern int menuMissionIndex(int);
@@ -82,7 +82,7 @@ int stepMenuPage14(void)
         if (DISPLAY->missionSlot == 1) {
             records->slotEntryFlags[1] = 1;
             records->stageEntryFlags[1] = 1;
-            func_800DC8C4(1);
+            unlockMenuLoadout(1);
         }
         bindCommonMenuList();
         return 0x100;
