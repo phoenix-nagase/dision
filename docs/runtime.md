@@ -8996,6 +8996,20 @@ clamp to the first or last valid row. The arrow flash starts at 30 ticks
 in the US and 25 in Europe and decrements on the same frame. Only a
 confirmed choice maps the selected mission back to a slot.
 
+Page 10 dispatches the controller editor, options and the two exit
+sequences. Both discs have five option handler pairs. The US cursor
+wraps after gameplay settings, bypassing the fifth pair. Europe exposes
+the language selector, whose rows map to stored IDs 0, 2, 1, 4 and 3.
+Cancel restores the ID of the initial row. Confirmation flashes the
+selection using the twelve-item gameplay reset routine.
+
+Screen adjustment clamps x to -12 through 12. The US version permits
+diagonal movement and uses y from 0 to 8 with a reset value of 0.
+Europe processes one axis per tick and uses y from 8 to 24 with a reset
+value of 16. Both reset x to -2. Sound settings change voice and CD
+volume by 16, clamping the endpoints. Cancel restores both levels and
+the previous mono setting. Restoring stereo clears the full flag byte.
+
 Page 12 scores each distinct mission in a group once. Ranks 1 to 3 give
 three, two and one points respectively. In account mode the first rank
 row seeds the comparison. A zero there survives even a first-place rank

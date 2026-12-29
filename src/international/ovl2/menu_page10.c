@@ -5,7 +5,7 @@
 
 extern MenuPage10 *menuPage10;
 extern int drawMenuPanel(int, int, int);
-extern int func_800E597C(MenuPage10 *);
+extern int runMenuGrid(MenuPage10 *);
 
 int initMenuPage10(void)
 {
@@ -19,7 +19,7 @@ int initMenuPage10(void)
 
 int stepMenuPage10(void)
 {
-    int result = func_800E597C(menuPage10);
+    int result = runMenuGrid(menuPage10);
 
     if (!menuPage10->phase)
         menuFrame->packet = drawMenuPanel(menuFrame->packet, 3, 1);

@@ -1735,6 +1735,76 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,), display=False)
 
+    def test_international_option_pages(self):
+        root = ROOT / "src/international/ovl2"
+        options = (root / "menu_options.c").read_text()
+        screen = (root / "menu_screen.c").read_text()
+        settings = (root / "menu_settings.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#define DISPLAY gameDisplayState
+static DisplayControl ctl, *displayControl = &ctl;
+static int menuOptionIndex, menuOptionStep, menuOptionBrowsing, menuOptionOffset;
+static int menuOptionLabels[5], menuOptionSlides[6];
+static int menuScreenPhase, menuPreviousX, menuPreviousY;
+static int menuLanguageFlash, menuLanguageOriginal, menuLanguageRow, menuLanguagePhase;
+static int values[13];
+int GetODE(void) { return 1; }
+static int playGameSample(int id) { return id; }
+static void setMenuDrawOffset(int n, int x, int y) {}
+static void setMenuDrawValue(int n, int v) { values[n] = v; }
+static void clearMenuLabels(void) {}
+static void enableMenuLabel(int n, int v) {}
+static void setMenuClearColor(int r, int g, int b) {}
+static void selectMenuDrawList(int list) {}
+""", definition(options, "int chooseMenuOption("),
+                      definition(screen, "void resetMenuScreenItems("),
+                      definition(screen, "int beginMenuScreen("),
+                      definition(screen, "int adjustMenuScreen("),
+                      settings[settings.index("int menuLanguageItems[5] ="):],
+                      definition(settings, "\nvoid resetMenuGameItems("),
+                      definition(settings, "void resetMenuLanguageItems("),
+                      definition(settings, "int beginMenuLanguage("),
+                      definition(settings, "int chooseMenuLanguage("), """
+int main(void) {
+    menuOptionStep = 1;
+    context.input.pressedOrRepeat = 1;
+    assert(chooseMenuOption() == 1 && menuOptionStep == 0);
+#ifdef REGION_USA
+    assert(menuOptionIndex == 3);
+    ctl.screenY = 0;
+#else
+    assert(menuOptionIndex == 4);
+    ctl.screenY = 16;
+#endif
+    context.input.pressedOrRepeat = 2;
+    assert(chooseMenuOption() == 1 && menuOptionIndex == 0);
+    assert(beginMenuScreen() == 2);
+    menuScreenPhase = 2;
+    context.input.pressedOrRepeat = 10;
+    assert(!adjustMenuScreen() && ctl.screenX == 1 && (ctl.requestFlags & 2));
+#ifdef REGION_USA
+    assert(ctl.screenY == 1);
+#else
+    assert(ctl.screenY == 16);
+#endif
+    context.input.pressedOrRepeat = 0;
+    context.input.pressed = 32;
+    assert(!adjustMenuScreen() && ctl.screenX == 0 && ctl.screenY == menuPreviousY);
+    context.languageId = 2;
+    assert(beginMenuLanguage() == 2 && menuLanguageRow == 1);
+    menuLanguagePhase = 3;
+    menuLanguageRow = 3;
+    assert(!chooseMenuLanguage() && context.languageId == 2 && menuLanguagePhase == 6);
+    menuLanguagePhase = 3;
+    context.input.pressed = 16;
+    assert(!chooseMenuLanguage() && context.languageId == 4 && menuLanguagePhase == 5);
+    assert(!chooseMenuLanguage() && values[4] == 1 && values[12] == 2);
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_rewards(self):
         src = (ROOT / "src/international/ovl2/menu_rewards.c").read_text()
         for tag in ("USA", "EUR"):
