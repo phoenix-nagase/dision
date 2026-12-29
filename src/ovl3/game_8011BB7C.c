@@ -26,12 +26,12 @@ int initCreditsScene(void)
     displayControl->requestFlags |= 9;
     gameDisplayState->flags |= 0x10000000;
     movieDisplayState = allocResidentBytes(sizeof(Ovl3State));
-    ovl3Display->packets[0] = allocResidentBytes(0x2000);
-    ovl3Display->packets[1] = allocResidentBytes(0x2000);
+    ovl3Display->packets[0] = allocResidentBytes(CREDITS_PACKET_BYTES);
+    ovl3Display->packets[1] = allocResidentBytes(CREDITS_PACKET_BYTES);
     ovl3Display->width = 0x140;
     ovl3Display->state = 0;
     ovl3Display->height = 0xF0;
-    ovl3Display->streamId = menuStreamTable[30].streamId;
+    ovl3Display->streamId = menuStreamTable[CREDITS_STREAM].streamId;
     ovl3Display->f5C = 0;
     {
         RECT rect = { 0x140, 0, 0xA0, 0x200 };

@@ -360,3 +360,24 @@ entry's size rounded up to 8 KiB blocks. Both operations stop polling
 and wait for both ports to become idle. File creation requests one
 block on International (0x10200) and two on Japan (0x20200). The
 original failure path closes descriptor -1 before it restarts polling.
+
+## Credits playback
+
+Overlay 3 shares the stream reader, marker trail and display lifecycle
+with Japan. International allocates two 16 KiB packet buffers and reads
+stream slot 2. The US build waits for the GPU before releasing a chunk.
+Both builds space image pages 256 lines apart. The US rectangles upload
+240 lines and the European rectangles upload 256.
+
+The [row initializer](../src/international/ovl3/credits_rows.inc) reads
+194 records in the US version and 197 in Europe. Each record contains a
+32-bit selector, a 64-byte text field and two signed 16-bit coordinates.
+Text, glyphs, captions and images come from the disc. The runtime buffers
+store the fields separately and add 680 to the starting Y coordinate.
+
+The [scroll loop](../src/international/ovl3/credits_scroll.inc) advances
+two lines every other tick. The US start frame determines which ticks
+advance. Europe advances on even elapsed ticks. Selectors 0 and 1 draw
+text and selectors 2 through 5 draw sprites. The penultimate row is
+centered using its measured width. The frame compositor and glyph
+renderer remain in assembly.

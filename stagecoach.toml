@@ -637,6 +637,12 @@ ovl2 = [
     "src/ovl2/game_800FE1E8.c",
 ]
 ovl3 = [
+    "src/ovl3/game_8011B328.c",
+    "src/ovl3/game_8011BB7C.c",
+    "src/ovl3/game_8011BD94.c",
+    "src/international/ovl3/credits_width.c",
+    "src/ovl3/upload_rects.c",
+    "src/ovl3/page_uploads.c",
     "src/international/ovl2/menu_spacing.c",
     "src/international/ovl2/menu_text.c",
 ]
@@ -1124,6 +1130,12 @@ ovl2 = [
     "src/ovl2/game_800FE1E8.c",
 ]
 ovl3 = [
+    "src/ovl3/game_8011B328.c",
+    "src/ovl3/game_8011BB7C.c",
+    "src/ovl3/game_8011BD94.c",
+    "src/international/ovl3/credits_width.c",
+    "src/ovl3/upload_rects.c",
+    "src/ovl3/page_uploads.c",
     "src/international/ovl2/menu_text.c",
 ]
 ovl4 = [

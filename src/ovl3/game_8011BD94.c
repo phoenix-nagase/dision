@@ -341,17 +341,17 @@ int consumeCreditsChunk(struct MovieStreamState *s)
             }
             col = page - 1;
             ovl3PageRects[page].x = x - (col % 4 - 3) * 40;
-            ovl3PageRects[page].y = y - (col / 4 - 1) * 240;
+            ovl3PageRects[page].y = y - (col / 4 - 1) * CREDITS_PAGE_STRIDE;
             ovl3PageRects[page].w = 40;
-            ovl3PageRects[page].h = 240;
+            ovl3PageRects[page].h = CREDITS_PAGE_HEIGHT;
         } else {
-            ovl3PageRects[0].x = 0;
+            ovl3PageRects[0].x = CREDITS_CLUT_X;
             ovl3PageRects[0].w = 0x100;
             ovl3PageRects[0].h = 1;
             if (s->writeBank == 0) {
-                ovl3PageRects[0].y = 0x1FE;
+                ovl3PageRects[0].y = CREDITS_CLUT_Y;
             } else {
-                ovl3PageRects[0].y = 0x1FF;
+                ovl3PageRects[0].y = CREDITS_CLUT_Y + 1;
             }
         }
         ovl3PageSources[page] = (u_long *)(data + 5);
@@ -364,6 +364,9 @@ int consumeCreditsChunk(struct MovieStreamState *s)
             s->pendingTransition = 2;
         }
     }
+#ifdef REGION_USA
+    DrawSync(0);
+#endif
     releaseStreamChunk(chunk);
     return 1;
 }
@@ -371,6 +374,11 @@ int consumeCreditsChunk(struct MovieStreamState *s)
 extern u_long *drawCreditsMarkerTrail(St_8011B328 *, u_long *, u_long *);
 extern u_long *drawScrollingPictures(Ovl3Records *, u_long *, u_long *);
 
+#ifdef REGION_INTERNATIONAL
+INCLUDE_RODATA(OVL3_ASM "/game_8011BD94", creditsCaptions);
+INCLUDE_ASM(OVL3_ASM "/game_8011BD94", drawMovieFrame);
+INCLUDE_RODATA(OVL3_ASM "/game_8011BD94", creditsOpening);
+#else
 #define MOVIE_GREY(g) (0x66000000 | ((g) << 16) | ((g) << 8) | (g))
 
 /* Insert the sprite first so the page command runs before it. Leave p
@@ -530,6 +538,7 @@ int drawMovieFrame(int unused)
 #undef DRAW_MOVIE_PICTURE
 #undef LINK_MOVIE_SPRITE
 #undef MOVIE_GREY
+#endif
 
 /* The caller also passes the sequence start frame. States outside 0..5
  * leave the incoming packet cursor unchanged. */
@@ -594,68 +603,87 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
         level = 0x80;
     }
     color = (level << 16) | (level << 8) | level;
+#ifdef REGION_INTERNATIONAL
+#define TOP_HEIGHT CREDITS_PAGE_HEIGHT
+#define BOTTOM_HEIGHT CREDITS_PAGE_HEIGHT
+#else
+#define TOP_HEIGHT 256
+#define BOTTOM_HEIGHT 224
+#endif
     for (i = 0; i < 4; i++) {
         switch (i) {
         case 0:
             w = 0x100;
-            h = 0x100;
+            h = TOP_HEIGHT;
             x = 0;
             y = 0;
             u = 0;
             v = 0;
             if (s->displayBank == 0) {
                 tpage = 0x85;
-                clut = 0x7F80;
+                clut = CREDITS_BANK0;
             } else {
                 tpage = 0x88;
-                clut = 0x7FC0;
+                clut = CREDITS_BANK1;
             }
             break;
         case 1:
             w = 0x40;
-            h = 0x100;
+            h = TOP_HEIGHT;
             x = 0x100;
             y = 0;
             u = 0;
             v = 0;
             if (s->displayBank == 0) {
                 tpage = 0x87;
-                clut = 0x7F80;
+                clut = CREDITS_BANK0;
             } else {
                 tpage = 0x8A;
-                clut = 0x7FC0;
+                clut = CREDITS_BANK1;
             }
             break;
         case 2:
             w = 0x100;
-            h = 0xE0;
+            h = BOTTOM_HEIGHT;
             x = 0;
-            y = 0x100;
+            y = TOP_HEIGHT;
             u = 0;
             v = 0;
             if (s->displayBank == 0) {
                 tpage = 0x95;
-                clut = 0x7F80;
+                clut = CREDITS_BANK0;
             } else {
                 tpage = 0x98;
-                clut = 0x7FC0;
+                clut = CREDITS_BANK1;
             }
             break;
         case 3:
             w = 0x40;
-            h = 0xE0;
+            h = BOTTOM_HEIGHT;
             x = 0x100;
-            y = 0x100;
+            y = TOP_HEIGHT;
             u = 0;
             v = 0;
             if (s->displayBank == 0) {
                 tpage = 0x97;
-                clut = 0x7F80;
+                clut = CREDITS_BANK0;
             } else {
                 tpage = 0x9A;
-                clut = 0x7FC0;
+                clut = CREDITS_BANK1;
             }
             break;
+#ifdef REGION_INTERNATIONAL
+        default:
+            w = 0;
+            h = 0;
+            x = -1024;
+            y = -1024;
+            u = 0;
+            v = 0;
+            clut = 0;
+            tpage = 0;
+            break;
+#endif
         }
         cursor[1] = tpage;
         cursor[3] = (y << 16) | x;
@@ -665,7 +693,7 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
         ((u8 *)cursor)[11] = 0x64;
         ((u8 *)cursor)[7] = 0xE1;
         ((u8 *)cursor)[6] = 0;
-        if (s->pictureIndex == 0x17) {
+        if (s->pictureIndex == CREDITS_LAST_FRAME) {
             *cursor = ot[2] | 0x05000000;
             ot[2] = (u_long)cursor << 8 >> 8;
         } else {
@@ -676,6 +704,9 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
     }
     return cursor;
 }
+
+#undef TOP_HEIGHT
+#undef BOTTOM_HEIGHT
 
 #define MARKER_BRIGHT 0x40
 #define MARKER_DIM 3
@@ -890,6 +921,9 @@ u_long *drawCreditsMarkerTrail(St_8011B328 *m, u_long *ot, u_long *p)
 
 extern int ovl3ScrollStep;
 
+#ifdef REGION_INTERNATIONAL
+#include "../international/ovl3/credits_scroll.inc"
+#else
 u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
 {
     int i;
@@ -952,6 +986,8 @@ u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
     addPrim(ot, tail);
     return tail + 2;
 }
+
+#endif
 
 extern int restoreCreditsVram(void);
 
