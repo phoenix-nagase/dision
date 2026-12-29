@@ -12,6 +12,7 @@
 #include "psyq/libgpu.h"
 #include "ace3/packets.h"
 
+#ifndef REGION_INTERNATIONAL
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(StageEntryOptions) == 12, "entry options stride");
 _Static_assert(sizeof(GroundMarker) == 0x20, "map marker");
@@ -568,6 +569,8 @@ int retryDiscCheckWhenBusy(void *steps)
     return 4;
 }
 
+#endif
+
 #define EFFECT_TABLES ((u_long **)menuEffects)
 
 void linkMenuEffectOrderingTable(u_long *dst)
@@ -582,11 +585,37 @@ void linkMenuEffectOrderingTable(u_long *dst)
 
 #undef EFFECT_TABLES
 
+#ifdef REGION_INTERNATIONAL
+/* The five voices now belong to the effect. Read the current
+ * pointer again between the calls, as on the PSX. */
+#define FADE_TRAIL(level, frames) \
+    do { \
+        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[0], level, frames); \
+        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[1], level, frames); \
+        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[2], level, frames); \
+        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[3], level, frames); \
+        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[4], level, frames); \
+    } while (0)
+#endif
+
 void setMenuTrailState(int a0)
 {
     ((MenuEffectState *)menuEffects)->ringState = a0;
     ((MenuEffectState *)menuEffects)->ringTransitionSteps = 0;
     switch (a0) {
+#ifdef REGION_INTERNATIONAL
+    case 1:
+        playGameSample(0x62);
+        FADE_TRAIL(100, 60);
+        break;
+    case 2:
+        FADE_TRAIL(100, 10);
+        break;
+    case 3:
+        playGameSample(0x63);
+        FADE_TRAIL(0, 60);
+        break;
+#else
     case 1:
         playGameSample(0x62);
         setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[0], 0x64, 0x78);
@@ -603,11 +632,15 @@ void setMenuTrailState(int a0)
         setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[3], 0, 0x78);
         setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[4], 0, 0x78);
         break;
+#endif
     }
 }
 
 void startMenuTrail(void) {
     playGameSample(0x62);
+#ifdef REGION_INTERNATIONAL
+    FADE_TRAIL(100, 60);
+#endif
     ((MenuEffectState *)menuEffects)->ringState = 1;
     ((MenuEffectState *)menuEffects)->ringTransitionSteps = 0;
 }
@@ -617,13 +650,29 @@ void retractMenuTrailAndStopVoices(void)
     ((MenuEffectState *)menuEffects)->ringState = 3;
     ((MenuEffectState *)menuEffects)->ringTransitionSteps = 0;
     playGameSample(0x63);
+#ifdef REGION_INTERNATIONAL
+    FADE_TRAIL(0, 60);
+#else
     requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[0]);
     requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[1]);
     requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[2]);
     requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[3]);
     requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[4]);
+#endif
 }
 
+#ifdef REGION_INTERNATIONAL
+extern RECT menuTrailRects[2];
+
+void readMenuTrailPalette(void)
+{
+    char *p = menuEffects;
+    StoreImage2(&menuTrailRects[1], (u_long *)(p + 0xBC));
+    DrawSync(0);
+}
+
+INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", initMenuRingTrail);
+#else
 const RECT paletteSampleRect = {0x3F0, 0xD1, 16, 1};
 
 void initMenuRingTrail(void *arg)
@@ -660,7 +709,35 @@ void initMenuRingTrail(void *arg)
         ((MenuEffectState *)a)->pathPositions[i].vz = 0x5DA8 - (i * 0xC35 * 8) / 64;
     }
 }
+#endif
 
+#ifdef REGION_INTERNATIONAL
+void initMenuTrailVoices(void)
+{
+    ((MenuEffectState *)menuEffects)->menuVoiceIndices[0] = playGameSample(0x5D);
+    ((MenuEffectState *)menuEffects)->menuVoiceIndices[1] = playGameSample(0x5E);
+    ((MenuEffectState *)menuEffects)->menuVoiceIndices[2] = playGameSample(0x5F);
+    ((MenuEffectState *)menuEffects)->menuVoiceIndices[3] = playGameSample(0x60);
+    {
+        /* PSX loads the first voice before writing the fifth. */
+        int last = playGameSample(0x61);
+        MenuEffectState *effect = (MenuEffectState *)menuEffects;
+        int first = effect->menuVoiceIndices[0];
+
+        effect->menuVoiceIndices[4] = last;
+        setGameVoiceLevelTarget(first, 0, 0);
+    }
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[1], 0, 0);
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[2], 0, 0);
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[3], 0, 0);
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[4], 0, 0);
+}
+#undef FADE_TRAIL
+
+INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", advanceMenuTrailPath);
+INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", drawSpacedMenuTrailRings);
+INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", drawConsecutiveMenuTrailRings);
+#else
 extern void func_800A79A8(SVECTOR *, MATRIX *);
 
 /* Advances the chase path by the craft's speed. The speed (0x80 plus the
@@ -1185,6 +1262,7 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
 #undef PRJ
 #undef PTS
 #undef TRAIL_Z
+#endif
 
 int runMenuRingTrailFrame(char *a0, int a1, int a2)
 {
@@ -1194,11 +1272,13 @@ int runMenuRingTrailFrame(char *a0, int a1, int a2)
         if (((MenuEffectState *)a0)->ringTransitionSteps / 8 >= 0xC) {
             ((MenuEffectState *)a0)->ringTransitionSteps = 0;
             ((MenuEffectState *)a0)->ringState = 2;
+#ifndef REGION_INTERNATIONAL
             OVL2_GS->menuVoiceIndices[0] = playGameSample(0x5D);
             OVL2_GS->menuVoiceIndices[1] = playGameSample(0x5E);
             OVL2_GS->menuVoiceIndices[2] = playGameSample(0x5F);
             OVL2_GS->menuVoiceIndices[3] = playGameSample(0x60);
             OVL2_GS->menuVoiceIndices[4] = playGameSample(0x61);
+#endif
         }
     } else if (((MenuEffectState *)a0)->ringState == 3 && ((MenuEffectState *)a0)->ringTransitionSteps / 8 >= 0xC) {
         ((MenuEffectState *)a0)->ringTransitionSteps = 0;
@@ -1219,6 +1299,14 @@ void retractMenuPathSprites(void)
     ((MenuEffectState *)p)->spriteState = 3;
     ((MenuEffectState *)p)->spriteTransitionSteps = 0;
 }
+
+#ifdef REGION_INTERNATIONAL
+void setMenuPathSpriteState(int state)
+{
+    ((MenuEffectState *)menuEffects)->spriteState = state;
+    ((MenuEffectState *)menuEffects)->spriteTransitionSteps = 0;
+}
+#endif
 
 #define TRAIL_A ((MenuEffectState *)arg)
 /* FAKE(expr): the four position loads put the scaled index before the base. */
@@ -1260,6 +1348,10 @@ void initMenuPathSprites(void *arg)
 #undef trailPoint
 #undef TRAIL_A
 
+#ifdef REGION_INTERNATIONAL
+POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *, Unk80100B94_W *, POLY_FT4 *);
+INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", advanceAndDrawMenuPathSprites);
+#else
 POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, POLY_FT4 *p)
 {
     int *ot;
@@ -1352,6 +1444,7 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, PO
     }
     return ret;
 }
+#endif
 
 void startSaveMenuTrails(void) {
     ((MenuEffectState *)menuEffects)->saveTrailState = 1;
@@ -1366,6 +1459,9 @@ void requestSaveMenuTrailStop(void)
 }
 
 /* The record comes in as void * (functions.h); a local copy of the pointer changes the saved-register order. */
+#ifdef REGION_INTERNATIONAL
+INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", resetMenuTrailAtViewEdge);
+#else
 #define TRAIL_A ((MenuEffectState *)arg)
 
 void resetMenuTrailAtViewEdge(int i, void *arg)
@@ -1429,6 +1525,7 @@ void resetMenuTrailAtViewEdge(int i, void *arg)
         TRAIL_A->trailPositions[i][j].vz = TRAIL_A->trailPositions[i][j - 1].vz;
     }
 }
+#endif
 
 void *appendMenuTrailDrawMode(int mode, void *ot, void *p)
 {
@@ -1654,7 +1751,11 @@ void initMenuEffects(void)
     int a, j, r;
     short *e;
 
+#ifdef REGION_INTERNATIONAL
+    menuEffects = p = (char *)allocResidentBytes(0x124);
+#else
     menuEffects = p = (char *)allocResidentBytes(0x110);
+#endif
     *(int *)(p + 0x80) = (int)allocResidentBytes(0x200);
     *(int *)(p + 0x84) = (int)allocResidentBytes(0x400);
     *(int *)(p + 0xDC) = (int)allocResidentBytes(0x60);
@@ -1710,6 +1811,7 @@ int drawMenuEffects(int prim)
     return prim;
 }
 
+#ifndef REGION_INTERNATIONAL
 #define MAP_VIEW ((GroundView *)groundView)
 
 void allocateGroundView(short mode)
@@ -3999,3 +4101,4 @@ void restorePreviewList(void)
         panelMenuState[1] = 2;
     }
 }
+#endif

@@ -906,6 +906,60 @@ int main(void) {
 }
 """)
 
+    def test_international_menu_trail_voices(self):
+        src = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
+        fade = src[src.index("#define FADE_TRAIL"):src.index("#endif", src.index("#define FADE_TRAIL"))]
+        functions = [definition(src, "void " + name + "(") for name in (
+            "initMenuTrailVoices", "setMenuTrailState", "startMenuTrail",
+            "retractMenuTrailAndStopVoices", "setMenuPathSpriteState",
+        )]
+        for region in ("USA", "EUR"):
+            with self.subTest(region=region):
+                run_c("""
+#include "ovl2/structs.h"
+static MenuEffectState effect;
+static char *menuEffects = (char *)&effect;
+static int cue, samples, voices, level, frames;
+static int playGameSample(int sample) {
+    assert(sample == cue++);
+    return 17 + samples++;
+}
+static int setGameVoiceLevelTarget(unsigned id, int value, int ticks) {
+    assert(id == 17 + voices % 5 && value == level && ticks == frames);
+    ++voices;
+    return 0;
+}
+""", fade, *functions, """
+int main(void) {
+    cue = 0x5D;
+    initMenuTrailVoices();
+    assert(voices == 5 && samples == 5 && effect.menuVoiceIndices[4] == 21);
+    level = 100;
+    frames = 60;
+    startMenuTrail();
+    assert(effect.ringState == 1 && voices == 10 && samples == 6);
+    effect.ringTransitionSteps = 9;
+    frames = 10;
+    setMenuTrailState(2);
+    assert(!effect.ringTransitionSteps && voices == 15 && samples == 6);
+    level = 0;
+    frames = 60;
+    retractMenuTrailAndStopVoices();
+    assert(effect.ringState == 3 && voices == 20 && samples == 7);
+    cue = 0x62;
+    level = 100;
+    setMenuTrailState(1);
+    level = 0;
+    setMenuTrailState(3);
+    setMenuTrailState(0);
+    assert(voices == 30 && samples == 9 && !effect.ringState);
+    effect.spriteTransitionSteps = 6;
+    setMenuPathSpriteState(2);
+    assert(effect.spriteState == 2 && !effect.spriteTransitionSteps);
+    return 0;
+}
+""", flags=("-DREGION_" + region,), display=False)
+
     def test_international_replay_and_streams(self):
         replay = (ROOT / "src/ace3/game_800469EC.c").read_text()
         scene = (ROOT / "src/ace3/game_80032518.c").read_text()

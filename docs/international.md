@@ -310,3 +310,22 @@ Both releases select stream 1 for ID 46 and stream 2 for IDs 54 and
 59. The US also maps IDs 1, 9, 13, 14, 43, 45 and 47 to streams 4
 through 10 respectively. All other IDs select 0. Neither release
 uses the second argument to index Japan's stream table.
+
+### Overlay 2 menu effects
+
+The shared menu effects code begins at 0x800E8380 in the US and
+0x800E7AB4 in Europe. The pointer to the current effect lives in
+the overlay itself. The display state and sound, graphics and
+allocation functions come from each release's resident program.
+
+International allocates 0x124 bytes per effect. The five voice indices
+at +0x110 now belong to the effect. The initializer starts samples
+0x5D through 0x61 and sets their levels to zero. The state changes
+target level 100 over 60 frames on entry, 100 over 10 frames in
+state 2 and zero over 60 frames on retraction. Japan instead starts
+these voices when the opening animation finishes and requests key-off
+on retraction.
+
+The palette read uses the second of two adjacent VRAM rectangles.
+It copies 16 colors to +0xBC, then waits for the GPU. The code that
+sets up the ring geometry remains in assembly on both releases.

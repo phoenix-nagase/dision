@@ -232,9 +232,6 @@ s32 stepTurnAndApproach(s32);
 void stepAccelerationAndPitchUp(s32);
 void applyPendingObjectTurn(s32);
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800469EC", updateObjectSteering);
-#else
 void updateObjectSteering(void)
 {
     s32 i;
@@ -262,8 +259,8 @@ void updateObjectSteering(void)
             if (primaryObjectBindings[i].flightParams->flightMode == 1) {
                 stepBankedGoalTracking(i);
             } else if ((p->currentActionId != 3 && primaryObjectBindings[i].behaviorParams->behaviorMode == 0) ||
-                       gameDisplayState->missionSlot == 32 || gameDisplayState->missionSlot == 47 ||
-                       gameDisplayState->missionSlot == 53) {
+                       CURRENT_MISSION == 32 || CURRENT_MISSION == 47 ||
+                       CURRENT_MISSION == 53) {
                 stepAimThenAdjustHeight(i);
             } else {
                 steerToSampledGoal(i);
@@ -321,7 +318,6 @@ void updateObjectSteering(void)
             updateObjectForwardSpeed(i);
     }
 }
-#endif
 
 s32 checkObjectFloorApproach(s32 arg0)
 {
