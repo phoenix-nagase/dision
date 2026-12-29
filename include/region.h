@@ -11,9 +11,11 @@
 #ifdef REGION_USA
 #define RESIDENT_ASM "asm/usa/ace3/nonmatchings"
 #define OVL2_ASM "asm/usa/ovl2/nonmatchings/ovl2"
+#define INTL_OVL2_ASM "asm/usa/ovl2/nonmatchings/international/ovl2"
 #else
 #define RESIDENT_ASM "asm/eur/ace3/nonmatchings"
 #define OVL2_ASM "asm/eur/ovl2/nonmatchings/ovl2"
+#define INTL_OVL2_ASM "asm/eur/ovl2/nonmatchings/international/ovl2"
 #endif
 #endif
 

@@ -8939,6 +8939,22 @@ issuing the transfer again. A successful account write leaves
 `retryCountInitialized` set, so the following save write shares the
 remaining retries.
 
+### International menu loading
+
+The loader measures a mission-dependent file and common entry 0x48.
+The first request saves the destination as the progress origin. The
+second subtracts the completed count from its new destination so the
+displayed position spans both reads even when they use different
+buffers. The progress query clamps the displayed count to the total
+while leaving the loader's count unchanged.
+
+Each file supplies a relocated offset list. The mission TIM batch
+uses entry 4. The common batch uses entry 10 and releases that buffer
+before loading the bank from entry 9. Both batches process up to ten
+images per step. The independent texture backup copies three image
+and palette pairs to the arena and waits for GPU completion before
+marking the new cursor.
+
 ### International menu pages
 
 The first 16 pointers in overlay 2 data select lists of page steps.

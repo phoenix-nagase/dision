@@ -906,12 +906,73 @@ int main(void) {
 }
 """)
 
-    def test_international_menu_navigation(self):
-        frame = (ROOT / "src/international/ovl2/menu_frame.c").read_text()
-        dispatch = frame[frame.index("typedef struct"):frame.index("int initInternationalMenu")]
+    def test_international_menu_load(self):
+        source = (ROOT / "src/international/ovl2/menu_load.c").read_text()
+        state = definition(source, "typedef struct {") + " MenuLoad;"
+        helpers = """
+#define DISPLAY gameDisplayState
+#define SLOT scene.streamReadSlot
+static DisplayScene scene;
+static MenuLoad load;
+MenuLoad *menuLoad = &load;
+static u32 cursor;
+static int frame;
+static void requestStreamReset(void *unused, void (*cb)(s32)) { assert(!unused && !cb); }
+static int func_800D1E24(int mission) { assert(mission == 17); return 23; }
+static int streamReadListSize(int *slot, int count) {
+    assert(slot == &SLOT && count == 1);
+    return *slot == 23 ? 100 : 50;
+}
+static void clearAssetReadPending(s32 result) { context.assetReadPending = 0; }
+static int allocResidentBytes(int bytes) {
+    assert(bytes == 100 || bytes == 50);
+    return bytes == 100 ? 1000 : 3000;
+}
+static void enqueueStreamReadList(int *slot, int n, int address, void (*done)(s32)) {
+    assert(n == 1 && context.assetReadPending && done == clearAssetReadPending);
+    assert((*slot == 23 && address == 1000) || (*slot == 0x48 && address == 3000));
+}
+static int getStreamReadProgress(u32 *position) { *position = cursor; return 0; }
+static void setMenuEntryValue(int i, int value) { assert(i == 1); frame = value; }
+"""
+        funcs = [definition(source, ret + " " + name + "(") for ret, name in (
+            ("void", "getMenuLoadProgress"), ("int", "measureMenuLoad"),
+            ("int", "requestMissionMenuAssets"), ("int", "requestCommonMenuAssets"),
+            ("int", "pollMissionMenuAssets"), ("int", "pollCommonMenuAssets"),
+            ("int", "stepMenuLoadAnimation"))]
+        check = """
+int main(void) {
+    int total, done;
+    context.missionSlot = 17;
+    assert(measureMenuLoad() == 2 && load.total == 150);
+    assert(requestMissionMenuAssets() == 1 && load.origin == 1000 && load.missionSize == 100);
+    cursor = 1050;
+    assert(pollMissionMenuAssets() == 0 && load.completed == 50);
+    cursor = 1100;
+    clearAssetReadPending(0);
+    assert(pollMissionMenuAssets() == 1 && load.completed == 100);
+    assert(requestCommonMenuAssets() == 1 && load.origin == 2900);
+    cursor = 3010;
+    assert(pollCommonMenuAssets() == 0 && load.completed == 110);
+    clearAssetReadPending(0);
+    cursor = 3056;
+    assert(pollCommonMenuAssets() == 1);
+    getMenuLoadProgress(&total, &done);
+    assert(total == 150 && done == total && load.completed == 156);
+    for (int i = 0; i < 10; ++i) assert(stepMenuLoadAnimation() == 0 && frame == i);
+    assert(stepMenuLoadAnimation() == 2 && frame == 10);
+}
+"""
         for tag in ("USA", "EUR"):
             with self.subTest(tag=tag):
-                run_c(dispatch, """
+                run_c(state, helpers, *funcs, check, flags=("-DREGION_" + tag,))
+
+    def test_international_menu_navigation(self):
+        frame = (ROOT / "src/international/ovl2/menu_frame.c").read_text()
+        dispatch = frame[frame.index("extern void stopAllGameVoices"):frame.index("int initInternationalMenu")]
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c('#include "ovl2/international_menu.h"', dispatch, """
 static MenuFrame state;
 MenuFrame *menuFrame = &state;
 static int command, stops;

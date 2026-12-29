@@ -528,6 +528,7 @@ ovl2 = [
     "src/international/ovl2/card_directory.c",
     "src/international/ovl2/card_transfer.c",
     "src/international/ovl2/menu_tim.c",
+    "src/international/ovl2/menu_load.c",
     "src/international/ovl2/menu_draw.c",
     "src/ovl2/game_800FE1E8.c",
 ]
@@ -904,6 +905,7 @@ ovl2 = [
     "src/international/ovl2/card_directory.c",
     "src/international/ovl2/card_transfer.c",
     "src/international/ovl2/menu_tim.c",
+    "src/international/ovl2/menu_load.c",
     "src/international/ovl2/menu_draw.c",
     "src/ovl2/game_800FE1E8.c",
 ]
