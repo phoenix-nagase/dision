@@ -242,7 +242,7 @@ int main(void) {
 """, flags=("-DREGION_EUR",))
 
     def test_international_radio_and_rank_branches(self):
-        src = (ROOT / "src/ace3/game_8004DC38.c").read_text()
+        src = (ROOT / "src/ace3/mission_runtime.c").read_text()
         style = (ROOT / "src/ace3/game_800581C4.c").read_text()
         start = style.rindex("typedef struct {", 0, style.index("} CaptionStyle;"))
         radio = src.index("typedef struct { s16 first, count; } CaptionRange;")
@@ -965,6 +965,201 @@ int main(void) {
     return 0;
 }
 """, flags=("-DREGION_" + tag, f"-DEXPECTED={offset}"), display=False)
+
+    def test_international_card_polling(self):
+        src = (ROOT / "src/international/ovl2/card_ports.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_card.h"
+MenuSaveState state, *menuSaveState = &state;
+static int pending = -1, clears, loads, channel, descriptor, closed, opened;
+static int TestEvent(unsigned handle) {
+    assert(handle < 7);
+    if (pending != (int)handle)
+        return 0;
+    pending = -1;
+    return 1;
+}
+static void _card_info(int port) { channel = port; }
+static void _card_clear(int port) { assert(port == channel); ++clears; }
+static void _card_load(int port) { assert(port == channel); ++loads; }
+static int open(char *path, unsigned flags) {
+    assert(path == state.saveFilePaths[channel >> 4] && flags == 0x8001);
+    ++opened;
+    return descriptor;
+}
+static void close(int fd) { assert(fd == descriptor); ++closed; }
+""", src[src.index("int resetMenuCardPorts"):src.index("void openMenuCardEvents")], """
+int main(void) {
+    for (int i = 0; i < 7; i++)
+        state.events[i] = i;
+    resetMenuCardPorts();
+    for (int i = 0; i < 2; i++) {
+        assert(state.pollingPort == i && getMenuCardPortStatus(i) == 5);
+        updateMenuCardPortPolling();
+        assert(channel == i * 16 && state.infoPollCountdown == 300);
+        pending = 0;
+        updateMenuCardPortPolling();
+        updateMenuCardPortPolling();
+        assert(clears == i + 1 && state.infoPollCountdown == 1000);
+        pending = 4;
+        updateMenuCardPortPolling();
+        assert(state.pollStep[i] == 5 && state.infoPollCountdown == 999);
+        updateMenuCardPortPolling();
+        assert(loads == i + 1);
+        pending = 0;
+        updateMenuCardPortPolling();
+        updateMenuCardPortPolling();
+        descriptor = i ? -1 : 8;
+        updateMenuCardPortPolling();
+        assert(opened == i + 1 && closed == opened);
+        assert(getMenuCardPortStatus(i) == (i ? 0x0C : 0x1C));
+    }
+    state.pollStep[0] = 4;
+    state.infoPollCountdown = 2;
+    updateMenuCardPortPolling();
+    assert(state.pollStep[0] == 1 && state.infoPollCountdown == -1 && loads == 2);
+    state.pollStep[0] = 3;
+    state.pollEventResult[0] = 2;
+    updateMenuCardPortPolling();
+    assert(!state.fileOpenSucceeded[0] && getMenuCardPortStatus(0) == 1);
+    assert(state.pollRetryCount[0] == 1 && state.pollingPort == 1);
+    state.statusReady[0] = 1;
+    assert(getMenuCardPortStatus(0) == 0);
+    state.infoOrClearResult[0] = 1;
+    assert(getMenuCardPortStatus(0) == 6);
+    state.infoOrClearResult[0] = 0;
+    state.loadResult[0] = 3;
+    assert(getMenuCardPortStatus(0) == 4);
+    state.loadResult[0] = 9;
+    assert(getMenuCardPortStatus(0) == 0x20);
+}
+""", flags=("-DREGION_" + tag,), display=False)
+
+    def test_international_card_records(self):
+        folder = ROOT / "src/international/ovl2"
+        save = (folder / "card_save.c").read_text()
+        transfer = (folder / "card_transfer.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_card.h"
+#include <string.h>
+static MenuSaveState state;
+MenuSaveState *menuSaveState = &state;
+static GameDisplayState display;
+static DisplayControl control, *displayControl = &control;
+static MenuRecords records;
+#undef MENU_RECORDS
+#define MENU_RECORDS (&records)
+#define DISPLAY (&display)
+static int mono, mixes, pending, resets, writes, reads, closes;
+void setStreamMono(s32 value) { mono = value; }
+void applyStreamMix(void) { ++mixes; }
+int stopMenuCardPollingAndCheckIdle(void) { return 1; }
+int resetMenuCardPorts(void) { ++resets; return 1; }
+int pollMenuCardEvent(int port, int step) { return pending; }
+static int open(char *path, unsigned flags) {
+    assert(path == state.saveFilePaths[1] && (flags == 0x8001 || flags == 0x8002));
+    return 7;
+}
+static void close(int fd) { assert(fd == 7); ++closes; }
+static void write(int fd, void *p, int n) {
+    assert(p == &state && fd == 7 && n == __builtin_offsetof(MenuSaveState, events));
+    ++writes;
+}
+static void read(int fd, void *p, int n) {
+    assert(p == &state && fd == 7 && n == __builtin_offsetof(MenuSaveState, events));
+    ++reads;
+}
+""", definition(save, "void initMenuSaveAccount("),
+                      definition(save, "void initMenuCardPaths("),
+                      definition(save, "void restoreMenuSaveLanguage("),
+                      save[save.index("void unpackMenuSaveAccount("):save.index("int stepCardFormat(")],
+                      transfer[transfer.index("static inline int menuSaveChecksum"):], """
+int main(void) {
+    initMenuCardPaths();
+#ifdef REGION_USA
+    assert(sizeof(CardHeader) == 0x280 && !strcmp(state.saveFilePaths[1], "bu10:BASLUS-00972AC3NA"));
+#else
+    assert(sizeof(CardHeader) == 0x180 && !strcmp(state.saveFilePaths[1], "bu10:BESCESP02066AC3PAL"));
+#endif
+    assert(sizeof(MenuSaveAccount) == 0x424 && sizeof(MenuSaveSlot) == 0x12C);
+    assert(__builtin_offsetof(MenuRecords, lastRank) == 0x3F0);
+    display.profiles[5].buttons[30] = 0x700;
+    initMenuSaveAccount(&state.account);
+    assert(state.account.profiles[5].buttons[19] == 0x700);
+    assert(state.account.cdVolume == 0xCC);
+    display.missionSlot = 42;
+    display.stageEntryId = 14;
+    display.difficulty = 3;
+    display.input.flags = 5;
+    display.languageId = 8;
+    display.audioFlags = 1;
+    display.radarMapDisabled = 1;
+    control.screenX = -5;
+    records.slotEntryFlags[63] = records.stageEntryFlags[1] = records.stageOptionFlags[15] = 1;
+    records.bestFrames[2][59] = 123;
+    records.bestRank[3][59] = 4;
+    records.lastRank[0] = 3;
+    records.lastRank[59] = 7;
+    records.totalMissionFrames = 2000;
+    packMenuSaveAccount(5);
+    packMenuSaveSlot(5);
+    assert(state.slots[5].packedLastRank[29] == 0x70);
+    assert(state.slots[5].packedLastRank[0] == 3 && state.slots[5].stageEntryBits[7] == 128);
+    assert(state.account.stageOptionBits[1] == 128 && state.account.stageEntryBits[0] == 2);
+    memset(&display, 0, sizeof(display));
+    memset(&records, 0, sizeof(records));
+    control.screenX = 0;
+    unpackMenuSaveAccount();
+    unpackMenuSaveSlot(5);
+    assert(display.profiles[5].buttons[30] == 0x700 && control.screenX == -5);
+    assert(display.missionSlot == 42 && display.stageEntryId == 14 && display.difficulty == 3);
+    assert(display.input.flags == 5 && display.radarMapDisabled == 1 && mono && mixes == 1);
+    assert(records.totalMissionFrames == 2000 && records.slotEntryFlags[63]);
+    assert(records.lastRank[0] == 3 && records.lastRank[59] == 7);
+    assert(records.stageEntryFlags[1] && records.stageOptionFlags[15]);
+    assert(records.bestFrames[2][59] == 123 && records.bestRank[3][59] == 4);
+    display.menuModeFlags = 1;
+    restoreMenuSaveLanguage();
+    assert(!display.languageId);
+    display.menuModeFlags = 0;
+    restoreMenuSaveLanguage();
+    assert(display.languageId == 8);
+    display.vsyncTick = 1234;
+    pending = -1;
+    assert(!stepMenuCardWrite(1, 1) && writes == 1 && closes == 0);
+    pending = 0;
+    assert(stepMenuCardWrite(1, 1) == 1 && writes == 1 && closes == 1 && resets == 1);
+    assert(records.saveId == 1234 && recoverMenuSaveAccount() == 1);
+    state.account.languageId = 9;
+    assert(recoverMenuSaveAccount() == 2 && state.account.languageId == 8);
+    state.slots[2].flags = 1;
+    state.slots[5].frames = 100;
+    assert(stepMenuCardRead(1, 0) == 1 && reads == 1 && closes == 2);
+    assert(!getOccupiedMenuSlot(2) && !getOccupiedMenuSlot(6));
+    assert(getOccupiedMenuSlot(5)->frames == 2000);
+    records.saveId++;
+    assert(stepMenuCardRead(1, 0) == 3);
+#ifdef REGION_USA
+    assert(resets == 2);
+#else
+    assert(resets == 1);
+#endif
+    state.account.languageId++;
+    state.backupAccount.saveId++;
+    assert(stepMenuCardRead(1, 0) == 2);
+    records.bestFrames[2][59] = 456;
+    records.bestRank[3][59] = 5;
+    state.account.packedRanks[0][0] = 0x12;
+    records.bestRank[0][0] = 1;
+    mergeMenuSaveRecords();
+    assert(records.bestRank[0][0] == 1 && records.bestRank[0][1] == 1);
+    assert(records.bestFrames[2][59] == 123 && records.bestRank[3][59] == 5);
+}
+""", flags=("-DREGION_" + tag,), display=False)
 
     def test_international_menu_trail_voices(self):
         src = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()

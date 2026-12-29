@@ -353,6 +353,7 @@ ace3 = [
     "src/ace3/game_800469EC.c",
     "src/ace3/object_steering.c",
     "src/ace3/game_8004DC38.c",
+    "src/ace3/mission_runtime.c",
     "src/ace3/game_80056AC8.c",
     "src/ace3/game_800581C4.c",
     "src/ace3/stream_handlers.c",
@@ -522,7 +523,9 @@ aux = []
 ovl1 = []
 ovl2 = [
     "src/international/ovl2/card_ports.c",
+    "src/international/ovl2/card_save.c",
     "src/international/ovl2/card_directory.c",
+    "src/international/ovl2/card_transfer.c",
     "src/ovl2/game_800FE1E8.c",
 ]
 ovl3 = []
@@ -723,6 +726,7 @@ ace3 = [
     "src/ace3/game_800469EC.c",
     "src/ace3/object_steering.c",
     "src/ace3/game_8004DC38.c",
+    "src/ace3/mission_runtime.c",
     "src/ace3/game_80056AC8.c",
     "src/ace3/game_800581C4.c",
     "src/ace3/stream_handlers.c",
@@ -892,7 +896,9 @@ aux = []
 ovl1 = []
 ovl2 = [
     "src/international/ovl2/card_ports.c",
+    "src/international/ovl2/card_save.c",
     "src/international/ovl2/card_directory.c",
+    "src/international/ovl2/card_transfer.c",
     "src/ovl2/game_800FE1E8.c",
 ]
 ovl3 = []

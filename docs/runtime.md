@@ -8922,6 +8922,8 @@ clears that bit.
 
 ## Overlay 2 card status and save transfers
 
+### Japanese releases
+
 Each port keeps the information and clear results in the same halfword.
 The clear event replaces the information result before the load request.
 When `statusReady` is zero, the menu reports status 6 for result 2 and
@@ -8936,6 +8938,35 @@ While `transferPending` is set, the menu polls for completion without
 issuing the transfer again. A successful account write leaves
 `retryCountInitialized` set, so the following save write shares the
 remaining retries.
+
+### International card records
+
+International saves one block. The US header holds three icon frames
+and ends at 0x280. Europe reserves one frame and ends at 0x180. Both
+releases then transfer a 0x424-byte account, six 0x12C-byte slots, a
+backup account and a backup of the selected slot. The transfer ends
+before the event handles, at 0x12FC in the US and 0x11FC in Europe.
+
+Each record starts with a checksum. The writer starts at 0x41434533
+and XORs every subsequent word in that record. On a read, a bad account
+can be restored from its backup. If both copies fail, the reader returns
+2. A damaged slot loses its flags unless it is the selected slot and
+the backup is valid. A save ID mismatch returns 3. Only the US version
+restarts polling on that path.
+
+The account packs four rows of 60 best ranks, two per byte, with the
+even index in the low nibble. A slot carries a separate row of 60 last
+ranks. Unpacking the slot restores that row at display offset 0xD50.
+The rank-set script branch checks only indices 1 through 34. Merging
+accounts compares the first three best-rank and time rows and leaves
+the fourth alone.
+
+The menu opens four information events and three clear events. Clearing
+a newly detected card can consume the countdown in one update. Once
+the status is ready and both event results are zero, the file probe
+distinguishes 0x0C from 0x1C by whether the file opened successfully.
+After formatting, the US menu checks a fresh information event. Europe
+uses the format call's result.
 
 ## Aliases inside resident records
 

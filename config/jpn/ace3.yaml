@@ -79,6 +79,7 @@ segments:
       # Their original rodata owner is unknown.
       - [0x1403C, rodata]
       - [0x141BC, .rodata, game_8004DC38]
+      - [0x1423C, .rodata, mission_runtime]
       # The movie player's table is 8-aligned relative to the GMV strings.
       # Use the first movie routine as the provisional object boundary.
       - [0x14370, .rodata, game_80056AC8]
@@ -132,6 +133,7 @@ segments:
       - [0x36AB8, c, game_800469EC]
       - [0x396D8, c, object_steering]
       - [0x3DD04, c, game_8004DC38]
+      - [0x43C88, c, mission_runtime]
       - [0x46BEC, c, game_80056AC8]
       - [0x482E8, c, game_800581C4]
       # Grid code owns the two small-data origins. Earlier submission
@@ -334,7 +336,7 @@ segments:
       - [0xA2054, .data, actor_motion]
       - [0xA20F4, .data, actor_shuffle]
       - [0xA2100, .data, actor_presets]
-      - [0xA2150, .data, game_8004DC38]
+      - [0xA2150, .data, mission_runtime]
       - [0xA2444, .data, mission_cues]
       - [0xA2C44, .data, game_8005F124]
       - [0xA2C98, data]
@@ -526,7 +528,7 @@ segments:
       - {start: 0xACE70, type: .bss, vram: 0x800BD020, name: source_effects}
       - {start: 0xACE70, type: .bss, vram: 0x800BD02C, name: formation_effects}
       - {start: 0xACE70, type: bss, vram: 0x800BD03C, name: after_formation_effects}
-      - {start: 0xACE70, type: .sbss, vram: 0x800BD040, name: game_8004DC38, linker_section_order: .bss}
+      - {start: 0xACE70, type: .sbss, vram: 0x800BD040, name: mission_runtime, linker_section_order: .bss}
       - {start: 0xACE70, type: .bss, vram: 0x800BD048, name: scene_cues}
       - {start: 0xACE70, type: .bss, vram: 0x800BD068, name: movie_rect}
       - {start: 0xACE70, type: .sbss, vram: 0x800BD070, name: game_80056AC8, linker_section_order: .bss}
