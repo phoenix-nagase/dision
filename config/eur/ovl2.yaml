@@ -31,11 +31,16 @@ segments:
     vram: 0x800C9DC0
     subsegments:
       - [0x0, rodata]
+      - [0x4, .rodata, international/ovl2/card_ports]
+      - [0x28, rodata]
+      - [0x68, .rodata, international/ovl2/card_save]
+      - [0x98, rodata]
       - [0x15FC, asm, ovl2]
       - [0x1EE8, c, international/ovl2/card_ports]
-      - [0x1F90, asm, after_card_ports]
+      - [0x2BEC, c, international/ovl2/card_save]
       - [0x3DA8, c, international/ovl2/card_directory]
-      - [0x3F90, asm, after_card_directory]
+      - [0x3F90, c, international/ovl2/card_transfer]
+      - [0x4A24, asm, after_card_transfer]
       - [0x1DCF4, c, ovl2/game_800FE1E8]
       - [0x21328, asm, after_menu_effects]
       - [0x28014, data]

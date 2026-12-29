@@ -150,7 +150,7 @@ typedef struct {
     u16 entryStartTick, entryEndTick, entryParams[4];
 } StreamSectorHeader;
 
-/* Two-block save header, up to three icon frames and the game preview. */
+/* The extra record follows the card icon frames. Europe reserves one frame. */
 typedef struct {
     char magic[2];
     u8 iconMode;
@@ -163,7 +163,11 @@ typedef struct {
     s32 f58;
     s32 f5C;
     s32 palette[8];
+#ifdef REGION_EUR
+    s32 frames[1][32];
+#else
     s32 frames[3][32];
+#endif
     s32 extra[32];
 } CardHeader;
 
@@ -349,8 +353,8 @@ typedef struct {
     u8 pad963[0x970 - 0x963];
     s32 menuModeFlags;
     u8 pad974[0xD50 - 0x974];
-    u8 missionRanks[35]; /* The rank-set branch checks slots 1 through 34. */
-    u8 padD73[0xF7C - 0xD73];
+    u8 missionRanks[60]; /* The rank-set branch checks slots 1 through 34. */
+    u8 padD8C[0xF7C - 0xD8C];
 #else
     ReplayData replay;
     char playerName[12];

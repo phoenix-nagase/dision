@@ -8,8 +8,8 @@
 "matched_functions": 3049,
 "complete_code": 683104,
 "complete_data": 250507,
-"total_units": 759,
-"complete_units": 563,
+"total_units": 760,
+"complete_units": 564,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
 "matched_data_percent": 38.548538807551196,
@@ -16984,36 +16984,26 @@
 "name": "ace3/game_8004DC38",
 "measures": {
 "fuzzy_match_percent": 100.0,
-"total_code": 36496,
-"matched_code": 36496,
+"total_code": 24436,
+"matched_code": 24436,
 "matched_code_percent": 100.0,
-"total_data": 1200,
-"matched_data": 1200,
+"total_data": 128,
+"matched_data": 128,
 "matched_data_percent": 100.0,
-"total_functions": 100,
-"matched_functions": 100,
+"total_functions": 65,
+"matched_functions": 65,
 "matched_functions_percent": 100.0,
-"complete_code": 36496,
+"complete_code": 24436,
 "complete_code_percent": 100.0,
-"complete_data": 1200,
+"complete_data": 128,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
 "sections": [
 {
-"name": ".data",
-"size": 756,
-"fuzzy_match_percent": 100.0
-},
-{
 "name": ".rodata",
-"size": 436,
-"fuzzy_match_percent": 100.0
-},
-{
-"name": ".sbss",
-"size": 8,
+"size": 128,
 "fuzzy_match_percent": 100.0
 }
 ],
@@ -17536,286 +17526,6 @@
 "fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147826592
-}
-},
-{
-"name": "initMissionScriptState",
-"size": 500,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147826604
-}
-},
-{
-"name": "resetMissionPhaseClock",
-"size": 104,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147827104
-}
-},
-{
-"name": "resolveMissionScripts",
-"size": 728,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147827208
-}
-},
-{
-"name": "updateMissionEvents",
-"size": 3292,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147827936
-}
-},
-{
-"name": "calculateMissionRank",
-"size": 256,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147831228
-}
-},
-{
-"name": "runMissionScript",
-"size": 3472,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147831484
-}
-},
-{
-"name": "runMissionClockBranch",
-"size": 112,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147834956
-}
-},
-{
-"name": "runMissionPointsBranch",
-"size": 112,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835068
-}
-},
-{
-"name": "runMissionCounterBranch",
-"size": 104,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835180
-}
-},
-{
-"name": "runMissionSecondGoalAtMostBranch",
-"size": 104,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835284
-}
-},
-{
-"name": "runMissionFirstGoalAtLeastBranch",
-"size": 104,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835388
-}
-},
-{
-"name": "runMissionMode7ResultBranch",
-"size": 116,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835492
-}
-},
-{
-"name": "runMissionPlayerLeadBranch",
-"size": 100,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835608
-}
-},
-{
-"name": "runMissionLastRankBranch",
-"size": 104,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835708
-}
-},
-{
-"name": "runMissionRandomBitBranch",
-"size": 96,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835812
-}
-},
-{
-"name": "runMissionObjectHpBranch",
-"size": 124,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147835908
-}
-},
-{
-"name": "runMissionSceneArgBranch",
-"size": 100,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147836032
-}
-},
-{
-"name": "runMissionDifficultyBranch",
-"size": 100,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147836132
-}
-},
-{
-"name": "readMissionScriptS16",
-"size": 28,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147836232
-}
-},
-{
-"name": "readMissionScriptS32",
-"size": 52,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147836260
-}
-},
-{
-"name": "initRadioCueQueue",
-"size": 156,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147836312
-}
-},
-{
-"name": "queueRadioCue",
-"size": 88,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147836468
-}
-},
-{
-"name": "updateRadioCueQueue",
-"size": 640,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147836556
-}
-},
-{
-"name": "getRadioCueState",
-"size": 12,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147837196
-}
-},
-{
-"name": "cancelRadioCues",
-"size": 208,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147837208
-}
-},
-{
-"name": "startRadioStream",
-"size": 76,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147837416
-}
-},
-{
-"name": "updateRadioStream",
-"size": 188,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147837492
-}
-},
-{
-"name": "initRadioScriptState",
-"size": 44,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147837680
-}
-},
-{
-"name": "setRadioScript",
-"size": 92,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147837724
-}
-},
-{
-"name": "updateRadioScript",
-"size": 492,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147837816
-}
-},
-{
-"name": "missionTrackIndex",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147838308
-}
-},
-{
-"name": "selectMissionTrackList",
-"size": 148,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147838332
-}
-},
-{
-"name": "queueSinglePlayTrack",
-"size": 52,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147838480
-}
-},
-{
-"name": "onRadioStreamComplete",
-"size": 16,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147838532
-}
-},
-{
-"name": "queueMissionCueStream",
-"size": 116,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2147838548
 }
 }
 ],
@@ -30508,6 +30218,334 @@
 "ace3"
 ],
 "source_path": "src/ace3/mission_groups.c"
+}
+},
+{
+"name": "ace3/mission_runtime",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 12060,
+"matched_code": 12060,
+"matched_code_percent": 100.0,
+"total_data": 1072,
+"matched_data": 1072,
+"matched_data_percent": 100.0,
+"total_functions": 35,
+"matched_functions": 35,
+"matched_functions_percent": 100.0,
+"complete_code": 12060,
+"complete_code_percent": 100.0,
+"complete_data": 1072,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 756,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".rodata",
+"size": 308,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".sbss",
+"size": 8,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
+{
+"name": "initMissionScriptState",
+"size": 500,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147826604
+}
+},
+{
+"name": "resetMissionPhaseClock",
+"size": 104,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147827104
+}
+},
+{
+"name": "resolveMissionScripts",
+"size": 728,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147827208
+}
+},
+{
+"name": "updateMissionEvents",
+"size": 3292,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147827936
+}
+},
+{
+"name": "calculateMissionRank",
+"size": 256,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147831228
+}
+},
+{
+"name": "runMissionScript",
+"size": 3472,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147831484
+}
+},
+{
+"name": "runMissionClockBranch",
+"size": 112,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147834956
+}
+},
+{
+"name": "runMissionPointsBranch",
+"size": 112,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835068
+}
+},
+{
+"name": "runMissionCounterBranch",
+"size": 104,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835180
+}
+},
+{
+"name": "runMissionSecondGoalAtMostBranch",
+"size": 104,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835284
+}
+},
+{
+"name": "runMissionFirstGoalAtLeastBranch",
+"size": 104,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835388
+}
+},
+{
+"name": "runMissionMode7ResultBranch",
+"size": 116,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835492
+}
+},
+{
+"name": "runMissionPlayerLeadBranch",
+"size": 100,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835608
+}
+},
+{
+"name": "runMissionLastRankBranch",
+"size": 104,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835708
+}
+},
+{
+"name": "runMissionRandomBitBranch",
+"size": 96,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835812
+}
+},
+{
+"name": "runMissionObjectHpBranch",
+"size": 124,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147835908
+}
+},
+{
+"name": "runMissionSceneArgBranch",
+"size": 100,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147836032
+}
+},
+{
+"name": "runMissionDifficultyBranch",
+"size": 100,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147836132
+}
+},
+{
+"name": "readMissionScriptS16",
+"size": 28,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147836232
+}
+},
+{
+"name": "readMissionScriptS32",
+"size": 52,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147836260
+}
+},
+{
+"name": "initRadioCueQueue",
+"size": 156,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147836312
+}
+},
+{
+"name": "queueRadioCue",
+"size": 88,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147836468
+}
+},
+{
+"name": "updateRadioCueQueue",
+"size": 640,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147836556
+}
+},
+{
+"name": "getRadioCueState",
+"size": 12,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147837196
+}
+},
+{
+"name": "cancelRadioCues",
+"size": 208,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147837208
+}
+},
+{
+"name": "startRadioStream",
+"size": 76,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147837416
+}
+},
+{
+"name": "updateRadioStream",
+"size": 188,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147837492
+}
+},
+{
+"name": "initRadioScriptState",
+"size": 44,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147837680
+}
+},
+{
+"name": "setRadioScript",
+"size": 92,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147837724
+}
+},
+{
+"name": "updateRadioScript",
+"size": 492,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147837816
+}
+},
+{
+"name": "missionTrackIndex",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147838308
+}
+},
+{
+"name": "selectMissionTrackList",
+"size": 148,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147838332
+}
+},
+{
+"name": "queueSinglePlayTrack",
+"size": 52,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147838480
+}
+},
+{
+"name": "onRadioStreamComplete",
+"size": 16,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147838532
+}
+},
+{
+"name": "queueMissionCueStream",
+"size": 116,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2147838548
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/mission_runtime.c"
 }
 },
 {
@@ -52279,8 +52317,8 @@
 "matched_functions": 1726,
 "complete_code": 510476,
 "complete_data": 194946,
-"total_units": 404,
-"complete_units": 296,
+"total_units": 405,
+"complete_units": 297,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
 "matched_data_percent": 96.94922296194443,

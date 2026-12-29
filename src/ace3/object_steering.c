@@ -72,8 +72,6 @@ void clearDisplayMessage(void);
 void beginDisplayMessageFrame(void);
 void startObjectRemovalCountdown(s32 arg0);
 s32 messageGlyphIndex(u8 c);
-void enablePrimaryObjectModel(s32 arg0);
-void activatePrimaryObject(s32 arg0);
 s32 stepDirectLeveling(s32 arg0);
 s32 requestPitchForHeight(s32 arg0, VECTOR *arg1);
 s32 stepBankedHeading(s32 arg0, VECTOR *arg1);
