@@ -30,11 +30,11 @@ ovl1/game_800D5F6C	.rodata	800CC550	160	800CC5C8	800CC5F0	text account options
 ovl1/data/10E6C.data	.data	800DCE84	1056	800DCE84	800DD298	draw scripts
 ovl2/data/274.rodata	.rodata	800CC28C	1400	800CC28C	800CC66C	text record labels
 ovl2/data/274.rodata	.rodata	800CC28C	1400	800CC66C	800CC804	text track names
-ovl2/game_800D2568	.rodata	800CC804	1660	800CC944	800CC96C	text account captions
-ovl2/game_800D2568	.rodata	800CC804	1660	800CC96C	800CCD4C	text save labels
-ovl2/game_800D2568	.rodata	800CC804	1660	800CCD80	800CCD88	text initial name
-ovl2/game_800D2568	.rodata	800CC804	1660	800CCDCC	800CCDF0	text save labels
-ovl2/game_800D2568	.rodata	800CC804	1660	800CCE50	800CCE80	text card captions
+ovl2/menu_grid	.rodata	800CC944	40	800CC944	800CC96C	text account captions
+ovl2/account_records	.rodata	800CC96C	1204	800CC96C	800CCD4C	text save labels
+ovl2/account_records	.rodata	800CC96C	1204	800CCD80	800CCD88	text initial name
+ovl2/account_records	.rodata	800CC96C	1204	800CCDCC	800CCDF0	text save labels
+ovl2/save_menu	.rodata	800CCE50	48	800CCE50	800CCE80	text card captions
 ovl2/game_800EBD48	.rodata	800CCE80	764	800CCFDC	800CD15C	text debrief labels
 ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD234	800CD240	text debrief heading
 ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD240	800CD253	text rating
