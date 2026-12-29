@@ -2606,12 +2606,26 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 }
 #endif
 
-#ifdef REGION_INTERNATIONAL
-void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1);
-INCLUDE_ASM(RESIDENT_ASM "/game_80090210", initSkyBandView);
-#else
 void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
+#ifdef REGION_INTERNATIONAL
+    /* The PSX groups the position loads and copies the first two angles as a word. */
+    Unk800BCE54_28 *camera = stageScene->activeCamera;
+    s32 x, y, z;
+
+    x = camera->positionX;
+    y = camera->positionY;
+    z = camera->positionZ;
+    a0->cameraX = x >> 12;
+    a0->cameraY = y >> 12;
+    a0->cameraZ = z >> 12;
+    x = *(u32 *)&camera->angleX;
+    y = camera->angleZ;
+    z = camera->projectionScale;
+    *(u32 *)&a0->cameraAngleX = x;
+    a0->cameraAngleZ = y;
+    a0->projectionScale = z;
+#else
     a0->cameraX = stageScene->activeCamera->positionX >> 12;
     a0->cameraY = stageScene->activeCamera->positionY >> 12;
     a0->cameraZ = stageScene->activeCamera->positionZ >> 12;
@@ -2619,6 +2633,7 @@ void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     a0->cameraAngleY = stageScene->activeCamera->angleY;
     a0->cameraAngleZ = stageScene->activeCamera->angleZ;
     a0->projectionScale = stageScene->activeCamera->projectionScale;
+#endif
     *(s32 *)&a1->angleOrPoint.vx = (u16)a0->cameraAngleX;
     a1->angleOrPoint.vz = a0->cameraAngleZ;
     buildTransposedYxzRotationQ12(&a1->angleOrPoint, &a1->bandRotation);
@@ -2641,7 +2656,6 @@ void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
         a1->enableBand5 = 0;
     }
 }
-#endif
 
 void projectAndClipSkyEdges(SkyEffectScratch *a0, int n)
 {
@@ -2746,12 +2760,13 @@ void classifySkyBandCorners(SkyEffectScratch *a0)
 
 #define PT(i, k) ((s16 *)a1->edgeXY[i])[k]
 
-#ifdef REGION_INTERNATIONAL
-int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1);
-INCLUDE_ASM(RESIDENT_ASM "/game_80090210", buildGradientSkyEdges);
-#else
 int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
+#ifdef REGION_INTERNATIONAL
+    StageScene *scene = stageScene;
+    StageEnvironment *env;
+    s32 top, middle, bottom;
+#endif
     int h;
     int sh;
     int w;
@@ -2765,10 +2780,21 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     {
         sh = 3;
     }
+#ifdef REGION_INTERNATIONAL
+    env = scene->terrain.environment;
+    top = env->skyEdge0Y;
+    middle = env->skyEdge1Y;
+    bottom = env->skyEdge2Y;
+    PT(0, 1) = (h + top * 2) >> sh;
+    PT(1, 1) = (h + middle * 2) >> sh;
+    PT(2, 1) = (h + bottom * 2) >> sh;
+    PT(3, 1) = (h + (bottom >> 1)) >> sh;
+#else
     PT(0, 1) = (h + stageScene->terrain.environment->skyEdge0Y * 2) >> sh;
     PT(1, 1) = (h + stageScene->terrain.environment->skyEdge1Y * 2) >> sh;
     PT(2, 1) = (h + stageScene->terrain.environment->skyEdge2Y * 2) >> sh;
     PT(3, 1) = (h + (stageScene->terrain.environment->skyEdge2Y >> 1)) >> sh;
+#endif
     PT(4, 1) = h >> sh;
     w = 0x3BFF88 / a0->projectionScale;
     for (i = 0; i < 5; i++)
@@ -2789,18 +2815,28 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
         a1->fifthEdgeRadius = 0x6800;
         PT(4, 1) = PT(4, 3) = PT(4, 1) + 0xC00;
     }
-    else if (a1->enableBand5 != 0)
-    {
-        a1->fifthEdgeRadius = (stageScene->activeCamera->depthCueNear + stageScene->activeCamera->depthCueFar) >> 1;
-        if (a1->fifthEdgeRadius < 0x3400)
-        {
-            PT(4, 0) >>= 1;
-            PT(4, 2) >>= 1;
-        }
-    }
     else
     {
-        a1->fifthEdgeRadius = 0x6800;
+#ifdef REGION_INTERNATIONAL
+        Unk800BCE54_28 *camera = scene->activeCamera;
+#endif
+        if (a1->enableBand5 != 0)
+        {
+#ifdef REGION_INTERNATIONAL
+            a1->fifthEdgeRadius = (camera->depthCueNear + camera->depthCueFar) >> 1;
+#else
+            a1->fifthEdgeRadius = (stageScene->activeCamera->depthCueNear + stageScene->activeCamera->depthCueFar) >> 1;
+#endif
+            if (a1->fifthEdgeRadius < 0x3400)
+            {
+                PT(4, 0) >>= 1;
+                PT(4, 2) >>= 1;
+            }
+        }
+        else
+        {
+            a1->fifthEdgeRadius = 0x6800;
+        }
     }
     w = 4;
     if (h < a1->fifthEdgeRadius)
@@ -2815,32 +2851,33 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     }
     return w;
 }
-#endif
 
-#ifdef REGION_INTERNATIONAL
-void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1);
-INCLUDE_ASM(RESIDENT_ASM "/game_80090210", buildSkyGradientColors);
-#else
 void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
+#ifdef REGION_INTERNATIONAL
+    StageEnvironment *env = stageScene->terrain.environment;
+#define SKY_ENV env
+#else
+#define SKY_ENV stageScene->terrain.environment
+#endif
     int k;
     int i;
     int c;
 
-    a1->gradient[0] = stageScene->terrain.environment->skyColor0 | 0x30303;
+    a1->gradient[0] = SKY_ENV->skyColor0 | 0x30303;
     if (a0->cameraY < -33000)
     {
         fadeSkyColorByAltitude((u8 *)&a1->gradient[0], a0->cameraY);
     }
-    k = (stageScene->terrain.environment->skyReferenceYaw * 2 - ((s16)a0->cameraAngleY >> 1)) & 0x1FFF;
+    k = (SKY_ENV->skyReferenceYaw * 2 - ((s16)a0->cameraAngleY >> 1)) & 0x1FFF;
     if (k > 0x1000)
     {
         k = 0x2000 - k;
     }
-    a1->gradient[1] = stageScene->terrain.environment->skyColor1;
-    a1->gradient[2] = stageScene->terrain.environment->skyColor2;
-    a1->gradient[3] = stageScene->terrain.environment->oppositeSkyColor1;
-    a1->gradient[4] = stageScene->terrain.environment->oppositeSkyColor2;
+    a1->gradient[1] = SKY_ENV->skyColor1;
+    a1->gradient[2] = SKY_ENV->skyColor2;
+    a1->gradient[3] = SKY_ENV->oppositeSkyColor1;
+    a1->gradient[4] = SKY_ENV->oppositeSkyColor2;
     if (k >= 0x1000)
     {
         a1->gradient[1] = a1->gradient[3];
@@ -2856,8 +2893,8 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
             }
         }
     }
-    a1->gradient[3] = a1->gradient[4] = stageScene->terrain.environment->farColor;
-    a1->gradient[5] = stageScene->terrain.environment->outerSkyColor;
+    a1->gradient[3] = a1->gradient[4] = SKY_ENV->farColor;
+    a1->gradient[5] = SKY_ENV->outerSkyColor;
     if ((a1->effectFlags & 2) && (k = stageEffects->gradientStrength) != 0)
     {
         gte_mtc2z(6);
@@ -2875,8 +2912,8 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
             a1->gradient[i] = c;
         }
     }
+#undef SKY_ENV
 }
-#endif
 
 void fadeSkyColorByAltitude(u8 *a0, int a1)
 {

@@ -387,10 +387,6 @@ s32 checkObjectCeilingApproach(s32 arg0)
     return a >= t;
 }
 
-#ifdef REGION_INTERNATIONAL
-s32 checkMissionBoundary(s32 arg0);
-INCLUDE_ASM(RESIDENT_ASM "/game_800469EC", checkMissionBoundary);
-#else
 s32 checkMissionBoundary(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
@@ -409,7 +405,7 @@ s32 checkMissionBoundary(s32 arg0)
         return 1;
     }
     y = e->position.vy + (e->velocity.vy << 8);
-    if (gameDisplayState->missionSlot == 0x2A) {
+    if (CURRENT_MISSION == 0x2A) {
         if (y > 0x3A98000) {
             return 1;
         }
@@ -417,12 +413,11 @@ s32 checkMissionBoundary(s32 arg0)
             return 1;
         }
     }
-    if (gameDisplayState->missionSlot == 0x3A && y > (s32)0xFFD00000) {
+    if (CURRENT_MISSION == 0x3A && y > (s32)0xFFD00000) {
         return 1;
     }
     return 0;
 }
-#endif
 
 s32 updateTaskBoundsFlags(s32 arg0)
 {
@@ -725,8 +720,14 @@ void updateNearestObjectVoices(void)
 }
 
 #ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800469EC", initDebriefReplay);
-#else
+/* Later parts of a mission keep the path and events in place. */
+static struct {
+    u16 ticks;
+    s16 samples;
+    u8 count;
+} savedDebrief;
+#endif
+
 void initDebriefReplay(void)
 {
     ReplayData *p = &gameDisplayState->replay;
@@ -736,13 +737,29 @@ void initDebriefReplay(void)
 
     p->f0 = 0;
     p->f1 = 0;
+#ifndef REGION_INTERNATIONAL
     p->frames.ticks = 0;
+#endif
     p->mission = gameDisplayState->missionSlot;
     p->nextMissionSlot = gameDisplayState->missionSlot;
     p->rank = 4;
+#ifdef REGION_INTERNATIONAL
+    gameDisplayState->pad95A = 0;
+    p->frames.ticks = 0;
+    p->samples = 0;
+    p->count = 0;
+    if (activeMissionId == 58 || activeMissionId == 59 || activeMissionId == 54) {
+        p->frames.ticks = savedDebrief.ticks;
+        missionPhaseState->frames.word = savedDebrief.ticks;
+        p->samples = savedDebrief.samples;
+        p->count = savedDebrief.count;
+        return;
+    }
+#else
     p->count = 0;
     p->samples = 0;
     *((u8 *)gameDisplayState + 0x956) = 0;
+#endif
     pos = &sceneObjectSlots[0]->position;
     x = ((pos->vx >> 12) + 0x40000) >> 11;
     if (x < 0) {
@@ -761,7 +778,6 @@ void initDebriefReplay(void)
     }
     p->path[p->samples][1] = z;
 }
-#endif
 
 void sampleDebriefPath(void)
 {
@@ -791,22 +807,24 @@ void sampleDebriefPath(void)
     p->frames.ticks++;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800469EC", recordDebriefEvent);
-#else
 void recordDebriefEvent(s32 arg0)
 {
     ReplayData *p = &gameDisplayState->replay;
     Unk800BCE4C *obj = sceneObjectSlots[arg0];
     ReplayEvent *e = &gameDisplayState->replay.events[p->count];
     s32 v;
+#ifdef REGION_INTERNATIONAL
+    enum { GROUP_TYPE = 0x3F, FIRST_ICON = 0x40, SECOND_ICON = 0x41, OPPONENT_TYPE = 0x15 };
+#else
+    enum { GROUP_TYPE = 0x2D, FIRST_ICON = 0x30, SECOND_ICON = 0x31, OPPONENT_TYPE = 0x1B };
+#endif
 
     e->id = obj->objectTypeId;
     if (~objectSlotFlags[arg0] & 0x800) {
         return;
     }
-    if (obj->objectTypeId == 0x2D) {
-        s32 mission = gameDisplayState->missionSlot;
+    if (obj->objectTypeId == GROUP_TYPE) {
+        s32 mission = CURRENT_MISSION;
 
         missionPhaseState->type2DEventCount++;
         if (missionPhaseState->type2DEventCount < 4) {
@@ -818,18 +836,18 @@ void recordDebriefEvent(s32 arg0)
     }
     if (~obj->flags & 0x80) {
         e->id = 0x74;
-    } else if (e->id == 0x30) {
+    } else if (e->id == FIRST_ICON) {
         e->id = 0x72;
-    } else if (e->id == 0x31) {
+    } else if (e->id == SECOND_ICON) {
         e->id = 0x73;
-    } else if (e->id >= 0x31) {
+    } else if (e->id >= SECOND_ICON) {
         if (objectSlotFlags[arg0] & 0x400) {
             e->id = 0x70;
         } else {
             e->id = 0x71;
         }
     }
-    if (gameDisplayState->missionSlot == 0x21 && obj->objectTypeId == 0x1B) {
+    if (CURRENT_MISSION == 0x21 && obj->objectTypeId == OPPONENT_TYPE) {
         e->color = 1;
         missionPhaseState->opponentScore++;
     } else if (objectSlotFlags[arg0] & 0x100) {
@@ -874,19 +892,21 @@ void recordDebriefEvent(s32 arg0)
     e->time = p->frames.ticks / 30;
     p->count++;
 }
-#endif
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800469EC", finishDebriefReplay);
-#else
 void finishDebriefReplay(void)
 {
     ReplayData *p = &gameDisplayState->replay;
 
     p->rank = calculateMissionRank();
     p->frames.ticks = missionPhaseState->frames.low;
-}
+#ifdef REGION_INTERNATIONAL
+    if (activeMissionId == 39 || activeMissionId == 58 || activeMissionId == 34) {
+        savedDebrief.ticks = p->frames.ticks;
+        savedDebrief.samples = p->samples;
+        savedDebrief.count = p->count;
+    }
 #endif
+}
 
 s32 findLastColorZeroSlot(void)
 {

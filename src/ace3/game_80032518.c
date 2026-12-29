@@ -955,16 +955,16 @@ int stepMovieCommandScene(void)
 extern u_long *drawTitleRule(u_long *, u_long *, int);
 extern u_long *drawExitPrompt(u_long *, u_long *);
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", stepMissionReplayScene);
-#else
 int stepMissionReplayScene(void)
 {
     stageScene->flags &= ~2;
     renderStageFrame(updateMissionReplayFrame);
 
     if (gameDisplayState->replayCycleMode != 0) {
-        stageScene->packetCursor = drawTitleRule(gameDisplayState->frameOrderingTable, stageScene->packetCursor, 0x1000);
+#ifdef REGION_INTERNATIONAL
+        if (gameDisplayState->replayCycleMode < 3)
+#endif
+            stageScene->packetCursor = drawTitleRule(gameDisplayState->frameOrderingTable, stageScene->packetCursor, 0x1000);
         if (stageScene->flags & 0x10000000) {
             resetFlightSounds();
             requestStreamReset(0, 0);
@@ -982,7 +982,6 @@ int stepMissionReplayScene(void)
     }
     return updateSceneTransition();
 }
-#endif
 
 int stepMissionGuidanceScene(void)
 {
@@ -2650,15 +2649,16 @@ s32 updateMissionScene(void)
 
 extern void setMissionTransitionCameraMode(void);
 extern void selectStageMovie(int, int);
+#ifdef REGION_INTERNATIONAL
+extern u8 missionIdsBySlot[];
+extern void selectStageStream(int, int);
+#else
 extern int selectStageStream(int, int);
+#endif
 
 /* jpn1 mission scripts supply routes 0..5. Initialization and resident
  * overrides also supply 0 and 9. When no low flag is set, this function
  * requires one of those routes. The original has no fallback. */
-#ifdef REGION_INTERNATIONAL
-void dispatchNextMissionScene(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", dispatchNextMissionScene);
-#else
 void dispatchNextMissionScene(void)
 {
     s32 next;
@@ -2692,18 +2692,18 @@ void dispatchNextMissionScene(void)
         } else if (route == 1) {
             next = 0x10;
             argument = p->movieSlot;
-            selectStageMovie(gameDisplayState->missionSlot, argument);
+            selectStageMovie(CURRENT_MISSION, argument);
         } else if (route == 2) {
             next = 0x4000;
             argument = p->streamSlot;
-            selectStageStream(gameDisplayState->missionSlot, argument);
+            selectStageStream(CURRENT_MISSION, argument);
         } else if (route == 3) {
             argument = p->guidanceVariant;
             next = 0x400;
         } else if (route == 4) {
             gameDisplayState->f3A0 = 3;
             next = 0x1000000;
-            selectStageStream(gameDisplayState->missionSlot, p->streamSlot);
+            selectStageStream(CURRENT_MISSION, p->streamSlot);
             argument = 0;
             finishDebriefReplay();
             resetFlightSounds();
@@ -2713,8 +2713,13 @@ void dispatchNextMissionScene(void)
             gameDisplayState->missionSlot = gameDisplayState->replay.nextMissionSlot;
             resetFlightSounds();
             argument = 0;
+#ifdef REGION_INTERNATIONAL
+            if (missionPhaseState->route == route && missionIdsBySlot[gameDisplayState->missionSlot] == 0x36) {
+                gameDisplayState->stageEntryId = 0x13;
+#else
             if (missionPhaseState->route == route && gameDisplayState->missionSlot == 0x36) {
                 gameDisplayState->stageEntryId = 0x19;
+#endif
                 gameDisplayState->gunId = route;
                 gameDisplayState->primaryWeaponId = 1;
                 gameDisplayState->alternateWeaponId = 1;
@@ -2728,22 +2733,46 @@ void dispatchNextMissionScene(void)
     }
     requestSceneChange(next, argument);
 }
-#endif
 
 void selectStageMovie(int idx, int off)
 {
     gameDisplayState->stageIndex = stageMovieIndices[idx][off];
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", selectStageStream);
-#else
+#ifndef REGION_INTERNATIONAL
 int selectStageStream(int a0, int a1)
 {
     GameDisplayState *ctx = gameDisplayState;
     int v = stageStreamIndices[a0][a1];
     ctx->menuStreamIndex = v;
     return v;
+}
+#else
+void selectStageStream(int mission, int slot)
+{
+#ifndef REGION_EUR
+    if (mission == 1)
+        gameDisplayState->menuStreamIndex = 4;
+    else if (mission == 9)
+        gameDisplayState->menuStreamIndex = 5;
+    else if (mission == 13)
+        gameDisplayState->menuStreamIndex = 6;
+    else if (mission == 14)
+        gameDisplayState->menuStreamIndex = 7;
+    else if (mission == 43)
+        gameDisplayState->menuStreamIndex = 8;
+    else if (mission == 45)
+        gameDisplayState->menuStreamIndex = 9;
+    else if (mission == 47)
+        gameDisplayState->menuStreamIndex = 10;
+    else
+#endif
+    if (mission == 46)
+        gameDisplayState->menuStreamIndex = 1;
+    else if (mission == 54 || mission == 59)
+        gameDisplayState->menuStreamIndex = 2;
+    else
+        gameDisplayState->menuStreamIndex = 0;
 }
 #endif
 
@@ -2760,10 +2789,6 @@ void updatePrimaryObjectBehavior(void) {
 #endif
 }
 
-#ifdef REGION_INTERNATIONAL
-void updateLinkedObjectFlags(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", updateLinkedObjectFlags);
-#else
 void updateLinkedObjectFlags(void)
 {
     int i;
@@ -2779,7 +2804,11 @@ void updateLinkedObjectFlags(void)
         if ((~object->flags & 0x4000) == 0) {
             cleared = objectSlotFlags[i] & 0xFFFBFFFF;
             objectSlotFlags[i] = cleared;
+#ifdef REGION_INTERNATIONAL
+            if (object->hitPoints >= 10000 && (object->flags & 0x80)) {
+#else
             if (object->hitPoints >= 10000 && (cleared & 0x800000) && (object->flags & 0x80)) {
+#endif
                 objectSlotFlags[i] = cleared | 0x40000;
             }
             flags = objectSlotFlags[i];
@@ -2809,7 +2838,6 @@ void updateLinkedObjectFlags(void)
         }
     }
 }
-#endif
 
 int markObjectDying(int index)
 {
@@ -3037,14 +3065,14 @@ void bindCameraToPlayerPose(char *a0)
     *(int *)(a0 + 0x34) = v;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", initMissionRuntime);
-#else
 void initMissionRuntime(void)
 {
     char *p;
 
     p = stageScene->missionData;
+#ifdef REGION_INTERNATIONAL
+    activeMissionId = missionIdsBySlot[gameDisplayState->missionSlot];
+#endif
     missionBlock = (MissionBlock *)p;
     if (*(int *)p == 3) {
         missionBlock = (MissionBlock *)((char *)missionBlock +
@@ -3055,6 +3083,9 @@ void initMissionRuntime(void)
     initMissionScriptState();
     initInputSprites();
     initRadioCueQueue();
+#ifdef REGION_INTERNATIONAL
+    initCaptionStyle();
+#endif
     clearDisplayMessage();
     resetSavedPose();
     initDebriefReplay();
@@ -3062,10 +3093,11 @@ void initMissionRuntime(void)
     initExtendedSceneObjects();
     resetObjectLinks();
     bindCameraToPlayerPose((char *)stageScene->activeCamera);
+#ifndef REGION_INTERNATIONAL
     resetPanelCue();
+#endif
     resetSecondarySourceVoice();
 }
-#endif
 
 void initMissionPhaseState(void)
 {

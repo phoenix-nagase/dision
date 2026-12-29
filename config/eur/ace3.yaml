@@ -326,9 +326,11 @@ segments:
       - {start: 0xAACB0, type: .sbss, vram: 0x800BADF8, name: game_80039230, linker_section_order: .bss}
       - {start: 0xAACB0, type: bss, vram: 0x800BAE00, name: after_movie_chunks}
       - {start: 0xAACB0, type: .sbss, vram: 0x800BAE50, name: game_800399D4, linker_section_order: .bss}
-      - {start: 0xAACB0, type: bss, vram: 0x800BAE58, name: after_guidance_packets}
+      - {start: 0xAACB0, type: .sbss, vram: 0x800BAE58, name: game_800469EC, linker_section_order: .bss}
       - {start: 0xAACB0, type: .sbss, vram: 0x800BAE60, name: object_steering, linker_section_order: .bss}
       - {start: 0xAACB0, type: bss, vram: 0x800BAE68, name: after_game_800469EC}
+      - {start: 0xAACB0, type: .sbss, vram: 0x800BAEC8, name: game_80056AC8, linker_section_order: .bss}
+      - {start: 0xAACB0, type: bss, vram: 0x800BAECC, name: after_movie_input_wait}
       - {start: 0xAACB0, type: .sbss, vram: 0x800BAEE0, name: game_800581C4, linker_section_order: .bss}
       - {start: 0xAACB0, type: bss, vram: 0x800BAEEC, name: after_game_800581C4}
       - {start: 0xAACB0, type: .sbss, vram: 0x800BAEF8, name: game_8005F124, linker_section_order: .bss}

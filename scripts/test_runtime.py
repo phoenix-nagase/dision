@@ -906,6 +906,79 @@ int main(void) {
 }
 """)
 
+    def test_international_replay_and_streams(self):
+        replay = (ROOT / "src/ace3/game_800469EC.c").read_text()
+        scene = (ROOT / "src/ace3/game_80032518.c").read_text()
+        saved = replay[replay.index("static struct {\n    u16 ticks;"):replay.index("} savedDebrief;") + len("} savedDebrief;")]
+        for region in ("USA", "EUR"):
+            with self.subTest(region=region):
+                run_c(saved, """
+u8 activeMissionId;
+static MissionPhaseState phase, *missionPhaseState = &phase;
+static Unk800BCE4C player, *sceneObjectSlots[] = { &player };
+static s32 objectSlotFlags[] = { 0x800 };
+static int calculateMissionRank(void) { return 2; }
+""", definition(replay, "void initDebriefReplay(void)\n{"),
+                      definition(replay, "void finishDebriefReplay(void)\n{"),
+                      definition(replay, "void recordDebriefEvent(s32 arg0)\n{"),
+                      definition(scene, "void selectStageStream(int mission, int slot)\n{"), """
+int main(void) {
+    const int save[] = {39, 58, 34}, resume[] = {58, 59, 54};
+#ifdef REGION_USA
+    const int extra[] = {1, 9, 13, 14, 43, 45, 47};
+#endif
+    ReplayData *p = &context.replay;
+    context.missionSlot = 3;
+    for (int i = 0; i < 3; ++i) {
+        activeMissionId = save[i];
+        phase.frames.word = 0x12348000 + i;
+        p->samples = 300 + i;
+        p->count = 6 + i;
+        finishDebriefReplay();
+        assert(p->rank == 2);
+        activeMissionId = 3;
+        initDebriefReplay();
+        assert(!p->count && !p->samples && !p->frames.ticks);
+        assert(p->path[0][0] == 128 && p->path[0][1] == 128);
+        finishDebriefReplay();
+        activeMissionId = resume[i];
+        p->path[0][0] = 11;
+        initDebriefReplay();
+        assert(p->rank == 4 && p->mission == 3 && p->nextMissionSlot == 3);
+        assert(p->frames.ticks == 0x8000 + i && phase.frames.word == 0x8000 + i);
+        assert(p->samples == 300 + i && p->count == 6 + i && p->path[0][0] == 11);
+    }
+    activeMissionId = 17;
+    initDebriefReplay();
+    player.flags = 0x80;
+    player.objectTypeId = 0x3F;
+    p->frames.ticks = 89;
+    for (int i = 0; i < 3; ++i) recordDebriefEvent(0);
+    assert(!p->count);
+    recordDebriefEvent(0);
+    assert(p->count == 1 && p->events[0].time == 2);
+    for (int i = 0; i < 2; ++i) {
+        player.objectTypeId = 0x40 + i;
+        recordDebriefEvent(0);
+        assert(p->events[1 + i].id == 0x72 + i);
+    }
+    activeMissionId = 33;
+    player.objectTypeId = 0x15;
+    recordDebriefEvent(0);
+    assert(phase.opponentScore == 1 && p->events[3].color == 1);
+    for (int i = 0; i < 60; ++i) {
+        int expected = i == 46 ? 1 : (i == 54 || i == 59) ? 2 : 0;
+#ifdef REGION_USA
+        for (int j = 0; j < 7; ++j)
+            if (i == extra[j]) expected = 4 + j;
+#endif
+        selectStageStream(i, 3);
+        assert(context.menuStreamIndex == expected);
+    }
+    return 0;
+}
+""", flags=("-DREGION_" + region,))
+
     def test_mission_dispatch(self):
         source = (ROOT / "src/ace3/game_80032518.c").read_text()
         # Without a priority flag, only the listed routes initialize both outputs.

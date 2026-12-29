@@ -1821,10 +1821,7 @@ SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", applySecondaryDestruction);
-#else
-s32 applySecondaryDestruction(s32 arg0)
+SecondaryUpdateResult applySecondaryDestruction(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     s32 i = arg0 + 0x20;
@@ -1835,7 +1832,11 @@ s32 applySecondaryDestruction(s32 arg0)
     o->motionAndHitFlags &= ~0x80000000;
     q = secondaryObjectBindings[arg0].sequenceParams;
     if (q == 0) {
+#ifdef REGION_INTERNATIONAL
+        return;
+#else
         return 0;
+#endif
     }
     if (q->replacementOrRemoval == 0xFE) {
         startSecondaryRemovalCountdown(arg0);
@@ -1851,7 +1852,6 @@ s32 applySecondaryDestruction(s32 arg0)
     }
     emitSecondaryDestructionEffect(arg0);
 }
-#endif
 
 void startSecondaryRemovalCountdown(s32 arg0)
 {
