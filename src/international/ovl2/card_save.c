@@ -78,7 +78,7 @@ void initMenuSaveAccount(MenuSaveAccount *m)
         ((u8 *)m + i)[0x238] = 0;
         ((u8 *)m + i)[0x256] = 0;
     }
-    m->f278 = 0;
+    m->totalDebriefEvents = 0;
     m->menuCrashTotal = 0;
     for (i = 0; i < 6; i++) {
         d = &m->profiles[i];
@@ -180,7 +180,7 @@ void unpackMenuSaveAccount(void)
     r->flags = m->flags;
     r->selectedSaveSlot = m->selectedSaveSlot;
     r->saveId = m->saveId;
-    r->f618 = m->f274;
+    r->savedMissionFrames = m->savedMissionFrames;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++)
             r->stageEntryFlags[i * 8 + j] = (m->stageEntryBits[i] >> j) & 1;
@@ -203,7 +203,7 @@ void unpackMenuSaveAccount(void)
             r->bestRank[3][i * 2 + j] = (m->packedRanks[3][i] >> (j * 4)) & 15;
         }
     }
-    r->f610 = m->f278;
+    r->totalDebriefEvents = m->totalDebriefEvents;
     r->menuCrashTotal = m->menuCrashTotal;
     for (j = 0; j < 6; j++) {
         d = &m->profiles[j];
@@ -286,7 +286,7 @@ void packMenuSaveAccount(int slot)
     m->languageId = DISPLAY->languageId;
     m->optionBits = 0;
     m->saveId = MENU_RECORDS->saveId;
-    m->f274 = MENU_RECORDS->f618;
+    m->savedMissionFrames = MENU_RECORDS->savedMissionFrames;
     for (j = 0; j < 6; j++) {
         d = &m->profiles[j];
         for (i = 11; i < 31; i++)
@@ -326,7 +326,7 @@ void packMenuSaveAccount(int slot)
     m->voiceVolume = DISPLAY->voiceVolume;
     m->cdVolume = DISPLAY->cdVolume;
     m->audioFlags = DISPLAY->audioFlags;
-    m->f278 = r->f610;
+    m->totalDebriefEvents = r->totalDebriefEvents;
     m->menuCrashTotal = r->menuCrashTotal;
     m->selectedSaveSlot = slot;
     if (DISPLAY->f39C & 1)

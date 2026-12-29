@@ -8966,7 +8966,12 @@ from page 2. Europe skips both calls and retracts them when entering page 1.
 
 Page 0 starts the slide at 30 frames in the US and 25 in Europe. It uses
 the selected stage to set a bit in a 32-word mask, substituting stage 59
-under mode bit 0x10. Page 1 consumes consecutive 16-byte commands with a
+under mode bit 0x10. Confirm during the slide skips the remaining
+motion and sets bit 4 to finish the reveal. The choice step checks
+the button again. US choices 0 and 2 retract the path sprites. On
+exit, layer 3 slides even when the flags leave layer 2 stationary.
+
+Page 1 consumes consecutive 16-byte commands with a
 time of -1 before the first timed command. Its first three setup calls
 reset 32 items, eight objects and a separate group of counters.
 
@@ -8995,6 +9000,19 @@ Page 5 displays four missions at a time. Page jumps move by four and
 clamp to the first or last valid row. The arrow flash starts at 30 ticks
 in the US and 25 in Europe and decrements on the same frame. Only a
 confirmed choice maps the selected mission back to a slot.
+
+The results page updates the last rank even on a zero-frame run.
+A lower rank replaces the difficulty record, as does any rank when
+the record is empty. Only nonzero times update the last and best
+times or add to the two frame totals. The page records the event
+count and adds the crash count to both totals before clearing it.
+
+Replay markers advance in event order. IDs below 64 count toward
+aircraft and IDs 112 through 116 toward objects. Other IDs still
+produce markers. Both groups combine repeated IDs into one row.
+The clock stops randomizing the fraction at the same 30-tick
+threshold on both discs. Europe scales displayed seconds by 30/25
+and computes the final hundredths from the remainder modulo 25.
 
 Page 10 dispatches the controller editor, options and the two exit
 sequences. Both discs have five option handler pairs. The US cursor

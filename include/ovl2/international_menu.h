@@ -51,6 +51,55 @@ _Static_assert(sizeof(MenuMissionTable) == 508, "mission rows and trailing names
 #endif
 
 extern MenuMissionTable menuMissions;
+typedef struct {
+    short row, bit;
+} MenuStageBit;
+
+typedef struct {
+    int flags, selection, previous, step, frames, revealFrame;
+    u32 spread[32], mask[32];
+    MenuStageBit stage;
+    int scrollX;
+} MenuPage0;
+
+extern MenuPage0 *menuPage0;
+
+typedef struct {
+    int flags;
+    short speed[4], angle[4], x[4], y[4];
+} MenuPanel;
+extern MenuPanel *menuPanel;
+
+typedef struct {
+    u8 x, y, color, active;
+} MenuResultMarker;
+
+typedef struct {
+    char name[40];
+    u8 id, count, pad[2];
+} MenuResultTally;
+
+typedef struct {
+    int flags, ticks, count, line;
+    short phase, step;
+    int seconds, fade, event;
+    short aircraftCount, objectCount;
+    MenuResultMarker markers[64];
+    MenuResultTally aircraft[8], objects[8];
+} MenuResultPage;
+
+extern MenuResultPage *menuResultPage;
+extern ReplayData *menuResultReplay;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuPanel) == 0x24, "rotating panel state");
+_Static_assert(sizeof(MenuPage0) == 0x120, "opening menu state");
+_Static_assert(__builtin_offsetof(MenuResultPage, markers) == 0x24, "result markers");
+_Static_assert(__builtin_offsetof(MenuResultPage, aircraft) == 0x124, "aircraft tallies");
+_Static_assert(__builtin_offsetof(MenuResultPage, objects) == 0x284, "object tallies");
+_Static_assert(sizeof(MenuResultPage) == 0x3E4, "debrief page before replay");
+#endif
+
 extern MenuFrame *menuFrame;
 
 void bindMenuDrawList(void *);

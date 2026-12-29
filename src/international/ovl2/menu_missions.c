@@ -2,14 +2,9 @@
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 
-typedef struct {
-    int flags;
-    short f4[4], fC[4], x[4], y[4];
-} MenuPanel;
-extern MenuPanel *menuPanel;
 extern u_long *getMenuDrawTable(void);
-extern void func_800D1880(int);
-extern int func_800D197C(int, u_long *);
+extern void stepMenuPanel(int);
+extern int drawMenuPanelQuads(int, u_long *);
 
 extern char menuMissionName0[];
 extern char menuMissionName1[];
@@ -114,8 +109,8 @@ void initMenuPanel(void)
     menuPanel->x[3] = 162;
     menuPanel->y[3] = 88;
     for (i = 0; i < 4; i++) {
-        menuPanel->fC[i] = 0xE00;
-        menuPanel->f4[i] = 0;
+        menuPanel->angle[i] = 0xE00;
+        menuPanel->speed[i] = 0;
     }
 }
 
@@ -128,8 +123,8 @@ int drawMenuPanel(int packet, int arg, int enabled)
     else
         menuPanel->flags &= ~1;
     ot += 15;
-    func_800D1880(arg);
-    packet = func_800D197C(packet, ot);
+    stepMenuPanel(arg);
+    packet = drawMenuPanelQuads(packet, ot);
     return packet;
 }
 
