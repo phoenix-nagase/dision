@@ -39,6 +39,7 @@ LoadImage = 0x800A6CE4;
 StoreImage = 0x800A6D44;
 MoveImage = 0x800A6DA4;
 ClearOTagR = 0x800A6F24;
+GetODE = 0x800A7794;
 SetDrawArea = 0x800A77C4;
 StoreImage2 = 0x800A9270;
 SetDrawMode = 0x800AB00C;
