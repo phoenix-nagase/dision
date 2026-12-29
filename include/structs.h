@@ -350,7 +350,9 @@ typedef struct {
     u8 radarMapDisabled;
     u8 pad95F[3];
     u8 pictureListIndex;
-    u8 pad963[0x970 - 0x963];
+    u8 pad963;
+    int menuReopenFlags;
+    u8 pad968[8];
     s32 menuModeFlags;
     u8 pad974[0xD50 - 0x974];
     u8 missionRanks[60]; /* The rank-set branch checks slots 1 through 34. */

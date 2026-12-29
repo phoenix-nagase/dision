@@ -906,6 +906,173 @@ int main(void) {
 }
 """)
 
+    def test_international_menu_navigation(self):
+        frame = (ROOT / "src/international/ovl2/menu_frame.c").read_text()
+        dispatch = frame[frame.index("typedef struct"):frame.index("int initInternationalMenu")]
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c(dispatch, """
+static MenuFrame state;
+MenuFrame *menuFrame = &state;
+static int command, stops;
+static int step(void) { return command; }
+void stopAllGameVoices(void) { stops++; }
+""" + "".join(f"MenuStep menuPage{i}Steps[] = {{step, step}};\n"
+              for i in range(16) if i not in (4, 8)), """
+int main(void) {
+    for (int i = 31; i <= 38; i++) {
+        context.missionSlot = i;
+        updateMenuMissionFlag();
+        assert(!!(context.menuModeFlags & 0x80) == (i >= 32 && i <= 37));
+    }
+    assert(menuPageSteps[0] == menuPageSteps[4] && menuPageSteps[7] == menuPageSteps[8]);
+    state.page = 1;
+    state.previous = 11;
+    command = 1;
+    assert(stepMenuPage() == 0 && state.step == 1);
+    command = 0x100;
+    assert(stepMenuPage() == 0 && state.page == 2 && !state.step && state.previous == 11);
+    state.page = 10;
+    state.step = 1;
+    assert(stepMenuPage() == 0 && !state.page && !state.step && state.previous == 10);
+    command = 0x200;
+    state.page = 1;
+    assert(stepMenuPage() == 0 && state.page == 10);
+    state.previous = 4;
+    assert(stepMenuPage() == 0 && state.page == 4);
+    command = 0x100;
+    state.page = 9;
+    context.menuModeFlags = 8;
+    context.difficulty = 0;
+#ifdef REGION_USA
+    assert(stepMenuPage() == 0x60000004 && context.menuReopenFlags == 4 && stops == 1);
+#else
+    assert(stepMenuPage() == 0 && !state.page && !context.menuReopenFlags && !stops);
+#endif
+    assert(!(context.menuModeFlags & 8));
+    context.difficulty = 1;
+    context.menuModeFlags = 0x18;
+    state.page = 9;
+    assert(stepMenuPage() == 0 && state.page == 4 && context.menuModeFlags == 0x10);
+    command = 0x10;
+    assert(stepMenuPage() == 0x60000009 && context.f3A0 == 3 && (context.menuReopenFlags & 0x20));
+}
+""", flags=("-DREGION_" + tag,))
+
+    def test_international_menu_draw(self):
+        draw = (ROOT / "src/international/ovl2/menu_draw.c").read_text()
+        for tag, period in (("USA", 60), ("EUR", 50)):
+            with self.subTest(tag=tag):
+                run_c("""
+static void *allocResidentBytes(unsigned long);
+static s32 **relocateOffsetList(void *p) { return p; }
+/* Model the list links with host-width pointers. */
+#undef setaddr
+#undef getaddr
+#define setaddr(p, a) (*(p) = (u_long)(a))
+#define getaddr(p) (*(p))
+u_long *ClearOTagR(u_long *p, int n) {
+    assert(n == 16);
+    for (int i = n - 1; i > 0; i--) p[i] = (u_long)&p[i-1];
+    return p;
+}
+""", draw[draw.index("typedef struct"):], """
+static MenuDrawState state;
+MenuDrawState *menuDrawState;
+static void *allocResidentBytes(unsigned long bytes) {
+    assert(bytes == sizeof state);
+    return &state;
+}
+int main(void) {
+    CVECTOR a = {0, 200, 47, 0}, b = {250, 0, 47, 0};
+    s32 *list[1] = {0};
+    short x, y;
+    state.values[127] = 3;
+    state.offsets[31].x = -3;
+    initMenuDrawState();
+    assert(state.colors[127].g == 128 && !state.values[127] && !state.offsets[31].x);
+    assert(state.entries[15].index == 15 && state.smallEntries[15].index == 15);
+    setMenuDrawOffset(4, -12, 91);
+    getMenuDrawOffset(4, &x, &y);
+    assert(x == -12 && y == 91);
+    for (int i = 0; i <= PERIOD; ++i) {
+        int t = i < PERIOD/2 ? PERIOD/2 - i : i - PERIOD/2;
+        context.vsyncTick = i;
+        pulseMenuDrawColor(5, &a, &b);
+        assert(state.colors[5].r == 250*t/(PERIOD/2));
+        assert(state.colors[5].g == 200 - 200*t/(PERIOD/2) && state.colors[5].b == 47);
+    }
+    state.flags = 2;
+    bindMenuDrawList(list);
+    assert(state.flags == 3 && state.list == list);
+    bindMenuDrawList(0);
+    assert(state.flags == 2 && !state.list);
+    for (int i = 0; i < 2; i++) {
+        u_long head = 42;
+        context.displayBufferIndex = i;
+        linkMenuDrawTable(&head);
+        assert(getMenuDrawTable() == state.tables[i]);
+        assert(head == (u_long)&state.tables[i][15] && state.tables[i][0] == 42);
+    }
+}
+""", flags=("-DREGION_" + tag, f"-DPERIOD={period}"))
+
+    def test_international_menu_tim(self):
+        tim = (ROOT / "src/international/ovl2/menu_tim.c").read_text()
+        for tag, extra_sync in (("USA", 1), ("EUR", 0)):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "psyq/libgpu.h"
+/* The original calls pass addresses in PSX words. Use host-width words here. */
+#define s32 long
+#define u32 unsigned long
+static s32 packed = 0x1A7A6C55, raw = 0x10, unknown = 9, scratch[8];
+static s32 *images[] = {&packed, &packed, &unknown, &raw};
+static s32 **relocateOffsetList(void *p) { return images; }
+static void *allocResidentBytes(int n) { assert(n == 4 || n == 32); return scratch; }
+static int syncs, clears, uploads, rewinds;
+static void setResidentArenaCursor(u32 p) { assert(p == (u32)scratch); rewinds++; }
+static void uploadTim(void *p) {
+    assert(p == (uploads < 2 ? &scratch[uploads] : &raw));
+    uploads++;
+}
+s32 func_800AFD08(s32 src, s32 *p) {
+    assert(src == (s32)&packed);
+    return (s32)(p + 1);
+}
+int ClearImage2(RECT *r, u_char red, u_char g, u_char b) {
+    assert(r && !red && !g && !b);
+    return ++clears;
+}
+int DrawSync(int mode) { assert(mode == 0); return ++syncs; }
+void uploadTimAt(u_long *p, short x, short y, short cx, short cy) {
+    assert(p == (u_long *)scratch && x == 4 && y == -3 && cx == 7 && cy == 8);
+    uploads++;
+}
+""", tim[tim.index("#define ULZ_MAGIC"):], """
+static MenuTimBatch state;
+MenuTimBatch *menuTimBatch = &state;
+int main(void) {
+    RECT clear = {0};
+    s32 count = 4;
+    initMenuTimBatch(&count, 0, 3);
+    assert(!stepMenuTimBatch() && state.next == 3);
+    assert(uploads == 2 && !rewinds && !syncs);
+#ifdef REGION_USA
+    assert(state.parity == 1);
+#endif
+    assert(stepMenuTimBatch());
+    assert(uploads == 3 && rewinds == 1 && syncs == 1 + EXTRA_SYNC);
+    initMenuTimBatch(&count, 0, 4);
+    uploads = 0;
+    assert(stepMenuTimBatch());
+    assert(uploads == 3 && rewinds == 2 && syncs == 2 + 2 * EXTRA_SYNC);
+    uploadMenuTim(images, 3, 32, 0, 0);
+    uploadMenuTimAt(images, 0, 32, &clear, 4, -3, 7, 8, 1);
+    assert(uploads == 5 && clears == 1 && rewinds == 4 && syncs == 3 + 2 * EXTRA_SYNC);
+}
+""", flags=("-DREGION_" + tag, f"-DEXTRA_SYNC={extra_sync}"), display=False)
+
     def test_international_card_ports(self):
         folder = ROOT / "src/international/ovl2"
         ports = (folder / "card_ports.c").read_text()
