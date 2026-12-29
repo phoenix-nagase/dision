@@ -31,6 +31,26 @@ _Static_assert(__builtin_offsetof(MenuFrame, packet) == 0x20094, "menu packet cu
 _Static_assert(__builtin_offsetof(GameDisplayState, menuReopenFlags) == 0x964, "page requests");
 #endif
 
+typedef struct {
+    u8 slot, stage, index, group;
+    int file;
+    char *name;
+} MenuMission;
+
+typedef union {
+    struct {
+        MenuMission rows[41];
+        char *extraNames[4];
+    } data;
+    MenuMission lookup[42];
+} MenuMissionTable;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuMission) == 12, "mission row stride");
+_Static_assert(sizeof(MenuMissionTable) == 508, "mission rows and trailing names");
+#endif
+
+extern MenuMissionTable menuMissions;
 extern MenuFrame *menuFrame;
 
 void bindMenuDrawList(void *);

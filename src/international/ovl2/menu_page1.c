@@ -35,16 +35,16 @@ int initMenuPage1(void)
     MenuPage1 *page = PAGE;
     MenuPageCommand *commands = (MenuPageCommand *)menuFrame->f2009C;
 
-    page->f8 = 0;
-    page->f4A0 = 0;
+    page->time = 0;
+    page->objectCount = 0;
     page->flags = 0;
-    page->f548 = 0;
-    page->f550 = 0;
+    page->lineFrame = 0;
+    page->lineIndex = 0;
     page->command = commands;
     PAGE->lineCount = menuResultLineCount(2, menuFrame->resultText);
-    PAGE->f14 = 0;
-    PAGE->f18 = 625;
-    PAGE->f1A = -625;
+    PAGE->panelFrame = 0;
+    PAGE->bottomOffset = 625;
+    PAGE->topOffset = -625;
     PAGE->step = 0;
     PAGE->phase = 0;
     PAGE->f514 = -1;

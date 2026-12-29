@@ -26,8 +26,8 @@ void menuCmdTile(MenuCommand *cmd)
     rect->y = args->y + y;
     *(int *)&rect->w = *(int *)&args->w;
     *entry = DRAW->entries[DRAW->activeEntry];
-    entry->f4 += SCRIPT->savedX;
-    entry->f6 += SCRIPT->savedY;
+    entry->originX += SCRIPT->savedX;
+    entry->originY += SCRIPT->savedY;
     if (clipMenuRectangle(rect, entry) == 1) {
         TILE *tile = (TILE *)DRAW->packet;
         u_long *ot, tag;
@@ -56,7 +56,7 @@ void menuCmdSprite(MenuCommand *cmd)
     short x, y;
 
     *entry = DRAW->entries[DRAW->activeEntry];
-    if (entry->f2 && entry->fC > entry->fE)
+    if (entry->mode && entry->end > entry->value)
         return;
     x = DRAW->offsets[SCRIPT->offset].x + SCRIPT->x;
     y = DRAW->offsets[SCRIPT->offset].y + SCRIPT->y;
@@ -113,9 +113,9 @@ void menuCmdQuad(MenuCommand *cmd)
     rect->y = args[1] + y;
     *(int *)&rect->w = *(int *)&args[2];
     *entry = DRAW->entries[DRAW->activeEntry];
-    if (entry->f2) {
-        entry->f4 += SCRIPT->savedX;
-        entry->f6 += SCRIPT->savedY;
+    if (entry->mode) {
+        entry->originX += SCRIPT->savedX;
+        entry->originY += SCRIPT->savedY;
         visible = clipMenuRectangle(rect, entry);
     } else
         visible = 1;
@@ -140,8 +140,8 @@ void menuCmdQuad(MenuCommand *cmd)
         *(u32 *)&quad->x3 = PACK_XY(rect->x + rect->w, rect->y + rect->h);
     } else {
         MenuEntry8 small = DRAW->smallEntries[DRAW->activeSmallEntry];
-        small.f2 += x;
-        small.f4 += y;
+        small.originX += x;
+        small.originY += y;
         placeMenuQuad(quad, rect, &small, DRAW->activeSmallEntry);
     }
     *(u16 *)&quad->u0 = PACK_UV(U, V);
@@ -237,7 +237,7 @@ void menuCmdLine2(MenuCommand *cmd)
     u_long *ot, tag;
 
     *entry = DRAW->entries[DRAW->activeEntry];
-    if (entry->f2 && entry->fC > entry->fE)
+    if (entry->mode && entry->end > entry->value)
         return;
     points = (short *)cmd->args;
     *rgb = DRAW->colors[SCRIPT->color];
@@ -266,7 +266,7 @@ void menuCmdLine3(MenuCommand *cmd)
     u_long *ot, tag;
 
     *entry = DRAW->entries[DRAW->activeEntry];
-    if (entry->f2 && entry->fC > entry->fE)
+    if (entry->mode && entry->end > entry->value)
         return;
     points = (short *)cmd->args;
     *rgb = DRAW->colors[SCRIPT->color];
@@ -299,7 +299,7 @@ void menuCmdLine4(MenuCommand *cmd)
     u_long *ot, tag;
 
     *entry = DRAW->entries[DRAW->activeEntry];
-    if (entry->f2 && entry->fC > entry->fE)
+    if (entry->mode && entry->end > entry->value)
         return;
     points = (short *)cmd->args;
     *rgb = DRAW->colors[SCRIPT->color];
@@ -398,12 +398,12 @@ void menuCmdEntry(MenuCommand *cmd)
     MenuEntry16 *dst = &DRAW->entries[src->index];
 
     dst->index = src->index;
-    dst->f2 = src->f2;
-    dst->f4 = src->f4;
-    dst->f6 = src->f6;
-    dst->f8 = src->f8;
-    dst->fA = src->fA;
-    dst->fC = src->fC;
+    dst->mode = src->mode;
+    dst->originX = src->originX;
+    dst->originY = src->originY;
+    dst->start = src->start;
+    dst->middle = src->middle;
+    dst->end = src->end;
 }
 
 void menuCmdSelectEntry(MenuCommand *cmd)
@@ -432,11 +432,11 @@ void menuCmdSublist(MenuCommand *cmd)
     if (args[3] == 1) {
         if (SCRIPT->value != SCRIPT->condition.match.expected)
             return;
-        if (DRAW->activeEntry && entry->fE <= entry->f8)
+        if (DRAW->activeEntry && entry->value <= entry->start)
             return;
     }
 #ifdef REGION_USA
-    if (args[3] == 2 && DRAW->activeEntry && entry->fE <= entry->f8)
+    if (args[3] == 2 && DRAW->activeEntry && entry->value <= entry->start)
         return;
 #endif
     SCRIPT->x += args[1];
@@ -474,7 +474,7 @@ void menuCmdSpriteList(MenuCommand *cmd)
     if (value < first || value >= first + count)
         return;
     *entry = DRAW->entries[DRAW->activeEntry];
-    if (entry->f2 && entry->fC > entry->fE)
+    if (entry->mode && entry->end > entry->value)
         return;
     x = DRAW->offsets[SCRIPT->offset].x + SCRIPT->x;
     y = DRAW->offsets[SCRIPT->offset].y + SCRIPT->y;
@@ -533,8 +533,8 @@ void menuCmdTileList(MenuCommand *cmd)
     rect->y = args->y + y;
     *(int *)&rect->w = *(int *)&args->w;
     *entry = DRAW->entries[DRAW->activeEntry];
-    entry->f4 += SCRIPT->savedX;
-    entry->f6 += SCRIPT->savedY;
+    entry->originX += SCRIPT->savedX;
+    entry->originY += SCRIPT->savedY;
     if (clipMenuRectangle(rect, entry) == 1) {
         TILE *tile = (TILE *)DRAW->packet;
         u_long *ot, tag;

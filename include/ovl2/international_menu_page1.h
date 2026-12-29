@@ -5,43 +5,53 @@
 
 typedef struct {
     short time;
-    u8 opcode, args[13];
+    u8 opcode, index;
+    union {
+        short value;
+        u8 bytes[2];
+    } param;
+    short x, y, z, angle, fE;
 } MenuPageCommand;
 
 typedef struct {
     int flags;
-    u8 f4, f5;
+    u8 value, itemIndex;
     short f6, f8, fA;
 } MenuPageObject;
 
 typedef struct {
     int flags;
     short f4, f6, f8, fA;
-    char padC[0x12];
+    short speed, x, y, z, f14, pitch, yaw, roll, f1C;
     short f1E, f20, f22;
 } MenuPageItem;
 
 typedef struct {
     int flags;
     short phase, step;
-    int f8;
+    int time;
     MenuPageCommand *command;
     u_long *ot;
-    int f14;
-    short f18, f1A;
+    int panelFrame;
+    short bottomOffset, topOffset;
     MenuPageItem items[32];
     int f49C;
-    int f4A0;
+    int objectCount;
     MenuPageObject objects[8];
-    int f504;
-    char pad508[12];
+    int selectedObject;
+    int delay;
+    short targetX, targetY, targetZ, f512;
     int f514;
-    int f518;
-    char pad51C[16];
-    int f52C;
-    short f530, f532, f534;
-    char pad536[0x548 - 0x536];
-    int f548, lineCount, f550;
+    int moveFrames;
+    int x, y, z, f528;
+    int moveSpeed;
+    short f530, heading, f534;
+    short f536;
+    int distance;
+    short f53C, f53E;
+    int viewFrame;
+    short f544, f546;
+    int lineFrame, lineCount, lineIndex;
 } MenuPage1;
 
 extern MenuPage1 *menuPage1;

@@ -9028,6 +9028,38 @@ here. If difficulty differs from 1, it sets bit 4 at display offset
 to the regular page choice. Both releases propagate nonzero results
 from the page handler before drawing the frame.
 
+### International mission briefing
+
+Page 1 uses eight command slots and four groups of steps. Each command
+occupies 16 bytes. Slots 0 and 4 share a no-op. Initialization runs
+commands dated -1. The timeline dispatches commands at the current time
+and checks the next opcode for zero. Fast-forward simulates intervening
+ticks using a local clock, leaving the normal page time alone.
+
+The text advances in groups of three lines. The line timer tests against
+115 in the US and 95 in Europe. The gap between groups uses 15 in both.
+The final wait tests against 30 in the US and 25 in Europe. Inspection
+uses the mission slot and selected object to choose the displayed names.
+Only the US draws the extra unit and coordinate labels.
+
+Item X and Z coordinates use 128 units per grid step with a bias of 128.
+Movement computes a heading from the X and Z differences. A focus change
+spreads the distance over 50 ticks. Simultaneous direction presses give
+the forward direction priority.
+
+### International menu geometry
+
+Rectangle mode 1 opens horizontally first, mode 2 vertically first.
+Mode 1 handles an exact Y origin. The first phase of mode 2 divides
+the X difference by its magnitude even when that difference is zero.
+In mode 3 only the width scales against the end threshold. Position
+and height use the middle threshold. Mode 4 waits for the end.
+
+A direct textured quad returns 2 and spans the full rectangle. The
+rotated path returns 1. It subtracts two from the right and bottom
+edges, rotates around the small entry’s origin and doubles the second
+matrix row before transforming all four corners.
+
 ### International menu drawing commands
 
 The interpreter uses a 0x7C-byte scratchpad block at 0x1F800000. It copies

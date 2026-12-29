@@ -4,8 +4,8 @@
 #include "types.h"
 #include "psyq/libgpu.h"
 
-typedef struct { s16 index, f2, f4, f6, f8, fA, fC, fE; } MenuEntry16;
-typedef struct { s16 index, f2, f4, f6; } MenuEntry8;
+typedef struct { s16 index, mode, originX, originY, start, middle, end, value; } MenuEntry16;
+typedef struct { s16 index, originX, originY, angle; } MenuEntry8;
 typedef struct {
     int flags;
     u_long *packet, *ot, *cursor;
