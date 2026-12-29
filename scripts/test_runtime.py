@@ -1735,6 +1735,89 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,), display=False)
 
+    def test_international_control_bindings(self):
+        root = ROOT / "src/international/ovl2"
+        bindings = (root / "menu_bindings.c").read_text()
+        buttons = (root / "menu_buttons.c").read_text()
+        options = (root / "menu_control_options.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_controls.h"
+#define DISPLAY gameDisplayState
+#define PAGE (&controls)
+static MenuControls controls;
+static int label, list;
+static int playGameSample(int id) { return id; }
+static void setMenuEntryValue(int n, int value) {}
+static void setMenuDrawValue(int n, int value) {}
+static void setMenuDrawOffset(int n, int x, int y) {}
+static void selectMenuDrawList(int n) { list = n; }
+static void clearMenuLabels(void) { label = -1; }
+static void enableMenuLabel(int n, int v) { label = n; }
+""", bindings[bindings.index("u8 menuControlActions[21] ="):bindings.index("MenuControlIcon menuControlIconFrames")],
+                      definition(bindings, "void storeMenuBindings("),
+                      definition(bindings, "void applyMenuControlProfile("),
+                      definition(buttons, "int closeMenuButtonVariant("),
+                      definition(options, "void drawMenuControlOptions("),
+                      definition(options, "int stepMenuControlOptions("),
+                      definition(options, "int beginMenuAxisEdit("), """
+int main(void) {
+    PadProfile *p = context.profiles;
+    for (int i = 0; i < 20; i++)
+        assert(menuControlBindings[menuControlActions[i]] == i + 11);
+    for (int i = 0; i < 15; i++)
+        controls.buttons[i] = 20;
+    controls.button = 2;
+    controls.buttonChoice = controls.buttons[4] = 7;
+    controls.axes[0] = 6;
+    controls.axes[1] = 0;
+    controls.axes[2] = 8;
+    controls.axes[3] = 12;
+    controls.alternateSlide = 1;
+    assert(closeMenuButtonVariant() == 0 && controls.buttons[4] == 7);
+    assert(closeMenuButtonVariant() == 32 && controls.buttons[4] == 20);
+    assert(controls.axes[0] == 12 && controls.axes[2] == 8 && controls.buttons[2] == 7);
+    controls.low[1] = 17;
+    controls.high[1] = 228;
+    controls.sensitivity = 1;
+    controls.options = 7;
+    context.padInput[0].axes[1] = 133;
+    p[2].options.values[1].pad[0] = 23;
+    applyMenuControlProfile();
+    assert(p[1].buttons[28] == 16 && p[2].buttons[28] == 16);
+    assert(p[1].flags == 24 && p[2].flags == 24 && (context.input.flags & 4));
+    assert(p[1].options.axis[0] == 3 && p[1].options.axis[4] == 0);
+    assert(p[1].options.values[1].sensitivity == 32 && p[2].options.values[1].sensitivity == 76);
+    assert(p[1].options.values[1].pad[0] == 17 && p[1].options.values[1].pad[1] == 133);
+    assert(p[1].options.values[1].pad[2] == 228 && p[2].options.values[1].pad[0] == 23);
+    controls.profile = 1;
+    p[4].options.values[0].pad[0] = 51;
+    applyMenuControlProfile();
+    assert(p[4].options.values[0].pad[0] == 51 && p[4].options.values[1].pad[1] == 133);
+    assert(beginMenuAxisEdit() == 1 && list == 21);
+    controls.profile = 2;
+    assert(beginMenuAxisEdit() == 2 && list == 21);
+    controls.selection = 1;
+    context.input.pressed = 4;
+    assert(stepMenuControlOptions() == 2);
+    context.input.pressed = 8;
+    assert(stepMenuControlOptions() == 2);
+    controls.selection = 2;
+    context.input.pressed = 2;
+    context.input.deviceKind = 16;
+    assert(stepMenuControlOptions() == 0 && controls.selection == 5);
+#ifdef REGION_USA
+    assert(label == 55);
+#else
+    assert(label == 54);
+#endif
+    context.input.pressed = 1;
+    assert(stepMenuControlOptions() == 0 && controls.selection == 2);
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_option_pages(self):
         root = ROOT / "src/international/ovl2"
         options = (root / "menu_options.c").read_text()
