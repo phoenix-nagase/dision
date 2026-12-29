@@ -437,7 +437,7 @@ void *appendMenuTile(void *command, u_long *ot, TitlePageSlot *o)
 
 void *appendMenuSprite(void *command, u_long *ot, TitlePageSlot *o)
 {
-    UnkDB024 *r = command;
+    TitleSpriteCommand *r = command;
     SPRT *p;
 
     command = r + 1;
@@ -465,7 +465,7 @@ void *appendMenuSprite(void *command, u_long *ot, TitlePageSlot *o)
 void *appendMenuTexturePageMode(void *command, u_long *ot, TitlePageSlot *o)
 {
     DR_MODE *p = menuDrawContext->packetCursor;
-    UnkDB254 *r;
+    TitleDrawModeCommand *r;
 
     menuDrawContext->packetCursor = p + 1;
     r = command;

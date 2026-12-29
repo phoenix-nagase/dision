@@ -8,15 +8,15 @@ u8 targetSlotByIndex[32] = {
     0, 9, 5, 6, 6, 0, 0, 0,
 };
 
-Unk800B1074 digitStrip0[1] = {
+HudDigitStrip digitStrip0[1] = {
     {0, 0, 14, 10, 14},
 };
 
-Unk800B1074 digitStrip1[1] = {
+HudDigitStrip digitStrip1[1] = {
     {4, 0, 10, 6, 10},
 };
 
-Unk800B1074 digitStrip2[1] = {
+HudDigitStrip digitStrip2[1] = {
     {144, 53, 5, 6, 4},
 };
 
@@ -36,12 +36,12 @@ u8 hudQuadV[4][4] = {
     {55, 55, 87, 87}, {55, 55, 87, 87}, {86, 86, 54, 54}, {86, 86, 54, 54},
 };
 
-Unk800B10CC hudIconRects[4] = {
+HudTextureRect hudIconRects[4] = {
     {0, 0, 0, 0}, {194, 54, 14, 6}, {236, 54, 20, 6}, {136, 114, 18, 6},
 };
 
 #ifdef REGION_INTERNATIONAL
-Unk800B10CC hudLabelRects[105] = {
+HudTextureRect hudLabelRects[105] = {
     {0, 0, 0, 0}, {136, 102, 34, 6}, {136, 60, 22, 6}, {190, 90, 26, 6},
     {136, 108, 28, 6}, {160, 72, 24, 6}, {136, 78, 24, 6}, {232, 102, 24, 6},
     {136, 96, 34, 6}, {222, 78, 18, 6}, {164, 90, 26, 6}, {204, 72, 18, 6},
@@ -71,7 +71,7 @@ Unk800B10CC hudLabelRects[105] = {
     {0, 0, 0, 0},
 };
 #else
-Unk800B10CC hudLabelRects[86] = {
+HudTextureRect hudLabelRects[86] = {
     {0, 0, 0, 0}, {186, 84, 26, 6}, {136, 84, 24, 6}, {232, 102, 24, 6},
     {136, 96, 34, 6}, {170, 102, 34, 6}, {222, 78, 18, 6}, {164, 90, 26, 6},
     {170, 96, 30, 6}, {204, 102, 28, 6}, {136, 102, 34, 6}, {136, 60, 22, 6},
@@ -96,7 +96,7 @@ Unk800B10CC hudLabelRects[86] = {
     {0, 0, 0, 0}, {0, 0, 0, 0},
 };
 
-Unk800B10CC hudSmallLabelRects[8] = {
+HudTextureRect hudSmallLabelRects[8] = {
     {0, 0, 0, 0}, {162, 0, 20, 6}, {218, 0, 18, 6}, {182, 0, 18, 6},
     {240, 6, 16, 6}, {200, 0, 18, 6}, {136, 0, 26, 6}, {236, 0, 20, 6},
 };
@@ -210,7 +210,7 @@ u8 hudMessageRects[][4] = {
 #endif
 };
 
-Unk800B149C panelChoices[11] = {
+PanelMessageChoice panelChoices[11] = {
     {90, 2, 3}, {90, 0, 255}, {90, 1, 255}, {90, 2, 4},
     {90, 2, 5}, {90, 2, 6}, {90, 2, 7}, {90, 2, 8},
     {90, 2, 9}, {10, 10, 255}, {16, 11, 255},

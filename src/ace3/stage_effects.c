@@ -305,10 +305,10 @@ void updateStageEffects(void)
 #undef POOLS
 }
 
-struct Unk8008BA8C_e;
-struct Unk8008B310;
-struct Unk800854B8;
-struct Unk8008700C;
+struct StageFlareSource;
+struct FlareFanSource;
+struct PointEffectPoolView;
+struct ParticleDrawPool;
 
 u_long *drawStageEffects(u_long *arg0, u_long *arg1)
 {
@@ -326,11 +326,11 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
         s16 projectionScale;
     } Scratch;
 
-    extern void drawStageFlare(struct Unk8008BA8C_e *, s32, s32);
-    extern void drawMirroredFlareFan(struct Unk8008B310 *, s32);
+    extern void drawStageFlare(struct StageFlareSource *, s32, s32);
+    extern void drawMirroredFlareFan(struct FlareFanSource *, s32);
     extern void drawLayeredStageQuads(void);
-    extern void drawActivePointEffects(struct Unk800854B8 *);
-    extern void drawActiveParticles(struct Unk8008700C *);
+    extern void drawActivePointEffects(struct PointEffectPoolView *);
+    extern void drawActiveParticles(struct ParticleDrawPool *);
     extern void drawActiveBursts(u32 *);
     Scratch *sp = (Scratch *)0x1F800000;
     StageScene *g = stageScene;
@@ -363,13 +363,13 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     environment = g->terrain.environment;
     v = *(s16 *)((char *)environment + 0x6C);
     if (v != 0) {
-        drawStageFlare((struct Unk8008BA8C_e *)&effects->effectFlags, v, -missionParameters->altitudeOffset);
+        drawStageFlare((struct StageFlareSource *)&effects->effectFlags, v, -missionParameters->altitudeOffset);
         v = *(s32 *)((char *)environment + 0x70);
         if (v != 0) {
             if (display->stageEntryId == 0x19 && camera->mode == 2) {
                 effects->effectFlags |= 4;
             } else {
-                drawMirroredFlareFan((struct Unk8008B310 *)&effects->effectFlags, v);
+                drawMirroredFlareFan((struct FlareFanSource *)&effects->effectFlags, v);
             }
         }
     }
@@ -394,13 +394,13 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     if (v != 0) {
         s32 *e = &stageEffects->effectFlags;
 
-        drawStageFlare((struct Unk8008BA8C_e *)e, v, -missionParameters->altitudeOffset);
+        drawStageFlare((struct StageFlareSource *)e, v, -missionParameters->altitudeOffset);
         v = *(s32 *)((char *)stageScene->terrain.environment + 0x70);
         if (v != 0) {
             if (gameDisplayState->stageEntryId == 0x19 && stageScene->activeCamera->mode == 2) {
                 *e |= 4;
             } else {
-                drawMirroredFlareFan((struct Unk8008B310 *)e, v);
+                drawMirroredFlareFan((struct FlareFanSource *)e, v);
             }
         }
     }
@@ -417,8 +417,8 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
         }
     }
 #undef FRAME_ENV
-    drawActivePointEffects((struct Unk800854B8 *)&POOLS->pointPool);
-    drawActiveParticles((struct Unk8008700C *)POOLS->particleMasks);
+    drawActivePointEffects((struct PointEffectPoolView *)&POOLS->pointPool);
+    drawActiveParticles((struct ParticleDrawPool *)POOLS->particleMasks);
     drawActiveBursts((u32 *)&POOLS->burstMask);
     drawGunFlash(&POOLS->gun);
     drawActiveLineEffects((u16 *)&POOLS->lineMasks);

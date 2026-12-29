@@ -465,7 +465,7 @@ POLY_G3 *emitTitleMenuGouraudTriangle(GQuad *q, POLY_G3 *p, u_long *ot)
     return p;
 }
 
-POLY_FT4 *emitTitleMenuTexturedQuad(UnkD9748 *q, POLY_FT4 *p, u_long *ot)
+POLY_FT4 *emitTitleMenuTexturedQuad(TitleTextQuad *q, POLY_FT4 *p, u_long *ot)
 {
     POLY_FT4 *poly = p;
     p++;
@@ -542,7 +542,7 @@ POLY_FT4 *queueCounterRotatingTitleMenuQuads(s16 x, s16 y, s32 angle, POLY_FT4 *
     q.y2 = y + TURN_Y(angle, -7, 7);
     q.x3 = x + TURN_X(angle, 7, 7);
     q.y3 = y + TURN_Y(angle, 7, 7);
-    p = emitTitleMenuTexturedQuad((UnkD9748 *)&q, p, ot);
+    p = emitTitleMenuTexturedQuad((TitleTextQuad *)&q, p, ot);
     q.u = 0x2E2;
     q.v = 0xA4;
     q.w = 13;
@@ -555,5 +555,5 @@ POLY_FT4 *queueCounterRotatingTitleMenuQuads(s16 x, s16 y, s32 angle, POLY_FT4 *
     q.y2 = y + TURN_Y(-angle, -13, 13);
     q.x3 = x + TURN_X(-angle, 13, 13);
     q.y3 = y + TURN_Y(-angle, 13, 13);
-    return emitTitleMenuTexturedQuad((UnkD9748 *)&q, p, ot);
+    return emitTitleMenuTexturedQuad((TitleTextQuad *)&q, p, ot);
 }

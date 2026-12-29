@@ -1566,7 +1566,7 @@ void applyPlayerOrientationRequests(SceneObject *obj, PlayerFlightState *ref)
 
 void advancePlayerPosition(void *arg)
 {
-    Unk80070A34 *a = (Unk80070A34 *)arg;
+    PlayerMotionView *a = (PlayerMotionView *)arg;
 
     if (a->motionAndHitFlags < 0)
     {
@@ -1576,7 +1576,7 @@ void advancePlayerPosition(void *arg)
     }
 }
 
-int castSegmentAgainstObject(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
+int castSegmentAgainstObject(VECTOR *, VECTOR *, CastObjectView *, VECTOR *, u_long *);
 
 void checkPlayerObjectContacts(SceneObject *obj, PlayerFlightState *state)
 {
@@ -1612,7 +1612,7 @@ void checkPlayerObjectContacts(SceneObject *obj, PlayerFlightState *state)
         if (offX * offX + offY * offY + offZ * offZ > radius * radius + motionSq)
             continue;
         if ((other->flags & 0x1020) == 0x1020 && (~other->modelFlags & 2)) {
-            if (castSegmentAgainstObject(&obj->position, &obj->velocity, (Unk8009B4EC *)other,
+            if (castSegmentAgainstObject(&obj->position, &obj->velocity, (CastObjectView *)other,
                               &state->contact, (u_long *)0x1F800000) > 0x7FFFFFFE)
                 continue;
             state->surface = hitSurface;

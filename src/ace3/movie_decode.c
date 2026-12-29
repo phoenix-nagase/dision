@@ -44,7 +44,7 @@ void resetMovieDecoder(void)
     movieDecoder->outputDone = 1;
 }
 
-void configureMovieBuffers(Unk80056B88 *arg0)
+void configureMovieBuffers(MovieBufferSetup *arg0)
 {
     movieDecoder->streamId = arg0->streamId;
     movieDecoder->streamRingBytes = arg0->streamRingBytes;
@@ -85,7 +85,7 @@ void markMovieStreamEnded(s32 result)
 
 u8 *initMovieDecoderArena(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9)
 {
-    Unk80056B88 a;
+    MovieBufferSetup a;
     movieDecoder = (MovieDecoder *)arg2;
     arg2 += sizeof(MovieDecoder);
     arg3 = (arg3 + 3) >> 2;

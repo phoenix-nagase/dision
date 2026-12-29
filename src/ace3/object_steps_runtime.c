@@ -730,14 +730,14 @@ int chooseObjectParent(s32 slot)
 
 int attachObjectLink(s32 child, s32 parent)
 {
-    Unk800C6D80 *p;
+    ObjectLinks *p;
 
     if (parent != 0xFF) {
         if (parent == 0 && objectLinks[0].b == child) {
             return 0xFF;
         }
         {
-            Unk800C6D80 *base = objectLinks;
+            ObjectLinks *base = objectLinks;
             p = base + parent;
         }
         if (p->c == 0xFF) {
@@ -761,7 +761,7 @@ int attachObjectLink(s32 child, s32 parent)
 
 u8 detachObjectLink(s32 a0)
 {
-    Unk800C6D80 *q;
+    ObjectLinks *q;
     int b;
 
     if (a0 == 0xFF) {
@@ -783,8 +783,8 @@ u8 detachObjectLink(s32 a0)
 
 int clearObjectSlotLinks(int a0)
 {
-    Unk800C6D80 *base = objectLinks;
-    Unk800C6D80 *p = base + a0;
+    ObjectLinks *base = objectLinks;
+    ObjectLinks *p = base + a0;
     int index;
 
     index = p->c;

@@ -136,7 +136,7 @@ extern DisplayControl *displayControl;
 
 /* The game context's fields this file reads that GameDisplayState leaves unnamed. */
 typedef struct {
-    u16 buttons[0x20]; /* Unk800BCE60_15C's f16 is entry 0xB onwards */
+    u16 buttons[0x20];
     Str24 options;
     s32 flags;
 } Ovl1Pilot;

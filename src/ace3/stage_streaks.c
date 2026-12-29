@@ -7,7 +7,7 @@ typedef struct {
     s32 cameraX;
     s32 cameraY;
     s32 cameraZ;
-} Unk8008F1B8_sp;
+} StageQuadContext;
 
 /* drawLayeredStageQuads's work area on the scratchpad. */
 typedef struct {
@@ -20,15 +20,15 @@ typedef struct {
     s32 step[2];
     char pad48[0x10];
     POLY_FT4 nearUV;
-} Unk8008D9F4_1C;
+} LayeredQuadWork;
 
 /* Draw two layers of depth-cued textured quads from the packed noise coordinates. */
 void drawLayeredStageQuads(void)
 {
-    Unk8008D9F4_1C *work;
-    Unk8008D9F4_1C *wj;
-    Unk8008D9F4_1C *wk;
-    Unk8008F1B8_sp *sp;
+    LayeredQuadWork *work;
+    LayeredQuadWork *wj;
+    LayeredQuadWork *wk;
+    StageQuadContext *sp;
     POLY_FT4 *p;
     s32 *src;
 
@@ -54,26 +54,26 @@ void drawLayeredStageQuads(void)
     int flag;
     int cz; /* FAKE(var): the table base and camera Z share a1. */
 
-    work = (Unk8008D9F4_1C *)0x1F80001C;
+    work = (LayeredQuadWork *)0x1F80001C;
     i = 0;
-    sp = (Unk8008F1B8_sp *)0x1F800000;
+    sp = (StageQuadContext *)0x1F800000;
     p = sp->packetCursor;
     y = sp->cameraY >> 12;
     ny = -y;
     cz = (s32)stageScene->effectSettings + 8;
     do {
         s32 k;
-        Unk8008D9F4_1C *q;
+        LayeredQuadWork *q;
         s32 n; /* FAKE(var): finish extracting the count before loading the height. */
 
         k = i << 2;
-        q = (Unk8008D9F4_1C *)(k + cz);
+        q = (LayeredQuadWork *)(k + cz);
         /* FAKE(expr): keep the word load and shifts instead of a separate byte load. */
         a = *(volatile s32 *)q;
         n = (u32)a << 8;
         b = (u32)n >> 24;
         n = *(s16 *)q;
-        q = (Unk8008D9F4_1C *)((char *)work + k);
+        q = (LayeredQuadWork *)((char *)work + k);
         k = i + 1;
         q->height[0] = (ny + n) >> k;
 
@@ -96,7 +96,7 @@ void drawLayeredStageQuads(void)
     tpage = code << 16;
 #endif
     wj = work;
-    for (; j < 2; j++, wj = (Unk8008D9F4_1C *)((char *)wj + 4)) {
+    for (; j < 2; j++, wj = (LayeredQuadWork *)((char *)wj + 4)) {
         {
             s32 cx;
 
@@ -281,11 +281,11 @@ typedef struct {
     u16 endY;
     s32 startHalfWidth;
     s32 endHalfWidth;
-} Unk8008DE18;
+} ScreenSegment;
 
 void setSegmentQuadVertices(POLY_FT4 *p, s32 *arg1)
 {
-    Unk8008DE18 *s = (Unk8008DE18 *)arg1;
+    ScreenSegment *s = (ScreenSegment *)arg1;
     int n;
     int a1, b1, x1;
     int a2, b2, x2;
@@ -374,7 +374,7 @@ typedef struct {
     s32 cameraZ;
     char pad14[6];
     u16 projectionScale;
-} Unk8008E038_sp;
+} CameraStreakContext;
 
 /* drawCameraMotionStreaks's work area: the target, a scattered point, the two ends
    made from them and the segment setSegmentQuadVertices draws. */
@@ -383,13 +383,13 @@ typedef struct {
     SVECTOR midpoint;
     SVECTOR segmentStart;
     SVECTOR segmentEnd;
-    Unk8008DE18 screenSegment;
-} Unk8008E038_1C;
+    ScreenSegment screenSegment;
+} CameraStreakWork;
 
 void drawCameraMotionStreaks(void)
 {
-    Unk8008E038_1C *work;
-    Unk8008E038_sp *sp;
+    CameraStreakWork *work;
+    CameraStreakContext *sp;
     u_long *p;
     u_long *first;
     u_long *last;
@@ -406,8 +406,8 @@ void drawCameraMotionStreaks(void)
     s32 v;
     s32 flag;
 
-    work = (Unk8008E038_1C *)0x1F80001C;
-    sp = (Unk8008E038_sp *)0x1F800000;
+    work = (CameraStreakWork *)0x1F80001C;
+    sp = (CameraStreakContext *)0x1F800000;
     x = stageScene->activeCamera->delta.pos.vx;
     y = stageScene->activeCamera->delta.pos.vy;
     z = stageScene->activeCamera->delta.pos.vz;
@@ -520,7 +520,7 @@ typedef struct {
     u16 cameraAngleX;
     u16 cameraAngleY;
     u16 cameraAngleZ;
-} Unk8008E4F8_sp;
+} StageStreakContext;
 
 /* Their work area on the scratchpad: the saved rotation, three points and a second matrix. */
 typedef struct {
@@ -532,7 +532,7 @@ typedef struct {
     MATRIX previousViewRotation;
     char pad60[0x14];
     s32 streakPacketCount;
-} Unk8008E4F8_1C;
+} StageStreakWork;
 
 /* One point of the field: the base position plus three bytes of a random word, wrapped to +-0x1000. */
 #define SCATTER(v) \
@@ -550,8 +550,8 @@ typedef struct {
 
 void drawTintedStageStreaks(void)
 {
-    Unk8008E4F8_1C *work;
-    Unk8008E4F8_sp *sp;
+    StageStreakWork *work;
+    StageStreakContext *sp;
     MATRIX *m;
     u_long *q;
     u_long *next;
@@ -569,8 +569,8 @@ void drawTintedStageStreaks(void)
     int d;
     int j;
 
-    work = (Unk8008E4F8_1C *)0x1F80001C;
-    sp = (Unk8008E4F8_sp *)0x1F800000;
+    work = (StageStreakWork *)0x1F80001C;
+    sp = (StageStreakContext *)0x1F800000;
     gte_ReadRotMatrix(work);
     gte_SetRotMatrix(&stageScene->cameraMatrix);
     gte_mtc2z(0);
@@ -719,13 +719,13 @@ typedef struct {
     s32 packedHeightFade;
     char pad10[0xC];
     s32 packedCountAndFade;
-} Unk8008EB58_268;
+} FallingStreakParams;
 
 void drawFallingStageStreaks(void)
 {
-    Unk8008E4F8_1C *work;
-    Unk8008E4F8_sp *sp;
-    Unk8008EB58_268 *s;
+    StageStreakWork *work;
+    StageStreakContext *sp;
+    FallingStreakParams *s;
     MATRIX *m;
     u_long *q;
     u_long *next;
@@ -744,9 +744,9 @@ void drawFallingStageStreaks(void)
     int k;
     int u;
 
-    work = (Unk8008E4F8_1C *)0x1F80001C;
-    sp = (Unk8008E4F8_sp *)0x1F800000;
-    s = (Unk8008EB58_268 *)stageScene->effectSettings;
+    work = (StageStreakWork *)0x1F80001C;
+    sp = (StageStreakContext *)0x1F800000;
+    s = (FallingStreakParams *)stageScene->effectSettings;
     x = s->packedHeightFade;
     n = ((u8 *)&s->packedCountAndFade)[1];
     y = s->packedCountAndFade;
@@ -898,7 +898,7 @@ typedef struct {
     SVECTOR quadCenter;
     char pad28[0x48];
     DVECTOR screenCenter;
-} Unk8008F1B8_1C;
+} FallingQuadWork;
 
 /* How drawFallingStageQuads reads stageScene->effectSettings. */
 typedef struct {
@@ -906,13 +906,13 @@ typedef struct {
     s16 fadeReferenceHeight;
     char padA[0x12];
     s32 packedCountAndFade;
-} Unk8008F1B8_268;
+} FallingQuadParams;
 
 void drawFallingStageQuads(void)
 {
-    Unk8008F1B8_1C *work;
-    Unk8008F1B8_sp *sp;
-    Unk8008F1B8_268 *s;
+    FallingQuadWork *work;
+    StageQuadContext *sp;
+    FallingQuadParams *s;
     POLY_FT4 *p;
     POLY_FT4 *next;
     POLY_FT4 *first;
@@ -928,9 +928,9 @@ void drawFallingStageQuads(void)
     int sz;
     int h;
 
-    work = (Unk8008F1B8_1C *)0x1F80001C;
-    sp = (Unk8008F1B8_sp *)0x1F800000;
-    s = (Unk8008F1B8_268 *)stageScene->effectSettings;
+    work = (FallingQuadWork *)0x1F80001C;
+    sp = (StageQuadContext *)0x1F800000;
+    s = (FallingQuadParams *)stageScene->effectSettings;
     n = ((u8 *)&s->packedCountAndFade)[1];
     x = s->packedCountAndFade;
     if (n == 0)
@@ -1056,7 +1056,7 @@ _Static_assert(__builtin_offsetof(StageQuadWork, screen) == 0x70, "stage quad pr
 void drawHorizontalStageQuads(void)
 {
     StageQuadWork *work;
-    Unk8008F1B8_sp *sp;
+    StageQuadContext *sp;
     POLY_FT4 *p;
     s32 *src;
     int n;
@@ -1077,7 +1077,7 @@ void drawHorizontalStageQuads(void)
     int lastDepth;
 
     work = (StageQuadWork *)0x1F80001C;
-    sp = (Unk8008F1B8_sp *)0x1F800000;
+    sp = (StageQuadContext *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldrfc(0x30);
     gte_ldgfc(0x30);

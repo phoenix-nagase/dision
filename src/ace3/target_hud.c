@@ -642,7 +642,7 @@ s32 drawHeadingArrow(s32 slot)
 
 void drawTargetIcon(s32 kind, s32 x, s32 y)
 {
-    Unk800B10CC *t;
+    HudTextureRect *t;
     TargetSpritePacket *p;
     TargetHudPackets *b;
     int *counts;
@@ -682,7 +682,7 @@ void drawTargetIcon(s32 kind, s32 x, s32 y)
 
 void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 {
-    Unk800B10CC *t = &hudLabelRects[arg0];
+    HudTextureRect *t = &hudLabelRects[arg0];
     TargetSpritePacket *p;
 
     if (t->width != 0) {
@@ -703,7 +703,7 @@ void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 #ifndef REGION_INTERNATIONAL
 void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 {
-    Unk800B10CC *t = &hudSmallLabelRects[arg0];
+    HudTextureRect *t = &hudSmallLabelRects[arg0];
     TargetSpritePacket *p;
 
     if (t->width != 0) {

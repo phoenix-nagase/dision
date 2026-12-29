@@ -1240,7 +1240,7 @@ void emitPeriodicSpark(int a0, EffectCallbackSlot *a1)
 
 void updateEffectCallbacks(int *base)
 {
-    Unk80089D70 *r;
+    EffectCallbackView *r;
     unsigned int flags;
     int i;
     short c;
@@ -1249,7 +1249,7 @@ void updateEffectCallbacks(int *base)
     if (flags == 0)
         return;
 
-    r = (Unk80089D70 *)(base + 1);
+    r = (EffectCallbackView *)(base + 1);
     i = 0;
     while (flags != 0) {
         if (flags & 1) {

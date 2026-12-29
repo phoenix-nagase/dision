@@ -256,20 +256,20 @@ void updateAccountCardFormatPrompt(void)
     int r;
     int w;
 
-    r = getCardPortStatus(((UnkLocalDD9D0 *)titleMenuState)->cardPort);
+    r = getCardPortStatus(((TitleCardPromptView *)titleMenuState)->cardPort);
     if (r == 2 || r == 6) {
-        ((UnkLocalDD9D0 *)titleMenuState)->page = 9;
-        ((UnkLocalDD9D0 *)titleMenuState)->pageStep = 0;
+        ((TitleCardPromptView *)titleMenuState)->page = 9;
+        ((TitleCardPromptView *)titleMenuState)->pageStep = 0;
     } else if (r != 0) {
-        w = ((UnkLocalBCE60 *)gameDisplayState)->pressed;
+        w = ((TitleInputView *)gameDisplayState)->pressed;
         if (w & 0x40) {
             setMenuScriptCondition(1, 0x20);
-            ((UnkLocalDD9D0 *)titleMenuState)->pageStep = ((UnkLocalDD9D0 *)titleMenuState)->pageStep + 1;
+            ((TitleCardPromptView *)titleMenuState)->pageStep = ((TitleCardPromptView *)titleMenuState)->pageStep + 1;
             playGameSample(0x59);
             pushMenuHistoryCode(0x1C);
         } else if (w & 0x20) {
-            ((UnkLocalDD9D0 *)titleMenuState)->page = 7;
-            ((UnkLocalDD9D0 *)titleMenuState)->pageStep = 0;
+            ((TitleCardPromptView *)titleMenuState)->page = 7;
+            ((TitleCardPromptView *)titleMenuState)->pageStep = 0;
             playGameSample(0x3B);
         }
     }
@@ -397,15 +397,15 @@ void updateAccountFileSetupErrorPrompt(void)
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
     } else {
-        if (((UnkBCE60F *)gameDisplayState)->pressed & 0x10) {
+        if (((TitleSaveView *)gameDisplayState)->pressed & 0x10) {
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;
             resetMenuRecords();
-            ((UnkBCE60F *)gameDisplayState)->menuEntryMode = two;
-            ((UnkBCE60F *)gameDisplayState)->saveId = getSaveIdFromVSync();
+            ((TitleSaveView *)gameDisplayState)->menuEntryMode = two;
+            ((TitleSaveView *)gameDisplayState)->saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
-        } else if (((UnkBCE60F *)gameDisplayState)->pressed & 0x20) {
+        } else if (((TitleSaveView *)gameDisplayState)->pressed & 0x20) {
             titleMenuState->page = 7;
             titleMenuState->pageStep = 0;
             playGameSample(0x3B);
@@ -746,12 +746,12 @@ void checkMenuDiscStatus(void)
         setMenuScriptCondition(1, 0x49);
     }
     if (s == 3 || s == 1) {
-        ((UnkLocal800DD9D0 *)titleMenuState)->group = 6;
-        ((UnkLocal800DD9D0 *)titleMenuState)->groupStep = 0;
+        ((TitleDiscPromptView *)titleMenuState)->group = 6;
+        ((TitleDiscPromptView *)titleMenuState)->groupStep = 0;
     } else if (s == 4 || s == -1 || s == 2) {
-        setMenuScriptCondition(1, ((UnkLocal800DD9D0 *)titleMenuState)->discPromptOffset + 0x46);
+        setMenuScriptCondition(1, ((TitleDiscPromptView *)titleMenuState)->discPromptOffset + 0x46);
         beginCdStop();
-        ((UnkLocal800DD9D0 *)titleMenuState)->pageStep = ((UnkLocal800DD9D0 *)titleMenuState)->pageStep + 1;
+        ((TitleDiscPromptView *)titleMenuState)->pageStep = ((TitleDiscPromptView *)titleMenuState)->pageStep + 1;
         pushMenuHistoryCode(0x25);
     }
 }

@@ -31,29 +31,29 @@ typedef struct {
     s16 light1R;
     s16 light1G;
     s16 light1B;
-} Unk80032754_Head;
+} StageLightingHeader;
 
 /* The 0x44-byte stage block displayScene holds at +0x18 and stageScene at +0x244. */
 typedef struct {
-    Unk80032754_Head *stageHeader;
+    StageLightingHeader *stageHeader;
     char pad4[8];
     u16 **nearModels;
     char pad10[4];
     s16 **farModels;
     char pad18[0x2C];
-} Unk80032754_Stage;
+} StageModelResources;
 
 typedef struct {
     char pad0[8];
     s32 secondaryRecords;
     char *secondaryEffects;
     char pad10[8];
-    Unk80032754_Stage stageResources;
+    StageModelResources stageResources;
     u32 secondaryEnd;
     char pad60[0x10];
     s32 pendingState;
     s32 pendingArgument;
-} Unk80032754_50;
+} StageSetupResources;
 
 typedef struct {
     s32 flags;
@@ -76,15 +76,15 @@ typedef struct {
     char pad9E[0xE];
     s32 backColor[3];
     StageCamera camera;
-    Unk80032754_Stage stageResources;
+    StageModelResources stageResources;
     s16 *rangeThresholds;
     char pad28C[0x10];
     StageMenuRows menuRows;
     WorldBounds bounds;
     s32 savedArenaCursor;
-} Unk80032754_54;
+} StageSetupView;
 
-#define CAM ((Unk80032754_54 *)stageScene)
+#define CAM ((StageSetupView *)stageScene)
 
 extern ParticlePools *particlePools;
 extern u8 stageMovieIndices[60][4];

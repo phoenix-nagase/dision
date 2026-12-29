@@ -481,10 +481,10 @@ typedef struct {
     char pad0[0x90];
     SVECTOR gunParticleOffset;
     SVECTOR weaponLaunchOffsets[2];
-} Unk800BCE50_C;
+} WeaponMountOffsets;
 typedef struct {
     s32 **records;
-    Unk800BCE50_C *effects;
+    WeaponMountOffsets *effects;
 } SecondaryStageTables;
 typedef struct {
     char pad0[8];

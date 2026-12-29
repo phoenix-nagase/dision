@@ -176,8 +176,8 @@ void resolveMissionScripts(void)
 {
     MissionScriptState *p;
     MissionOffsets *b;
-    Unk800BCEB8_174 *e;
-    Unk800BCEB8_174 *tbl;
+    ObjectScriptBinding *e;
+    ObjectScriptBinding *tbl;
     s32 i;
     s32 j;
     u8 k;
@@ -247,7 +247,7 @@ void updateRadioCueQueue(void);
 void queueSinglePlayTrack(void);
 
 /* The two frame counts of what missionParameters points to that updateMissionEvents reads. */
-typedef struct { char pad0[0x20]; s16 eventWaitFrames; s16 eventCountdownFrames; } Unk800540E0;
+typedef struct { char pad0[0x20]; s16 eventWaitFrames; s16 eventCountdownFrames; } MissionEventTiming;
 
 void updateMissionEvents(void)
 {
@@ -326,26 +326,26 @@ void updateMissionEvents(void)
             if ((CURRENT_MISSION == 0xE || CURRENT_MISSION == 0x35) && stageScene->sceneArgument == 0) {
                 if (stageScene->sceneTicks == 0x3C) {
                     if (CURRENT_MISSION == 0xE) {
-                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x97;
+                        missionPhaseState->eventIntervalFrame = ((MissionEventTiming *)missionParameters)->eventWaitFrames - 0x97;
                     }
                     if (CURRENT_MISSION == 0x35) {
-                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x79;
+                        missionPhaseState->eventIntervalFrame = ((MissionEventTiming *)missionParameters)->eventWaitFrames - 0x79;
                     }
                     missionPhaseState->eventFlags &= ~2;
                 }
                 missionPhaseState->eventIntervalFrame++;
                 if (missionPhaseState->eventFlags & 2) {
                     missionPhaseState->timerMode = 1;
-                    missionPhaseState->timerFrames = ((Unk800540E0 *)missionParameters)->eventCountdownFrames - missionPhaseState->eventIntervalFrame;
+                    missionPhaseState->timerFrames = ((MissionEventTiming *)missionParameters)->eventCountdownFrames - missionPhaseState->eventIntervalFrame;
                     if (CURRENT_MISSION == 0xE) {
-                        if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventCountdownFrames - 0x258) {
+                        if (missionPhaseState->eventIntervalFrame == ((MissionEventTiming *)missionParameters)->eventCountdownFrames - 0x258) {
                             runMissionScript(missionScriptState->eventScripts[2]);
                         }
-                        if (missionPhaseState->eventIntervalFrame >= ((Unk800540E0 *)missionParameters)->eventCountdownFrames - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
+                        if (missionPhaseState->eventIntervalFrame >= ((MissionEventTiming *)missionParameters)->eventCountdownFrames - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                             selectPanelMessagePair(6);
                         }
                     }
-                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventCountdownFrames) {
+                    if (missionPhaseState->eventIntervalFrame == ((MissionEventTiming *)missionParameters)->eventCountdownFrames) {
                         if (CURRENT_MISSION == 0x35) {
                             runMissionScript(missionScriptState->eventScripts[2]);
                         }
@@ -354,10 +354,10 @@ void updateMissionEvents(void)
                     }
                 } else {
                     missionPhaseState->timerMode = 0;
-                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x96) {
+                    if (missionPhaseState->eventIntervalFrame == ((MissionEventTiming *)missionParameters)->eventWaitFrames - 0x96) {
                         runMissionScript(missionScriptState->eventScripts[0]);
                     }
-                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventWaitFrames) {
+                    if (missionPhaseState->eventIntervalFrame == ((MissionEventTiming *)missionParameters)->eventWaitFrames) {
                         s32 n;
                         runMissionScript(missionScriptState->eventScripts[1]);
                         missionPhaseState->eventIntervalFrame = 0;
@@ -573,7 +573,7 @@ u8 *runMissionDifficultyBranch(u8 *arg0);
 
 #ifndef REGION_INTERNATIONAL
 /* The two Japanese display bytes written by the mission interpreter. */
-typedef struct { char pad0[0x3BD]; u8 nextMissionSlot; char pad3BE[0x598]; u8 debriefMediaVariant; } Unk80054EBC;
+typedef struct { char pad0[0x3BD]; u8 nextMissionSlot; char pad3BE[0x598]; u8 debriefMediaVariant; } MissionBranchView;
 #endif
 
 #ifdef REGION_INTERNATIONAL
@@ -651,7 +651,7 @@ u8 *runMissionScript(u8 *p)
 #ifdef REGION_INTERNATIONAL
             gameDisplayState->replay.nextMissionSlot = *p++;
 #else
-            ((Unk80054EBC *)gameDisplayState)->nextMissionSlot = *p++;
+            ((MissionBranchView *)gameDisplayState)->nextMissionSlot = *p++;
 #endif
             break;
         case 0x09:
@@ -661,7 +661,7 @@ u8 *runMissionScript(u8 *p)
 #ifdef REGION_INTERNATIONAL
             gameDisplayState->resultTextGroup = *p++;
 #else
-            ((Unk80054EBC *)gameDisplayState)->debriefMediaVariant = *p++;
+            ((MissionBranchView *)gameDisplayState)->debriefMediaVariant = *p++;
 #endif
             break;
         case 0x0B:

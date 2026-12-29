@@ -3,20 +3,20 @@
 /* Two words copied as one. */
 typedef struct {
     s32 w[2];
-} Unk8008B178_w2;
+} FlareDirectionWords;
 
 /* What initStageFlareGeometry fills: a direction, the four corners and a short direction. */
 typedef struct {
     s32 effectFlags;
     s32 f4;
-    Unk8008B178_w2 flareDirection;
+    FlareDirectionWords flareDirection;
     SVECTOR flareCorners[4];
-    Unk8008B178_w2 f30;
-} Unk8008B178;
+    FlareDirectionWords f30;
+} FlareGeometry;
 
 void initStageFlareGeometry(void *arg0)
 {
-    Unk8008B178 *out = arg0;
+    FlareGeometry *out = arg0;
     SVECTOR *sv = (SVECTOR *)0x1F80001C;
     MATRIX *m;
     SVECTOR *o;
@@ -38,7 +38,7 @@ void initStageFlareGeometry(void *arg0)
     o = out->flareCorners;
     i = 0;
     k = 0x4000;
-    out->flareDirection = *(Unk8008B178_w2 *)sv;
+    out->flareDirection = *(FlareDirectionWords *)sv;
     for (; i < 4; i++) {
         sv->vx = ((i & 1) * 2 - 1) * 442;
         sv->vy = ((i & 2) - 1) * 442;
@@ -52,20 +52,20 @@ void initStageFlareGeometry(void *arg0)
     gte_mtc2(0x1000, 1);
     gte_rtv0();
     gte_stsv(sv);
-    *(Unk8008B178_w2 *)o = *(Unk8008B178_w2 *)sv;
+    *(FlareDirectionWords *)o = *(FlareDirectionWords *)sv;
 }
 
 /* Two words copied as one. */
 typedef struct {
     s32 f0;
     s32 f4;
-} Unk8008B310_w;
+} FlareFanDirection;
 
 /* drawMirroredFlareFan's argument: a position at +8. */
-typedef struct Unk8008B310 {
+typedef struct FlareFanSource {
     char pad0[8];
-    Unk8008B310_w flareDirection;
-} Unk8008B310;
+    FlareFanDirection flareDirection;
+} FlareFanSource;
 
 /* A vector read as unsigned halves. */
 typedef struct {
@@ -73,22 +73,22 @@ typedef struct {
     u16 vy;
     u16 vz;
     u16 pad;
-} Unk8008B310_v;
+} FlareFanVector;
 
 /* A screen point, also copied as one word. */
 typedef union {
     s32 w;
     DVECTOR v;
-} Unk8008B310_xy;
+} FlareFanCenter;
 
 /* drawMirroredFlareFan's work area on the scratchpad. */
 typedef struct {
-    Unk8008B310_v v;
-    Unk8008B310_xy centerXY;
+    FlareFanVector v;
+    FlareFanCenter centerXY;
     VECTOR fanScale;
     MATRIX fanTransform;
     s32 rimXY[17];
-} Unk8008B310_1C;
+} FlareFanWork;
 
 /* The scratchpad as drawMirroredFlareFan uses it. */
 typedef struct {
@@ -100,12 +100,12 @@ typedef struct {
     char pad14[4];
     u16 cameraAngleZ;
     u16 projectionScale;
-} Unk8008B310_sp;
+} FlareFanContext;
 
-void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
+void drawMirroredFlareFan(FlareFanSource *a0, s32 a1)
 {
-    Unk8008B310_sp *sp;
-    Unk8008B310_1C *work;
+    FlareFanContext *sp;
+    FlareFanWork *work;
     MATRIX *m;
     u_long *p;
     u_long *q;
@@ -123,12 +123,12 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
     u_long tmp;
     int x;
 
-    sp = (Unk8008B310_sp *)0x1F800000;
+    sp = (FlareFanContext *)0x1F800000;
     d = sp->cameraY;
     if (d < (s32)0xF8800000)
         return;
-    work = (Unk8008B310_1C *)((s32)sp | 0x1C);
-    *(Unk8008B310_w *)&work->v = a0->flareDirection;
+    work = (FlareFanWork *)((s32)sp | 0x1C);
+    *(FlareFanDirection *)&work->v = a0->flareDirection;
     d = -(d >> 12) - (s16)work->v.vy;
     if (d > 0x7FFF) {
         work->v.vy = d >> 1;
@@ -209,7 +209,7 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
         q[5] = 0x30303;
         q[7] = 0x30303;
         q[2] = work->rimXY[i];
-        *(Unk8008B310_xy *)&q[4] = work->centerXY;
+        *(FlareFanCenter *)&q[4] = work->centerXY;
         q[6] = work->rimXY[i + 1];
         q[8] = work->rimXY[i + 2];
         q = next;
@@ -235,22 +235,22 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
 typedef union {
     SVECTOR v;
     s32 w[2];
-} Unk8008BA8C_vec;
+} FlareVector;
 
 /* The record drawStageFlare draws: flags, a level, the centre and four corners. */
-typedef struct Unk8008BA8C_e {
+typedef struct StageFlareSource {
     s32 effectFlags;
     s32 gradientStrength;
-    Unk8008BA8C_vec flareDirection;
+    FlareVector flareDirection;
     SVECTOR flareCorner0;
     SVECTOR flareCorner1;
     SVECTOR flareCorner2;
     SVECTOR flareCorner3;
-} Unk8008BA8C_e;
+} StageFlareSource;
 
 /* The scratchpad work area of drawStageFlare at 0x1F80001C. */
 typedef struct {
-    Unk8008BA8C_vec flareDirection;
+    FlareVector flareDirection;
     s16 centerX;
     s16 centerY;
     s32 flareStrengthQ12;
@@ -265,7 +265,7 @@ typedef struct {
     SVECTOR leftMidpoint;
     MATRIX f48;
     MATRIX quarterTurnMatrix;
-} Unk8008BA8C_w;
+} FlareLayerWork;
 
 /* The scratchpad header as drawStageFlare reads it. */
 typedef struct {
@@ -275,9 +275,9 @@ typedef struct {
     s32 cameraY;
     char pad10[0xA];
     u16 projectionScale;
-} Unk8008BA8C_sp;
+} FlareDrawContext;
 
-void emitFlareLayers(Unk8008BA8C_w *P, Unk8008BA8C_sp *b)
+void emitFlareLayers(FlareLayerWork *P, FlareDrawContext *b)
 {
     FlareLayer *t = flareLayers;
     POLY_FT4 *p = (POLY_FT4 *)b->packetCursor;
@@ -367,10 +367,10 @@ void emitFlareLayers(Unk8008BA8C_w *P, Unk8008BA8C_sp *b)
     }
 }
 
-void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
+void drawStageFlare(StageFlareSource *e, s32 mode, s32 depth)
 {
-    Unk8008BA8C_w *w = (Unk8008BA8C_w *)0x1F80001C;
-    Unk8008BA8C_sp *sp = (Unk8008BA8C_sp *)0x1F800000;
+    FlareLayerWork *w = (FlareLayerWork *)0x1F80001C;
+    FlareDrawContext *sp = (FlareDrawContext *)0x1F800000;
     u_long *p;
     u_long *q;
     u_long *next;

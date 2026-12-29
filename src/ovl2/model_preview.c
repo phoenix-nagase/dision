@@ -4,7 +4,7 @@
 
 void *collectPreviewObjects(void *arg)
 {
-    Unk801073B0_R *r = arg;
+    PreviewDrawEntry *r = arg;
     int i;
     Ovl2Obj *e;
     StageCamera *c;
@@ -819,7 +819,7 @@ void installPreviewSelection(void)
             relocateOffsets((int)list[i], list[i] + 1, 6);
         }
         objects = sceneObjectSlots;
-        tables->effects = (Unk800BCE50_C *)rec[1];
+        tables->effects = (WeaponMountOffsets *)rec[1];
         ((Ovl2Cam *)stageScene)->nearModels[3] = (int)displayScene->secondary.records;
         objects[0]->flags |= 0x1C000;
         objects[2]->flags = 0;

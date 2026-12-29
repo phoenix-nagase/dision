@@ -35,6 +35,26 @@ copies at the head of that traversal and fades at the end.
 | [MissionHudFrame](../src/ace3/mission_hud.c) | The values used by the HUD, including angles and clearance. |
 | [TargetSite](../src/ace3/target_views.c) | View bounds, position and rotation for the selected site. |
 
+### Reading record layouts
+
+A `View` can describe only the fields one routine reads. A `Work` record
+holds intermediate results. Several drawing routines use the same PSX
+scratchpad address for different records. Check the type at the call site
+before interpreting that memory. For example, [particle drawing](../src/ace3/particle_render.c)
+uses `ParticleDrawContext` and `ParticleDrawWork`, while
+[stage flares](../src/ace3/stage_flare.c) use `FlareDrawContext` and
+`FlareLayerWork`.
+
+[Primary object setup](../src/ace3/mission_links.c) reads the target group,
+type and model from the first three bytes of `PrimaryObjectDef`. The fourth
+byte selects the flight profile. Both setup and
+[guidance](../src/ace3/scripted_actions.c) clear the words at controller
+offsets 0x0C and 0x10 along with forward acceleration. Those two words
+keep offset names until their individual roles are known.
+
+The `Unk…` typedefs in the resident and title headers are aliases for
+older header users. Use the named record in new code.
+
 ## Resident program
 
 Start in [resident startup](../src/ace3/resident_startup.c) for device setup

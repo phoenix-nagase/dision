@@ -151,7 +151,7 @@ int unpackSecondaryStageBlock(void)
         relocateOffsets((int)list[i], list[i] + 1, 6);
     }
     gameDisplayState->secondaryRecordCount = *block[0];
-    tables->effects = (Unk800BCE50_C *)block[1];
+    tables->effects = (WeaponMountOffsets *)block[1];
     setResidentArenaCursor((u32)block[2]);
     displayScene->secondaryEnd = peekResidentArena(0);
     stepStageLoading();

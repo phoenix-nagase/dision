@@ -1171,7 +1171,7 @@ void drawHudDamage(HudState *h, u_long *ot, SPRT *p)
     addPrim(ot, sprite);
 }
 
-void initHudAmmoPackets(Unk8005D844 *p)
+void initHudAmmoPackets(AmmoSpritePacket *p)
 {
     int i;
 
@@ -1260,7 +1260,7 @@ void drawHudAmmo(HudState *h, u_long *ot, void *arg2)
     addPrim(ot, sprite);
 }
 
-void initHudLowerRightFrame(Unk8005DCA8 *arg0)
+void initHudLowerRightFrame(LowerRightHudFrame *arg0)
 {
     LINE_F2 *line;
     SPRT *sprt;
@@ -1342,7 +1342,7 @@ loop2:
     *ot = (*ot & 0xFF000000) | ((u32)arg2 & 0xFFFFFF);
 }
 
-void initHudUpperLeftFrame(Unk8005DEFC *arg0)
+void initHudUpperLeftFrame(UpperLeftHudFrame *arg0)
 {
     LINE_F2 *line;
     SPRT *sprt;
@@ -1808,7 +1808,7 @@ typedef struct {
     s16 rgb555;
     u8 r, g, b;
     u8 padB;
-} Unk8005EDC8;
+} PaletteAnimationEntry;
 
 /* Interpolate each palette entry, then queue a one-pixel VRAM upload at each of 16 depths. */
 u_long *queueAnimatedPaletteUpdates(u_long *ot, u_long *buf, char *rec, int n)
@@ -1831,8 +1831,8 @@ u_long *queueAnimatedPaletteUpdates(u_long *ot, u_long *buf, char *rec, int n)
     c1 = c[1] << 4;
     c2 = c[2] << 4;
     frame = (int)gameDisplayState->frameCounter;
-    for (; k < n; k++, rec += sizeof(Unk8005EDC8)) {
-        Unk8005EDC8 *entry = (Unk8005EDC8 *)rec;
+    for (; k < n; k++, rec += sizeof(PaletteAnimationEntry)) {
+        PaletteAnimationEntry *entry = (PaletteAnimationEntry *)rec;
         int a;
         int y;
         int v;

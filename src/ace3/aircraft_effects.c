@@ -9,7 +9,7 @@ typedef struct {
     char pad8[0x3F0];
     u_long *nearOt;
     s32 filterAddress;
-} Unk8008C644_ctx;
+} TrailSpriteContext;
 
 /* The trail drawTrailSprites draws. */
 typedef struct {
@@ -36,15 +36,15 @@ typedef struct {
     char pad58[4];
     s16 screenX;
     s16 screenY;
-} Unk8008C644;
+} TrailSpriteWork;
 
-void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1);
+void drawTrailSprites(TrailSpriteContext *a0, TrailSpriteWork *a1);
 
 /* A vector copied as two words. */
 typedef union {
     SVECTOR s;
     s32 w[2];
-} Unk8008C0A0_vec;
+} TrailVector;
 
 /* The trail emitter's settings: a count and flag word, a colour, a packed far
    colour, two records of four vectors, two pairs of vectors and a word. */
@@ -53,10 +53,10 @@ typedef struct {
     s32 trailCountAndFlags;
     s32 trailColor;
     s32 trailFarColor;
-    Unk8008C0A0_vec trailCorners[2][4];
-    Unk8008C0A0_vec f58[2][2];
+    TrailVector trailCorners[2][4];
+    TrailVector f58[2][2];
     s32 packedSpriteStartStep;
-} Unk8008C0A0_set;
+} ThrottleTrailParams;
 
 /* What the context's last word points at here. */
 typedef struct {
@@ -65,18 +65,18 @@ typedef struct {
     s16 throttle;
     char pad8[4];
     s32 trailHistory;
-} Unk8008C0A0_src;
+} ThrottleTrailFilter;
 
-/* The trail as drawThrottleTrails fills it (Unk8008C644 for the drawing half). */
+/* The trail as drawThrottleTrails fills it (TrailSpriteWork for the drawing half). */
 typedef struct {
     s32 trailCount;
     s32 framePhase;
     s32 packedYWeights;
     u32 spriteHistory;
     u32 trailSpriteBits;
-    Unk8008C0A0_vec trailEndpoints[2];
+    TrailVector trailEndpoints[2];
     SVECTOR throttlePoint;
-    Unk8008C0A0_vec rimVertices[2];
+    TrailVector rimVertices[2];
     char pad3C[8];
     s32 otOffset;
     s16 spreadX;
@@ -84,28 +84,28 @@ typedef struct {
     s32 packedSpriteStartStep;
     s32 freezeHistory;
     char pad54[0xC];
-} Unk8008C0A0_10;
+} ThrottleTrailWork;
 
 typedef struct {
     char pad0[4];
     u_long *packetCursor;
     char pad8[4];
     s32 depthShift;
-    Unk8008C0A0_10 trailWork;
+    ThrottleTrailWork trailWork;
     char pad70[0x3F6 - 0x70];
     s16 depthBias;
     u_long *nearOt;
-    Unk8008C0A0_src *filter;
-} Unk8008C0A0_ctx;
+    ThrottleTrailFilter *filter;
+} ThrottleTrailContext;
 
 /* The settings behind displayScene, as this function reads them. */
-#define TRAIL_SET ((Unk8008C0A0_set *)displayScene->secondary.effects)
+#define TRAIL_SET ((ThrottleTrailParams *)displayScene->secondary.effects)
 
 void drawThrottleTrails(void *work)
 {
-    Unk8008C0A0_10 *t;
-    Unk8008C0A0_src *src;
-    Unk8008C0A0_vec *r;
+    ThrottleTrailWork *t;
+    ThrottleTrailFilter *src;
+    TrailVector *r;
     u_long *p;
     u_long *q;
     u_long *ot;
@@ -125,10 +125,10 @@ void drawThrottleTrails(void *work)
         return;
     if (n >= 3)
         n = 2;
-    src = ((Unk8008C0A0_ctx *)work)->filter;
-    ((Unk8008C0A0_ctx *)work)->trailWork.trailCount = n;
+    src = ((ThrottleTrailContext *)work)->filter;
+    ((ThrottleTrailContext *)work)->trailWork.trailCount = n;
     dp = src->throttle;
-    t = &((Unk8008C0A0_ctx *)work)->trailWork;
+    t = &((ThrottleTrailContext *)work)->trailWork;
     if (dp <= 0)
         return;
     if (dp > 0x1000)
@@ -154,13 +154,13 @@ void drawThrottleTrails(void *work)
         col = (u32)(col << 8) >> 8;
     }
     t->freezeHistory = gameDisplayState->flags & 0x20000000;
-    v = ((Unk8008C0A0_ctx *)work)->filter->trailHistory;
+    v = ((ThrottleTrailContext *)work)->filter->trailHistory;
     t->spriteHistory = v;
     if (t->freezeHistory == 0)
         t->spriteHistory = v << 2;
     t->packedSpriteStartStep = TRAIL_SET->packedSpriteStartStep;
     for (i = 0; i < n; i++) {
-        r = (Unk8008C0A0_vec *)((char *)TRAIL_SET + (i * 16 + 0x58));
+        r = (TrailVector *)((char *)TRAIL_SET + (i * 16 + 0x58));
         t->trailEndpoints[0] = r[0];
         t->trailEndpoints[1] = r[1];
         w = t->packedYWeights;
@@ -206,7 +206,7 @@ void drawThrottleTrails(void *work)
         gte_ldv0(&t->rimVertices[0].s);
         gte_ldv1(&t->rimVertices[1].s);
         gte_ldv2(&r[2]);
-        p = ((Unk8008C0A0_ctx *)work)->packetCursor;
+        p = ((ThrottleTrailContext *)work)->packetCursor;
         p[5] = col;
         gte_rtpt_b();
         p[0] = ((u_long)(p + 9) << 8 >> 8) | 0x08000000;
@@ -235,8 +235,8 @@ void drawThrottleTrails(void *work)
         p[7] = 0x30303;
         p[16] = 0x30303;
         gte_rtpt_b();
-        w >>= ((Unk8008C0A0_ctx *)work)->depthShift + 10;
-        w = w + (4 - ((Unk8008C0A0_ctx *)work)->depthBias);
+        w >>= ((ThrottleTrailContext *)work)->depthShift + 10;
+        w = w + (4 - ((ThrottleTrailContext *)work)->depthBias);
         if (w < -0x4B)
             w = -0x4B;
         else if (w > 0x4C)
@@ -249,19 +249,19 @@ void drawThrottleTrails(void *work)
         gte_swc2o(p, 13, 0x10);
         gte_swc2o(q, 13, 0x10);
         gte_swc2o(p, 14, 0x20);
-        ot = (u_long *)(w * 4 + (s32)((Unk8008C0A0_ctx *)work)->nearOt);
-        first = ((Unk8008C0A0_ctx *)work)->packetCursor;
+        ot = (u_long *)(w * 4 + (s32)((ThrottleTrailContext *)work)->nearOt);
+        first = ((ThrottleTrailContext *)work)->packetCursor;
         addPrims_l(ot, first, q, tmp);
-        ((Unk8008C0A0_ctx *)work)->packetCursor = p + 18;
+        ((ThrottleTrailContext *)work)->packetCursor = p + 18;
         if (t->trailSpriteBits != 0)
-            drawTrailSprites((Unk8008C644_ctx *)work, (Unk8008C644 *)t);
+            drawTrailSprites((TrailSpriteContext *)work, (TrailSpriteWork *)t);
         t->framePhase += 0x20;
     }
     if (t->freezeHistory == 0)
-        ((Unk8008C0A0_ctx *)work)->filter->trailHistory = t->spriteHistory;
+        ((ThrottleTrailContext *)work)->filter->trailHistory = t->spriteHistory;
 }
 
-void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
+void drawTrailSprites(TrailSpriteContext *a0, TrailSpriteWork *a1)
 {
     u_long *buf;
     u_long *p;
@@ -372,15 +372,15 @@ void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
 typedef struct {
     s32 xy;
     s32 code;
-} Unk8008C9D4_pt;
+} PartFanPoint;
 
 /* drawMaskedPartFan's work area. */
 typedef struct {
     MATRIX f0;
     MATRIX fanTransform;
     s32 fanScaleWords[12];
-    Unk8008C9D4_pt fanPoints[18];
-} Unk8008C9D4_10;
+    PartFanPoint fanPoints[18];
+} PartFanWork;
 
 /* The drawing context as drawMaskedPartFan uses it. */
 typedef struct {
@@ -395,12 +395,12 @@ typedef struct {
     SVECTOR rimVertices[16];
     char pad108[0x2F0];
     u_long *nearOt;
-} Unk8008C9D4;
+} PartFanContext;
 
 void drawMaskedPartFan(void *work)
 {
-    Unk8008C9D4 *a0 = work;
-    Unk8008C9D4_10 *w;
+    PartFanContext *a0 = work;
+    PartFanWork *w;
     SVECTOR *v;
     s16 *z;
     SVECTOR *u;
@@ -408,8 +408,8 @@ void drawMaskedPartFan(void *work)
     s16 *a;
     s16 *b;
     MATRIX *m;
-    Unk8008C9D4_pt *e;
-    Unk8008C9D4_pt *n;
+    PartFanPoint *e;
+    PartFanPoint *n;
     u_long *p;
     u_long *q;
     u_long *next;
@@ -431,7 +431,7 @@ void drawMaskedPartFan(void *work)
     col = *(s32 *)((char *)stageScene->terrain.environment + 0x70);
     if (!(flags & 4) || col == 0)
         return;
-    w = (Unk8008C9D4_10 *)&a0->savedTransform;
+    w = (PartFanWork *)&a0->savedTransform;
     gte_ReadRotMatrix(w);
     gte_ReadRotMatrix_tr(w);
     gte_cfc2(flags, 8);
@@ -808,12 +808,12 @@ typedef struct {
     u_long rgb;
     s16 x;
     s16 y;
-} Unk8008D678_v;
+} StarburstVertex;
 
 typedef struct {
     u_long tag;
-    Unk8008D678_v v[8];
-} Unk8008D678_prim;
+    StarburstVertex v[8];
+} StarburstPacket;
 
 /* How drawMissileStarburst uses the work area: the screen point, the size and two colours. */
 typedef struct {
@@ -823,28 +823,28 @@ typedef struct {
     s32 burstSize;
     s32 baseColor;
     s32 depthCuedColor;
-} Unk8008D678_10;
+} StarburstWork;
 
 void drawMissileStarburst(void *work)
 {
     RotorDrawContext *a0 = work;
-    Unk8008D678_10 *w;
-    Unk8008D678_prim *p;
-    Unk8008D678_prim *q;
-    Unk8008D678_prim *r;
+    StarburstWork *w;
+    StarburstPacket *p;
+    StarburstPacket *q;
+    StarburstPacket *r;
     int c;
     int i;
     int size;
     int xy;
-    Unk8008D678_prim *last;
+    StarburstPacket *last;
     u_long *ot;
 
     c = 0xC04343;
     gte_ldfc0();
     gte_ldrgbdir(c);
     gte_lddp(0x45E);
-    w = (Unk8008D678_10 *)&a0->scratch;
-    p = (Unk8008D678_prim *)a0->packetCursor;
+    w = (StarburstWork *)&a0->scratch;
+    p = (StarburstPacket *)a0->packetCursor;
     gte_dpcs_b();
     p[0].tag = ((u_long)(p + 1) << 8 >> 8) | 0x10000000;
     p[0].v[0].rgb = 0x3A010101;

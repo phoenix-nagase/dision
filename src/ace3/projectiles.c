@@ -970,7 +970,7 @@ void resolveWeaponProjectileCollisions(void)
         slot = work.pairs[i].slot;
         if ((obj->flags & 0x1020) == 0x1020 && (~obj->modelFlags & 2)) {
             result = castSegmentAgainstObject((VECTOR *)&slot->positionX, (VECTOR *)&slot->velocityX,
-                                   (Unk8009B4EC *)obj, &work.result.point, (u_long *)0x1F800000);
+                                   (CastObjectView *)obj, &work.result.point, (u_long *)0x1F800000);
         } else {
             work.result.point.vx = slot->positionX;
             work.result.point.vy = slot->positionY;

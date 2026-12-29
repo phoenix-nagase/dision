@@ -107,22 +107,22 @@ typedef struct {
     SVECTOR v;
     MATRIX m;
     s32 seed;
-} Unk80083FE0;
+} DotFieldWork;
 
 /* One dot of its packets. */
 typedef struct {
     u_long rgb;
     u_long xy;
-} Unk80083FE0_dot;
+} ProjectedDot;
 
 u_long *drawProjectedDotField(u_long *ot, u_long *buf)
 {
-    Unk80083FE0 *s = (Unk80083FE0 *)0x1F800000;
+    DotFieldWork *s = (DotFieldWork *)0x1F800000;
     u_long *head;
     u_long *q;
     u_long *g;
     u_long *next;
-    Unk80083FE0_dot *p;
+    ProjectedDot *p;
     int x;
     int y;
     int c;
@@ -188,7 +188,7 @@ u_long *drawProjectedDotField(u_long *ot, u_long *buf)
                 y = d;
                 if (y < 0x1000) {
                     gte_lddp(y);
-                    p = (Unk80083FE0_dot *)(g + 1);
+                    p = (ProjectedDot *)(g + 1);
                     p += n;
                     gte_dpcs_b();
                     n++;

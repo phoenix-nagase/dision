@@ -83,11 +83,11 @@ typedef struct {
     s32 corner1OrMinXY[2];
     s32 corner2OrMaxXY[2];
     s32 corner3XY;
-} Unk8009044C_r;
+} GunFlashWork;
 
 void drawGunFlash(GunEffect *arg0)
 {
-    Unk8009044C_r *r;
+    GunFlashWork *r;
     SkyEffectDrawHeader *sp;
     u_long *prim;
     u_long *p;
@@ -97,7 +97,7 @@ void drawGunFlash(GunEffect *arg0)
     s32 d;
     s32 kind;
 
-    r = (Unk8009044C_r *)0x1F80001C;
+    r = (GunFlashWork *)0x1F80001C;
     a = arg0->command.parts.kind;
     b = arg0->tick - 2;
     r->kind = a;

@@ -422,7 +422,7 @@ typedef struct {
     s16 xy[3][2];
     s16 z[3];
     s16 pad;
-} Unk80099750_Tri;
+} CastTriangle;
 
 #define LDV(p, i, r0, r1) \
     { \
@@ -434,7 +434,7 @@ typedef struct {
     }
 void transformCastVertices(s32 *a0, s16 *a1, SVECTOR *out)
 {
-    Unk80099750_Tri *p;
+    CastTriangle *p;
     int n;
     int tx;
     int ty;
@@ -442,7 +442,7 @@ void transformCastVertices(s32 *a0, s16 *a1, SVECTOR *out)
 
     tx = a1[0];
     n = *a0++;
-    p = (Unk80099750_Tri *)a0;
+    p = (CastTriangle *)a0;
     ty = a1[1];
     tz = a1[2];
     LDV(p, 0, 0, 1);
@@ -474,7 +474,7 @@ typedef struct {
     u16 secondNormalOffset;
     char pad8[8];
     u32 vertexIndices;
-} Unk8009A944_f;
+} CollisionFace;
 
 typedef struct {
     char pad0[4];
@@ -482,7 +482,7 @@ typedef struct {
     char pad8[4];
     s32 *ft4;
     s32 *gt4;
-} Unk8009A944_m;
+} CollisionModelView;
 
 /* The ray casts' own GTE and divider statements (castTerrainRecords and
    castModelFaces). */
@@ -593,7 +593,7 @@ typedef struct {
 #define FACES_9A944(q, n, f, e, list, STEP, K, NEGL) \
     i = 0; \
     q = (list); \
-    for (cnt = q[0], e = (Unk8009A944_f *)(q + 1); i < cnt; i++, e = (Unk8009A944_f *)((char *)e + (STEP))) \
+    for (cnt = q[0], e = (CollisionFace *)(q + 1); i < cnt; i++, e = (CollisionFace *)((char *)e + (STEP))) \
     { \
         n = (s16 *)((char *)nb + e->normalOffset); \
         gte_ldv0(n); \
@@ -781,8 +781,8 @@ int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, Terrai
     s32 i;
     s32 *quads;
     s32 *tris;
-    Unk8009A944_f *e1;
-    Unk8009A944_f *e2;
+    CollisionFace *e1;
+    CollisionFace *e2;
     s16 *n1;
     s16 *n2;
     u32 f1;
@@ -795,7 +795,7 @@ int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, Terrai
     s32 t;
     s32 d;
     void *verts;
-    Unk8009A944_m *model;
+    CollisionModelView *model;
 
     dir.vx = a0->vx;
     best = 0x7FFFFFFF;
@@ -828,7 +828,7 @@ int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, Terrai
     gte_mtc2(0, 14);
     for (; ~record->id & 0x200000; record++)
     {
-        model = (Unk8009A944_m *)a3[record->id & 0x1FF];
+        model = (CollisionModelView *)a3[record->id & 0x1FF];
         transformCastVertices(model->verts, record->v, (SVECTOR *)a2);
         verts = (void *)a2;
         nb = *(void **)((char *)stageScene + 0x25C);
@@ -1001,8 +1001,8 @@ int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, v
     s32 i;
     s32 *quads;
     s32 *tris;
-    Unk8009A944_f *e1;
-    Unk8009A944_f *e2;
+    CollisionFace *e1;
+    CollisionFace *e2;
     s16 *n1;
     s16 *n2;
     u32 f1;
@@ -1048,8 +1048,8 @@ int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, v
     transformCastVertices(a4, (s16 *)a5, a2);
     verts = a2;
     nb = *(void **)((char *)stageScene + 0x25C);
-    FACES_9A944(quads, n1, f1, e1, ((Unk8009A944_m *)model)->gt4, 0x30, 1, NEGL_9A944)
-    FACES_9A944(tris, n2, f2, e2, ((Unk8009A944_m *)model)->ft4, 0x24, 2, NEGL_9A944)
+    FACES_9A944(quads, n1, f1, e1, ((CollisionModelView *)model)->gt4, 0x30, 1, NEGL_9A944)
+    FACES_9A944(tris, n2, f2, e2, ((CollisionModelView *)model)->ft4, 0x24, 2, NEGL_9A944)
     if (best <= 0x7FFF)
     {
         out->vx = dir.vx * best;
@@ -1073,7 +1073,7 @@ int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, v
     return best;
 }
 
-int castSegmentAgainstObject(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *a4)
+int castSegmentAgainstObject(VECTOR *a0, VECTOR *a1, CastObjectView *a2, VECTOR *out, u_long *a4)
 {
     VECTOR v;
     SVECTOR sv;

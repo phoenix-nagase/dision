@@ -20,7 +20,7 @@ SecondaryMotionProfile *secondaryMotionProfiles;
 SecondaryFrameSequence *secondaryFrameSequences;
 SecondaryObjectBinding *secondaryObjectBindings;
 
-typedef struct { u8 phase; u8 glyphIndex; s16 phaseTick; s16 x; s16 y; } Unk800BCFEC_8;
+typedef struct { u8 phase; u8 glyphIndex; s16 phaseTick; s16 x; s16 y; } MessageGlyphState;
 /* The primitives of one frame: 0x800BCFEC has one for each draw buffer. */
 typedef struct {
     SPRT sprites[0x20];
@@ -29,7 +29,7 @@ typedef struct {
 } MessagePacketBuffer;
 typedef struct {
     MessagePacketBuffer *packetBuffers[2];
-    Unk800BCFEC_8 glyphs[0x20];
+    MessageGlyphState glyphs[0x20];
     s32 quadCount;
     s32 spriteCount;
     s32 glyphCount;
@@ -317,7 +317,7 @@ void updateAndDrawDisplayMessage(void)
 
 void buildAndStepMessageGlyphs(void)
 {
-    Unk800BCFEC_8 *e;
+    MessageGlyphState *e;
     u8 *g;
     SPRT *sprt;
     POLY_FT4 *poly;
@@ -502,7 +502,7 @@ void selectDisplayMessage(s32 id)
 
 void appendMessageLine(MessageLine *line)
 {
-    Unk800BCFEC_8 *q;
+    MessageGlyphState *q;
     s32 x = line->x;
     s32 y = line->y;
     s32 i = 0;
@@ -630,7 +630,7 @@ void initMissionObjects(void)
     s32 *p = (s32 *)((u8 *)base + base->objectOffset);
     ObjectSectionHeader *hdr = (ObjectSectionHeader *)p;
     s32 *q;
-    Unk80050FA8 *steps;
+    SteeringStep *steps;
     s32 i;
 
     objectGroupCount = hdr->groupCount;
@@ -651,7 +651,7 @@ void initMissionObjects(void)
     secondaryFrameSequences = (SecondaryFrameSequence *)(p + hdr->secondarySequencesOffset);
 
     q = p + hdr->stepTable;
-    steps = (Unk80050FA8 *)(q + 0x10);
+    steps = (SteeringStep *)(q + 0x10);
     for (i = 0; i < 0x10; i++) {
         if (q[i] != -1) {
             objectSteps[i] = &steps[q[i]];
@@ -663,7 +663,7 @@ void initMissionObjects(void)
     p += hdr->pathTable;
     for (i = 0; i < 4; i++) {
         if (p[i] != -1) {
-            objectPaths[i] = (Unk800C6E90 *)((u8 *)p + p[i]);
+            objectPaths[i] = (ObjectPathPoint *)((u8 *)p + p[i]);
         } else {
             objectPaths[i] = 0;
         }
@@ -791,12 +791,8 @@ s32 resetObjectSlotState(s32 arg0)
 
 void initPrimaryObjectSlots(void)
 {
-    /* Members the shared structs leave as padding: the first three bytes of a
-       primaryObjectDefs record and the two words before f14 of a objectControllers record. */
-    typedef struct { u8 targetGroup; u8 objectTypeId; u8 modelIndex; u8 f3; VECTOR position; SVECTOR rotation; } Unk800BCF00_x;
-    typedef struct { s32 f0; s16 f4; s16 f6; s16 f8; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_x;
     SceneObject *obj;
-    Unk800BCF00_x *rec;
+    PrimaryObjectDef *rec;
     ObjectKindProfile *kind;
     MissionObjectStep *init;
     ObjectController *c;
@@ -809,7 +805,7 @@ void initPrimaryObjectSlots(void)
     }
     for (i = 2; i < primaryObjectCount; i++) {
         obj = sceneObjectSlots[i];
-        rec = (Unk800BCF00_x *)primaryObjectBindings[i].definition;
+        rec = primaryObjectBindings[i].definition;
         kind = primaryObjectBindings[i].kindParams;
         init = primaryObjectBindings[i].activeStep;
         obj->flags |= 0x4000;
@@ -864,8 +860,8 @@ void initPrimaryObjectSlots(void)
         c->pitchRate = 0;
         c->yawRate = 0;
         c->rollRate = 0;
-        ((Unk800BCEC0_x *)c)->fC = 0;
-        ((Unk800BCEC0_x *)c)->f10 = 0;
+        c->fC = 0;
+        c->f10 = 0;
         c->forwardAcceleration = 0;
         c->pendingTurn.vx = 0;
         c->pendingTurn.vy = 0;

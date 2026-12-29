@@ -732,9 +732,9 @@ void updateScreenPositionPrompt(void)
 
 void beginAccountSavePrompt(void)
 {
-    UnkLocal *v1;
+    TitlePageStepView *v1;
 
-    v1 = (UnkLocal *)titleMenuState;
+    v1 = (TitlePageStepView *)titleMenuState;
     v1->pageStep = v1->pageStep + 1;
     resetMenuSlot(0x11);
     setMenuPageMask(0x20056);
