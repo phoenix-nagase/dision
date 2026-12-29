@@ -307,7 +307,7 @@ static int ovl3ScrollStep;
 #define ovl3Display (&state)
 static int calls, lastX, lastFont;
 int measureCreditsText(int f, char *s) { return 57; }
-u_long *drawMenuText(int f, char *s, u_long *ot, u_long *q, int x, int y, int color)
+u_long *drawCreditsText(int f, char *s, u_long *ot, u_long *q, int x, int y, int color)
 {
     calls++;
     lastFont = f;
@@ -1450,6 +1450,95 @@ int main(void) {
     assert(context.missionCrashes[36] == 0 && context.missionCrashes[38] == 0);
 }
 """, flags=("-DREGION_" + tag, f"-DDELTA={delta}"))
+
+    def test_international_opening_grid(self):
+        src = (ROOT / "src/international/ovl2/menu_opening_grid.c").read_text()
+        run_c('#include "ovl2/international_menu.h"', src[src.index("extern int drawMenuTile"):src.index("extern u32 menuStageMap")], """
+static MenuPage0 page;
+MenuPage0 *menuPage0 = &page;
+static int calls;
+int drawMenuTile(int packet, u_long *ot, int x, int y, int w, int h, int r, int g, int b) {
+    assert(!ot && r == 128 && g == 128 && b == 128);
+    assert(packet == 100 + calls);
+    if (!calls)
+        assert(x == 168 + page.scrollX && y == 258 && w == 140 && h == 2);
+    if (calls == 33)
+        assert(x == 307 + page.scrollX && y == 160 && w == 1 && h == 242);
+    ++calls;
+    return packet + 1;
+}
+int main(void) {
+    page.scrollX = -23;
+    assert(drawMenuPage0Grid(100, 0, 0) == 100 && !calls);
+    for (int frame = 119; frame <= 120; ++frame) {
+        calls = 0;
+        assert(drawMenuPage0Grid(100, 0, frame) == 135 && calls == 35);
+    }
+    for (int row = 0; row < 32; ++row) {
+        for (int bit = 0; bit < 32; ++bit) {
+            page = (MenuPage0){.revealFrame = 57};
+            u32 cell = 1U << bit;
+            u32 neighbors = cell | (cell << 1) | (cell >> 1);
+            page.mask[row] = cell;
+            spreadMenuPage0Mask();
+            assert(page.revealFrame == 57);
+            for (int r = 0; r < 32; ++r) {
+                u32 expected = 0;
+                if (r == row || r == (row ^ 1))
+                    expected = neighbors;
+                else if (r == row - 1 || r == row + 1)
+                    expected = cell;
+                assert(page.mask[r] == expected && !page.spread[r]);
+            }
+        }
+    }
+}
+""", flags=("-DREGION_USA",), display=False)
+
+    def test_international_opening_map(self):
+        src = (ROOT / "src/international/ovl2/menu_opening_grid.c").read_text()
+        # Keep packet words at 32 bits and the cursor at host pointer width.
+        draw = definition(src, "int drawMenuPage0Map(")
+        draw = draw.replace("int drawMenuPage0Map(int packet", "uintptr_t drawMenuPage0Map(uintptr_t packet")
+        for reg in ("$3", "$4", "$14"):
+            draw = draw.replace(f' __asm__("{reg}")', "")
+        run_c("""
+#include <stdint.h>
+#include "ovl2/international_menu.h"
+#define u_long u32
+#include "psyq/libgpu.h"
+#undef setaddr
+#define setaddr(p, a) (((P_TAG *)(p))->addr = (unsigned int)(uintptr_t)(a))
+static MenuPage0 page;
+MenuPage0 *menuPage0 = &page;
+static u32 menuStageMap[32];
+static int modes;
+void SetDrawMode(DR_MODE *p, int a, int b, int t, RECT *r) {
+    assert(!a && !b && !r && t == (modes++ ? 71 : 7));
+}
+""", draw, """
+int main(void) {
+    page.scrollX = -14;
+    page.stage.row = 2;
+    page.stage.bit = 3;
+    menuStageMap[1] = 3;
+    page.mask[1] = 6;
+    for (int frame = 0; frame <= 128; frame++) {
+        u32 ot = 0x1234, packets[32] = {0};
+        SPRT *marker = (SPRT *)packets;
+        SPRT *cell = (SPRT *)((DR_MODE *)(marker + 1) + 1);
+        DR_MODE *last = (DR_MODE *)(cell + 1);
+        modes = 0;
+        context.vsyncTick = frame;
+        assert(drawMenuPage0Map((uintptr_t)packets, &ot, frame) == (uintptr_t)(last + 1));
+        assert(modes == 2 && ot == ((uintptr_t)last & 0xFFFFFF));
+        assert(marker->x0 == 146 && marker->y0 == 225 && marker->clut == 664);
+        assert(marker->r0 == (frame <= 64 ? 128 - 2 * frame : 2 * frame - 128));
+        assert(cell->x0 == 141 && cell->y0 == 200 && cell->clut == 600);
+        assert(cell->r0 == (frame <= 30 ? 128 : frame >= 60 ? 0 : 128 - (frame - 30) * 128 / 30));
+    }
+}
+""", flags=("-DREGION_USA",))
 
     def test_international_opening_menu(self):
         src = (ROOT / "src/international/ovl2/menu_opening.c").read_text()

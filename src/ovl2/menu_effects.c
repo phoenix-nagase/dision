@@ -667,25 +667,50 @@ void readMenuTrailPalette(void)
     DrawSync(0);
 }
 
-INCLUDE_ASM(OVL2_ASM "/menu_effects", initMenuRingTrail);
 #else
 const RECT paletteSampleRect = {0x3F0, 0xD1, 16, 1};
+#endif
 
 void initMenuRingTrail(void *arg)
 {
     char *a = arg;
+#ifdef REGION_INTERNATIONAL
+    RECT *texture = menuTrailRects;
+    /* FAKE(asm): the PSX keeps the two table slots in s1 and the
+     * effect base in s2 across the two allocator calls. */
+    register u_long **tables __asm__("$17");
+#else
     RECT r;
+#endif
     short *q;
     int i;
 
     *(int *)(a + 0x78) = 0xC8;
     ((MenuEffectState *)a)->pathIncrement = 0x100;
+#ifndef REGION_INTERNATIONAL
     *(short *)(a + 0x108) = 0x200;
+#endif
     ((MenuEffectState *)a)->pathWavePhase = 0;
     ((MenuEffectState *)a)->ringScrollPhase = 0;
     ((MenuEffectState *)a)->pathRemainder = 0;
+#ifdef REGION_INTERNATIONAL
+    *(short *)(a + 0x108) = 0x200;
+#endif
     *(short *)(a + 0x10A) = 0;
     ((MenuEffectState *)a)->effectFrame = 0;
+#ifdef REGION_INTERNATIONAL
+    q = (short *)(a + 0xB0);
+    q[0] = getTPage(0, 0, texture->x, texture->y);
+    q[1] = getClut(menuTrailRects[1].x, menuTrailRects[1].y);
+    q[2] = (short)(texture->x % 64) * 4;
+    q[3] = texture->y % 256;
+    q[4] = 32;
+    q[5] = 32;
+    i = 0;
+    tables = arg;
+    for (; i < 2; i++)
+        *tables++ = (u_long *)allocResidentBytes(0x400);
+#else
     r = paletteSampleRect;
     q = (short *)(a + 0xB0);
     q[0] = 0xF;
@@ -697,6 +722,7 @@ void initMenuRingTrail(void *arg)
     StoreImage(&r, (u_long *)(a + 0xBC));
     for (i = 0; i < 2; i++)
         *(int *)(a + i * 4) = (int)allocResidentBytes(0x400);
+#endif
     for (i = 0; i < 0x40; i++) {
         *(int *)(i * 8 + *(char **)(a + 0x80)) = 0;
         *(int *)(i * 8 + *(char **)(a + 0x80) + 4) = 0;
@@ -705,7 +731,6 @@ void initMenuRingTrail(void *arg)
         ((MenuEffectState *)a)->pathPositions[i].vz = 0x5DA8 - (i * 0xC35 * 8) / 64;
     }
 }
-#endif
 
 #ifdef REGION_INTERNATIONAL
 void initMenuTrailVoices(void)

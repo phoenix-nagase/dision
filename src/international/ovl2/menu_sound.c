@@ -53,8 +53,69 @@ void highlightMenuSoundItems(void)
     setMenuDrawValue(7, 4);
 }
 
-extern void drawMenuSoundLevels(int);
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_sound", drawMenuSoundLevels);
+/* Plain blocks keep the packed Y values in v0 on the PSX compiler.
+ * Even a fully clipped quad consumes a packet, but skips the OT link. */
+#define MENU_LEVEL_QUAD(ot, color, top, bottom) { \
+    p[1] = (color) | 0x28000000; \
+    p[2] = left | ((top) << 16); \
+    p[3] = right | ((top) << 16); \
+    p[4] = left | ((bottom) << 16); \
+    p[5] = right | ((bottom) << 16); \
+    if (left || right) { \
+        p[0] = *(ot) | (5 << 24); \
+        *(ot) = ((u_long)p << 8) >> 8; \
+    } \
+    p += 6; \
+}
+
+#define MENU_VOLUME_BAR(level, selected, top, bottom) { \
+    width = (level) * 222 / 255; \
+    start = offset + 56; \
+    right = width + start; \
+    if (right < 0) \
+        right = 0; \
+    left = width + start - 2; \
+    if (left < 0) \
+        left = 0; \
+    MENU_LEVEL_QUAD(volume, 0x010101, top, bottom); \
+    color = (selected) ? 0x178BCF : 0xD5E5E5; \
+    left = offset + 56; \
+    if (left < 0) \
+        left = 0; \
+    MENU_LEVEL_QUAD(volume, color, top, bottom); \
+}
+
+void drawMenuSoundLevels(int row)
+{
+    int offset = -(menuOptionSlides[1] * menuOptionSlides[1]);
+    u_long *p = (u_long *)menuFrame->packet;
+    u_long *volume = getMenuDrawTable();
+    u_long *meter = volume;
+    int left, right, color, width, start, meterEnd;
+
+    volume += 5;
+    meter += 2;
+    if (GetODE()) {
+        menuCdMeter = measureMenuCdLevel() * 14 / 10922 * 7;
+        if (menuCdMeter > 98)
+            menuCdMeter = 98;
+    }
+    left = offset + 50;
+    if (left < 0)
+        left = 0;
+    meterEnd = 50 + menuCdMeter;
+    right = offset + meterEnd;
+    if (right < 0)
+        right = 0;
+    MENU_LEVEL_QUAD(meter, 0x178BCF, 189, 201);
+
+    MENU_VOLUME_BAR(*menuVoiceVolume, row == 1, 194, 258);
+    MENU_VOLUME_BAR(*menuCdVolume, row == 2, 268, 332);
+    menuFrame->packet = (int)p;
+}
+
+#undef MENU_VOLUME_BAR
+#undef MENU_LEVEL_QUAD
 
 int beginMenuSound(void)
 {

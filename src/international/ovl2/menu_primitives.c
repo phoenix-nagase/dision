@@ -2,8 +2,11 @@
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 
-int drawMenuLine(int packet, u_long *ot, int x0, int y0, short x1, short y1, int blend, u8 *color)
+int drawMenuLine(int packet, u_long *ot, int x0, int y0, int endX, int endY, int blend, u8 *color)
 {
+    /* The PSX caller passes words. Narrow here so the callee loads
+     * their low halves from sp+16 and sp+20. */
+    short x1 = endX, y1 = endY;
     LINE_F2 *line = (LINE_F2 *)packet;
 
     packet += sizeof(LINE_F2);

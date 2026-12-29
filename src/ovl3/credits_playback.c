@@ -376,8 +376,11 @@ extern u_long *drawScrollingPictures(Ovl3Records *, u_long *, u_long *);
 
 #ifdef REGION_INTERNATIONAL
 INCLUDE_RODATA(OVL3_ASM "/credits_playback", creditsCaptions);
-INCLUDE_ASM(OVL3_ASM "/credits_playback", drawMovieFrame);
+INCLUDE_RODATA(OVL3_ASM "/credits_playback", creditsEndFirst);
+INCLUDE_RODATA(OVL3_ASM "/credits_playback", creditsEndSecond);
 INCLUDE_RODATA(OVL3_ASM "/credits_playback", creditsOpening);
+
+#include "../international/ovl3/credits_frame.inc"
 #else
 #define MOVIE_GREY(g) (0x66000000 | ((g) << 16) | ((g) << 8) | (g))
 

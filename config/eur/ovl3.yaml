@@ -37,7 +37,7 @@ segments:
       - [0xC654, c, ovl3/credits_images]
       - [0xCA14, c, ovl3/credits_setup]
       - [0xCC2C, c, ovl3/credits_playback]
-      - [0xF7F0, asm, ovl3_F7F0]
+      - [0xF7F0, c, international/ovl3/credits_text]
       - [0xFA08, c, international/ovl2/menu_text]
       - [0xFB0C, c, international/ovl3/credits_width]
       - [0xFCE4, data]

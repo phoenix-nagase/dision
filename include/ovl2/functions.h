@@ -133,7 +133,9 @@ extern void drawSaveSlotDetails(u8, u8, int);
 extern int uploadMenuTimBundle(int);
 extern int uploadMenuTimBundleWithScratchSize(int arg, int a1);
 int getStageEntryResourceIndex(unsigned int, unsigned int, int);
+#ifndef REGION_INTERNATIONAL
 void drawMenuLine(int, int, int, int);
+#endif
 int drawPictureFrame(void);
 extern void setOverlayTextPosition(int, int);
 extern void setOverlayTextColor(int, int, int);
