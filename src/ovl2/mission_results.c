@@ -116,7 +116,7 @@ void tallyMissionResults(void)
 }
 
 /* The two eight-row lists start at +0x110 in the debrief allocation. */
-#define DEBRIEF_ROWS ((UnkBig *)menuLists)
+#define DEBRIEF_ROWS ((DebriefLists *)menuLists)
 
 void resetDebriefEventLists(void)
 {

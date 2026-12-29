@@ -316,7 +316,7 @@ void initSmallRadarPackets(void)
     }
 }
 
-void drawRadarHud(Unk80063E4C *arg0)
+void drawRadarHud(MissionHudFrame *arg0)
 {
     beginRadarPackets();
     prepareRadarView(arg0);
@@ -449,7 +449,7 @@ void linkRadarMapPackets(void)
     ADD_MODE(ot, &PKT->mapMaskModes[0]);
 }
 
-void prepareRadarView(Unk80063E4C *arg0)
+void prepareRadarView(MissionHudFrame *arg0)
 {
     RadarTransform *out;
     s32 *p;
@@ -479,7 +479,7 @@ void updateRadarDistances(void)
     s32 dx;
     s32 dz;
     s32 m = -1; /* FAKE(var): -1 held in a saved register for the whole loop; the store is written twice to the same end */
-    Unk800BCE4C *e;
+    SceneObject *e;
     RadarBlip *p;
 
     for (; i < 0x40; i++) {
@@ -601,7 +601,7 @@ void mapRadarQuad(
 #ifdef REGION_INTERNATIONAL
     void
 #else
-    Unk80063E4C *arg0
+    MissionHudFrame *arg0
 #endif
 )
 {
@@ -662,12 +662,12 @@ void projectObjectRadarBlips(void)
 {
     s32 i;
     s32 range = sharedHudState.radarRange;
-    Unk800BCE4C *self = sceneObjectSlots[0];
+    SceneObject *self = sceneObjectSlots[0];
     s32 wide = range > 0x7FFF;
 
     for (i = 2; i < 0x40; i++) {
         RadarBlip *p = &radarBlips[i];
-        Unk800BCE4C *e = sceneObjectSlots[i];
+        SceneObject *e = sceneObjectSlots[i];
         s32 dx, dz;
         s32 x, y;
         s32 d;
@@ -751,7 +751,7 @@ void projectWeaponRadarBlips(void)
     u32 dz;
     s32 x;
     s32 y;
-    Unk800BD080_C8 *e;
+    WeaponProjectile *e;
     RadarBlip *q;
 
     for (; i < 0x20; i++) {
@@ -998,7 +998,7 @@ void drawRadarMap(void)
 {
     s16 out[2];
     s16 in[2];
-    Unk800BCE4C *o;
+    SceneObject *o;
     TILE *t;
     s32 i;
     s32 x, z;

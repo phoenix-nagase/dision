@@ -36,6 +36,48 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_target_range_selection(self):
+        src = (ROOT / "src/ace3/target_selection.c").read_text()
+        # Supply explicit limits. The PSX guidance and radio callers leave
+        # those words untouched and a host cannot assume their contents.
+        for region in ("JPN1", "JPN", "USA", "EUR"):
+            with self.subTest(region=region):
+                run_c("""
+#include "ace3/structs.h"
+static ObjectViewState objectViewState;
+static SharedHudState sharedHudState;
+static SceneObject target, *sceneObjectSlots[] = {&target};
+static u32 objectSlotFlags[1];
+static void updatePlayerTargetSelection(void) {}
+static void updateApproachWarning(void) {}
+static s32 updateCameraTargetSlot(void) { return 3; }
+static s32 getLockedTargetSlot(void) { return 5; }
+""", definition(src, "s32 shouldUseAlternateWeapon(void)"),
+                      definition(src, "void updatePlayerTargeting("), """
+static void check(s32 expected) {
+    TargetingFrame io = {7, 12, (s32)0x800A9F58, 0x1010, -1, -1};
+
+    updatePlayerTargeting(&io);
+    assert(objectViewState.targetAngleLimit == 12);
+    assert(objectViewState.targetRangeLimit == expected);
+    assert(io.cameraTargetSlot == 3 && io.lockedTargetSlot == 5);
+}
+
+int main(void) {
+    const s32 primary = (s32)0x800A9F58;
+    sharedHudState.targetSlot = 0xFF;
+    check(primary);
+    sharedHudState.targetSlot = 0;
+    target.objectTypeId = HUD_EXCLUDED_TYPE;
+    check(primary);
+    target.objectTypeId = 0;
+    objectSlotFlags[0] = 0x400;
+    check(primary);
+    objectSlotFlags[0] = 0;
+    check(0x1010);
+}
+""", flags=("-DREGION_" + region,), display=False)
+
     def test_menu_trail_speed_and_edges(self):
         src = (ROOT / "src/ovl2/menu_effects.c").read_text()
         path = definition(src, "void advanceMenuTrailPath(")
@@ -618,7 +660,7 @@ int main(void) {
             run_c("""
 static StageScene scene, *stageScene = &scene;
 static StageEffects first, second, *stageEffects = &first, *expected;
-static Unk800BCE4C player, *sceneObjectSlots[] = {&player};
+static SceneObject player, *sceneObjectSlots[] = {&player};
 static int particles, poolCalls;
 #define emitSpeedBasedSurfaceTrail(...) ((void)0)
 #define tryEmitPlayerSpeedTrail(...) ((void)0)
@@ -1172,7 +1214,7 @@ int main(void) {
         tables = (ROOT / "src/ace3/tracked_voices.c").read_text().replace('#include "common.h"', '')
         helpers = """
 static TrackedSlot trackedSlots[4];
-static Unk800BCE4C object, *sceneObjectSlots[] = {&object};
+static SceneObject object, *sceneObjectSlots[] = {&object};
 """
         check = """
 int main(void) {
@@ -1476,9 +1518,9 @@ int main(void) {
         models = (ROOT / "src/ace3/scene_models.c").read_text()
         packets = source[source.index("typedef struct {"):source.index("void initAvionicsHudPackets")]
         fixtures = """
-static Unk800BCE54_28 camera;
+static StageCamera camera;
 static StageScene scene = {.activeCamera = &camera}, *stageScene = &scene;
-static Unk800BCE4C objects[32], *sceneObjectSlots[32], *extendedSceneObjects[32];
+static SceneObject objects[32], *sceneObjectSlots[32], *extendedSceneObjects[32];
 static SharedHudState sharedHudState;
 static s32 objectSlotFlags[64];
 u8 activeMissionId;
@@ -1506,7 +1548,7 @@ int main(void) {
 
     /* The two groups of IDs should only select setups on their own discs. */
     const int ids[] = {43, 35, 36, 61, 50, 51};
-    Unk80067380 entries[7];
+    SceneDrawEntry entries[7];
     for (int i = 0; i < 32; i++)
         extendedSceneObjects[i] = &objects[i];
     for (int i = 0; i < 6; i++) {
@@ -1518,7 +1560,7 @@ int main(void) {
         assert(entries[i].plainSetupIndex == (i / 3 == INTL ? 3 + i % 3 : 0));
 
     /* Deliberately disagree about mission 13 and force the height exception. */
-    Unk80063E4C hud = {.groundY = 8192};
+    MissionHudFrame hud = {.groundY = 8192};
     sceneObjectSlots[0] = &objects[0];
     sceneObjectSlots[1] = &objects[1];
     objects[1].position.vy = 4096;
@@ -1545,7 +1587,7 @@ int main(void) {
             with self.subTest(region=region):
                 run_c(packets, fixtures,
                       definition(source, "void drawHorizonLines("),
-                      definition(models, "Unk80067380 *appendExtendedSceneObjects("),
+                      definition(models, "SceneDrawEntry *appendExtendedSceneObjects("),
                       definition(source, "int countBallisticFallFrames("),
                       definition(source, "void drawBallisticImpactMarker("), check,
                       flags=(f"-DREGION_{region}", f"-DCENTER={center}", f"-DINTL={intl}"))
@@ -1573,7 +1615,7 @@ int main(void) {
         source = (ROOT / "src/ace3/gun_shots.c").read_text()
         globals_c = """
 static StageScene stage, *stageScene = &stage;
-static Unk800BCE54_28 camera;
+static StageCamera camera;
 """
         run_c(
             globals_c,
@@ -3524,7 +3566,7 @@ int main(void) {
                 run_c(saved, """
 u8 activeMissionId;
 static MissionPhaseState phase, *missionPhaseState = &phase;
-static Unk800BCE4C player, *sceneObjectSlots[] = { &player };
+static SceneObject player, *sceneObjectSlots[] = { &player };
 static s32 objectSlotFlags[] = { 0x800 };
 static int calculateMissionRank(void) { return 2; }
 """, definition(replay, "void initDebriefReplay(void)\n{"),

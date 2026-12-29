@@ -31,7 +31,7 @@ void updateNearestSecondaryVoice(void)
     nearestSecondarySlot = 0xFF;
     nearestSecondaryDistance = 0x100000;
     for (i = 0; i < 0x20; i++) {
-        Unk800BCE4C *o = extendedSceneObjects[i];
+        SceneObject *o = extendedSceneObjects[i];
         if ((~o->flags & 0xC000) == 0 && (o->objectTypeId == VOICE_OBJECT_A || o->objectTypeId == VOICE_OBJECT_B || o->objectTypeId == VOICE_OBJECT_C)) {
             ObjectSlotState *e = objectSlotState[i + 0x20];
             if (e != 0 && nearestSecondaryDistance > e->playerDistance) {
@@ -93,7 +93,7 @@ s32 updateSecondaryObjectSlot(s32 arg0)
 
 SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
 {
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
     SecondaryFrameSequence *q = r->sequenceParams;
     s32 i = arg0 + 0x20;
@@ -149,7 +149,7 @@ SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
 
 SecondaryUpdateResult applySecondaryDestruction(s32 arg0)
 {
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     s32 i = arg0 + 0x20;
     SecondaryFrameSequence *q;
     objectSlotFlags[i] &= ~0x20000;
@@ -181,7 +181,7 @@ SecondaryUpdateResult applySecondaryDestruction(s32 arg0)
 
 void startSecondaryRemovalCountdown(s32 arg0)
 {
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     s32 i;
     o->flags &= ~0x10000;
     i = arg0 + 0x20;
@@ -193,7 +193,7 @@ void startSecondaryRemovalCountdown(s32 arg0)
 
 SecondaryUpdateResult emitSecondaryDestructionEffect(s32 arg0)
 {
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     SecondaryFrameSequence *q = secondaryObjectBindings[arg0].sequenceParams;
     if (q != 0) {
         VECTOR *v = &o->position;
@@ -214,7 +214,7 @@ SecondaryUpdateResult emitSecondaryDestructionEffect(s32 arg0)
 void checkInactiveSecondaryRemoval(s32 arg0)
 {
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     if (r->movementParams->movementKind == 6 && o->f58 == 0) {
         startSecondaryRemovalCountdown(arg0);
     }
@@ -222,7 +222,7 @@ void checkInactiveSecondaryRemoval(s32 arg0)
 
 SecondaryUpdateResult handleSecondaryObjectHpDepletion(s32 arg0)
 {
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     s32 i = arg0 + 0x20;
     if (~objectSlotFlags[i] & 1) {
 #ifdef REGION_INTERNATIONAL
@@ -283,7 +283,7 @@ typedef struct {
 SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
 {
     SecondaryObjectBinding *e = &secondaryObjectBindings[arg0];
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     Unk800522B0 *q = (Unk800522B0 *)e->movementParams;
     VECTOR a;
     VECTOR b;
@@ -296,7 +296,7 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
     s32 i;
     s32 r;
     s32 best;
-    Unk800BCE4C *p;
+    SceneObject *p;
 
     if (objectSlotFlags[arg0 + 0x20] & 0x400000) {
 #ifdef REGION_INTERNATIONAL
@@ -563,7 +563,7 @@ s32 computeWaypointDirectionAndDistance(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2
 s32 updateSecondaryAttack(s32 arg0)
 {
     SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     s32 i;
     s32 k;
     u32 d;
@@ -602,7 +602,7 @@ s32 updateSecondaryAttack(s32 arg0)
     if (o->f5B == 0) {
         d = objectSlotState[i]->playerDistance;
     } else {
-        Unk800BCE4C *t = sceneObjectSlots[o->f5B];
+        SceneObject *t = sceneObjectSlots[o->f5B];
         if (~objectSlotFlags[o->f5B] & 1) {
             o->f5B = 0xFF;
         }
@@ -627,8 +627,8 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
 {
     VECTOR d;
     SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
-    Unk800BCE4C *t = sceneObjectSlots[o->f5B];
+    SceneObject *o = extendedSceneObjects[arg0];
+    SceneObject *t = sceneObjectSlots[o->f5B];
     s32 n;
     s32 spread;
     s32 a;
@@ -698,9 +698,9 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
 {
     VECTOR d;
     SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
-    Unk800BCE4C *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[arg0];
     u32 id = o->f5B;
-    Unk800BCE4C *t = sceneObjectSlots[id];
+    SceneObject *t = sceneObjectSlots[id];
     s32 phase;
     s32 count;
     s32 a;

@@ -150,10 +150,10 @@ void updateLinkedObjectFlags(void)
 {
     int i;
     ObjectController *steps = objectControllers;
-    Unk800BCE4C **objects = sceneObjectSlots;
+    SceneObject **objects = sceneObjectSlots;
 
     for (i = 2; i < 32; i++) {
-        Unk800BCE4C *object = objects[i];
+        SceneObject *object = objects[i];
         u32 flags;
         u32 cleared;
 
@@ -215,7 +215,7 @@ int markObjectDying(int index)
 
 void startObjectRemovalCountdown(int idx)
 {
-    Unk800BCE4C *p;
+    SceneObject *p;
     int *q;
 
     p = sceneObjectSlots[idx];
@@ -236,7 +236,7 @@ void recordAndEmitReverseTrailParticle(void *a0, void *a1);
 
 void applyPrimaryObjectMotion(void)
 {
-    Unk800BCE4C *o;
+    SceneObject *o;
     s32 i;
     s32 m;
 #ifdef REGION_INTERNATIONAL
@@ -274,7 +274,7 @@ void applyPrimaryObjectMotion(void)
     m = CURRENT_MISSION;
     if (m == 0x20 || m == 0x2F || m == 0x35) {
         for (i = 2; i < 0x20; i++) {
-            Unk800BCE4C *q = sceneObjectSlots[i];
+            SceneObject *q = sceneObjectSlots[i];
 
             if (~q->flags & 0xC000) {
                 continue;
@@ -289,7 +289,7 @@ void applyPrimaryObjectMotion(void)
     }
     if (m == 6) {
         for (i = 2; i < 0x20; i++) {
-            Unk800BCE4C *q = sceneObjectSlots[i];
+            SceneObject *q = sceneObjectSlots[i];
 
             if (~q->flags & 0xC000) {
                 continue;
@@ -299,7 +299,7 @@ void applyPrimaryObjectMotion(void)
     }
     if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && missionPhaseState->type2DEventCount >= 3) {
         for (i = 2; i < 0x20; i++) {
-            Unk800BCE4C *q = sceneObjectSlots[i];
+            SceneObject *q = sceneObjectSlots[i];
 
             if (~q->flags & 0xC000) {
                 continue;
@@ -349,7 +349,7 @@ void applyPrimaryObjectMotion(void)
     }
     if (m == 0x1B) {
         for (i = 2; i < 0x20; i++) {
-            Unk800BCE4C *q = sceneObjectSlots[i];
+            SceneObject *q = sceneObjectSlots[i];
             s32 flags;
 
             if (~q->flags & 0xC000) {
@@ -366,7 +366,7 @@ void applyPrimaryObjectMotion(void)
     }
     if (m == 0x3A) {
         for (i = 2; i < 0x20; i++) {
-            Unk800BCE4C *q = sceneObjectSlots[i];
+            SceneObject *q = sceneObjectSlots[i];
 
             if (~q->flags & 0xC000) {
                 continue;
@@ -385,8 +385,8 @@ void updatePrimaryObjects(void)
 
 void initPrimarySceneObjects(void)
 {
-    Unk800BCE4C *p;
-    Unk800BCE4C **q;
+    SceneObject *p;
+    SceneObject **q;
 
     initPrimaryObjectSlots();
     p = *sceneObjectSlots;
@@ -409,18 +409,18 @@ void initExtendedSceneObjects(void)
 
 void bindCameraToPlayerPose(char *a0)
 {
-    Unk800BCE4C **p;
+    SceneObject **p;
     int v;
 
     p = sceneObjectSlots;
     *(int *)a0 |= 0x100;
     v = (int)&(*p)->position;
-    ((Unk800BCE54_28 *)a0)->positionOffsetX = 0;
-    ((Unk800BCE54_28 *)a0)->positionOffsetY = 0;
-    ((Unk800BCE54_28 *)a0)->positionOffsetZ = 0;
-    ((Unk800BCE54_28 *)a0)->angleOffsetX = 0;
-    ((Unk800BCE54_28 *)a0)->angleOffsetY = 0;
-    ((Unk800BCE54_28 *)a0)->angleOffsetZ = 0;
+    ((StageCamera *)a0)->positionOffsetX = 0;
+    ((StageCamera *)a0)->positionOffsetY = 0;
+    ((StageCamera *)a0)->positionOffsetZ = 0;
+    ((StageCamera *)a0)->angleOffsetX = 0;
+    ((StageCamera *)a0)->angleOffsetY = 0;
+    ((StageCamera *)a0)->angleOffsetZ = 0;
     *(int *)(a0 + 0x34) = v;
 }
 
@@ -489,7 +489,7 @@ extern void resetEffectPools(void);
 
 void restoreSceneAfterMovie(int arg0)
 {
-    Unk800BCE54_28 *p;
+    StageCamera *p;
     s32 temp[8];
     int i;
     int off;
@@ -504,7 +504,7 @@ void restoreSceneAfterMovie(int arg0)
         for (; i < 0x40; i++, off += 0x20) {
             copyWordsForward(temp, (int *)(movieSceneSnapshot + off), 8);
             {
-                Unk800BCE4C *q = sceneObjectSlots[i];
+                SceneObject *q = sceneObjectSlots[i];
                 q->flags = temp[0];
                 if (i == 0) {
                     resetPlayerFlightAtPose((ObjectPose *)&q->position);
@@ -544,7 +544,7 @@ void clearObjectDrawFlags(void) {
 
 void *readMovieCameraPose(void *a0)
 {
-    Unk800BCE54_28 *dst = stageScene->activeCamera;
+    StageCamera *dst = stageScene->activeCamera;
 
     dst->angleX = ((u16 *)a0)[2];
     dst->angleY = ((u16 *)a0)[3];
@@ -557,9 +557,9 @@ void *readMovieCameraPose(void *a0)
 
 void *readCameraCommand(void *command)
 {
-    Unk800BCE54_28 *view;
-    Unk800BCE4C **slots;
-    Unk800BCE4C *target;
+    StageCamera *view;
+    SceneObject **slots;
+    SceneObject *target;
     int value, scale, lower, upper, changed, flags, mode;
     union {
         u32 word;
@@ -657,7 +657,7 @@ void *readMovieSlotPoseAndFlag(void *command)
 void *readSlotPose(void *command)
 {
     u32 *cmd = command;
-    Unk800BCE4C *p;
+    SceneObject *p;
     s16 *angles = (s16 *)cmd;
 
     p = sceneObjectSlots[(cmd[0] >> 8) & 0x3F];

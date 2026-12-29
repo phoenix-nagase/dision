@@ -4,7 +4,7 @@ void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
 #ifdef REGION_INTERNATIONAL
     /* The PSX groups the position loads and copies the first two angles as a word. */
-    Unk800BCE54_28 *camera = stageScene->activeCamera;
+    StageCamera *camera = stageScene->activeCamera;
     s32 x, y, z;
 
     x = camera->positionX;
@@ -212,7 +212,7 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     else
     {
 #ifdef REGION_INTERNATIONAL
-        Unk800BCE54_28 *camera = scene->activeCamera;
+        StageCamera *camera = scene->activeCamera;
 #endif
         if (a1->enableBand5 != 0)
         {

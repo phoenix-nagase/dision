@@ -49,7 +49,7 @@ void initGuidancePackets(void)
 }
 #undef HUD_PRIMS
 
-void drawGuidanceHud(Unk80063E4C *arg0)
+void drawGuidanceHud(MissionHudFrame *arg0)
 {
     MissionActorGroup *r = &missionActorGroups[missionActorGroupIndex];
     u8 m;
@@ -104,7 +104,7 @@ void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2);
 
-void drawChasePathAndOffsets(Unk80063E4C *arg0)
+void drawChasePathAndOffsets(MissionHudFrame *arg0)
 {
     MATRIX m;
     SVECTOR sv;
@@ -114,7 +114,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     SVECTOR ang;
     long p;
     long flag;
-    Unk800BCE4C *e;
+    SceneObject *e;
     ChaseView *view;
     HudLineOrTile *l;
     s32 i;
@@ -267,10 +267,10 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
 
 /* Distance gates the cues. The two bars and diamond still track the
  * relative X, Y and Z offsets at close range. */
-s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
+s32 drawChaseBarsAndDiamonds(MissionHudFrame *arg0)
 {
     ChaseView *view = arg0->chaseView;
-    Unk800BCE4C *e = sceneObjectSlots[0];
+    SceneObject *e = sceneObjectSlots[0];
     HudLineOrTile *l;
     s32 t;
     s16 d;
@@ -487,15 +487,15 @@ s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
 }
 
 #ifndef REGION_INTERNATIONAL
-void guidanceHudNoOp(Unk80063E4C *arg0)
+void guidanceHudNoOp(MissionHudFrame *arg0)
 {
 }
 #endif
 
 /* Mode 4 compares roll and pitch against separate limits. */
-void drawRollAndPitchGuidance(Unk80063E4C *arg0)
+void drawRollAndPitchGuidance(MissionHudFrame *arg0)
 {
-    Unk800BCE4C *plane = *sceneObjectSlots;
+    SceneObject *plane = *sceneObjectSlots;
     int angle = plane->rotation.vz;
     int pitchError;
     short offset;
@@ -630,7 +630,7 @@ void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2)
 
 s32 requestObjectLeveling(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
 
     p->pendingTurn.vz = -e->rotation.vz;

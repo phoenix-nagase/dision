@@ -12,8 +12,8 @@ _Static_assert(sizeof(GroupState) == 0xC, "group state stride");
 
 ObjectController *objectControllers;
 StageScene *stageScene;
-Unk800BCE4C **sceneObjectSlots;
-Unk800BCE4C **extendedSceneObjects;
+SceneObject **sceneObjectSlots;
+SceneObject **extendedSceneObjects;
 SecondaryUpdateResult updateObjectGroup(s32 arg0);
 s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
 s32 requestObjectLeveling(s32 arg0);
@@ -40,7 +40,7 @@ void steerToSampledGoal(s32 arg0)
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 stepAimThenAdjustHeight(s32 i)
 {
-    Unk800BCE4C *obj = sceneObjectSlots[i];
+    SceneObject *obj = sceneObjectSlots[i];
     ObjectController *p;
     VECTOR target;
     VECTOR local;
@@ -108,8 +108,8 @@ void stepFormationAlignment(s32 arg0)
     enum { FORMATION_TURN_DIVISOR = 4 };
 #endif
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCE4C *t = sceneObjectSlots[p->actionTargetSlot];
+    SceneObject *e = sceneObjectSlots[arg0];
+    SceneObject *t = sceneObjectSlots[p->actionTargetSlot];
     s32 d;
 
     objectSlotFlags[arg0] |= 0x20;
@@ -177,7 +177,7 @@ s32 stepPointSteering(s32 arg0)
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 stepBankedGoalTracking(s32 i)
 {
-    Unk800BCE4C *obj = sceneObjectSlots[i];
+    SceneObject *obj = sceneObjectSlots[i];
     ObjectController *p;
     s32 d;
     s32 limit;
@@ -216,7 +216,7 @@ s32 stepBankedGoalTracking(s32 i)
 
 void stepGoalYawAndHeight(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
     ObjectController *p;
     s32 dy;
@@ -344,7 +344,7 @@ s32 stepHighSpeedPointSteering(s32 arg0)
 s32 stepMotionReset(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
 
     switch (p->steeringPhase) {
     case 0:
@@ -374,7 +374,7 @@ s32 stepMotionReset(s32 arg0)
 s32 stepTurnAndApproach(int a)
 {
     ObjectController *p = &objectControllers[a];
-    Unk800BCE4C *e = sceneObjectSlots[a];
+    SceneObject *e = sceneObjectSlots[a];
     s32 dx, dz;
     s16 d;
 
@@ -481,7 +481,7 @@ s32 stepHalfPitchTurn(s32 arg0)
 
 s32 stepPositionBasedRoll(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
 
     switch (p->steeringPhase) {
@@ -514,7 +514,7 @@ s32 stepPositionBasedRoll(s32 arg0)
 
 s32 stepRollWithLocalYSpeed(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
 
     switch (p->steeringPhase) {
@@ -602,7 +602,7 @@ s32 stepRollAndPitch(s32 arg0)
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 stepPitchAndSpeedRecovery(s32 a)
 {
-    Unk800BCE4C *obj = sceneObjectSlots[a];
+    SceneObject *obj = sceneObjectSlots[a];
     ObjectController *p = &objectControllers[a];
     PrimaryFlightProfile *q = primaryObjectBindings[a].flightParams;
     s32 t;
@@ -668,7 +668,7 @@ s32 stepPitchAndSpeedRecovery(s32 a)
 
 void stepSpiralDescent(s32 arg0)
 {
-    Unk800BCE4C *obj = sceneObjectSlots[arg0];
+    SceneObject *obj = sceneObjectSlots[arg0];
     ObjectController *c = &objectControllers[arg0];
     s32 duration;
     s32 step;
@@ -741,7 +741,7 @@ void stepSpiralDescent(s32 arg0)
 
 s32 stepVerticalClimb(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
 
@@ -778,8 +778,8 @@ s32 stepVerticalClimb(s32 arg0)
 
 void updateDelayedPose(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
-    Unk800BCE4C *lead = sceneObjectSlots[0];
+    SceneObject *e = sceneObjectSlots[arg0];
+    SceneObject *lead = sceneObjectSlots[0];
     ObjectController *p = &objectControllers[arg0];
     ObjectPose *h;
     u8 *fl;
@@ -826,7 +826,7 @@ void updateDelayedPose(s32 arg0)
 
 void stepVerticalLimitRecovery(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     PrimaryBehaviorProfile *h = primaryObjectBindings[arg0].behaviorParams;
     s32 hi = h->floorY;
@@ -871,7 +871,7 @@ void stepVerticalLimitRecovery(s32 arg0)
 
 void stepMissionBoundaryTurn(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     VECTOR v;
     s16 d;
@@ -936,7 +936,7 @@ void stepMissionBoundaryTurn(s32 arg0)
 
 void stepImmediateDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     s32 flag = 0;
 
@@ -966,7 +966,7 @@ void stepImmediateDestruction(s32 arg0)
 
 void stepDelayedDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     VECTOR *pos;
     void *vel;
@@ -996,7 +996,7 @@ void stepDelayedDestruction(s32 arg0)
 
 void stepSpinningDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     s32 lim;
     s32 r;
@@ -1063,7 +1063,7 @@ void stepSpinningDestruction(s32 arg0)
 
 void stepBankingDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     VECTOR *pos;
     void *vel;
@@ -1113,7 +1113,7 @@ void stepBankingDestruction(s32 arg0)
 
 void stepAccelerationAndPitchUp(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
 

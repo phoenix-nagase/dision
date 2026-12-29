@@ -65,13 +65,13 @@ void clearMovieFrameEffects(void)
     stageEffects->strike.active = 0;
 }
 
-Unk800BCF90_60C *reserveMovieFramePoint(void)
+EffectPoint *reserveMovieFramePoint(void)
 {
     int i;
     int bit;
     u32 m;
-    Unk800BCF90_60C *e;
-    Unk800BCF90_600 *q;
+    EffectPoint *e;
+    EffectPointPool *q;
 
     q = &stageEffects->pointPool;
     for (i = 0; i < 3; i++)
@@ -97,7 +97,7 @@ Unk800BCF90_60C *reserveMovieFramePoint(void)
 void emitShortMoviePoint(void *arg)
 {
     MoviePointSource *p;
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
     int s;
     int x;
     int y;
@@ -115,18 +115,18 @@ void emitShortMoviePoint(void *arg)
     arg = reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
     if (arg != 0)
     {
-        ((Unk800BCF90_1098 *)arg)->lifetime = 10;
-        ((Unk800BCF90_1098 *)arg)->age = 0;
-        ((Unk800BCF90_1098 *)arg)->x = x;
-        ((Unk800BCF90_1098 *)arg)->y = y;
-        ((Unk800BCF90_1098 *)arg)->z = z;
-        ((Unk800BCF90_1098 *)arg)->motionFlagsOrBurstSize = 0;
-        ((Unk800BCF90_1098 *)arg)->drawParams = 0x100;
-        ((Unk800BCF90_1098 *)arg)->baseSize = (s * ((rand() & 0x3F) + 0x4E)) >> 12;
+        ((StageParticle *)arg)->lifetime = 10;
+        ((StageParticle *)arg)->age = 0;
+        ((StageParticle *)arg)->x = x;
+        ((StageParticle *)arg)->y = y;
+        ((StageParticle *)arg)->z = z;
+        ((StageParticle *)arg)->motionFlagsOrBurstSize = 0;
+        ((StageParticle *)arg)->drawParams = 0x100;
+        ((StageParticle *)arg)->baseSize = (s * ((rand() & 0x3F) + 0x4E)) >> 12;
     }
     if (((*(u32 *)p >> 13) & 1) && (rand() & 1))
     {
-        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (e != 0)
         {
             vx = (u16)p->f4 << 16;
@@ -149,8 +149,8 @@ void emitShortMoviePoint(void *arg)
 
 void emitDelayedMoviePoint(MoviePointSource *a0)
 {
-    Unk800BCF90_1098 *e;
-    Unk800BCF90_1098 *e2;
+    StageParticle *e;
+    StageParticle *e2;
     int s;
     int x;
     int y;
@@ -167,7 +167,7 @@ void emitDelayedMoviePoint(MoviePointSource *a0)
         z = a0->originZ + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
         if (((*(u32 *)a0 >> 14) & 1) && (rand() & 3))
         {
-            e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
+            e = (StageParticle *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
             if (e != 0)
             {
                 e->lifetime = 10;
@@ -180,7 +180,7 @@ void emitDelayedMoviePoint(MoviePointSource *a0)
                 e->baseSize = (s * ((rand() & 0x3F) + 0x3A)) >> 12;
             }
         }
-        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
+        e = (StageParticle *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
         if (e != 0)
         {
             e->age = -3;
@@ -194,7 +194,7 @@ void emitDelayedMoviePoint(MoviePointSource *a0)
         }
         if (((*(u32 *)a0 >> 13) & 1) && (rand() & 1))
         {
-            e2 = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+            e2 = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
             if (e2 != 0)
             {
                 vx = (u16)a0->f4 << 16;
@@ -216,15 +216,15 @@ void emitDelayedMoviePoint(MoviePointSource *a0)
     }
 }
 
-void emitRisingMoviePoint(Unk8009351C *a0)
+void emitRisingMoviePoint(MovieEffectSource *a0)
 {
-    Unk800BCF90_60C *e;
+    EffectPoint *e;
     int s;
 
     if (((*(s32 *)&stageScene->sceneTicks + a0->ageOrPhase) & 3) == 0)
     {
         s = a0->sizeScale;
-        e = (Unk800BCF90_60C *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
+        e = (EffectPoint *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
         if (e != 0)
         {
             e->packedAgeLifetime = 0x500000;
@@ -243,7 +243,7 @@ void emitRisingMoviePoint(Unk8009351C *a0)
 
 void emitMovingMoviePoint(MoviePointSource *a0)
 {
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
     int t;
     int s;
     int x;
@@ -252,7 +252,7 @@ void emitMovingMoviePoint(MoviePointSource *a0)
 
     if ((*(s32 *)&stageScene->sceneTicks & 1) == 0)
     {
-        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
+        e = (StageParticle *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
         if (e != 0)
         {
             t = a0->f2;
@@ -280,12 +280,12 @@ void emitMovingMoviePoint(MoviePointSource *a0)
 
 void emitTrailingMovieParticle(MoviePointSource *a0, int a1)
 {
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
     int x;
     int y;
     int z;
 
-    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (e != 0)
     {
         e->age = 0;
@@ -321,10 +321,10 @@ void emitTrailingMovieParticle(MoviePointSource *a0, int a1)
     }
 }
 
-void emitMovieBurst(Unk8009351C *a0, int a1)
+void emitMovieBurst(MovieEffectSource *a0, int a1)
 {
-    Unk800BCF90_33C0 *e;
-    Unk8009351C *s;
+    EffectBurstSlot *e;
+    MovieEffectSource *s;
     int x;
     int y;
     int z;
@@ -356,9 +356,9 @@ void emitMovieBurst(Unk8009351C *a0, int a1)
     }
 }
 
-void emitMovieFramePoint(Unk8009351C *a0, int a1)
+void emitMovieFramePoint(MovieEffectSource *a0, int a1)
 {
-    Unk800BCF90_60C *e;
+    EffectPoint *e;
     int x;
     int y;
 
@@ -389,7 +389,7 @@ void emitMovieFramePoint(Unk8009351C *a0, int a1)
 
 void emitSeededMoviePoints(MoviePointSource *a0, int n, int kind)
 {
-    Unk800BCF90_60C *e;
+    EffectPoint *e;
     int i;
     int px;
     int py;
@@ -474,7 +474,7 @@ void emitSeededMoviePoints(MoviePointSource *a0, int n, int kind)
 
 void emitScatteredMovieParticles(MoviePointSource *a0, int n)
 {
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
     int i;
     int px;
     int py;
@@ -497,7 +497,7 @@ void emitScatteredMovieParticles(MoviePointSource *a0, int n)
         r = a0->sizeScale;
         for (i = 0; i < n; i++)
         {
-            e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+            e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
             if (e == 0)
             {
                 break;
@@ -731,9 +731,9 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
 #else
     enum { PULSE_SHORT_LIFE = 12, PULSE_LONG_LIFE = 30, PULSE_BASE_SIZE = 1600 };
 #endif
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
 
-    if ((flag & 1) && (e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7)) != 0)
+    if ((flag & 1) && (e = (StageParticle *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7)) != 0)
     {
         if (rand() & 1)
         {
@@ -758,7 +758,7 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
             e->baseSize = (rand() & 0xFF) + PULSE_BASE_SIZE;
         }
     }
-    if ((rand() & 1) && (e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7)) != 0)
+    if ((rand() & 1) && (e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7)) != 0)
     {
         e->age = 0;
         e->lifetime = (rand() & 0xF) + 0x3C;
@@ -772,7 +772,7 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
         e->drawParams = 0;
         e->baseSize = (rand() & 0xFF) + 0xF0;
     }
-    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (e != 0)
     {
         e->age = 0x1E;
@@ -858,7 +858,7 @@ void stepRedMoviePulse(int t)
 
 void schedulePositionEffectGroup(int a0)
 {
-    Unk800BCF90_36C4 *e;
+    EffectCallbackSlot *e;
     EffectPosition *tbl;
     int n;
     int i;
@@ -890,7 +890,7 @@ void schedulePositionEffectGroup(int a0)
     }
     for (i = 0; i < n; i++, tbl++)
     {
-        e = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&stageEffects->callbackMask, 1, 5);
+        e = (EffectCallbackSlot *)reserveEffectPoolSlot(&stageEffects->callbackMask, 1, 5);
         if (e == 0)
         {
             break;

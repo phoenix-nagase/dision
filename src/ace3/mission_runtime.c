@@ -394,7 +394,7 @@ void updateMissionEvents(void)
                 }
             }
             if (CURRENT_MISSION == 0x2C && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
-                Unk800BCE4C *o = sceneObjectSlots[0];
+                SceneObject *o = sceneObjectSlots[0];
                 VECTOR *pos = &o->position;
                 if (pos->vy < -0x600000) {
                     selectPanelMessagePair(4);
@@ -458,7 +458,7 @@ void updateMissionEvents(void)
             }
             missionPhaseState->eventFlags &= ~4;
             if (CURRENT_MISSION == 0x17 && stageScene->sceneArgument == 0) {
-                Unk800BCE4C *o = sceneObjectSlots[0];
+                SceneObject *o = sceneObjectSlots[0];
                 VECTOR *pos = &o->position;
                 if (abs(o->position.vx) <= 0x946FFFF && abs(pos->vz) <= 0x946FFFF && pos->vy > -0x3C00000) {
                     missionPhaseState->eventFlags |= 4;
@@ -586,7 +586,7 @@ u8 *runMissionScript(u8 *p)
     u8 op;
     s32 a;
     s32 i;
-    Unk800BCE4C *o;
+    SceneObject *o;
     s16 v;
     u8 n;
     u8 b;

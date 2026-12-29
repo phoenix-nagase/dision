@@ -2,11 +2,11 @@
 
 extern u16 *hitNormal;
 
-Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effect, int delay)
+DelayedEffect *queueDelayedEffect(int source, int target, unsigned short effect, int delay)
 {
     u32 used = particlePools->delayedEffectMask;
     s32 i;
-    Unk800BD080_33E4 *entry;
+    DelayedEffect *entry;
 
     if (used == 0xFFFFFFFF)
         return 0;
@@ -26,8 +26,8 @@ Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effe
 void tickDelayedEffects(void)
 {
     u32 mask = particlePools->delayedEffectMask;
-    Unk800BD080_33E4 *r;
-    Unk800BCE4C *p;
+    DelayedEffect *r;
+    SceneObject *p;
     int i;
 
     if (mask) {
@@ -51,12 +51,12 @@ void tickDelayedEffects(void)
     }
 }
 
-Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 owner)
+WeaponProjectile *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 owner)
 {
     u32 flags = particlePools->weaponProjectileMask;
     s32 i;
     u32 one;
-    Unk800BD080_C8 *r;
+    WeaponProjectile *r;
     VECTOR *position, *velocity;
     s32 v;
 
@@ -98,7 +98,7 @@ Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 o
     r->targetSlotOrFlags = owner;
     if (owner != -1) {
         s32 ownerIndex = owner & 0x3F;
-        Unk800BCE4C *target = sceneObjectSlots[ownerIndex];
+        SceneObject *target = sceneObjectSlots[ownerIndex];
         particlePools->owners[ownerIndex]++;
         position = &target->position;
         particlePools->slots[ownerIndex] = i;
@@ -127,9 +127,9 @@ u16 farTurnLimits[4] = {22, 30, 38};
 u16 farLaunchDelays[4] = {16, 13, 10};
 u16 farLifetimes[4] = {180, 240, 300};
 
-Unk800BD080_C8 *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags)
+WeaponProjectile *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags)
 {
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
     s32 a, b, c;
 
     p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
@@ -182,9 +182,9 @@ Unk800BD080_C8 *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s
     return p;
 }
 
-Unk800BD080_C8 *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     s32 f0;
 
     if (p == 0)
@@ -203,9 +203,9 @@ Unk800BD080_C8 *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s
     return p;
 }
 
-Unk800BD080_C8 *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
 
     p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0)
@@ -227,9 +227,9 @@ Unk800BD080_C8 *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s32
     return p;
 }
 
-Unk800BD080_C8 *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
 
     p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0) {
@@ -251,9 +251,9 @@ Unk800BD080_C8 *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *arg
     return p;
 }
 
-Unk800BD080_C8 *spawnUnguidedProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnUnguidedProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
 
     p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0)
@@ -271,9 +271,9 @@ Unk800BD080_C8 *spawnUnguidedProjectile(s32 arg0, void *arg1, void *arg2, s32 ar
     return p;
 }
 
-Unk800BD080_C8 *spawnQuickLaunchMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnQuickLaunchMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
     u8 v;
 
     p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
@@ -298,7 +298,7 @@ Unk800BD080_C8 *spawnQuickLaunchMissile(s32 arg0, void *arg1, void *arg2, s32 ar
 
 int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
 
     p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
 
@@ -320,9 +320,9 @@ int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return (int)p;
 }
 
-Unk800BD080_C8 *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     s32 d;
 
     if (p == 0) {
@@ -352,9 +352,9 @@ Unk800BD080_C8 *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 arg3
     return p;
 }
 
-Unk800BD080_C8 *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     s32 r;
     s16 t; /* FAKE(var): keeps the constant with the field, apart from the random term */
 
@@ -390,9 +390,9 @@ Unk800BD080_C8 *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 arg
     return p;
 }
 
-Unk800BD080_C8 *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
 
     p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0)
@@ -413,9 +413,9 @@ Unk800BD080_C8 *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32 a
     return p;
 }
 
-Unk800BD080_C8 *spawnQuickTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnQuickTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
 
     if (p == 0) {
         return 0;
@@ -441,7 +441,7 @@ void copyThreeWordsToFixedOffset(int *a0, int *a1)
     a0[0x14] = a1[2];
 }
 
-void updateNearMissileLaunch(Unk800BD080_C8 *arg0)
+void updateNearMissileLaunch(WeaponProjectile *arg0)
 {
     switch (arg0->substate) {
     case 0:
@@ -480,7 +480,7 @@ void updateNearMissileLaunch(Unk800BD080_C8 *arg0)
     }
 }
 
-void updateFarMissileLaunch(Unk800BD080_C8 *r)
+void updateFarMissileLaunch(WeaponProjectile *r)
 {
     s32 lim;
     s32 sv;
@@ -532,7 +532,7 @@ void updateFarMissileLaunch(Unk800BD080_C8 *r)
 }
 
 /* Slots 0 and 1 honor the direct-aim flag. Slot 4 always leads. */
-static inline void updateLeadGuidance(Unk800BD080_C8 *p, int allowDirect)
+static inline void updateLeadGuidance(WeaponProjectile *p, int allowDirect)
 {
     s32 scale = 1;
     s32 target[3];
@@ -580,17 +580,17 @@ static inline void updateLeadGuidance(Unk800BD080_C8 *p, int allowDirect)
     }
 }
 
-void updateMissileLeadSlot1(Unk800BD080_C8 *p)
+void updateMissileLeadSlot1(WeaponProjectile *p)
 {
     updateLeadGuidance(p, 1);
 }
 
-void updateMissileLeadSlot0(Unk800BD080_C8 *p)
+void updateMissileLeadSlot0(WeaponProjectile *p)
 {
     updateLeadGuidance(p, 1);
 }
 
-void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
+void updateTerrainMissileGuidance(WeaponProjectile *p)
 {
     StageScene *g;
     StageTerrain *t;
@@ -646,9 +646,9 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
         p->pitchDelta = limit * 16;
 }
 
-void updateSplittingMissileGuidance(Unk800BD080_C8 *entry)
+void updateSplittingMissileGuidance(WeaponProjectile *entry)
 {
-    Unk8007A260_A0 a;
+    ReplaySubjectPose a;
     updateMissileLeadSlot0(entry);
     if (entry->guidanceDistance < entry->f98) {
         a.position[0] = entry->positionX;
@@ -682,12 +682,12 @@ void updateSplittingMissileGuidance(Unk800BD080_C8 *entry)
     }
 }
 
-void updateSplitMissileChildGuidance(Unk800BD080_C8 *p)
+void updateSplitMissileChildGuidance(WeaponProjectile *p)
 {
     updateLeadGuidance(p, 0);
 }
 
-void handleWeaponProjectileImpact(Unk800BD080_C8 *entry)
+void handleWeaponProjectileImpact(WeaponProjectile *entry)
 {
     if (entry->flags & 4) {
         recordAndEmitOrientedProjectileImpact((char *)entry + 0x1C, (char *)entry + 0x8C, (char *)entry + 0x10, 0);
@@ -699,7 +699,7 @@ void handleWeaponProjectileImpact(Unk800BD080_C8 *entry)
     }
 }
 
-void updateBallisticProjectileLaunch(Unk800BD080_C8 *entry)
+void updateBallisticProjectileLaunch(WeaponProjectile *entry)
 {
     switch (entry->substate) {
     case 0:
@@ -713,13 +713,13 @@ void updateBallisticProjectileLaunch(Unk800BD080_C8 *entry)
     }
 }
 
-void advanceTargetStrikeSubstate(Unk800BD080_C8 *entry)
+void advanceTargetStrikeSubstate(WeaponProjectile *entry)
 {
     if (entry->substate == 0)
         entry->substate++;
 }
 
-void handleFanExplosionImpact(Unk800BD080_C8 *entry)
+void handleFanExplosionImpact(WeaponProjectile *entry)
 {
     if (entry->flags & 4)
     {
@@ -738,9 +738,9 @@ void handleFanExplosionImpact(Unk800BD080_C8 *entry)
     }
 }
 
-void emitProjectileImpactAtTarget(Unk800BD080_C8 *entry)
+void emitProjectileImpactAtTarget(WeaponProjectile *entry)
 {
-    Unk800BCE4C *src;
+    SceneObject *src;
 
     if (entry->flags & 1)
         return;
@@ -755,7 +755,7 @@ void emitProjectileImpactAtTarget(Unk800BD080_C8 *entry)
     playGameSampleAtPosition(0x1D, &entry->positionX, 0);
 }
 
-void handleRingExplosionImpact(Unk800BD080_C8 *entry)
+void handleRingExplosionImpact(WeaponProjectile *entry)
 {
     if (entry->flags & 4) {
         int *arg = &entry->positionX;
@@ -770,7 +770,7 @@ void handleRingExplosionImpact(Unk800BD080_C8 *entry)
     }
 }
 
-void updateUnguidedProjectileLaunch(Unk800BD080_C8 *entry)
+void updateUnguidedProjectileLaunch(WeaponProjectile *entry)
 {
     switch (entry->substate) {
     case 0:
@@ -785,7 +785,7 @@ void updateUnguidedProjectileLaunch(Unk800BD080_C8 *entry)
     }
 }
 
-void ignoreEffectPhase(Unk800BD080_C8 *entry)
+void ignoreEffectPhase(WeaponProjectile *entry)
 {
 }
 
@@ -793,7 +793,7 @@ void ignoreEffectPhase(Unk800BD080_C8 *entry)
 void dispatchEffectPhases(void)
 {
     u32 mask = particlePools->weaponProjectileMask;
-    Unk800BD080_C8 *p;
+    WeaponProjectile *p;
     EffectHandler f;
     int i = 0;
 
@@ -841,8 +841,8 @@ typedef struct {
 } CollisionRadius;
 
 typedef struct {
-    Unk800BD080_C8 *slot;
-    Unk800BCE4C *obj;
+    WeaponProjectile *slot;
+    SceneObject *obj;
 } CollisionPair;
 
 /* The stores precede the count check. Pair 8 uses the first two words
@@ -865,8 +865,8 @@ void resolveWeaponProjectileCollisions(void)
     u32 active;
     CollisionTarget *targets = (CollisionTarget *)0x1F800000;
     CollisionRadius *r = radii;
-    Unk800BCE4C *obj;
-    Unk800BD080_C8 *slot;
+    SceneObject *obj;
+    WeaponProjectile *slot;
     WorldBounds *bounds;
     StageTerrain *map;
     u16 *tiles;
@@ -883,7 +883,7 @@ void resolveWeaponProjectileCollisions(void)
     count = 0;
     for (i = 0; i < 64; i++) {
         s32 px, py, pz, flags;
-        Unk800BCE4C *obj = sceneObjectSlots[i];
+        SceneObject *obj = sceneObjectSlots[i];
         flags = obj->flags;
         if ((flags & 0x4200) == 0x4200) {
             count++;
@@ -923,7 +923,7 @@ void resolveWeaponProjectileCollisions(void)
         mask = slot->sourceFlags & 0x1C0;
         reachSq = speed * speed / 9;
         for (j = 0; j < count; j++, targets++, r++) {
-            Unk800BCE4C *obj;
+            SceneObject *obj;
             s32 extent;
             s32 accept = ~mask & 0x1C0;
             flags = targets->flags;
@@ -965,7 +965,7 @@ void resolveWeaponProjectileCollisions(void)
     }
 
     for (i = 0; i < pending; i++) {
-        Unk800BD080_C8 *slot;
+        WeaponProjectile *slot;
         obj = work.pairs[i].obj;
         slot = work.pairs[i].slot;
         if ((obj->flags & 0x1020) == 0x1020 && (~obj->modelFlags & 2)) {
@@ -1122,7 +1122,7 @@ void resolveWeaponProjectileCollisions(void)
     }
 }
 
-void queueEffectsInRange(Unk800BD080_C8 *p, int range)
+void queueEffectsInRange(WeaponProjectile *p, int range)
 {
     int i;
     int limit = range * 3;
@@ -1130,7 +1130,7 @@ void queueEffectsInRange(Unk800BD080_C8 *p, int range)
     s32 py = p->positionY;
     s32 pz = p->positionZ;
     s32 mask = p->sourceFlags & 0x1C0;
-    Unk800BCE4C *e;
+    SceneObject *e;
     s32 flags;
     s32 dx, dy, dz, d;
 
@@ -1156,7 +1156,7 @@ void queueEffectsInRange(Unk800BD080_C8 *p, int range)
 
 #undef SLOT_ABS
 
-void queueTargetedEffect(Unk800BD080_C8 *p)
+void queueTargetedEffect(WeaponProjectile *p)
 {
     int target;
     int source;
@@ -1177,7 +1177,7 @@ void queueTargetedEffect(Unk800BD080_C8 *p)
 void moveWeaponProjectiles(void)
 {
     u32 active = particlePools->weaponProjectileMask;
-    Unk800BD080_C8 *slot;
+    WeaponProjectile *slot;
     s32 i;
 
     if (!active)
@@ -1208,7 +1208,7 @@ void finishWeaponProjectileFrame(void)
     u32 bit;
     u32 flags;
     s32 owner;
-    Unk800BD080_C8 *e;
+    WeaponProjectile *e;
 
     if (active == 0) {
         return;
@@ -1263,7 +1263,7 @@ void finishWeaponProjectileFrame(void)
                     particlePools->projectileTargetMaskLo &= ~(1U << (owner & 0x1F));
                 }
                 if (~e->flags & 2) {
-                    Unk800BCE4C *obj = sceneObjectSlots[owner & 0x3F];
+                    SceneObject *obj = sceneObjectSlots[owner & 0x3F];
 
                     if ((obj->motionAndHitFlags & 0x7FC0) == 0) {
                         obj->motionAndHitFlags |= 0x8000;

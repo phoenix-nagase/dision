@@ -9,16 +9,16 @@ extern MenuDiscCheck *menuDiscCheck;
 extern s32 (*menuDrawFilters[4])(void);
 
 /* The dispatcher consumes the opcode. Each writer returns the next opcode. */
-typedef void *(*MenuCommandHandler)(void *, u_long *, Unk800DD9DC_20 *);
+typedef void *(*MenuCommandHandler)(void *, u_long *, TitlePageSlot *);
 extern MenuCommandHandler menuCommandHandlers[7];
 extern Ovl1Handler menuPageCallbacks[32];
 
-void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *appendMenuTexturePageMode(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *setMenuDrawState(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o);
+void *appendMenuTile(void *command, u_long *ot, TitlePageSlot *o);
+void *appendMenuSprite(void *command, u_long *ot, TitlePageSlot *o);
+void *appendMenuTexturePageMode(void *command, u_long *ot, TitlePageSlot *o);
+void *appendMenuTexturedQuad(void *command, u_long *ot, TitlePageSlot *o);
+void *appendMenuDrawArea(void *command, u_long *ot, TitlePageSlot *o);
+void *setMenuDrawState(void *command, u_long *ot, TitlePageSlot *o);
+void *appendMenuLine(void *command, u_long *ot, TitlePageSlot *o);
 
 #endif

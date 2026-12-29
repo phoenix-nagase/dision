@@ -266,7 +266,7 @@ void reverseMenuSlot(int id)
 {
     MenuDrawContext *d = menuDrawContext;
     int off = id * sizeof(*d->pageSlots);
-    Unk800DD9DC_20 *p = (void *)(off + (unsigned)d->pageSlots);
+    TitlePageSlot *p = (void *)(off + (unsigned)d->pageSlots);
 
     setMenuSlot(id, 2, p->offsetX, p->offsetY, (short)-p->f8);
 }
@@ -407,7 +407,7 @@ s32 expandMenuRectHorizontally(void)
     return 1;
 }
 
-void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuTile(void *command, u_long *ot, TitlePageSlot *o)
 {
     MenuRectCommand *r = command;
     TILE *p;
@@ -435,7 +435,7 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     return command;
 }
 
-void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuSprite(void *command, u_long *ot, TitlePageSlot *o)
 {
     UnkDB024 *r = command;
     SPRT *p;
@@ -462,7 +462,7 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     return command;
 }
 
-void *appendMenuTexturePageMode(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuTexturePageMode(void *command, u_long *ot, TitlePageSlot *o)
 {
     DR_MODE *p = menuDrawContext->packetCursor;
     UnkDB254 *r;
@@ -489,7 +489,7 @@ _Static_assert(sizeof(MenuQuad) == 32, "menu quad stride");
 _Static_assert(__builtin_offsetof(MenuQuad, depth) == 30, "menu quad depth");
 #endif
 
-void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuTexturedQuad(void *command, u_long *ot, TitlePageSlot *o)
 {
     MenuQuad *r = command;
     POLY_FT4 *p;
@@ -560,7 +560,7 @@ typedef struct {
     int depth;
 } AreaCommand;
 
-void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuDrawArea(void *command, u_long *ot, TitlePageSlot *o)
 {
     RECT r;
     DR_AREA *p = (DR_AREA *)menuDrawContext->packetCursor;
@@ -576,13 +576,13 @@ void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o)
     return command;
 }
 
-void *setMenuDrawState(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *setMenuDrawState(void *command, u_long *ot, TitlePageSlot *o)
 {
     menuDrawContext->drawState = command;
     return (char *)command + 0x10;
 }
 
-void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuLine(void *command, u_long *ot, TitlePageSlot *o)
 {
     MenuRectCommand *r = command;
     LINE_F2 *p;
@@ -974,7 +974,7 @@ void initMenuDrawContext(void)
     s32 i;
 
     menuDrawContext = (MenuDrawContext *)allocResidentBytes(sizeof(MenuDrawContext));
-    menuDrawContext->pageSlots = (Unk800DD9DC_20 *)allocResidentBytes(0x20 * sizeof(Unk800DD9DC_20));
+    menuDrawContext->pageSlots = (TitlePageSlot *)allocResidentBytes(0x20 * sizeof(TitlePageSlot));
     menuDrawContext->pageScripts = allocResidentBytes(0x80);
     for (i = 0; i < 0x20; i++) {
         menuDrawContext->pageSlots[i].f0 = 0;

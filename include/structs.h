@@ -50,7 +50,7 @@ typedef struct {
     s16 fB6;
     s16 fB8;
     char padBA[2];
-    s32 fBC;
+    s32 cameraTargetSlot;
     s32 fC0;
     s32 fC4;
     s32 fC8;
@@ -96,7 +96,7 @@ typedef struct {
     s32 f160;
     CamPose f164;
     s32 f17C, f180, f184, f188;
-} Unk800BCE54_28;
+} StageCamera;
 
 /* Scene drawing scratch at 0x1F800000. The packet writers also use a PartDraw view. */
 typedef struct {
@@ -111,13 +111,13 @@ typedef struct {
 } SceneDrawScratch;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE54_28, angleX) == 0x14 &&
-               __builtin_offsetof(Unk800BCE54_28, projectionScale) == 0x24 &&
-               __builtin_offsetof(Unk800BCE54_28, delta) == 0x9C &&
-               __builtin_offsetof(Unk800BCE54_28, delta.rot) == 0xAC &&
-               __builtin_offsetof(Unk800BCE54_28, fB4) == 0xB4 &&
-               __builtin_offsetof(Unk800BCE54_28, fC4) == 0xC4, "camera fields");
-_Static_assert(sizeof(Unk800BCE54_28) == 0x18C, "camera");
+_Static_assert(__builtin_offsetof(StageCamera, angleX) == 0x14 &&
+               __builtin_offsetof(StageCamera, projectionScale) == 0x24 &&
+               __builtin_offsetof(StageCamera, delta) == 0x9C &&
+               __builtin_offsetof(StageCamera, delta.rot) == 0xAC &&
+               __builtin_offsetof(StageCamera, fB4) == 0xB4 &&
+               __builtin_offsetof(StageCamera, fC4) == 0xC4, "camera fields");
+_Static_assert(sizeof(StageCamera) == 0x18C, "camera");
 _Static_assert(sizeof(SVECTOR) == 8, "rotation");
 _Static_assert(__builtin_offsetof(SceneDrawScratch, sceneTicksLow) == 0x3F4, "part animation clock");
 #endif
@@ -288,10 +288,11 @@ _Static_assert(__builtin_offsetof(MovieRequest, rgb24) == 0x38, "movie format");
 typedef struct {
     s32 flags;
     s32 displayBufferIndex;
-    u_long *f8;
-    u_long *frameOrderingTable;
-    s32 f10;
-    u_long *f14;
+    /* beginGameFrame selects one buffer and its three ordering table slots. */
+    u_long *sceneOrderingTableSlot;  /* slot 1 links the scene or menu */
+    u_long *frameOrderingTable;      /* slot 0, drawn last */
+    s32 frameOrderingTableTail;      /* address of slot 2, submitted first */
+    u_long *framePacketCursor;
     s32 residentArenaBase;
     s32 residentArenaCursor;
     s32 vsyncTick;
@@ -381,6 +382,10 @@ typedef struct {
 } GameDisplayState;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(GameDisplayState, sceneOrderingTableSlot) == 0x8, "sceneOrderingTableSlot");
+_Static_assert(__builtin_offsetof(GameDisplayState, frameOrderingTable) == 0xC, "frameOrderingTable");
+_Static_assert(__builtin_offsetof(GameDisplayState, frameOrderingTableTail) == 0x10, "frameOrderingTableTail");
+_Static_assert(__builtin_offsetof(GameDisplayState, framePacketCursor) == 0x14, "framePacketCursor");
 _Static_assert(__builtin_offsetof(GameDisplayState, vsyncTick) == 0x20, "vertical blank clock");
 #endif
 

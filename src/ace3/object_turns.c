@@ -4,7 +4,7 @@ PrimaryObjectBinding *primaryObjectBindings;
 
 s32 stepDirectLeveling(s32 idx)
 {
-    Unk800BCE4C *p;
+    SceneObject *p;
     PrimaryFlightProfile *params;
     ObjectController *q;
     s32 step, angle;
@@ -50,7 +50,7 @@ s32 stepDirectLeveling(s32 idx)
 
 s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
 
     if (arg2 < 0x80)
@@ -89,7 +89,7 @@ s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
 
 s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     s32 ang;
     s32 lim;
@@ -117,7 +117,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
 s32 stepBankedHeading(s32 index, VECTOR *target)
 {
     PrimaryFlightProfile *params = primaryObjectBindings[index].flightParams;
-    Unk800BCE4C *entity = sceneObjectSlots[index];
+    SceneObject *entity = sceneObjectSlots[index];
     ObjectController *state = &objectControllers[index];
     s16 limit = params->bankAngleLimit;
     s16 delta;
@@ -285,7 +285,7 @@ s32 updateObjectYawRate(s32 arg0, s32 arg1)
 
 void applyPendingObjectTurn(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     ObjectSlotState *q = objectSlotState[arg0];
     s32 v;

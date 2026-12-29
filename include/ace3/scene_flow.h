@@ -61,7 +61,7 @@ typedef struct {
     s32 sceneArgument;
     s32 sceneTicks;
     char pad10[0x18];
-    Unk800BCE54_28 *activeCamera;
+    StageCamera *activeCamera;
     char pad2C[0x14];
     s32 cameraTranslationX;
     s32 cameraTranslationY;
@@ -75,7 +75,7 @@ typedef struct {
     s16 lightColorMatrix[3][3];
     char pad9E[0xE];
     s32 backColor[3];
-    Unk800BCE54_28 camera;
+    StageCamera camera;
     Unk80032754_Stage stageResources;
     s16 *rangeThresholds;
     char pad28C[0x10];

@@ -210,8 +210,8 @@ void initStageDrawBuffersAndReplay(s32 arg0)
 {
     int i;
     int off;
-    Unk800BCE4C **p;
-    Unk800BCE4C *q;
+    SceneObject **p;
+    SceneObject *q;
     s32 v;
 
     setResidentArenaCursor(arg0);

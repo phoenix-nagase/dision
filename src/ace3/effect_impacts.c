@@ -268,7 +268,7 @@ void dispatchExtendedEffect(u32 mode, ExtendedEffect *s)
     }
 }
 
-Unk800BCF90_33C0 *reserveEffectPoolSlot(s32 *p, int n, int stride)
+EffectBurstSlot *reserveEffectPoolSlot(s32 *p, int n, int stride)
 {
     char *end;
     int i;
@@ -285,7 +285,7 @@ Unk800BCF90_33C0 *reserveEffectPoolSlot(s32 *p, int n, int stride)
                 end += stride * 4;
             }
             *p = w | bit;
-            return (Unk800BCF90_33C0 *)end;
+            return (EffectBurstSlot *)end;
         }
         p++;
         end += stride * 128;
@@ -295,8 +295,8 @@ Unk800BCF90_33C0 *reserveEffectPoolSlot(s32 *p, int n, int stride)
 
 void emitShotImpact(void *arg0, int type)
 {
-    Unk800BCF90_60C *e;
-    Unk800BCF90_1098 *q;
+    EffectPoint *e;
+    StageParticle *q;
     s32 x, y, z;
     s32 r;
     s32 n;
@@ -308,7 +308,7 @@ void emitShotImpact(void *arg0, int type)
     x = ((s32 *)arg0)[0];
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
-    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (e != 0) {
         e->packedAgeLifetime = 0x8FFFF;
         r = 0x32;
@@ -327,7 +327,7 @@ void emitShotImpact(void *arg0, int type)
         n = 5;
     }
     for (; n > 0; n--) {
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -361,7 +361,7 @@ void emitShotImpact(void *arg0, int type)
     if ((u32)type < 3) {
         return;
     }
-    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (q == 0) {
         return;
     }
@@ -403,8 +403,8 @@ void recordAndEmitShotImpact(void *a0, int a1)
 
 void emitSurfaceShotImpact(void *arg0, int kind, int type)
 {
-    Unk800BCF90_60C *e;
-    Unk800BCF90_1098 *q;
+    EffectPoint *e;
+    StageParticle *q;
     s32 x, y, z;
     s32 r;
     s32 py;
@@ -417,7 +417,7 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
     if ((u32)type >= 3) {
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {
             return;
         }
@@ -448,7 +448,7 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
             break;
         }
     } else {
-        e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         e->x = x;
         e->y = y;
         e->z = z;
@@ -463,7 +463,7 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
                 e->drawParams = 0x100;
                 e->baseSize = (rand() & 0x7F) + 0x78;
                 for (i = 0; i < 4; i++) {
-                    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+                    q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
                     if (q == 0) {
                         break;
                     }
@@ -543,15 +543,15 @@ void emitProjectileImpact(s32 *a0, s32 *a1)
     s32 x = a0[0];
     s32 y = a0[1];
     s32 z = a0[2];
-    Unk800BCF90_60C *p;
-    Unk800BCF90_33C0 *q;
+    EffectPoint *p;
+    EffectBurstSlot *q;
     int i;
     int bx, by, bz;
     int r, speed;
     int r2, vertical;
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
 
-    p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    p = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (p) {
         p->packedAgeLifetime = 0xEFFFF;
         p->x = x;
@@ -576,7 +576,7 @@ void emitProjectileImpact(s32 *a0, s32 *a1)
     bz = (a1[2] >> 9) - 0x80;
     i = 0;
     do {
-        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (!e)
             break;
         e->age = 0;
@@ -615,9 +615,9 @@ void recordAndEmitProjectileImpact(void *a, void *b, int c)
 
 void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
 {
-    Unk800BCF90_60C *e;
+    EffectPoint *e;
     /* The 0x33C0 slot is written through the 0x1098 slot layout here. */
-    Unk800BCF90_1098 *q;
+    StageParticle *q;
     s32 x, y, z;
     s32 vx, vy, vz;
     s32 i;
@@ -625,7 +625,7 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
     x = ((s32 *)arg0)[0];
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
-    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (e != 0) {
         e->packedAgeLifetime = 0xEFFFF;
         e->x = x;
@@ -634,7 +634,7 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
         e->motionFlags = 0;
         *(s32 *)&e->drawParams = 0x1000100;
     }
-    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
+    q = (StageParticle *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (q != 0) {
         s32 n = rand();
 
@@ -654,7 +654,7 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
         s32 r;
         s32 t;
 
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -697,8 +697,8 @@ void recordAndEmitOrientedProjectileImpact(void *a0, void *a1, void *a2, int a3)
 
 void emitFanExplosion(s32 x, s32 y, s32 z)
 {
-    Unk800BCF90_33C0 *g;
-    Unk800BCF90_1098 *e;
+    EffectBurstSlot *g;
+    StageParticle *e;
     s32 r;
     s32 i;
     s32 k;
@@ -715,7 +715,7 @@ void emitFanExplosion(s32 x, s32 y, s32 z)
     i = 0;
     k = 0x320;
     while (i < 20) {
-        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (e == 0)
             break;
         e->age = 0;
@@ -743,11 +743,11 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
 {
     /* All three pools are written through the 0x1098 slot layout here
      * (s16 halves of the first word). */
-    Unk800BCF90_1098 *q;
+    StageParticle *q;
     s32 r;
     s32 i;
 
-    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    q = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (q != 0) {
         r = rand();
         q->age = -1;
@@ -762,7 +762,7 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
         q->drawParams = 0x210;
         q->baseSize = (r & 0x7F) + 0x2D0;
         for (i = 0; i < 7; i++) {
-            q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+            q = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
             if (q == 0) {
                 break;
             }
@@ -777,7 +777,7 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
             q->baseSize = ((r >> 7) & 0x7F) + 0x1F4;
         }
     }
-    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
+    q = (StageParticle *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (q != 0) {
         r = rand();
         q->age = 0;
@@ -791,7 +791,7 @@ void emitStaggeredRingExplosion(s32 x, s32 y, s32 z)
     }
     y -= 0x50000;
     for (i = 0; i < 10; i++) {
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -831,8 +831,8 @@ void recordAndDispatchProjectileExplosion(void *a0, int a1)
 void emitAircraftExplosion(void *arg0, void *arg1, int flag)
 {
     extern void emitMovingFlashExplosion(s32, s32, s32);
-    Unk800BCF90_60C *e;
-    Unk800BCF90_1098 *q;
+    EffectPoint *e;
+    StageParticle *q;
     s32 x, y, z;
     s32 dx, dy, dz;
     s32 py;
@@ -850,7 +850,7 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
         emitMovingFlashExplosion(x, y, z);
         return;
     }
-    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (e != 0) {
         n = rand();
         e->packedAgeLifetime = 0x1CFFFF;
@@ -863,7 +863,7 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
     }
     for (i = 0; i < 4; i++) {
         /* These slots of the 0x600 pool are written with the halves of f0. */
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (q == 0) {
             break;
         }
@@ -882,7 +882,7 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
         q->motionFlagsOrBurstSize = 0;
     }
     /* Likewise the slot of the 0x33C0 pool: halves of f0, s16 at 0x14 and 0x16. */
-    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
+    q = (StageParticle *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (q != 0) {
         s32 m = rand();
 
@@ -898,7 +898,7 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
     dy = ((s32 *)arg1)[1] >> 9;
     dz = (((s32 *)arg1)[2] >> 9) - 0x80;
     for (i = 0; i < 16; i++) {
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }

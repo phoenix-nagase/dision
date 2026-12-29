@@ -64,7 +64,7 @@ s32 initMenuSceneState(void)
 
 s32 updateMenuScene(void)
 {
-    u_long *ot = gameDisplayState->f8;
+    u_long *ot = gameDisplayState->sceneOrderingTableSlot;
 
     titleMenuState->menuTicks++;
     titleMenuState->packetCursor = titleMenuState->packetBuffers[gameDisplayState->displayBufferIndex];
@@ -208,7 +208,7 @@ void updateRankDisplay(void)
 {
     int i;
 
-    drawRankPulse(gameDisplayState->f8, titleMenuState->packetCursor);
+    drawRankPulse(gameDisplayState->sceneOrderingTableSlot, titleMenuState->packetCursor);
     if (gameDisplayState->input.pressed & 0x40) {
         titleMenuState->group = 2;
         titleMenuState->groupStep = 0;
@@ -293,7 +293,7 @@ s32 pollAccountMenuLoad(void)
             return installAccountMenuAssets();
         }
     }
-    beginMenuText(gameDisplayState->f8);
+    beginMenuText(gameDisplayState->sceneOrderingTableSlot);
     selectMenuFont(7);
     setMenuTextBlendMode(-1);
     setMenuTextReveal(1, 1, 1);
@@ -303,7 +303,7 @@ s32 pollAccountMenuLoad(void)
         setMenuTextOrigin(0xE9, 0x91);
         printMenuText(titleLogoutLabel);
     }
-    beginMenuOrderingTable(gameDisplayState->f8);
+    beginMenuOrderingTable(gameDisplayState->sceneOrderingTableSlot);
     drawMenuPagesAndStepTransitions();
     return 0;
 }

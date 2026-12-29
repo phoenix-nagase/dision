@@ -91,7 +91,7 @@ void launchQueuedGunShots(void)
     Angles3 sv1;
     ObjectPose pose;
     s32 i;
-    Unk800BD080_15D0 *p;
+    GunShot *p;
     ObjectPose *owner;
     s32 rx;
     s32 ry;
@@ -243,8 +243,8 @@ typedef struct {
 } ShotRange;
 
 typedef struct {
-    Unk800BD080_15D0 *shot;
-    Unk800BCE4C *target;
+    GunShot *shot;
+    SceneObject *target;
 } ShotPair;
 
 #define TARGETS ((ShotTarget *)0x1F800000)
@@ -273,7 +273,7 @@ void updateGunShots(void)
     pending = 0;
     count = 0;
     for (i = 0; i < 64; i++) {
-        Unk800BCE4C *t = sceneObjectSlots[i];
+        SceneObject *t = sceneObjectSlots[i];
         int f = t->flags;
         int x, y, z, r;
 
@@ -305,7 +305,7 @@ void updateGunShots(void)
             continue;
         }
         for (bit = 0; bit < 32; bit++) {
-            Unk800BD080_15D0 *s;
+            GunShot *s;
             int vx, vy, vz;
             int px, py, pz;
             int reach;
@@ -329,7 +329,7 @@ void updateGunShots(void)
             tg = TARGETS;
             rg = range;
             for (j = 0; j < count; j++, tg++, rg++) {
-                Unk800BCE4C *t;
+                SceneObject *t;
                 int side = ~own & 0x1C0;
                 int f = tg->flags;
                 int dx, dy, dz;
@@ -411,8 +411,8 @@ void updateGunShots(void)
         }
     }
     for (i = 0; i < pending; i++) {
-        Unk800BCE4C *t = pairs[i].target;
-        Unk800BD080_15D0 *s = pairs[i].shot;
+        SceneObject *t = pairs[i].target;
+        GunShot *s = pairs[i].shot;
         int f;
         int kind;
         int id;
@@ -484,7 +484,7 @@ void updateGunShots(void)
             continue;
         }
         for (bit = 0; bit < 32; bit++) {
-            Unk800BD080_15D0 *s;
+            GunShot *s;
             int id;
             int loud;
             int edge;
@@ -666,7 +666,7 @@ void updateGunShots(void)
             continue;
         }
         for (bit = 0; bit < 32; bit++) {
-            Unk800BD080_15D0 *s;
+            GunShot *s;
             int b = 1 << bit;
             int k;
             int f;
@@ -714,7 +714,7 @@ void updateGunShots(void)
     }
     for (i = 0; i < n; i++) {
         int k = dead[i];
-        Unk800BD080_15D0 *shot = &particlePools->gunShots[k];
+        GunShot *shot = &particlePools->gunShots[k];
 
         if (shot->ownerFlags & 0x2000) {
             recordReplayShotEnd((void *)k);
@@ -732,8 +732,8 @@ void updateGunShots(void)
    zeroes the state, which is otherwise the remaining lifetime. */
 #define ABS(v) ((v) >= 0 ? (v) : -(v))
 
-void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
-                   Unk80090A74 *d, Unk80090A74 *e, Unk80090A74 *f)
+void projectGunShotsByKind(ProjectedGunTracer *a, ProjectedGunTracer *b, ProjectedGunTracer *c,
+                   ProjectedGunTracer *d, ProjectedGunTracer *e, ProjectedGunTracer *f)
 {
     int i;
     int j;
@@ -743,8 +743,8 @@ void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
     int cz;
     u32 *bits;
     u32 mask;
-    Unk800BD080_15D0 *p;
-    Unk80090A74 *q;
+    GunShot *p;
+    ProjectedGunTracer *q;
     int x;
     int y;
     int z;
@@ -884,12 +884,12 @@ void updateMissionProjectiles(void)
 
 u_long *drawGunShots(u_long *ot, u_long *prim)
 {
-    Unk80090A74 buf1[129];
-    Unk80090A74 buf2[129];
-    Unk80090A74 buf3[129];
-    Unk80090A74 buf4[129];
-    Unk80090A74 buf5[129];
-    Unk80090A74 buf6[129];
+    ProjectedGunTracer buf1[129];
+    ProjectedGunTracer buf2[129];
+    ProjectedGunTracer buf3[129];
+    ProjectedGunTracer buf4[129];
+    ProjectedGunTracer buf5[129];
+    ProjectedGunTracer buf6[129];
     u_long *r;
 
     projectGunShotsByKind(buf1, buf2, buf3, buf4, buf5, buf6);
@@ -902,7 +902,7 @@ u_long *drawGunShots(u_long *ot, u_long *prim)
 
 void setPlaybackProjectilePose(int index, int flags, ObjectPose *pose)
 {
-    Unk800BD080_C8 *slot = particlePools->weaponProjectiles;
+    WeaponProjectile *slot = particlePools->weaponProjectiles;
 
     slot += index;
 
@@ -932,7 +932,7 @@ void launchReplayGunShot(int slot, ObjectPose *pose, VECTOR *velocity, int kind)
     MATRIX m;
     VECTOR out;
     SVECTOR sv;
-    Unk800BD080_15D0 *e;
+    GunShot *e;
     u32 *mask;
 
     mask = particlePools->gunShotMasks;
@@ -1001,7 +1001,7 @@ void launchReplayGunShot(int slot, ObjectPose *pose, VECTOR *velocity, int kind)
 
 void markReplayGunShotForExpiry(int a0)
 {
-    Unk800BD080_15D0 *entry = &particlePools->gunShots[a0];
+    GunShot *entry = &particlePools->gunShots[a0];
 
     entry->life = 0;
 }

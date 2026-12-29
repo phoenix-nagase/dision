@@ -7,7 +7,7 @@ void *collectPreviewObjects(void *arg)
     Unk801073B0_R *r = arg;
     int i;
     Ovl2Obj *e;
-    Unk800BCE54_28 *c;
+    StageCamera *c;
     int cur, sel;
 
     c = PREVIEW_CAM->activeCamera;

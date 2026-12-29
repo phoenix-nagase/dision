@@ -225,7 +225,7 @@ void initMissionGuidance(void)
     s32 variant = stageScene->sceneArgument;
     s32 flags = 0;
     s32 special = 0;
-    Unk800B3B94 *entry;
+    TargetSite *entry;
     s32 radius;
     s16 angle;
     s32 x, z;
@@ -1417,7 +1417,7 @@ void drawHudUpperLeftFrame(HudState *arg0, u_long *arg1, void *arg2)
 
 void initHudInstrumentPackets(void *arg)
 {
-    Unk8005E178 *p = arg;
+    HudInstrumentPackets *p = arg;
     initHudPackets(&p->speed);
     initAltitudePackets(&p->altitude);
     initHudTimerPackets(p->timer);
@@ -1428,7 +1428,7 @@ void initHudInstrumentPackets(void *arg)
     SetDrawTPage(&p->page, 0, 1, 0x36);
 }
 
-void drawHudInstruments(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
+void drawHudInstruments(HudState *arg0, u_long *arg1, HudInstrumentPackets *arg2)
 {
     if (arg0->flags & 1) {
         drawHudSpeed(arg0, arg1, &arg2->speed);
@@ -1454,13 +1454,13 @@ void drawHudInstruments(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
     addPrim(arg1, &arg2->page);
 }
 
-static Unk8005E178 **flightHudSlots;
+static HudInstrumentPackets **flightHudSlots;
 
 void allocateFlightHudPackets(void)
 {
     int i;
-    Unk8005E178 *packets;
-    Unk8005E178 **slot;
+    HudInstrumentPackets *packets;
+    HudInstrumentPackets **slot;
 
     flightHudSlots = allocResidentBytes(2 * sizeof(*flightHudSlots));
     for (i = 0; i < 2; i++) {
@@ -1471,10 +1471,10 @@ void allocateFlightHudPackets(void)
     }
 }
 
-void drawFlightHud(Unk80063E4C *p)
+void drawFlightHud(MissionHudFrame *p)
 {
     HudState h;
-    Unk8005E178 **slot;
+    HudInstrumentPackets **slot;
 
     h.flags = 0x7F;
     h.altitude = p->position->vy + missionParameters->altitudeOffset + 0x42000;
@@ -1505,7 +1505,7 @@ void *appendHudInstruments(void *a0, void *a1, void *a2)
 
     initHudInstrumentPackets(s1);
     drawHudInstruments(s0, s2, s1);
-    return (char *)s1 + sizeof(Unk8005E178);
+    return (char *)s1 + sizeof(HudInstrumentPackets);
 }
 
 int updateTerrainCellModel(int a0, int a1, int a2)

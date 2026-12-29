@@ -338,7 +338,7 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (((s16)((Unk800DDA48_Slot *)cardState->accounts[arg1])->saveMask >> cardState->readSlot) & 1) {
+    if (((s16)((TitleSaveSlot *)cardState->accounts[arg1])->saveMask >> cardState->readSlot) & 1) {
         if (requestCardPollingStop() == 0) {
             return 0;
         }
@@ -535,12 +535,12 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         cardState->retryCount = 0;
     }
     if (arg2 < 6) {
-        ((Unk800DDA48_Slot *)cardState->workingAccount)->fileCursor = arg2;
-        ((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask = ((Unk800DDA48_Slot *)cardState->accounts[arg1])->saveMask;
-        ((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask |= 1 << arg2;
+        ((TitleSaveSlot *)cardState->workingAccount)->fileCursor = arg2;
+        ((TitleSaveSlot *)cardState->workingAccount)->saveMask = ((TitleSaveSlot *)cardState->accounts[arg1])->saveMask;
+        ((TitleSaveSlot *)cardState->workingAccount)->saveMask |= 1 << arg2;
     } else if (arg2 == 6) {
-        ((Unk800DDA48_Slot *)cardState->workingAccount)->fileCursor = 0;
-        ((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask = 0;
+        ((TitleSaveSlot *)cardState->workingAccount)->fileCursor = 0;
+        ((TitleSaveSlot *)cardState->workingAccount)->saveMask = 0;
     }
     if (cardState->transferPending == 0) {
         sum = 0x41434533;

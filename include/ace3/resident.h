@@ -31,7 +31,7 @@ void drawModelParts(DrawParts *entry, SceneDrawScratch *work);
 void resolveFarModelFrames(DrawFar *arg0, SceneDrawScratch *arg1);
 void resolvePlainModelFrames(DrawPlain *arg0, SceneDrawScratch *arg1);
 void blendFilteredPartVertices(DrawParts *arg0, SceneDrawScratch *arg1);
-void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
+void initCamera(StageCamera *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
 void enqueueStreamPlayback(int, int, int, int, void (*)(s32));
 void uploadTim(void *tim);
 #endif

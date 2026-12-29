@@ -270,14 +270,14 @@ void blendFilteredPartVertices(DrawParts *part, SceneDrawScratch *work)
     }
 }
 
-Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
+SceneDrawEntry *collectSceneObjectsAndEffects(SceneDrawEntry *out)
 {
     int i, type;
     int skip;
     int selected;
     u32 mask;
-    Unk800BCE4C *p;
-    Unk800BD080_C8 *e;
+    SceneObject *p;
+    WeaponProjectile *e;
 
     skip = stageScene->activeCamera->fC4;
     selected = stageScene->activeCamera->fC8;
@@ -346,14 +346,14 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
     return out;
 }
 
-Unk80067380 *appendExtendedSceneObjects(Unk80067380 *arg0)
+SceneDrawEntry *appendExtendedSceneObjects(SceneDrawEntry *arg0)
 {
     s32 i;
     s32 skip = stageScene->activeCamera->fC4 - 0x20;
     s32 sel = stageScene->activeCamera->fC8;
 
     for (i = 0; i < 0x20; i++) {
-        Unk800BCE4C *obj = extendedSceneObjects[i];
+        SceneObject *obj = extendedSceneObjects[i];
 
         if ((obj->flags & 0x14000) == 0x14000 && skip != i) {
             if (obj->modelFlags & 2) {
@@ -404,11 +404,11 @@ Unk80067380 *appendExtendedSceneObjects(Unk80067380 *arg0)
 #define O4 ((DrawFar *)arg5)
 #define MK ((DrawMarks *)arg6)
 
-void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *arg4, void *arg5, s32 *arg6)
+void buildSceneDrawLists(s32 arg0, SceneDrawEntry *arg1, void *arg2, void *arg3, void *arg4, void *arg5, s32 *arg6)
 {
     MATRIX m;
     SVECTOR ang;
-    Unk800BCE54_28 *cam;
+    StageCamera *cam;
     VECTOR *eye;
     MATRIX *rot;
     MATRIX *rot2;
@@ -753,12 +753,12 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
 u_long *drawSceneObjects(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
 {
     SceneDrawScratch *sp = (SceneDrawScratch *)0x1F800000;
-    Unk80067380 buf0[0x60];
+    SceneDrawEntry buf0[0x60];
     DrawPlain buf1[0x41];
     DrawParts buf2[3];
     DrawParts buf3[3];
     DrawFar buf4[33];
-    Unk80067380 *list = buf0;
+    SceneDrawEntry *list = buf0;
 
     *arg3 = 0;
     appendExtendedSceneObjects(collectSceneObjectsAndEffects(list));

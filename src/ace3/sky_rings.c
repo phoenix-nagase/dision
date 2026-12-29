@@ -473,7 +473,7 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     return prim;
 }
 
-void projectTunnelRing(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
+void projectTunnelRing(TunnelRing *a0, ProjectedRingPoint *out, int a2)
 {
     s32 *v;
     int i;
@@ -525,11 +525,11 @@ void projectTunnelRing(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
 
 void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t)
 {
-    Unk8009830C *buf;
+    TunnelRing *buf;
     u_long *prim;
     u_long *n;
-    Unk8009830C_Out *p0;
-    Unk8009830C_Out *p1;
+    ProjectedRingPoint *p0;
+    ProjectedRingPoint *p1;
     s32 i;
     s32 j;
     s32 v;
@@ -539,7 +539,7 @@ void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t)
     s32 x0; /* FAKE(var): the screen distance and the first row's values share one variable, which puts the distance in a0 */
     s32 k; /* FAKE(var): a second counter indexes the tables so that i can be incremented first, as retail orders it */
 
-    buf = (Unk8009830C *)((char *)sp + 0x1C);
+    buf = (TunnelRing *)((char *)sp + 0x1C);
     gte_ReadRotMatrix(buf);
     v = ((s16 *)anglePairs)[((t << 6) & 0x1FC0) + 1];
     w = sp->projectionScale;
@@ -558,11 +558,11 @@ void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t)
     gte_ldfc0();
     base = 0x3000 - ((t << 7) & 0x3FF);
     prim = sp->packetCursor;
-    projectTunnelRing(buf, (Unk8009830C_Out *)((char *)buf + 0xA0), base);
+    projectTunnelRing(buf, (ProjectedRingPoint *)((char *)buf + 0xA0), base);
     for (i = 0; i < 24; i++)
     {
-        p1 = (Unk8009830C_Out *)((char *)buf + (((i + 1) & 1) * 0xFC + 0xA0));
-        p0 = (Unk8009830C_Out *)((char *)buf + ((i & 1) * 0xFC + 0xA0));
+        p1 = (ProjectedRingPoint *)((char *)buf + (((i + 1) & 1) * 0xFC + 0xA0));
+        p0 = (ProjectedRingPoint *)((char *)buf + ((i & 1) * 0xFC + 0xA0));
         base -= 0x400;
         projectTunnelRing(buf, p1, base);
         a = p0[0].clipCode;
@@ -609,7 +609,7 @@ void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t)
     gte_ctc2((u16)sp->projectionScale, 26);
 }
 
-void projectWireGridRow(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
+void projectWireGridRow(Unk80098714 *a0, ProjectedRingPoint *out, int a2)
 {
     int x;
     int y;
@@ -682,19 +682,19 @@ typedef struct {
     s32 gridOffsetZ;
     s32 f2C;
     s32 rotatedAxisZ;
-    Unk8009830C_Out f34[2][17];
+    ProjectedRingPoint f34[2][17];
 } Unk80098850;
 
 /* One of the two rows, by the parity of its index. */
-#define ROW_98850(buf, n) ((Unk8009830C_Out *)((char *)(buf) + (((n) & 1) * 0xCC + 0x34)))
+#define ROW_98850(buf, n) ((ProjectedRingPoint *)((char *)(buf) + (((n) & 1) * 0xCC + 0x34)))
 
 void emitWireGridLayers(SkyEffectDrawHeader *sp)
 {
     Unk80098850 *buf;
     u_long *prim;
     u_long *n;
-    Unk8009830C_Out *r0;
-    Unk8009830C_Out *r1;
+    ProjectedRingPoint *r0;
+    ProjectedRingPoint *r1;
     s32 pass;
     s32 hi;
     s32 j;

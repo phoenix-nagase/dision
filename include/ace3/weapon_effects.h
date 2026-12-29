@@ -9,26 +9,26 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-typedef void (*EffectHandler)(Unk800BD080_C8 *);
+typedef void (*EffectHandler)(WeaponProjectile *);
 
 extern s32 hitSurface;
 ParticlePools *particlePools;
 extern EffectHandler effectPhase0[5], effectPhase1[5], effectPhase2[5];
 int castSegmentAgainstObject(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
 
-void updateNearMissileLaunch(Unk800BD080_C8 *arg0);
-void updateFarMissileLaunch(Unk800BD080_C8 *r);
-void updateMissileLeadSlot1(Unk800BD080_C8 *p);
-void updateTerrainMissileGuidance(Unk800BD080_C8 *p);
-void updateSplittingMissileGuidance(Unk800BD080_C8 *entry);
-void updateSplitMissileChildGuidance(Unk800BD080_C8 *p);
-void handleWeaponProjectileImpact(Unk800BD080_C8 *entry);
-void updateBallisticProjectileLaunch(Unk800BD080_C8 *entry);
-void advanceTargetStrikeSubstate(Unk800BD080_C8 *entry);
-void handleFanExplosionImpact(Unk800BD080_C8 *entry);
-void emitProjectileImpactAtTarget(Unk800BD080_C8 *entry);
-void handleRingExplosionImpact(Unk800BD080_C8 *entry);
-void updateUnguidedProjectileLaunch(Unk800BD080_C8 *entry);
-void ignoreEffectPhase(Unk800BD080_C8 *entry);
+void updateNearMissileLaunch(WeaponProjectile *arg0);
+void updateFarMissileLaunch(WeaponProjectile *r);
+void updateMissileLeadSlot1(WeaponProjectile *p);
+void updateTerrainMissileGuidance(WeaponProjectile *p);
+void updateSplittingMissileGuidance(WeaponProjectile *entry);
+void updateSplitMissileChildGuidance(WeaponProjectile *p);
+void handleWeaponProjectileImpact(WeaponProjectile *entry);
+void updateBallisticProjectileLaunch(WeaponProjectile *entry);
+void advanceTargetStrikeSubstate(WeaponProjectile *entry);
+void handleFanExplosionImpact(WeaponProjectile *entry);
+void emitProjectileImpactAtTarget(WeaponProjectile *entry);
+void handleRingExplosionImpact(WeaponProjectile *entry);
+void updateUnguidedProjectileLaunch(WeaponProjectile *entry);
+void ignoreEffectPhase(WeaponProjectile *entry);
 
 #endif

@@ -650,9 +650,9 @@ void initStageLoadDisplay(void)
         initStageFade();
         break;
     case 2:
-        gameDisplayState->f14 =
+        gameDisplayState->framePacketCursor =
             copyDisplayBuffer(gameDisplayState->frameOrderingTable,
-                          gameDisplayState->f14);
+                          gameDisplayState->framePacketCursor);
         break;
     }
 }
@@ -661,13 +661,19 @@ void drawStageLoadDisplay(void)
 {
     switch (stageFadePtr->loadDisplayMode) {
     case 0:
-        gameDisplayState->f14 = drawStageHudFade(gameDisplayState->f8, gameDisplayState->f14);
+        gameDisplayState->framePacketCursor = drawStageHudFade(
+            gameDisplayState->sceneOrderingTableSlot,
+            gameDisplayState->framePacketCursor);
         break;
     case 1:
-        gameDisplayState->f14 = drawStageZoom(gameDisplayState->f8, gameDisplayState->f14);
+        gameDisplayState->framePacketCursor = drawStageZoom(
+            gameDisplayState->sceneOrderingTableSlot,
+            gameDisplayState->framePacketCursor);
         break;
     case 2:
-        gameDisplayState->f14 = drawStageLoadDotField(gameDisplayState->f8, gameDisplayState->f14);
+        gameDisplayState->framePacketCursor = drawStageLoadDotField(
+            gameDisplayState->sceneOrderingTableSlot,
+            gameDisplayState->framePacketCursor);
         break;
     }
 }
@@ -692,7 +698,7 @@ void queueSinglePlayTrack(void);
 
 s32 updateMissionScene(void)
 {
-    Unk800BCE4C *o = sceneObjectSlots[0];
+    SceneObject *o = sceneObjectSlots[0];
     s32 ret = 0;
     s32 mode;
     s32 n;

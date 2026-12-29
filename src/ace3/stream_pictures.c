@@ -9,10 +9,10 @@ _Static_assert(__builtin_offsetof(MovieInputState, showInput) == 4, "movie input
 _Static_assert(sizeof(Unk800586AC) == 0x20, "stream parameters");
 _Static_assert(sizeof(HudPackets) == 0x94, "HUD sprites and quads");
 _Static_assert(__builtin_offsetof(HudState, count) == 0x10, "HUD count");
-_Static_assert(__builtin_offsetof(Unk80063E4C, dim) == 0x28, "HUD dim count");
-_Static_assert(sizeof(Unk8005E178) == 0x424, "HUD packet buffer");
+_Static_assert(__builtin_offsetof(MissionHudFrame, dim) == 0x28, "HUD dim count");
+_Static_assert(sizeof(HudInstrumentPackets) == 0x424, "HUD packet buffer");
 _Static_assert(sizeof(DrawParts) == 0xA0, "draw parts stride");
-_Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect stride");
+_Static_assert(sizeof(WeaponProjectile) == 0xA4, "effect stride");
 _Static_assert(__builtin_offsetof(ParticlePools, weaponProjectileMask) == 0x1548, "active effects");
 #endif
 
@@ -980,7 +980,9 @@ u32 *drawStreamBorder(u32 *prim, u32 *ot) {
     }
 
     /* The original selects row 4 past the table when rand() == 32767.
-     * In jpn1 that aliases widths[0], still unwritten on the first side. */
+     * In jpn1 that aliases widths[0], still unwritten on the first side.
+     * For stream 12 the preceding upload can leave the VSync counter
+     * sample in bytes 32 through 35. See docs/runtime.md. */
     framesPerPhase = amplitude;
     phases = period;
     phase = (s32)gameDisplayState->presentationCount % (phases * framesPerPhase) / framesPerPhase;

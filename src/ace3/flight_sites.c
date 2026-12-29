@@ -1,9 +1,9 @@
 #include "ace3/flight_replay.h"
 
 s32 flightTargetMode;
-Unk800B3B94 *selectedTargetSite;
-Unk800B3E6C *selectedTargetObject;
-Unk800B3EBC *selectedTargetAircraft;
+TargetSite *selectedTargetSite;
+TargetObjectOffset *selectedTargetObject;
+TargetAircraftOffset *selectedTargetAircraft;
 extern PlayerFlightOutput *playerFlightOutput;
 ChaseView *playerChaseView;
 
@@ -185,7 +185,7 @@ void engageFlightAutopilot(void)
     }
 }
 
-void updateAutoLevelAxes(Unk800BCE4C *player, AxisState *p, AxisOutput *out, AxisFilter *f, int climb)
+void updateAutoLevelAxes(SceneObject *player, AxisState *p, AxisOutput *out, AxisFilter *f, int climb)
 {
     s32 x, y, z, throttle;
     s32 maxX, maxY, maxZ;
@@ -260,7 +260,7 @@ void updateAutoLevelAxes(Unk800BCE4C *player, AxisState *p, AxisOutput *out, Axi
     out->throttle = p->throttle;
 }
 
-void updateZeroGravityPitchAssistAxes(Unk800BCE4C *player, AxisState *p, AxisOutput *out, AxisFilter *f)
+void updateZeroGravityPitchAssistAxes(SceneObject *player, AxisState *p, AxisOutput *out, AxisFilter *f)
 {
     s32 x, y, z, throttle;
     s32 maxX, maxY, maxZ;
@@ -328,7 +328,7 @@ void updateZeroGravityPitchAssistAxes(Unk800BCE4C *player, AxisState *p, AxisOut
     out->throttle = p->throttle;
 }
 
-void stepPlayerCrash(Unk800BCE4C *o, PlayerFlightState *s)
+void stepPlayerCrash(SceneObject *o, PlayerFlightState *s)
 {
     s32 v;
     s16 pitch;
@@ -398,7 +398,7 @@ void stepPlayerCrash(Unk800BCE4C *o, PlayerFlightState *s)
 
 void setSiteDecelerationCamera(s32 arg0);
 
-void stepSiteDeceleration(Unk800BCE4C *player, PlayerFlightState *st, s32 fast)
+void stepSiteDeceleration(SceneObject *player, PlayerFlightState *st, s32 fast)
 {
     s32 vx, vy, vz;
     s32 k;
@@ -493,7 +493,7 @@ void stepSiteDeceleration(Unk800BCE4C *player, PlayerFlightState *st, s32 fast)
     updateRelativeAimAngles(player, st);
 }
 
-s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filter, Unk800B3B94 *site)
+s32 stepSiteLaunch(SceneObject *player, PlayerFlightState *st, AxisFilter *filter, TargetSite *site)
 {
     s32 px, pz, distance;
     s32 yaw;
@@ -573,15 +573,15 @@ s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filte
     return 0;
 }
 
-void initObjectApproachPose(Unk800BCE4C *a0, PlayerFlightState *flight, s16 *a2, s32 *a3)
+void initObjectApproachPose(SceneObject *a0, PlayerFlightState *flight, s16 *a2, s32 *a3)
 {
     VECTOR v;
     SVECTOR sv;
     MATRIX m;
-    Unk800BCE4C *p;
+    SceneObject *p;
     VECTOR *pos;
     s32 *q;
-    Unk800BCE4C *p2;
+    SceneObject *p2;
     s32 r;
     MATRIX *pm;
     SVECTOR *psv;
@@ -633,17 +633,17 @@ void initObjectApproachPose(Unk800BCE4C *a0, PlayerFlightState *flight, s16 *a2,
 }
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800B3E6C) == 0x14, "target record stride");
-_Static_assert(sizeof(Unk800B3EBC) == 0x10, "aircraft offset stride");
+_Static_assert(sizeof(TargetObjectOffset) == 0x14, "target record stride");
+_Static_assert(sizeof(TargetAircraftOffset) == 0x10, "aircraft offset stride");
 _Static_assert(sizeof(TargetView) == 0x40, "target view");
 _Static_assert(sizeof(CamPose) == 0x18, "target delta");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, position) == 8, "object position");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) == 0x18, "object rotation");
+_Static_assert(__builtin_offsetof(SceneObject, position) == 8, "object position");
+_Static_assert(__builtin_offsetof(SceneObject, rotation) == 0x18, "object rotation");
 _Static_assert(__builtin_offsetof(TargetView, delta) == 0x24, "relative position");
 _Static_assert(__builtin_offsetof(TargetView, delta.rot) == 0x34, "relative angles");
 #endif
 
-s32 stepObjectApproachAlignment(Unk800BCE4C *player, PlayerFlightState *st, CamPose *d, VECTOR *target)
+s32 stepObjectApproachAlignment(SceneObject *player, PlayerFlightState *st, CamPose *d, VECTOR *target)
 {
     s32 dx, dy, dz;
     s32 rx, ry, rz;
@@ -730,7 +730,7 @@ s32 stepObjectApproachAlignment(Unk800BCE4C *player, PlayerFlightState *st, CamP
     return 0;
 }
 
-void updateObjectBreakawayAxes(Unk800BCE4C *player, PlayerFlightState *st, AxisState *p, AxisOutput *out, AxisFilter *f)
+void updateObjectBreakawayAxes(SceneObject *player, PlayerFlightState *st, AxisState *p, AxisOutput *out, AxisFilter *f)
 {
     s32 x, y, z, throttle;
     s32 maxX, maxY, maxZ;
@@ -818,7 +818,7 @@ void updateObjectBreakawayAxes(Unk800BCE4C *player, PlayerFlightState *st, AxisS
     out->throttle = p->throttle;
 }
 
-void placePlayerAtTakeoffSite(Unk800BCE4C *player, PlayerFlightState *st, const Unk800B3B94 *site)
+void placePlayerAtTakeoffSite(SceneObject *player, PlayerFlightState *st, const TargetSite *site)
 {
     u16 *t;
     s32 v[3];
@@ -854,8 +854,8 @@ void placePlayerAtTakeoffSite(Unk800BCE4C *player, PlayerFlightState *st, const 
     updateRelativeAimAngles(player, st);
 }
 
-s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
-                    AxisFilter *filter, const Unk800B3B94 *site, s32 late)
+s32 stepTakeoffRoll(SceneObject *player, PlayerFlightState *st, AxisOutput *outAxes,
+                    AxisFilter *filter, const TargetSite *site, s32 late)
 {
     SVECTOR rot;
     MATRIX m;
@@ -970,8 +970,8 @@ s32 stepTakeoffRoll(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outA
     return 0;
 }
 
-void initAirborneTakeoffPose(Unk800BCE4C *player, PlayerFlightState *st, AxisOutput *outAxes,
-                             AxisFilter *filter, const Unk800B3B94 *site, s32 late)
+void initAirborneTakeoffPose(SceneObject *player, PlayerFlightState *st, AxisOutput *outAxes,
+                             AxisFilter *filter, const TargetSite *site, s32 late)
 {
     SVECTOR sv;
     MATRIX m;
@@ -1037,7 +1037,7 @@ void initAirborneTakeoffPose(Unk800BCE4C *player, PlayerFlightState *st, AxisOut
     updateRelativeAimAngles(player, st);
 }
 
-void stepZeroGravityDescent(Unk800BCE4C *player, PlayerFlightState *st)
+void stepZeroGravityDescent(SceneObject *player, PlayerFlightState *st)
 {
     s32 t, speed;
     VECTOR saved;
@@ -1179,7 +1179,7 @@ void setFlightAudioOnlyControl(void)
     playerFlightState->modeStep = 0;
 }
 
-s32 classifySitePose(CamPose *pose, Unk800B3B94 *site)
+s32 classifySitePose(CamPose *pose, TargetSite *site)
 {
     s32 result, x, y, z;
     s32 heading;
@@ -1299,7 +1299,7 @@ void measureOffsetPoseDelta(CamPose *a, VECTOR *offsetA, CamPose *b, VECTOR *off
     }
 }
 
-s32 checkObjectApproachAlignment(Unk800BCE4C *player, Unk800B3E6C *target, Unk800B3EBC *local, TargetView *arg3)
+s32 checkObjectApproachAlignment(SceneObject *player, TargetObjectOffset *target, TargetAircraftOffset *local, TargetView *arg3)
 {
     s32 ret;
     s32 a;
@@ -1328,7 +1328,7 @@ s32 checkObjectApproachAlignment(Unk800BCE4C *player, Unk800B3E6C *target, Unk80
     return ret;
 }
 
-int isOutsideTakeoffBounds(const VECTOR *p, const Unk800B3B94 *site)
+int isOutsideTakeoffBounds(const VECTOR *p, const TargetSite *site)
 {
     int x = p->vx;
     int left = site->preferred.x;
@@ -1345,7 +1345,7 @@ int isOutsideTakeoffBounds(const VECTOR *p, const Unk800B3B94 *site)
 }
 
 /* The player rotation follows the position vector. */
-s32 isZeroGravityDescentAligned(VECTOR *pos, Unk800B3B94 *camera)
+s32 isZeroGravityDescentAligned(VECTOR *pos, TargetSite *camera)
 {
     int x, y;
 
@@ -1473,7 +1473,7 @@ void startSelectedFlightControl(void)
 
 void applyPlayerHazardDamage(void) {
     if ((playerFlightState->controlFlags & 0x7000) == 0) {
-        Unk800BCE4C *q = *sceneObjectSlots;
+        SceneObject *q = *sceneObjectSlots;
         q->hitPoints = q->hitPoints - 1;
         playEnvironmentalDamagePadEffect();
         addCameraShake(2);

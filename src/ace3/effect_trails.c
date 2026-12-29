@@ -6,15 +6,15 @@ void emitDestructionSmoke(s32 *p, s32 *q)
     int b = q[1];
     int c = q[2];
     int x, y, z, r;
-    Unk800BCF90_60C *t;
-    Unk800BCF90_60C *u;
+    EffectPoint *t;
+    EffectPoint *u;
 
     x = p[0] + ((rand() & 0x7F) << 11);
     y = p[1] + ((rand() & 0x7F) << 11);
     z = p[2] + ((rand() & 0x7F) << 11);
     r = rand();
 
-    t = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    t = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (t) {
         t->packedAgeLifetime = 0x280000;
         t->drawParams = 0x210;
@@ -25,7 +25,7 @@ void emitDestructionSmoke(s32 *p, s32 *q)
         t->baseSize = (r & 0x3F) + 0x80;
     }
     if (r & 1) {
-        t = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        t = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (t) {
             t->packedAgeLifetime = 0xCFFFF;
             t->x = x - a;
@@ -37,7 +37,7 @@ void emitDestructionSmoke(s32 *p, s32 *q)
         }
     }
     if (r & 3) {
-        u = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        u = (EffectPoint *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (u) {
             u->x = x;
             u->y = y;
@@ -68,11 +68,11 @@ void emitVelocityTrailFlash(s32 *a, s32 *b)
     s32 y = a[1] + by;
     s32 z = a[2] + bz;
     int r;
-    Unk800BCF90_1098 *p;
-    Unk800BCF90_1098 *q;
+    StageParticle *p;
+    StageParticle *q;
 
     r = rand();
-    p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    p = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (p != 0) {
         p->age = -1;
         p->lifetime = (r & 7) + 9;
@@ -84,7 +84,7 @@ void emitVelocityTrailFlash(s32 *a, s32 *b)
         p->baseSize = (r & 0x3F) + 0x5A;
     }
     if (r & 1) {
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q != 0) {
             q->age = 0;
             q->lifetime = (r & 7) + 0x10;
@@ -111,7 +111,7 @@ void emitVelocityTrailFlash(s32 *a, s32 *b)
 void emitVelocityTrailAhead(s32 *pos, s32 *vel)
 {
     /* The 0x600 slot is written through the 0x1098 slot layout here. */
-    Unk800BCF90_1098 *q;
+    StageParticle *q;
     s32 vx, vy, vz;
     s32 px, py, pz;
     s32 r;
@@ -125,7 +125,7 @@ void emitVelocityTrailAhead(s32 *pos, s32 *vel)
     vy = -vy >> 11;
     pz = pos[2] + vz;
     vz = -vz >> 11;
-    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    q = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (q != 0) {
         r = rand();
         q->age = 0;
@@ -149,7 +149,7 @@ void emitVelocityTrailAhead(s32 *pos, s32 *vel)
         q->drawParams = 0x210;
         q->baseSize = (r & 0x7F) + 0x78;
     }
-    q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (q != 0) {
         r = rand();
         q->age = 0;
@@ -192,7 +192,7 @@ void emitVelocityTrailBehind(s32 *pos, s32 *vel)
     vz = -vz >> 7;
     r = rand();
     {
-        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        StageParticle *q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
 
         if (q != 0) {
             q->age = 0;
@@ -219,7 +219,7 @@ void emitVelocityTrailBehind(s32 *pos, s32 *vel)
     }
     if (r & 1) {
         /* The 0x600 slot is written through the 0x1098 slot layout here. */
-        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        StageParticle *q = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
 
         if (q != 0) {
             r = rand();
@@ -293,9 +293,9 @@ void emitTimedVelocityEffect(void *a0, void *a1, u32 a2, u32 a3)
 void emitPlayerCrashExplosion(void *arg0, void *arg1)
 {
     extern void emitMovingFlashExplosion(s32, s32, s32);
-    Unk800BCF90_60C *e;
-    Unk800BCF90_33C0 *p;
-    Unk800BCF90_1098 *q;
+    EffectPoint *e;
+    EffectBurstSlot *p;
+    StageParticle *q;
     s32 x, y, z;
     s32 vx, vy, vz;
     s32 life;
@@ -308,7 +308,7 @@ void emitPlayerCrashExplosion(void *arg0, void *arg1)
         emitMovingFlashExplosion(x, y, z);
         return;
     }
-    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (e != 0) {
         e->packedAgeLifetime = 0xFFFFF;
         e->x = x;
@@ -333,7 +333,7 @@ void emitPlayerCrashExplosion(void *arg0, void *arg1)
         s32 r;
         s32 t;
 
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -374,7 +374,7 @@ void emitPlayerCrashTrail(s32 *a, s32 *b, int c)
     s32 x = b[0], y = b[1], z = b[2];
     s32 px, py, pz;
     s32 r;
-    Unk800BCF90_60C *p;
+    EffectPoint *p;
 
     px = a[0] + x + ((rand() & 0x3F) << 11);
     py = a[1] + y + ((rand() & 0x3F) << 11);
@@ -382,7 +382,7 @@ void emitPlayerCrashTrail(s32 *a, s32 *b, int c)
     r = rand();
     r |= rand() << 15;
     if ((c & 7) == 0) {
-        p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        p = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (p) {
             p->packedAgeLifetime = 0xE0000;
             p->drawParams = 0x100;
@@ -393,7 +393,7 @@ void emitPlayerCrashTrail(s32 *a, s32 *b, int c)
             p->baseSize = (r & 0x3F) + 0x3A;
         }
     }
-    p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    p = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (p) {
         p->packedAgeLifetime = 0x100000;
         p->drawParams = 0x210;
@@ -404,7 +404,7 @@ void emitPlayerCrashTrail(s32 *a, s32 *b, int c)
         p->baseSize = (r & 0x3F) + 0x44;
     }
     if (r & 3) {
-        Unk800BCF90_60C *t = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        EffectPoint *t = (EffectPoint *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (t) {
             t->packedAgeLifetime = 0x180000;
             t->velocityX = (x >> 9) + ((r & 0x7F) - 0x40);
@@ -449,8 +449,8 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
 {
     s32 *p = (s32 *)arg0;
     s32 *v = (s32 *)arg1;
-    Unk800BCF90_60C *e;
-    Unk800BCF90_1098 *q;
+    EffectPoint *e;
+    StageParticle *q;
     s32 vx, vy, vz;
     s32 px, py, pz;
     s32 r;
@@ -468,7 +468,7 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
     if (arg2 == 1) {
         emitSurfaceParticle((VECTOR *)p, 0x200);
     } else {
-        e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (e != 0) {
             e->packedAgeLifetime = 0x100000;
             e->x = px;
@@ -478,7 +478,7 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
             e->drawParams = 0x100;
             e->baseSize = (r & 0xF) + 0x5A;
         }
-        e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (e != 0) {
             e->packedAgeLifetime = 0x640000;
             e->x = px;
@@ -501,7 +501,7 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
         }
     }
     if (r & 1) {
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q != 0) {
             *(s32 *)&q->age = 0x180000;
             q->x = px;
@@ -546,15 +546,15 @@ void recordAndEmitSurfaceOrFlashTrail(void *a0, void *a1, int mode, int a3)
 void emitAlternatingParticles(s32 *a0, int a1)
 {
     int x, y, z, r;
-    Unk800BCF90_60C *p;
-    Unk800BCF90_1098 *q;
+    EffectPoint *p;
+    StageParticle *q;
 
     x = a0[0] + (((rand() & 0x3F) - 0x20) * 4096);
     y = a0[1] + (((rand() & 0x3F) - 0x20) * 4096);
     z = a0[2] + (((rand() & 0x3F) - 0x20) * 4096);
     r = rand();
     if (a1 & 1) {
-        p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        p = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (p) {
             p->packedAgeLifetime = 0x820000;
             p->velocityX = r & 0x3F;
@@ -568,7 +568,7 @@ void emitAlternatingParticles(s32 *a0, int a1)
             p->baseSize = ((r >> 3) & 0x3F) + 0x4E;
         }
     } else {
-        p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        p = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (p) {
             p->packedAgeLifetime = 0xAFFFC;
             p->drawParams = 0x100;
@@ -580,7 +580,7 @@ void emitAlternatingParticles(s32 *a0, int a1)
         }
     }
     if ((a1 & 1) && (r & 1)) {
-        q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q) {
             q->age = 10;
             q->lifetime = (r & 0x1F) + 0x28;
@@ -612,14 +612,14 @@ void recordAndEmitAlternatingParticles(void *arg0, int arg1)
 void emitPresetTrailParticle(void *pos, void *velocity, int c)
 {
     EffectPresetSet tab = effectPresets;
-    Unk800BCF90_1098 *p;
+    StageParticle *p;
     s32 *a = pos;
     s32 *b = velocity;
     int first, x, y, z;
     int second;
 
     if ((u32)c < 11) {
-        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        p = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (p != 0) {
             first = b[0];
             second = b[1];
@@ -659,11 +659,11 @@ void recordAndEmitPresetTrailParticle(void *a0, void *a1, int a2)
 
 void emitScrapeSpark(s32 *a, s32 *b)
 {
-    Unk800BCF90_1098 *p;
+    StageParticle *p;
     int r;
     int b0, b1, b2, c;
 
-    p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    p = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (p != 0) {
         r = rand();
         *(s32 *)p = ((r & 3) + 9) << 16;
@@ -712,10 +712,10 @@ void emitScrapeSparkTowardContact(int *a, int *velocity, int *b, int arg)
 void emitReverseTrailParticle(void *arg0, void *arg1)
 {
     s32 x, y, z;
-    Unk800BCF90_60C *p;
+    EffectPoint *p;
     s32 r;
 
-    p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    p = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (p == 0)
         return;
 
@@ -746,7 +746,7 @@ void recordAndEmitReverseTrailParticle(void *a0, void *a1)
 
 void emitSurfaceParticle(VECTOR *a0, s32 a1)
 {
-    Unk800BCF90_60C *e;
+    EffectPoint *e;
     int z;
     int mask;
     int half;
@@ -756,7 +756,7 @@ void emitSurfaceParticle(VECTOR *a0, s32 a1)
     a1 = t - 0x20;
     if (a1 <= 0)
         return;
-    e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+    e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (e == 0)
         return;
     gte_mtc2(a1, 30);

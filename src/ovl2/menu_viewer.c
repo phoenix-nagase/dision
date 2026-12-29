@@ -8,7 +8,7 @@
 #include "ovl2/panel.h"
 
 extern GameFrame *gameFrames; /* Resident gameFrames. */
-extern void updateCameraPose(Unk800BCE54_28 *);
+extern void updateCameraPose(StageCamera *);
 
 const RECT viewerCaptureRect = {0, 0, 320, 480};
 

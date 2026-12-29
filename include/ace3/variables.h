@@ -15,9 +15,9 @@ extern CdDriveState *cdDriveStatePtr;
 extern CdReadRequest *cdReadRequestPtr;
 extern StreamChannels *streamChannelsPtr;
 
-extern Unk800B3B94 targetSites[13];
-extern Unk800B3E6C targetObjectOffsets[4];
-extern Unk800B3EBC targetAircraftOffsets[31];
+extern TargetSite targetSites[13];
+extern TargetObjectOffset targetObjectOffsets[4];
+extern TargetAircraftOffset targetAircraftOffsets[31];
 
 extern ChannelMap slotChannels;
 extern TrackedSlot trackedSlots[4];
@@ -36,9 +36,9 @@ extern u16 anglePairs[];
 extern s16 anglePairCos[];
 
 /* GCC 2.8 uses GP-relative access to these commons. */
-Unk800BCE4C **extendedSceneObjects;
+SceneObject **extendedSceneObjects;
 StageScene *stageScene;
-Unk800BCE4C **sceneObjectSlots;
+SceneObject **sceneObjectSlots;
 GameDisplayState *gameDisplayState;
 MissionScriptState *missionScriptState;
 MissionParameters *missionParameters;
@@ -57,7 +57,7 @@ extern SoundTimer soundTimers[8];
 extern ObjectViewState objectViewState;
 extern Unk800C6E90 *objectPaths[4];
 extern Unk80050FA8 *objectSteps[16];
-extern Unk8002E8DC objectAudio;
+extern VoiceSourceMotion objectAudio;
 extern Unk800C7170 panelState;
 extern Unk800C7180 panelSelection;
 extern PanelCue panelCue;

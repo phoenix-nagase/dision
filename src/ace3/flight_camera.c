@@ -2,7 +2,7 @@
 
 void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 
-void moveFreeCameraFromPad(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 buttons)
+void moveFreeCameraFromPad(TargetSite *cam, TargetSite *step, VECTOR *move, s32 buttons)
 {
     SVECTOR rot;
     VECTOR mov;
@@ -91,17 +91,17 @@ void queueCameraDebugValues(char *arg)
     int x;
 
     x = queueText(0xE6, 0xB4, cameraDebugLabel) + 0xC;
-    queueHex(x, 0xB4, ((Unk800BCE54_28 *)arg)->flagsAndSlot, 8);
-    queueHex(x, 0xBA, ((Unk800BCE54_28 *)arg)->mode, 8);
-    queueDecimal(x, 0xC0, ((Unk800BCE54_28 *)arg)->positionX >> 12, 0x207);
-    queueDecimal(x, 0xC6, ((Unk800BCE54_28 *)arg)->positionY >> 12, 0x207);
-    queueDecimal(x, 0xCC, ((Unk800BCE54_28 *)arg)->positionZ >> 12, 0x207);
-    queueDecimal(x, 0xD2, ((Unk800BCE54_28 *)arg)->angleX, 0x207);
-    queueDecimal(x, 0xD8, ((Unk800BCE54_28 *)arg)->angleY, 0x207);
-    queueDecimal(x, 0xDE, ((Unk800BCE54_28 *)arg)->angleZ, 0x207);
+    queueHex(x, 0xB4, ((StageCamera *)arg)->flagsAndSlot, 8);
+    queueHex(x, 0xBA, ((StageCamera *)arg)->mode, 8);
+    queueDecimal(x, 0xC0, ((StageCamera *)arg)->positionX >> 12, 0x207);
+    queueDecimal(x, 0xC6, ((StageCamera *)arg)->positionY >> 12, 0x207);
+    queueDecimal(x, 0xCC, ((StageCamera *)arg)->positionZ >> 12, 0x207);
+    queueDecimal(x, 0xD2, ((StageCamera *)arg)->angleX, 0x207);
+    queueDecimal(x, 0xD8, ((StageCamera *)arg)->angleY, 0x207);
+    queueDecimal(x, 0xDE, ((StageCamera *)arg)->angleZ, 0x207);
 }
 
-void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
+void adjustCameraOrbitFromPad(StageCamera *p, int flags)
 {
     MATRIX m;
     SVECTOR in;
@@ -149,9 +149,9 @@ void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
     dx = p->fD4;
     dy = p->fD6;
     dz = p->fD8;
-    tx = ((Unk800B3B94 *)q)->rotation.vx;
-    ty = ((Unk800B3B94 *)q)->rotation.vy;
-    tz = ((Unk800B3B94 *)q)->rotation.vz;
+    tx = ((TargetSite *)q)->rotation.vx;
+    ty = ((TargetSite *)q)->rotation.vy;
+    tz = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     q = -p->fE4 >> 7;
@@ -172,14 +172,14 @@ void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
     p->angleOffsetZ = dz;
 }
 
-void setCameraScale(Unk800BCE54_28 *view, int scale)
+void setCameraScale(StageCamera *view, int scale)
 {
     view->projectionScale = (short)scale;
     func_800A7138(scale);
     setDepthCueRange(view->depthCueNear, view->depthCueFar, scale);
 }
 
-int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *thresholds)
+int setCameraRange(StageCamera *view, int lower, int upper, int scale, s16 *thresholds)
 {
     if (upper < lower)
         return 0;
@@ -206,12 +206,12 @@ int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *t
     return 1;
 }
 
-void requestCameraDeltaReset(Unk800BCE54_28 *arg0)
+void requestCameraDeltaReset(StageCamera *arg0)
 {
     arg0->flagsAndSlot |= 0x400;
 }
 
-void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
+void initCamera(StageCamera *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
 {
     arg0->flagsAndSlot = 0;
     arg0->projectionScale = arg1;
@@ -235,7 +235,7 @@ void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg
     arg0->fB4 = 0;
     arg0->fB6 = 0;
     arg0->fB8 = 0;
-    arg0->fBC = -1;
+    arg0->cameraTargetSlot = -1;
     arg0->fC0 = -1;
     arg0->fEC = 0;
     arg0->fF0 = 0;
@@ -269,7 +269,7 @@ void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg
 
 void getCameraTargetAngles(s32 *a0, s32 n, short *out)
 {
-    Unk800BCE4C *p;
+    SceneObject *p;
 
     if (n > 0 && ((p = sceneObjectSlots[n])->flags & 0x4000)) {
         getTargetAnglesWithRoll(a0, &p->position, out);
@@ -284,7 +284,7 @@ void getCameraTargetAngles(s32 *a0, s32 n, short *out)
 /* The distance between two values, each side written out as the game has it (no abs). */
 #define ADIFF(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 
-void updateCameraLookRotation(Unk800BCE54_28 *arg0)
+void updateCameraLookRotation(StageCamera *arg0)
 {
     SVECTOR r;
     SVECTOR *rot;
@@ -295,7 +295,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     s32 n;
 
     if (gameDisplayState->input.held & 0x2000) {
-        n = arg0->fBC;
+        n = arg0->cameraTargetSlot;
     } else {
         n = -1;
     }
@@ -386,7 +386,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     arg0->angleOffsetZ = dz;
 }
 
-void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
+void updateCameraBoomAndRotation(StageCamera *arg0)
 {
     SVECTOR r;
     VECTOR out;
@@ -402,7 +402,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     s32 n;
 
     if (gameDisplayState->input.held & 0x2000) {
-        n = arg0->fBC;
+        n = arg0->cameraTargetSlot;
     } else {
         n = -1;
     }
@@ -505,7 +505,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     arg0->angleOffsetZ = dz;
 }
 
-void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
+void updateTargetTrackingCamera(StageCamera *arg0, s32 arg1)
 {
     SVECTOR r;
     VECTOR out;
@@ -618,7 +618,7 @@ void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
     arg0->angleOffsetZ = dz;
 }
 
-void applyCameraInput(Unk800BCE54_28 *arg0)
+void applyCameraInput(StageCamera *arg0)
 {
     int dx = 0, dy = 0, dz = 0;
     int f, b, sx, sy, sz;
@@ -692,7 +692,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
     composeOrientationDelta((SVECTOR *)&arg0->angleX, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->angleX);
 }
 
-void updateOscillatingCameraBoom(Unk800BCE54_28 *arg0)
+void updateOscillatingCameraBoom(StageCamera *arg0)
 {
     SVECTOR r;
     VECTOR out;
@@ -749,7 +749,7 @@ void updateOscillatingCameraBoom(Unk800BCE54_28 *arg0)
     arg0->angleOffsetZ = dz;
 }
 
-void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
+void stepReverseYawCrashOrbit(StageCamera *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -795,9 +795,9 @@ void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
     dy = p->fD6;
     dz = p->fD8;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->rotation.vx;
-    ty = ((Unk800B3B94 *)q)->rotation.vy;
-    q = ((Unk800B3B94 *)q)->rotation.vz;
+    tx = ((TargetSite *)q)->rotation.vx;
+    ty = ((TargetSite *)q)->rotation.vy;
+    q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -818,7 +818,7 @@ void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
     p->angleOffsetZ = dz;
 }
 
-void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
+void stepRollDampedCrashOrbit(StageCamera *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -866,9 +866,9 @@ void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
     dy = p->fD6;
     dz = p->fD8;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->rotation.vx;
-    ty = ((Unk800B3B94 *)q)->rotation.vy;
-    q = ((Unk800B3B94 *)q)->rotation.vz;
+    tx = ((TargetSite *)q)->rotation.vx;
+    ty = ((TargetSite *)q)->rotation.vy;
+    q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -889,7 +889,7 @@ void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
     p->angleOffsetZ = dz;
 }
 
-void stepCrashPullback(Unk800BCE54_28 *p)
+void stepCrashPullback(StageCamera *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -930,9 +930,9 @@ void stepCrashPullback(Unk800BCE54_28 *p)
     dy = p->fD6;
     dz = p->fD8;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->rotation.vx;
-    ty = ((Unk800B3B94 *)q)->rotation.vy;
-    q = ((Unk800B3B94 *)q)->rotation.vz;
+    tx = ((TargetSite *)q)->rotation.vx;
+    ty = ((TargetSite *)q)->rotation.vy;
+    q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -953,7 +953,7 @@ void stepCrashPullback(Unk800BCE54_28 *p)
     p->angleOffsetZ = dz;
 }
 
-void stepSiteCameraSweep(Unk800BCE54_28 *p)
+void stepSiteCameraSweep(StageCamera *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -980,7 +980,7 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     a -= 0xE00;
     b = 0x2000 - (rsin(b) << 1);
     p->fD4 = a;
-    h = ((Unk800B3B94 *)p->sourcePose)->rotation.vy + b;
+    h = ((TargetSite *)p->sourcePose)->rotation.vy + b;
     p->fD6 = h;
     if (h < -0x2000) {
         p->fD6 = h + 0x4000;
@@ -997,9 +997,9 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     n = p->fD0;
     q = (s32)p->sourcePose;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->rotation.vx;
-    ty = ((Unk800B3B94 *)q)->rotation.vy;
-    q = ((Unk800B3B94 *)q)->rotation.vz;
+    tx = ((TargetSite *)q)->rotation.vx;
+    ty = ((TargetSite *)q)->rotation.vy;
+    q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -1020,7 +1020,7 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     p->angleOffsetZ = dz;
 }
 
-void setCameraMode(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
+void setCameraMode(StageCamera *arg0, s32 arg1, SceneObject *arg2)
 {
     s32 sel = -1;
     s32 idx = -1;
@@ -1060,7 +1060,7 @@ void setCameraMode(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
 
 void setPlayerCameraMode(int arg0)
 {
-    Unk800BCE54_28 *temp;
+    StageCamera *temp;
     int flag;
 
     temp = stageScene->activeCamera;

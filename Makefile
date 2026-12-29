@@ -4,9 +4,8 @@
 # Then:                      make split      # asm/ and the linker scripts
 #                            make            # build and verify
 #
-# Release to build: jpn1 (Japan, Rev 1: the reference, the default) or
-# another with a config/<release>/. Its boot file name, entry points and
-# header region string are in config/<release>/region.mk.
+# jpn1 is the reference. jpn, usa and eur select the other retail builds.
+# The boot filename, entry point and header come from config/<region>/region.mk.
 REGION      ?= jpn1
 include config/$(REGION)/region.mk
 LOAD_ADDR   ?= 0x80120000
@@ -31,14 +30,10 @@ CC1          = $(TOOLCHAIN)/cc1
 MASPSX_DIR  ?= scripts/assembler
 MASPSX      := $(PYTHON) $(MASPSX_DIR)/maspsx.py
 
-# The same options as [build] in stagecoach.toml: the tools compile a
-# candidate with those. Ace Combat 3 was compiled by GCC 2.8.1 (its
-# epilogues pop the frame in the branch delay slot) and assembled by an ASPSX
-# of 2.80 or later (addresses formed with `addiu r,$gp`, ace3's
-# startHudCueMessage); 2.86 stands in. --expand-div: ASPSX expanded every
-# division with the divide-by-zero and overflow checks (ace3's func_8002CA2C;
-# every compiled division of the image has them). --use-comm-section keeps a
-# common a common, so the link resolves it to the split data's label.
+# Match the game compiler settings in stagecoach.toml. maspsx 2.86
+# supports GP-relative addresses (startHudCueMessage) and expands
+# division with the retail traps (getStreamReadProgress). Keep common
+# symbols so split data and tentative C definitions resolve together.
 ASPSX_VER   := 2.86
 SDATA_G     ?= 0
 COMMON_FLAG = --use-comm-section
@@ -112,7 +107,7 @@ HEADERS     := $(shell find include -name '*.h' 2>/dev/null)
 STUB_ASM    := $(shell find asm/$(REGION)/main -path '*/nonmatchings/*' -name '*.s' 2>/dev/null)
 $(addprefix $(BUILD)/,$(addsuffix .o,$(C_FILES))): $(HEADERS) $(STUB_ASM)
 
-.PHONY: all setup toolchain split build verify clean distclean diff progress
+.PHONY: all setup toolchain split build verify clean distclean diff progress test
 .DEFAULT_GOAL := all
 
 # make 3.81 compares timestamps to the second: before a verified build,
@@ -125,6 +120,10 @@ endif
 endif
 
 all: verify
+
+## test: run the public regression suite without game files or the PSX compiler
+test:
+	$(PYTHON) -m unittest discover -s scripts -p 'test_*.py'
 
 ## setup: extract the files the build needs from your own disc dump
 setup:
@@ -146,19 +145,11 @@ split: $(CONFIG)
 	    rm -rf asm/$(REGION)/$(p) config/$(REGION)/$(p).ld && \
 	    $(PYTHON) -m splat split config/$(REGION)/$(p).yaml >/dev/null &&) true
 
-# The units built with a non-zero small-data threshold. In jpn1 the boot
-# program's game unit reaches its small data (0x80194F40-0x80194F88) through
-# $gp, so it is not -G0 as USA's was measured: advanceBootStripeState matches at -G4
-# or -G8, and -G8 is taken, as in the game program (the 8-byte object at
-# 0x80194F88, first in the cleared data, fits a -G8 .sbss). Its SDK units
-# are -G0. In the game program and the overlays the game's own code
-# is -G8 (it reaches the game's small data through $gp); the SDK's objects,
-# named here, are -G0. The overlays are -G0 throughout: no instruction of
-# the four uses $gp, though each has small data of its own (ovl1's
-# setMenuDiscCheckStage stores through such a pointer with lui; getSaveIdFromVSync reads
-# the game's 0x800BCE60 with lui). Named this way round so that splitting a game unit
-# needs no change here; tools/batch.py reads these lines. The SDK's -G is a
-# guess until one of its units matches.
+# Start with -G0 for SDK and overlay objects. The boot and resident
+# game units below use -G8 for GP-relative accesses. The Japanese boot
+# reaches the stripe state through $gp, while the International boot
+# uses absolute addresses. The separate International display unit
+# in ACE.EXE also uses $gp. Keep these rules visible to tools/batch.py.
 $(BUILD)/src/boot_menu.c.o: SDATA_G := 8
 # ACE.EXE addresses the clear rectangle and scroll offset through $gp.
 $(BUILD)/src/international/aux/display.c.o: SDATA_G := 8

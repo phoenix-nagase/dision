@@ -48,8 +48,8 @@ void handleRecordConfirmInput(unsigned char *context)
             initDrawSlotMotion(0, 1);
             panelMenuState[0] = 0;
             panelMenuState[1] = 0;
-            ((Unk80112DC4_84 *)menuGraphics)->viewerBank = 0;
-            ((Unk80112DC4_84 *)menuGraphics)->menuStep = 0;
+            ((MenuMapGraphics *)menuGraphics)->viewerBank = 0;
+            ((MenuMapGraphics *)menuGraphics)->menuStep = 0;
             gameDisplayState[0x95F] = 0;
             setResidentArenaCursor(*(int *)((char *)menuGraphics + 0x28));
             OVL2_CX->pressed = 0;

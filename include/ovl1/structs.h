@@ -29,7 +29,8 @@ typedef struct {
 } Unk800DD9DC_2C;
 
 /* An entry of an MenuDrawContext's pageSlots: 12 bytes. */
-typedef struct { s16 f0, f2, offsetX, offsetY, f8, mode; } Unk800DD9DC_20;
+typedef struct { s16 f0, f2, offsetX, offsetY, f8, mode; } TitlePageSlot;
+typedef TitlePageSlot Unk800DD9DC_20; /* Earlier header name. */
 
 /* 0x58 bytes. */
 typedef struct {
@@ -39,7 +40,7 @@ typedef struct {
     u_long *activeOrderingTable;
     void *orderingTables[2]; /* 0x40 bytes each */
     s32 pageMask; /* bit mask of script pages to draw */
-    Unk800DD9DC_20 *pageSlots; /* 0x20 entries */
+    TitlePageSlot *pageSlots; /* 0x20 entries */
     s32 **pageScripts; /* relocated menu page scripts */
     char pad28[4];
     Unk800DD9DC_2C *drawState; /* initialDrawState */
@@ -169,15 +170,15 @@ typedef struct {
     s16 retryCount; /* a count of failed tries */
     s16 retryCountInitialized;
     s16 f35C;
-} Unk800DDA48;
+} TitleCardState;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800DDA48, events[7]) == 0x20, "last card event polled");
-_Static_assert(__builtin_offsetof(Unk800DDA48, pollingEnabled) == 0x28, "card polling enabled");
-_Static_assert(__builtin_offsetof(Unk800DDA48, port0PollStep) == 0x34C, "card port 0 step");
-_Static_assert(__builtin_offsetof(Unk800DDA48, port1PollStep) == 0x34D, "card port 1 step");
-_Static_assert(__builtin_offsetof(Unk800DDA48, pollingPort) == 0x354, "card polling port");
-_Static_assert(sizeof(Unk800DDA48) == 0x360, "card allocation");
+_Static_assert(__builtin_offsetof(TitleCardState, events[7]) == 0x20, "last card event polled");
+_Static_assert(__builtin_offsetof(TitleCardState, pollingEnabled) == 0x28, "card polling enabled");
+_Static_assert(__builtin_offsetof(TitleCardState, port0PollStep) == 0x34C, "card port 0 step");
+_Static_assert(__builtin_offsetof(TitleCardState, port1PollStep) == 0x34D, "card port 1 step");
+_Static_assert(__builtin_offsetof(TitleCardState, pollingPort) == 0x354, "card polling port");
+_Static_assert(sizeof(TitleCardState) == 0x360, "card allocation");
 #endif
 
 /* A Quad with a colour per corner; a triangle uses the first three. */
@@ -351,12 +352,12 @@ typedef struct {
     s32 f58;
 } Unk800BCE60_15C;
 
-/* One memory-card slot's record behind Unk800DDA48's accounts and workingAccount. */
+/* One memory-card slot's record behind TitleCardState's accounts and workingAccount. */
 typedef struct {
     u16 savedButtons[20];
     Str24 options;
     s32 flags;
-} Unk800DDA48_Slot2C4;
+} TitleSlotControls;
 
 typedef struct {
     char pad0[4];
@@ -377,7 +378,7 @@ typedef struct {
     char pad27A[0x46];
     s16 f2C0;
     s16 f2C2;
-    Unk800DDA48_Slot2C4 f2C4[6];
+    TitleSlotControls f2C4[6];
     u8 f45C;
     u8 f45D;
     u8 f45E;
@@ -388,7 +389,7 @@ typedef struct {
     char pad465[3];
     s32 f468;
     u8 f46C[0x11];
-} Unk800DDA48_Slot;
+} TitleSaveSlot;
 
 typedef struct {
     u32 f0;

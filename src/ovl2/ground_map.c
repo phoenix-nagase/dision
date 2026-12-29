@@ -142,7 +142,7 @@ void placeGroundMarker(int arg)
     e->angles.vz = 0;
 
     for (i = 0; i < 2; i++) {
-        b = ((Unk80112DC4_84 *)menuGraphics)->mapQuadBuffers[i];
+        b = ((MenuMapGraphics *)menuGraphics)->mapQuadBuffers[i];
         o = MAP_VIEW->groundCommand->slot * 0x28;
         *(short *)(b + o + 0xB9A) = 0x303F;
         *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB98) = (((short)e->iconIndex % 10) << 16 >> 12) + 0x20;
@@ -1012,14 +1012,14 @@ void initMapDrawBuffers(void)
     OVL2_GS->mapInput = 0;
 #endif
     ((GroundView *)groundView)->markerMask = 0;
-    ((Unk80112DC4_84 *)menuGraphics)->mapFrame = 0;
+    ((MenuMapGraphics *)menuGraphics)->mapFrame = 0;
     ((GroundView *)groundView)->phaseStep += 1;
     ((GroundView *)groundView)->introDrawSelection = 0;
     updateMenuStream(1, OVL2_CX->missionSlot);
     j = 0;
     do {
         i = 0;
-        b = ((Unk80112DC4_84 *)menuGraphics)->mapQuadBuffers[j];
+        b = ((MenuMapGraphics *)menuGraphics)->mapQuadBuffers[j];
         do {
             u = (Ovl2QuadTail *)(i * 0x28 + (unsigned long)b);
             i++;
@@ -1158,7 +1158,7 @@ int initMapScreen(void)
 #endif
     t = OVL2_CX->missionSlot;
     if (mapTracks[t].id == -1) {
-        ((Unk80112DC4_84 *)menuGraphics)->viewerBank += 1;
+        ((MenuMapGraphics *)menuGraphics)->viewerBank += 1;
         return 0;
     }
     tracks = mapTracks;
@@ -1182,7 +1182,7 @@ int initMapScreen(void)
     }
     MAP_VIEW->selectionCount = 0;
     initGroundShadeColors();
-    ((Unk80112DC4_84 *)menuGraphics)->menuStep += 1;
+    ((MenuMapGraphics *)menuGraphics)->menuStep += 1;
     groundView[0x9D4] = 0;
     groundView[0x9D5] = 0;
     MAP_VIEW->hide = 0;

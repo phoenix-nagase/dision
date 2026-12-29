@@ -14,7 +14,7 @@ void initTargetHudPackets(void)
         u_long tag;
         u_long tpage;
         LINE_F2 linesF2[0x40];
-        Unk800BCFBC_408 linesF3[0x80];
+        TargetLinePacket linesF3[0x80];
         SPRT labelAndIconSprites[0x40];
         SPRT distanceDigits[4];
     } Queue;
@@ -88,7 +88,7 @@ void updateTargetHud(void)
     updateLockReticle();
 }
 
-void drawTargetHud(Unk80063E4C *arg0)
+void drawTargetHud(MissionHudFrame *arg0)
 {
     beginTargetHudPackets();
     drawTargetMarkers();
@@ -118,13 +118,13 @@ void linkTargetHudPackets(void)
     s32 i;
 
     for (i = 0; i < targetPacketLists[2]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->linesF2[i]);
+        addPrim(ot, &((TargetHudPackets *)targetPacketBase)->linesF2[i]);
     for (i = 0; i < targetPacketLists[3]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->linesF3[i]);
+        addPrim(ot, &((TargetHudPackets *)targetPacketBase)->linesF3[i]);
     for (i = 0; i < targetPacketLists[4]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->labelAndIconSprites[i]);
+        addPrim(ot, &((TargetHudPackets *)targetPacketBase)->labelAndIconSprites[i]);
     for (i = 0; i < targetPacketLists[5]; i++)
-        addPrim(ot, &((Unk800BCFBC *)targetPacketBase)->distanceDigits[i]);
+        addPrim(ot, &((TargetHudPackets *)targetPacketBase)->distanceDigits[i]);
     addPrim(ot, targetPacketBase);
 }
 
@@ -273,7 +273,7 @@ void drawTargetMarkers(void)
                 drawHeadingArrow(i);
             }
             dist = d->playerDistance >> 2;
-            spr = &((Unk800BCFBC *)targetPacketBase)->distanceDigits[targetPacketLists[5]];
+            spr = &((TargetHudPackets *)targetPacketBase)->distanceDigits[targetPacketLists[5]];
             setHudDigitSprite(dist / 1000, x1 + 2, y1, 2, spr, 0);
             targetPacketLists[5]++;
             spr++;
@@ -349,7 +349,7 @@ HudMarkerResult drawBoxMarker(s32 idx, u32 colour)
     if (o->trackingFlags & 0x100) {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
+        p = (LINE_F3 *)&((TargetHudPackets *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = p->x1 = v[0];
         p->x2 = v[1];
@@ -366,7 +366,7 @@ HudMarkerResult drawBoxMarker(s32 idx, u32 colour)
     } else {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
+        p = (LINE_F3 *)&((TargetHudPackets *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = (p->x1 = p->x2 = v[0]) + d;
         p->y0 = p->y1 = p->y2 = v[2];
@@ -421,7 +421,7 @@ HudMarkerResult drawHexMarker(s32 idx, u32 colour)
     if (o->trackingFlags & 0x100) {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
+        p = (LINE_F3 *)&((TargetHudPackets *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = v[0];
         p->x1 = v[1];
@@ -449,7 +449,7 @@ HudMarkerResult drawHexMarker(s32 idx, u32 colour)
     } else {
         int *counts = targetPacketLists;
 
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
+        p = (LINE_F3 *)&((TargetHudPackets *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = (p->x1 = p->x2 = v[1]) - d;
         p->x2 += d;
@@ -470,7 +470,7 @@ HudMarkerResult drawHexMarker(s32 idx, u32 colour)
         p->y0 = (p->y1 = p->y2 = v[6]) - f;
         p->y2 += e;
         counts[3]++;
-        p = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[counts[3]];
+        p = (LINE_F3 *)&((TargetHudPackets *)targetPacketBase)->linesF3[counts[3]];
         *(u_long *)&p->r0 = colour;
         p->x0 = (p->x1 = p->x2 = v[1]) - d;
         p->x2 += d;
@@ -515,7 +515,7 @@ HudMarkerResult drawDiagonalMarker(s32 idx, u32 colour)
     v[2] = box->projectedY - box->markerSize;
     v[3] = box->projectedY + box->markerSize;
     counts = targetPacketLists;
-    p = &((Unk800BCFBC *)targetPacketBase)->linesF2[counts[2]];
+    p = &((TargetHudPackets *)targetPacketBase)->linesF2[counts[2]];
     *(u_long *)&p->r0 = colour;
     p->x0 = v[0];
     p->x1 = v[0] + d;
@@ -619,7 +619,7 @@ s32 drawHeadingArrow(s32 slot)
         q[i * 2] = o->projectedX + ((c * x - s * y) >> 14) + dx;
         q[i * 2 + 1] = o->projectedY + ((s * x + c * y) >> 14) + dy;
     }
-    p = &((Unk800BCFBC *)targetPacketBase)->linesF2[targetPacketLists[2]];
+    p = &((TargetHudPackets *)targetPacketBase)->linesF2[targetPacketLists[2]];
     p->r0 = 0;
     p->g0 = 0xFF;
     p->b0 = 0;
@@ -643,15 +643,15 @@ s32 drawHeadingArrow(s32 slot)
 void drawTargetIcon(s32 kind, s32 x, s32 y)
 {
     Unk800B10CC *t;
-    Unk800BCFBC_1008 *p;
-    Unk800BCFBC *b;
+    TargetSpritePacket *p;
+    TargetHudPackets *b;
     int *counts;
     u8 icon = kind;
 
     if (icon != 0) {
         t = &hudIconRects[icon];
         counts = targetPacketLists;
-        b = (Unk800BCFBC *)targetPacketBase;
+        b = (TargetHudPackets *)targetPacketBase;
         p = &b->labelAndIconSprites[counts[4]];
         p->x0 = x - t->width - 2;
         p->y0 = y;
@@ -683,10 +683,10 @@ void drawTargetIcon(s32 kind, s32 x, s32 y)
 void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 {
     Unk800B10CC *t = &hudLabelRects[arg0];
-    Unk800BCFBC_1008 *p;
+    TargetSpritePacket *p;
 
     if (t->width != 0) {
-        p = &((Unk800BCFBC *)targetPacketBase)->labelAndIconSprites[targetPacketLists[4]];
+        p = &((TargetHudPackets *)targetPacketBase)->labelAndIconSprites[targetPacketLists[4]];
         p->r0 = 0;
         p->g0 = 0x83;
         p->b0 = 0;
@@ -704,10 +704,10 @@ void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 {
     Unk800B10CC *t = &hudSmallLabelRects[arg0];
-    Unk800BCFBC_1008 *p;
+    TargetSpritePacket *p;
 
     if (t->width != 0) {
-        p = &((Unk800BCFBC *)targetPacketBase)->labelAndIconSprites[targetPacketLists[4]];
+        p = &((TargetHudPackets *)targetPacketBase)->labelAndIconSprites[targetPacketLists[4]];
         p->r0 = 0;
         p->g0 = 0x83;
         p->b0 = 0;
@@ -871,7 +871,7 @@ HudMarkerResult drawLockReticle(void)
         LINE_F3 *t;
 
         s += w >> 3;
-        t = (LINE_F3 *)&((Unk800BCFBC *)targetPacketBase)->linesF3[targetPacketLists[3]];
+        t = (LINE_F3 *)&((TargetHudPackets *)targetPacketBase)->linesF3[targetPacketLists[3]];
         t->r0 = 0xFF;
         t->g0 = 0;
         t->b0 = 0;
@@ -897,7 +897,7 @@ HudMarkerResult drawLockReticle(void)
         LINE_F2 *p;
         s32 q = w >> 2;
 
-        p = &((Unk800BCFBC *)targetPacketBase)->linesF2[targetPacketLists[2]];
+        p = &((TargetHudPackets *)targetPacketBase)->linesF2[targetPacketLists[2]];
         p->r0 = 0xFF;
         p->g0 = 0;
         p->b0 = 0;

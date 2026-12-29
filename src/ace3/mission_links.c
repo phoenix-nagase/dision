@@ -57,8 +57,8 @@ void markActiveMissionLinks(void)
 
 void applyMissionObjectLinks(void)
 {
-    Unk800BCE4C *src;
-    Unk800BCE4C *dst;
+    SceneObject *src;
+    SceneObject *dst;
     s32 i;
     s32 angle, heading, pitch, cosPitch;
     s32 x, z, productX, productZ;
@@ -178,8 +178,8 @@ void disableMissionObjectLink(s32 arg0)
 
 void propagateLinkedObjectDestruction(void)
 {
-    Unk800BCE4C *ea;
-    Unk800BCE4C *eb;
+    SceneObject *ea;
+    SceneObject *eb;
     s32 i;
     s32 a;
     s32 b;
@@ -217,8 +217,8 @@ void propagateLinkedObjectDestruction(void)
 
 void copyLinkedTargetRanges(void)
 {
-    Unk800BCE4C *ea;
-    Unk800BCE4C *eb;
+    SceneObject *ea;
+    SceneObject *eb;
     ObjectSlotState *dst;
     s32 i;
     s32 a;
@@ -795,7 +795,7 @@ void initPrimaryObjectSlots(void)
        primaryObjectDefs record and the two words before f14 of a objectControllers record. */
     typedef struct { u8 targetGroup; u8 objectTypeId; u8 modelIndex; u8 f3; VECTOR position; SVECTOR rotation; } Unk800BCF00_x;
     typedef struct { s32 f0; s16 f4; s16 f6; s16 f8; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_x;
-    Unk800BCE4C *obj;
+    SceneObject *obj;
     Unk800BCF00_x *rec;
     ObjectKindProfile *kind;
     MissionObjectStep *init;
@@ -876,7 +876,7 @@ void initPrimaryObjectSlots(void)
 void applyPrimaryObjectEvents(void)
 {
     PrimaryObjectDef *q;
-    Unk800BCE4C *e;
+    SceneObject *e;
     s32 i;
     u8 b = objectEventMasks[stageScene->sceneArgument];
 

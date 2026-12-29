@@ -107,8 +107,8 @@ void initEffectNoise(StageEffects *p)
 void updateParticlePool(void *p, s32 n)
 {
     s32 *mask = p;
-    Unk800BCF90_1098 *base;
-    Unk800BCF90_1098 *e;
+    StageParticle *base;
+    StageParticle *e;
     s32 *q;
     u32 m;
     s32 k;
@@ -120,7 +120,7 @@ void updateParticlePool(void *p, s32 n)
 
     for (k = 0; k < n; mask++, k++) {
         m = *mask;
-        base = (Unk800BCF90_1098 *)((s32 *)p + n);
+        base = (StageParticle *)((s32 *)p + n);
         e = base + k * 32;
         j = 0;
         if (m == 0)
@@ -274,7 +274,7 @@ ready:
 
 void updateStageEffects(void)
 {
-    Unk800BCE4C *e;
+    SceneObject *e;
 #ifdef REGION_INTERNATIONAL
     StageEffects *pools = stageEffects;
     enum { ZERO_GRAVITY_SLOT = 17 };
@@ -335,7 +335,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     Scratch *sp = (Scratch *)0x1F800000;
     StageScene *g = stageScene;
 #ifdef REGION_INTERNATIONAL
-    Unk800BCE54_28 *camera = g->activeCamera;
+    StageCamera *camera = g->activeCamera;
     GameDisplayState *display = gameDisplayState;
     StageEffects *effects = stageEffects;
     StageEnvironment *environment;

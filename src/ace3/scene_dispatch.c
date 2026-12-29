@@ -10,7 +10,7 @@ _Static_assert(__builtin_offsetof(FadeState, hudTimerFrames) == 0x34, "fade scal
 extern PlayerFlightOutput *playerFlightOutput;
 extern PlayerFlightState *playerFlightState;
 extern ChaseView *playerChaseView;
-extern void drawMissionHud(Unk80063E4C *);
+extern void drawMissionHud(MissionHudFrame *);
 
 #ifndef REGION_INTERNATIONAL
 typedef struct {
@@ -150,7 +150,7 @@ void initMissionHud(void);
 void initMessageChannels(void);
 void initStageEffects(void);
 void allocateParticlePools(void);
-void initPlayerAircraft(Unk800BCE4C *arg0);
+void initPlayerAircraft(SceneObject *arg0);
 void allocateStageDrawBuffers(u32 arg0);
 void configureStageBounds(int a0);
 
@@ -166,7 +166,7 @@ int initStageScene(void)
 #else
     PlayerAircraftIds aircraftIds;
 #endif
-    Unk800BCE4C *pl;
+    SceneObject *pl;
     Unk80032754_Stage *st;
     s32 i;
 
@@ -208,7 +208,7 @@ int initStageScene(void)
         extendedSceneObjects[i] = allocResidentBytes(0x94);
     }
     for (i = 0; i < 0x40; i++) {
-        Unk800BCE4C *o = sceneObjectSlots[i];
+        SceneObject *o = sceneObjectSlots[i];
 
         o->flags = 0;
         o->modelIndex = 0;
@@ -222,7 +222,7 @@ int initStageScene(void)
         o->rotation.vz = 0;
     }
     for (i = 0; i < 0x40; i++) {
-        Unk800BCE4C *o = sceneObjectSlots[i];
+        SceneObject *o = sceneObjectSlots[i];
 
         o->localVelocity.vx = 0;
         o->localVelocity.vy = 0;
@@ -310,7 +310,7 @@ int initStageScene(void)
     resetPlayerFlightFromMissionPose(0);
     st = &CAM->stageResources;
     for (i = 2; i < 0x40; i++) {
-        Unk800BCE4C *o = sceneObjectSlots[i];
+        SceneObject *o = sceneObjectSlots[i];
         s32 n;
 
         if (~o->flags & 0x4000) {
@@ -344,7 +344,7 @@ int initStageScene(void)
         }
     }
     for (i = 0; i < 2; i++) {
-        Unk800BCE4C *o = sceneObjectSlots[i];
+        SceneObject *o = sceneObjectSlots[i];
 
 #ifdef REGION_INTERNATIONAL
         o->f4A = 1;
@@ -384,8 +384,8 @@ void recordReplayFrame(void);
 
 void updateMissionFlightFrame(void)
 {
-    Unk8003A23C buf;
-    Unk800BCE54_28 *p;
+    TargetingFrame targeting;
+    StageCamera *p;
 
     if ((~gameDisplayState->flags & 0x20000000) == 0)
         return;
@@ -398,17 +398,17 @@ void updateMissionFlightFrame(void)
     updateMissionProjectiles();
     updateMessageChannels();
     updateStageEffects();
-    buf.weaponAmmo = playerFlightOutput->weaponAmmo;
-    buf.targetHalfAngle = playerFlightOutput->targetHalfAngle;
-    buf.primaryTargetRange = playerFlightOutput->primaryTargetRange;
-    buf.alternateTargetRange = playerFlightOutput->alternateTargetRange;
-    updatePlayerTargeting(&buf);
-    if (playerFlightOutput->lockedTargetSlot != buf.lockedTargetSlot) {
+    targeting.weaponAmmo = playerFlightOutput->weaponAmmo;
+    targeting.targetHalfAngle = playerFlightOutput->targetHalfAngle;
+    targeting.primaryTargetRange = playerFlightOutput->primaryTargetRange;
+    targeting.alternateTargetRange = playerFlightOutput->alternateTargetRange;
+    updatePlayerTargeting(&targeting);
+    if (playerFlightOutput->lockedTargetSlot != targeting.lockedTargetSlot) {
         if (stageScene->flags & 2)
-            recordReplayTarget(buf.lockedTargetSlot);
+            recordReplayTarget(targeting.lockedTargetSlot);
     }
-    p->fBC = buf.cameraTargetSlot;
-    playerFlightOutput->lockedTargetSlot = buf.lockedTargetSlot;
+    p->cameraTargetSlot = targeting.cameraTargetSlot;
+    playerFlightOutput->lockedTargetSlot = targeting.lockedTargetSlot;
     if (stageScene->flags & 2)
         recordReplayFrame();
 }
@@ -434,8 +434,8 @@ void updateMissionReplayFrame(void)
 
 void updateMissionGuidanceFrame(void)
 {
-    int buf[6];
-    Unk800BCE54_28 *s;
+    TargetingFrame targeting;
+    StageCamera *s;
     int v;
     PlayerFlightOutput *p;
 
@@ -451,20 +451,21 @@ void updateMissionGuidanceFrame(void)
             updateMissionProjectiles();
             updateMessageChannels();
             updateStageEffects();
-            buf[0] = playerFlightOutput->weaponAmmo;
-            updatePlayerTargeting((Unk8003A23C *)(&buf[0]));
-            v = buf[4];
+            /* Retail leaves the angle and both range inputs on the stack unchanged. */
+            targeting.weaponAmmo = playerFlightOutput->weaponAmmo;
+            updatePlayerTargeting(&targeting);
+            v = targeting.cameraTargetSlot;
             p = playerFlightOutput;
-            s->fBC = v;
-            p->lockedTargetSlot = buf[5];
+            s->cameraTargetSlot = v;
+            p->lockedTargetSlot = targeting.lockedTargetSlot;
         }
     }
 }
 
 void updateMissionRadioFrame(void)
 {
-    Unk800BCE54_28 *p;
-    int buf[6];
+    StageCamera *p;
+    TargetingFrame targeting;
 
     if ((~gameDisplayState->flags & 0x20000000) != 0) {
         p = stageScene->activeCamera;
@@ -476,10 +477,11 @@ void updateMissionRadioFrame(void)
         updateMissionProjectiles();
         updateMessageChannels();
         updateStageEffects();
-        buf[0] = playerFlightOutput->weaponAmmo;
-        updatePlayerTargeting((Unk8003A23C *)buf);
-        p->fBC = buf[4];
-        playerFlightOutput->lockedTargetSlot = buf[5];
+        /* Retail leaves the angle and both range inputs on the stack unchanged. */
+        targeting.weaponAmmo = playerFlightOutput->weaponAmmo;
+        updatePlayerTargeting(&targeting);
+        p->cameraTargetSlot = targeting.cameraTargetSlot;
+        playerFlightOutput->lockedTargetSlot = targeting.lockedTargetSlot;
     }
 }
 
@@ -553,7 +555,7 @@ void drawStageEnvironment(void)
     TerrainGrid grid;
     SVECTOR rot;
     VECTOR pos;
-    Unk800BCE54_28 *cam = stageScene->activeCamera;
+    StageCamera *cam = stageScene->activeCamera;
 
     rot.vx = cam->angleX >> 2;
     rot.vy = cam->angleY >> 2;
@@ -627,13 +629,13 @@ void updateAndDrawStageInputSprites(void)
 
 void submitStageHud(void)
 {
-    Unk80063E4C hud;
-    Unk80063E4C *args;
+    MissionHudFrame hud;
+    MissionHudFrame *args;
     SVECTOR zero;
     SVECTOR *offset;
     PlayerFlightOutput *state;
-    Unk800BCE4C **objects;
-    Unk800BCE54_28 *camera;
+    SceneObject **objects;
+    StageCamera *camera;
     s32 ratio;
     s32 marks;
     s32 dim;
@@ -670,7 +672,7 @@ void submitStageHud(void)
 
     mode = camera->flagsAndSlot;
     if (mode & 0x100) {
-        Unk800BCE4C *object;
+        SceneObject *object;
         int idx;
 
         idx = mode & 0x3F;
@@ -705,7 +707,7 @@ typedef void (*StageSetup)(void);
 
 void renderStageFrame(StageSetup setup)
 {
-    extern void updateCameraPose(Unk800BCE54_28 *arg0);
+    extern void updateCameraPose(StageCamera *arg0);
     DRAWENV *env;
     u_long *p;
     s32 ox, oy;
@@ -718,7 +720,7 @@ void renderStageFrame(StageSetup setup)
         stageScene->packetCursor = stageScene->packetBuffers[i];
     }
     ClearOTagR(stageScene->activeOrderingTable, 0x1000);
-    addPrims(gameDisplayState->f8, stageScene->activeOrderingTable + 0xFFF, stageScene->activeOrderingTable);
+    addPrims(gameDisplayState->sceneOrderingTableSlot, stageScene->activeOrderingTable + 0xFFF, stageScene->activeOrderingTable);
     stageScene->drawOffsetX = 0;
     stageScene->drawOffsetY = 0;
     stageScene->centerOffsetX = 0;

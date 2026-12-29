@@ -9,7 +9,7 @@ u8 *terrainTileChangeStarts;
 TerrainTileChange *terrainTileChanges;
 PrimaryObjectBinding *primaryObjectBindings;
 StageScene *stageScene;
-Unk800BCE4C **sceneObjectSlots;
+SceneObject **sceneObjectSlots;
 
 s32 updatePrimaryGun(s32 arg0);
 s32 updatePrimaryLauncher(s32 arg0);
@@ -32,7 +32,7 @@ void dispatchObjectTasks(void)
 {
     s32 i;
     u32 one;
-    Unk800BCE4C *obj;
+    SceneObject *obj;
     ObjectController *p;
 
     for (i = 2; i < 32; i++) {
@@ -235,7 +235,7 @@ void applyPendingObjectTurn(s32);
 void updateObjectSteering(void)
 {
     s32 i;
-    Unk800BCE4C *obj;
+    SceneObject *obj;
     ObjectController *p;
 
     for (i = 2; i < 32; i++) {
@@ -321,7 +321,7 @@ void updateObjectSteering(void)
 
 s32 checkObjectFloorApproach(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
     s32 lim = primaryObjectBindings[arg0].behaviorParams->floorY;
     s32 y = e->position.vy;
@@ -353,7 +353,7 @@ s32 checkObjectFloorApproach(s32 arg0)
 
 s32 checkObjectCeilingApproach(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
     s32 lim = primaryObjectBindings[arg0].behaviorParams->ceilingY;
     s32 y = e->position.vy;
@@ -385,7 +385,7 @@ s32 checkObjectCeilingApproach(s32 arg0)
 
 s32 checkMissionBoundary(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     s32 x;
     s32 y;
     s32 z;
@@ -417,7 +417,7 @@ s32 checkMissionBoundary(s32 arg0)
 
 s32 updateTaskBoundsFlags(s32 arg0)
 {
-    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     VECTOR tgt;
 
@@ -471,7 +471,7 @@ s32 updatePrimaryGun(s32 i)
 {
     s32 score = 0;
     ObjectController *p = &objectControllers[i];
-    Unk800BCE4C *obj = sceneObjectSlots[i];
+    SceneObject *obj = sceneObjectSlots[i];
     PrimaryGunProfile *rule = primaryObjectBindings[i].gunParams;
     VECTOR *pos;
 
@@ -542,18 +542,18 @@ s32 updatePrimaryGun(s32 i)
     return 0;
 }
 
-Unk800BD080_C8 *spawnPresetMissile(s32, void *, void *, s32, s32);
-Unk800BD080_C8 *spawnBallisticAreaProjectile(s32, void *, void *, s32);
-Unk800BD080_C8 *spawnUnguidedProjectile(s32, void *, void *, s32);
-Unk800BD080_C8 *spawnQuickLaunchMissile(s32, void *, void *, s32);
+WeaponProjectile *spawnPresetMissile(s32, void *, void *, s32, s32);
+WeaponProjectile *spawnBallisticAreaProjectile(s32, void *, void *, s32);
+WeaponProjectile *spawnUnguidedProjectile(s32, void *, void *, s32);
+WeaponProjectile *spawnQuickLaunchMissile(s32, void *, void *, s32);
 s32 spawnTerrainGuidedMissile(s32, void *, void *, s32);
 
 /* The caller ignores v0. Japanese builds leave it unspecified on some paths. */
 s32 updatePrimaryLauncher(s32 i)
 {
     ObjectController *p = &objectControllers[i];
-    Unk800BCE4C *obj = sceneObjectSlots[i];
-    Unk800BCE4C *target = sceneObjectSlots[p->pursuitTargetSlot];
+    SceneObject *obj = sceneObjectSlots[i];
+    SceneObject *target = sceneObjectSlots[p->pursuitTargetSlot];
     PrimaryLauncherProfile *cfg = primaryObjectBindings[i].launcherParams;
     PrimaryBehaviorProfile *params = primaryObjectBindings[i].behaviorParams;
     s32 delay;
@@ -807,7 +807,7 @@ void sampleDebriefPath(void)
 void recordDebriefEvent(s32 arg0)
 {
     ReplayData *p = &gameDisplayState->replay;
-    Unk800BCE4C *obj = sceneObjectSlots[arg0];
+    SceneObject *obj = sceneObjectSlots[arg0];
     ReplayEvent *e = &gameDisplayState->replay.events[p->count];
     s32 v;
 #ifdef REGION_INTERNATIONAL

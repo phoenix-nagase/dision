@@ -102,7 +102,7 @@ void initAvionicsHudPackets(void)
     }
 }
 
-void drawAvionicsHud(Unk80063E4C *arg0)
+void drawAvionicsHud(MissionHudFrame *arg0)
 {
     s32 h;
     s32 idx;
@@ -185,7 +185,7 @@ void linkAvionicsHudPackets(void)
     addPrim(ot, &aviPackets->page);
 }
 
-void drawOrientationMarkerForLookOffset(Unk80063E4C *arg0, s32 arg1)
+void drawOrientationMarkerForLookOffset(MissionHudFrame *arg0, s32 arg1)
 {
     unsigned short *p = ((Unk80064400Arg *)arg0)->lookAngles;
 
@@ -197,7 +197,7 @@ void drawOrientationMarkerForLookOffset(Unk80063E4C *arg0, s32 arg1)
     drawPlayerOrientationMarker(arg0, 0);
 }
 
-s32 projectSight(Unk80063E4C *ctx, int unused)
+s32 projectSight(MissionHudFrame *ctx, int unused)
 {
     MATRIX view;
     MATRIX offset;
@@ -249,7 +249,7 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     return 0;
 }
 
-void drawPlayerOrientationMarker(Unk80063E4C *ctx, s32 unused)
+void drawPlayerOrientationMarker(MissionHudFrame *ctx, s32 unused)
 {
     MATRIX m0;
     MATRIX m1;
@@ -499,7 +499,7 @@ void drawHorizonLines(s32 arg0)
     aviDisplay->lines++;
 }
 
-s32 drawPitchLadder(Unk80063E4C *ctx, s32 arg1)
+s32 drawPitchLadder(MissionHudFrame *ctx, s32 arg1)
 {
     MATRIX rotation;
     DVECTOR left, right;
@@ -633,9 +633,9 @@ s32 drawPitchLadder(Unk80063E4C *ctx, s32 arg1)
     return 0;
 }
 
-s32 drawCompassLabel(Unk80063E4C *, s32);
+s32 drawCompassLabel(MissionHudFrame *, s32);
 
-s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
+s32 drawCompassRing(MissionHudFrame *ctx, s32 arg1)
 {
     MATRIX m;
     long depth, flag;
@@ -697,7 +697,7 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
     } \
 }
 
-s32 drawCompassLabel(Unk80063E4C *ctx, s32 angle)
+s32 drawCompassLabel(MissionHudFrame *ctx, s32 angle)
 {
     SVECTOR v[6];
     s32 xy[6];
@@ -779,7 +779,7 @@ s32 drawCompassLabel(Unk80063E4C *ctx, s32 angle)
 
 #undef COMPASS_QUAD
 
-s32 drawTargetDirectionPointer(Unk80063E4C *arg0, s32 arg1)
+s32 drawTargetDirectionPointer(MissionHudFrame *arg0, s32 arg1)
 {
     union {
         struct { DVECTOR pad[2]; VECTOR local; } view;
@@ -865,7 +865,7 @@ s32 drawTargetDirectionPointer(Unk80063E4C *arg0, s32 arg1)
     return 0;
 }
 
-void drawSightCorners(Unk80063E4C *ctx, s32 unused)
+void drawSightCorners(MissionHudFrame *ctx, s32 unused)
 {
     AviPackets *base;
     int angle, radius, offset, x, y;
@@ -927,7 +927,7 @@ int drawPredictedAimPoint(void)
     int sxy[2];
     long p;
     long flag;
-    Unk800BCE4C *obj;
+    SceneObject *obj;
     ObjectSlotState *target;
     VECTOR *pt;
     VECTOR *points;
@@ -967,7 +967,7 @@ int drawPredictedAimPoint(void)
     row = back >> 1;
     row = (row & 3) + (row & 12) * 16;
     {
-        Unk800BCE54_28 *view = stageScene->activeCamera;
+        StageCamera *view = stageScene->activeCamera;
 
         savedPointIndices[1] = (newest - back) & 31;
         buildTransposedYxzRotationQ12((SVECTOR *)((char *)view + 0x14), &m);
@@ -997,14 +997,14 @@ int drawPredictedAimPoint(void)
 
 s32 countBallisticFallFrames(s32, s32);
 
-void drawBallisticImpactMarker(Unk80063E4C *ctx)
+void drawBallisticImpactMarker(MissionHudFrame *ctx)
 {
     SVECTOR point;
     SVECTOR screen;
     MATRIX matrix;
     VECTOR offset;
     long depth, flag;
-    Unk800BCE4C *player = sceneObjectSlots[0];
+    SceneObject *player = sceneObjectSlots[0];
     LINE_F2 *line;
     VECTOR *camera;
     s32 idx = sharedHudState.targetSlot;
