@@ -745,15 +745,13 @@ void initMenuTrailVoices(void)
     setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[3], 0, 0);
     setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[4], 0, 0);
 }
+#endif
 
-INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", advanceMenuTrailPath);
-INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", drawSpacedMenuTrailRings);
-INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", drawConsecutiveMenuTrailRings);
-#else
+/* The resident import is RotMatrix_gte on each disc. */
 extern void func_800A79A8(SVECTOR *, MATRIX *);
 
-/* Advances the chase path by the craft's speed. The speed (0x80 plus the
-   distance of fC's low nine bits from 0x100) accumulates in f72; each 390
+/* Outside International fast-forward, the speed is 0x80 plus the distance
+   of the frame counter's low nine bits from 0x100. It accumulates in f72. Each 390
    units is one step (f74) and f72 keeps the rest. On a step the frame counter
    f7C and the two optional counters move on, the 8-byte angle records (f80)
    and 16-byte positions (f84) shift up by that many places with the positions
@@ -769,7 +767,10 @@ extern void func_800A79A8(SVECTOR *, MATRIX *);
 void advanceMenuTrailPath(MenuEffectState *a, Unk801016A4_1 *w)
 {
     int i, ang;
-    int t, r;
+    int r;
+#ifndef REGION_INTERNATIONAL
+    int t;
+#endif
     SVECTOR *psv;
     VECTOR *pv;
     int bx, by, bz;
@@ -778,11 +779,27 @@ void advanceMenuTrailPath(MenuEffectState *a, Unk801016A4_1 *w)
     VECTOR *q;
     int va, vb, vc;
 
+#ifdef REGION_INTERNATIONAL
+    /* The US release also fast-forwards during sprite retraction. */
+    if (a->ringState == 1 || a->ringState == 3
+#ifdef REGION_USA
+        || a->spriteState == 3
+#endif
+    ) {
+        a->pathIncrement = 0x200;
+    } else {
+        a->pathIncrement = abs((a->effectFrame & 0x1FF) - 0x100) + 0x80;
+    }
+    a->pathRemainder += a->pathIncrement;
+    a->pathSteps = a->pathRemainder / 390;
+    a->pathRemainder %= 390;
+#else
     t = abs((a->effectFrame & 0x1FF) - 0x100) + 0x80;
     a->pathRemainder += t;
     a->pathSteps = a->pathRemainder / 390;
     a->pathRemainder %= 390;
     a->pathIncrement = t;
+#endif
     if (a->pathSteps != 0) {
         a->ringScrollPhase = (a->ringScrollPhase + a->pathSteps) & 7;
         if (a->ringState == 1 || a->ringState == 3)
@@ -908,6 +925,12 @@ typedef struct {
 #define ACT ((MenuEffectState *)actor)
 #define PRJ ((TrailProjection *)scratch)
 
+#ifdef REGION_INTERNATIONAL
+/* The image and palette are adjacent VRAM rectangles. The image is 4 bpp. */
+#define TRAIL_U ((short)(image->x % 64) * 4)
+#define TRAIL_V ((short)(image->y % 256))
+INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", drawSpacedMenuTrailRings);
+#else
 /* The trail's 16 ring points, reread after every store to them. */
 #define PTS (*(SVECTOR **)((char *)ACT + 0x104))
 
@@ -1122,6 +1145,10 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
     return cursor;
 }
 
+#undef PTS
+#undef TRAIL_Z
+#endif
+
 /* Draws the 16-ring trail as textured quads between consecutive rings.
    One variable carries the neighbour index, the copied corner words and the
    table bucket, another the three packed words: both stay out of the loop
@@ -1139,8 +1166,10 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
     int mac;
     int v;
     int uv0;
+#ifndef REGION_INTERNATIONAL
     int uv1;
     int uv2;
+#endif
     u_long *pkt;
     DVECTOR *p;
     DVECTOR *q;
@@ -1153,12 +1182,24 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
     int c;
     int *out;
 
+#ifdef REGION_INTERNATIONAL
+    RECT *image = menuTrailRects;
+    RECT *palette = &menuTrailRects[1];
+
+    idx = 48;
+    ring = 0;
+    scroll = (ACT->ringScrollPhase & 7) << 2;
+    ot = (int *)ACT->activeOrderingTable;
+    tpage = getTPage(0, 0, image->x, image->y);
+    clut = getClut(palette->x, palette->y);
+#else
     idx = 48;
     ring = 0;
     tpage = *(u16 *)((char *)ACT + 0xB0);
     clut = *(u16 *)((char *)ACT + 0xB2);
     scroll = (ACT->ringScrollPhase & 7) << 2;
     ot = (int *)ACT->activeOrderingTable;
+#endif
     for (; ring < 16; ring++, idx++) {
         func_800A79A8(&ACT->pathAngles[idx], &PRJ->local);
         func_800A6ED8(&PRJ->local, &ACT->pathPositions[idx]);
@@ -1203,10 +1244,12 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
             gte_ldfc123(0x800);
             pkt = (u_long *)cursor;
             i = 0;
+#ifndef REGION_INTERNATIONAL
             v = ((((ring - 1) & 7) << 2) - scroll) & 0x1F;
             uv0 = (v + 0xC0) << 8;
             uv1 = (v + 0xC7) << 8;
             uv2 = uv1 | 0x1F;
+#endif
             for (; i < 16; i++) {
                 if (ACT->ringState == 1 && ACT->ringTransitionSteps - 48 < ring) {
                     break;
@@ -1228,7 +1271,11 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
                 if (prevP->vx > 320 && prevQ->vx > 320 && p->vx > 320 && q->vx > 320) {
                     continue;
                 }
+#ifdef REGION_INTERNATIONAL
+                if (prevP->vy > 512 && prevQ->vy > 512 && p->vy > 512 && q->vy > 512) {
+#else
                 if (prevP->vy > 480 && prevQ->vy > 480 && p->vy > 480 && q->vy > 480) {
+#endif
                     continue;
                 }
                 x = *(int *)prevP;
@@ -1239,6 +1286,16 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
                 y = *(int *)q;
                 z = 0x2C838383;
                 pkt[1] = z;
+#ifdef REGION_INTERNATIONAL
+                pkt[6] = x;
+                pkt[8] = y;
+                uv0 = TRAIL_U;
+                v = ((((ring - 1) & 7) << 2) - scroll) & 0x1F;
+                pkt[3] = uv0 | ((v + TRAIL_V) << 8) | (clut << 16);
+                pkt[5] = (TRAIL_U + 31) | ((v + TRAIL_V) << 8) | (tpage << 16);
+                pkt[7] = TRAIL_U | ((v + TRAIL_V + 7) << 8);
+                pkt[9] = (TRAIL_U + 31) | ((v + TRAIL_V + 7) << 8);
+#else
                 z = uv0 | (clut << 16);
                 pkt[3] = z;
                 pkt[7] = uv1;
@@ -1247,6 +1304,7 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
                 pkt[6] = x;
                 pkt[8] = y;
                 pkt[9] = uv2;
+#endif
                 x = PRJ->depth[i + 16] >> 8;
                 if (x >= 0x100) {
                     x = 0xFF;
@@ -1272,9 +1330,6 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
 
 #undef ACT
 #undef PRJ
-#undef PTS
-#undef TRAIL_Z
-#endif
 
 int runMenuRingTrailFrame(char *a0, int a1, int a2)
 {
@@ -1361,9 +1416,9 @@ void initMenuPathSprites(void *arg)
 #undef TRAIL_A
 
 #ifdef REGION_INTERNATIONAL
-POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *, Unk80100B94_W *, POLY_FT4 *);
-INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", advanceAndDrawMenuPathSprites);
-#else
+extern RECT menuSpriteRects[2];
+#endif
+
 POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, POLY_FT4 *p)
 {
     int *ot;
@@ -1373,6 +1428,11 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, PO
     int x1, y0, y1;
     POLY_FT4 *ret;
     int *o;
+
+#ifdef REGION_INTERNATIONAL
+    RECT *image = menuSpriteRects;
+    RECT *palette = &menuSpriteRects[1];
+#endif
 
     z = a->pathSteps;
     ot = (int *)a->activeOrderingTable;
@@ -1407,10 +1467,17 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, PO
         gte_mtc2z(0);
         gte_mtc2z(1);
         gte_rtps();
+#ifdef REGION_INTERNATIONAL
+        *(int *)&p->u0 = (getClut(palette->x, palette->y) << 16) | (TRAIL_V << 8) | TRAIL_U;
+        *(int *)&p->u1 = (getTPage(0, 0, image->x, image->y) << 16) | (TRAIL_V << 8) | (TRAIL_U + 15);
+        *(short *)&p->u2 = ((TRAIL_V + 15) << 8) | TRAIL_U;
+        *(short *)&p->u3 = ((TRAIL_V + 15) << 8) | (TRAIL_U + 15);
+#else
         *(int *)&p->u0 = 0x343FE020;
         *(int *)&p->u1 = 0x000FE02F;
         *(short *)&p->u2 = 0xEF20;
         *(short *)&p->u3 = 0xEF2F;
+#endif
         gte_mfc2(z, 19);
         gte_swc2o(w, 14, 0xA0);
         if (z <= 0)
@@ -1430,7 +1497,11 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, PO
         y1 = y0 + size;
         if (y1 < 0)
             continue;
+#ifdef REGION_INTERNATIONAL
+        if (y0 > 0x200)
+#else
         if (y0 > 0x1E0)
+#endif
             continue;
         *(int *)&p->x0 = (y0 << 16) | z;
         *(int *)&p->x1 = (y0 << 16) | x1;
@@ -1456,6 +1527,10 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, PO
     }
     return ret;
 }
+
+#ifdef REGION_INTERNATIONAL
+#undef TRAIL_U
+#undef TRAIL_V
 #endif
 
 void startSaveMenuTrails(void) {
@@ -1471,9 +1546,6 @@ void requestSaveMenuTrailStop(void)
 }
 
 /* The record comes in as void * (functions.h); a local copy of the pointer changes the saved-register order. */
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", resetMenuTrailAtViewEdge);
-#else
 #define TRAIL_A ((MenuEffectState *)arg)
 
 void resetMenuTrailAtViewEdge(int i, void *arg)
@@ -1489,7 +1561,11 @@ void resetMenuTrailAtViewEdge(int i, void *arg)
     switch (func_800ADD48() & 3) {
     case 0:
         x = w;
+#ifdef REGION_INTERNATIONAL
+        y = (func_800ADD48() % 0x200 - 0x100) * z / 0xFA;
+#else
         y = (func_800ADD48() % 0x1E0 - 0xF0) * z / 0xFA;
+#endif
         TRAIL_A->trailPositions[i]->vx = x;
         TRAIL_A->trailPositions[i]->vy = y;
         TRAIL_A->trailPositions[i]->vz = z;
@@ -1499,7 +1575,11 @@ void resetMenuTrailAtViewEdge(int i, void *arg)
         break;
     case 1:
         x = -w;
+#ifdef REGION_INTERNATIONAL
+        y = (func_800ADD48() % 0x200 - 0x100) * z / 0xFA;
+#else
         y = (func_800ADD48() % 0x1E0 - 0xF0) * z / 0xFA;
+#endif
         TRAIL_A->trailPositions[i]->vx = x;
         TRAIL_A->trailPositions[i]->vy = y;
         TRAIL_A->trailPositions[i]->vz = z;
@@ -1537,7 +1617,7 @@ void resetMenuTrailAtViewEdge(int i, void *arg)
         TRAIL_A->trailPositions[i][j].vz = TRAIL_A->trailPositions[i][j - 1].vz;
     }
 }
-#endif
+#undef TRAIL_A
 
 void *appendMenuTrailDrawMode(int mode, void *ot, void *p)
 {

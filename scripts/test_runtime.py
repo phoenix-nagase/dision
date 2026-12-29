@@ -36,6 +36,73 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_menu_trail_speed_and_edges(self):
+        src = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
+        path = definition(src, "void advanceMenuTrailPath(")
+        speed = path[path.index("#ifdef REGION_INTERNATIONAL"):path.index("    if (a->pathSteps != 0)")]
+        reset = definition(src, "void resetMenuTrailAtViewEdge(")
+        for region in ("USA", "EUR", "JPN1"):
+            with self.subTest(region=region):
+                run_c("""
+#include <stdlib.h>
+#include "region.h"
+typedef struct { int vx, vy, vz; } Point;
+typedef struct {
+    int effectFrame, ringState, spriteState;
+    short pathIncrement, pathRemainder, pathSteps;
+    Point **trailPositions, **trailAngles;
+} MenuEffectState;
+#define TRAIL_A ((MenuEffectState *)arg)
+static int side, draws;
+static int func_800ADD48(void) {
+    int values[] = {2500, side, 511, 0, 0};
+    assert(draws < 5);
+    return values[draws++];
+}
+static void step(MenuEffectState *a) {
+#ifndef REGION_INTERNATIONAL
+    int t;
+#endif
+""", speed, "}", reset, """
+int main(void) {
+    Point points[15], angles[15], *pos[] = {points}, *rot[] = {angles};
+    MenuEffectState a = {.effectFrame = 256, .trailPositions = pos, .trailAngles = rot};
+    for (int r = 0; r < 4; r++) {
+        for (int s = 0; s < 4; s++) {
+            int increment = 128;
+#ifdef REGION_INTERNATIONAL
+            if (r == 1 || r == 3) increment = 512;
+#endif
+#ifdef REGION_USA
+            if (s == 3) increment = 512;
+#endif
+            a.ringState = r;
+            a.spriteState = s;
+            a.pathRemainder = 389;
+            step(&a);
+            assert(a.pathIncrement == increment);
+            assert(a.pathSteps == (389 + increment) / 390);
+            assert(a.pathRemainder == (389 + increment) % 390);
+        }
+    }
+    for (side = 0; side < 2; side++) {
+        draws = 0;
+        resetMenuTrailAtViewEdge(0, &a);
+        assert(draws == 5);
+        for (int i = 0; i < 15; i++) {
+            assert(points[i].vx == (side ? -1600 : 1600));
+#ifdef REGION_INTERNATIONAL
+            assert(points[i].vy == 2550);
+#else
+            assert(points[i].vy == -2090);
+#endif
+            assert(points[i].vz == 2500);
+        }
+    }
+    return 0;
+}
+""", flags=("-DREGION_" + region,), display=False)
+
     def test_international_boot_transfer(self):
         src = (ROOT / "src/game_801233E8.c").read_text()
         layouts = src[src.index("typedef struct"):src.index("/* Check target offsets")]
