@@ -3091,6 +3091,57 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,))
 
+    def test_international_build_mission_list(self):
+        src = (ROOT / "src/international/ovl2/menu_mission_list.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ace3/structs.h"
+#include "ovl2/international_card.h"
+#include "ovl2/international_pages.h"
+static GameDisplayState context;
+static char *gameDisplayState = (char *)&context;
+static MenuPage5 page, *menuPage5 = &page;
+static MenuRecords recordsForTest;
+#undef MENU_RECORDS
+#define MENU_RECORDS (&recordsForTest)
+static int calls;
+static int menuMissionSlot(int mission) {
+    ++calls;
+    assert(mission == calls);
+    return mission + 3;
+}
+""", src[src.index("#define PAGE"):src.index("int drawMenuMissionList(")],
+                      src[src.index("int resetMenuMissionList("):src.index("int showMenuMissionList(")], """
+int main(void) {
+    context.missionSlot = 39;
+    recordsForTest.bestRank[0][0] = recordsForTest.bestRank[1][37] = 1;
+    recordsForTest.bestRank[3][2] = 1;
+    assert(resetMenuMissionList() == 1 && buildMenuMissionList() == 2);
+    assert(calls == 36 && !page.count && !page.index);
+
+    calls = 0;
+    recordsForTest.bestRank[0][1] = 1;
+    recordsForTest.bestRank[1][9] = recordsForTest.bestRank[0][9] = 3;
+    recordsForTest.bestRank[2][36] = 4;
+    resetMenuMissionList();
+    assert(buildMenuMissionList() == 2 && calls == 36);
+    assert(page.count == 3 && page.index == 2);
+    assert(page.missions[0] == 1 && page.missions[1] == 9 && page.missions[2] == 36);
+
+    calls = 0;
+    context.missionSlot = 0;
+    for (int i = 1; i <= 36; i++)
+        recordsForTest.bestRank[i % 3][i] = 1;
+    resetMenuMissionList();
+    assert(buildMenuMissionList() == 2 && calls == 36);
+    assert(page.count == 36 && page.index == 0);
+    for (int i = 0; i < 36; i++)
+        assert(page.missions[i] == i + 1);
+    return 0;
+}
+""", flags=("-DREGION_" + tag,), display=False)
+
     def test_international_mission_list_input(self):
         src = (ROOT / "src/international/ovl2/menu_mission_list.c").read_text()
         for tag in ("USA", "EUR"):

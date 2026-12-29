@@ -132,13 +132,17 @@ All four releases share [resident startup](src/ace3/resident_startup.c),
 [flight](src/ace3/player_flight.c) and [cameras](src/ace3/flight_camera.c),
 [object steering](src/ace3/object_steering.c),
 [controller tables](src/ace3/game_pad.c) and parts of the SDK in both programs.
-The [assembly inventory](docs/assembly.md#international-releases) identifies
-reviewed SDK and startup spans. Remaining code builds from split assembly.
+
+Both International releases cover **100% of tracked code**. Matching C
+accounts for **899,700 of 910,848 bytes** in the US and **893,512 of
+904,660 bytes** in Europe. Each retains 11,148 bytes of
+[reviewed assembly and embedded records](docs/assembly.md#international-releases).
+
 Each release has its own link maps and embedded resource inventory
 ([US](config/usa/assets.tsv), [Europe](config/eur/assets.tsv)).
 After building, run `python3 scripts/tracker.py --region usa --live` or
-use `--region eur` for a local breakdown. Published reports still cover
-the two Japanese releases while we review International code coverage.
+use `--region eur` for a local breakdown. Published reports cover the
+two Japanese releases.
 See the [regional differences](docs/international.md) for timing, overlays
 and archive layout.
 
