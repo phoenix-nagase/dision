@@ -1,12 +1,7 @@
 #include "common.h"
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
-
-typedef struct {
-    short phase, step;
-    char pad4[0x30 - 4];
-    int flags;
-} MenuPage5;
+#include "ovl2/international_pages.h"
 
 typedef int (*MenuPageStep)(void);
 extern MenuPage5 *menuPage5;

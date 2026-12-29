@@ -8,7 +8,9 @@ typedef struct {
     short id;
     short bars[5];
     int stats[5];
-    u8 labelA, labelB, labelC, pad23[13];
+    u8 labelA, labelB, labelC, f23;
+    u8 mission, accountOnly, group, points;
+    char *name, *detail;
 } MenuAircraft;
 
 typedef struct {
@@ -38,8 +40,9 @@ typedef struct {
     u8 gunIds[4], missileIds[4];
 } MenuLoadout;
 
-#if defined(__clang__)
+#if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(MenuAircraft) == 48, "aircraft table stride");
+_Static_assert(__builtin_offsetof(MenuAircraft, name) == 40, "reward title");
 _Static_assert(sizeof(MenuLoadout) == 16, "loadout table stride");
 _Static_assert(sizeof(MenuWeapon) == 8, "weapon table stride");
 _Static_assert(sizeof(MenuPage2) == 0x138, "equipment page state");

@@ -1,11 +1,7 @@
 #include "common.h"
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
-
-typedef struct {
-    short phase, step;
-    int f4, difficulty, flags;
-} MenuDifficultyPage;
+#include "ovl2/international_pages.h"
 
 typedef int (*MenuPageStep)(void);
 extern MenuDifficultyPage *menuDifficultyPage;

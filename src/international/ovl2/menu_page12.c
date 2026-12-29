@@ -1,12 +1,7 @@
 #include "common.h"
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
-
-typedef struct {
-    int step, mode, f8, fC;
-    short f10, f12;
-    u8 f14[8];
-} MenuPage12;
+#include "ovl2/international_pages.h"
 
 extern MenuPage12 *menuPage12;
 extern int (*menuPage12Handlers[])(void);
@@ -22,14 +17,14 @@ int initMenuPage12(void)
     if (((GameDisplayState *)gameDisplayState)->menuModeFlags & 0x10)
         menuPage12->mode = 1;
     menuPage12->step = 0;
-    menuPage12->f8 = 0;
+    menuPage12->reveal = 0;
     setMenuEntryValue(2, 0);
-    menuPage12->fC = 0;
+    menuPage12->slide = 0;
     setMenuDrawOffset(1, 0, 0);
-    menuPage12->f10 = 0;
+    menuPage12->count = 0;
     for (i = 0; i < 8; i++)
-        menuPage12->f14[i] = 0;
-    menuPage12->f12 = 0;
+        menuPage12->aircraft[i] = 0;
+    menuPage12->index = 0;
     clearMenuLabels();
     return 1;
 }

@@ -8991,6 +8991,22 @@ sample 61 twice for one press when another enabled choice lies farther
 in the same direction. The motion check stops the second change after
 the cue has already played.
 
+Page 5 displays four missions at a time. Page jumps move by four and
+clamp to the first or last valid row. The arrow flash starts at 30 ticks
+in the US and 25 in Europe and decrements on the same frame. Only a
+confirmed choice maps the selected mission back to a slot.
+
+Page 12 scores each distinct mission in a group once. Ranks 1 to 3 give
+three, two and one points respectively. In account mode the first rank
+row seeds the comparison. A zero there survives even a first-place rank
+in another row. Aircraft unlocks always update the account, while slot
+unlocks exclude account mode and account-only aircraft. With mode bit 8
+set, the US version sets a difficulty-specific bit (2, 1 or 4) and Europe
+sets both low bits. The US reward browser advances or exits on a skip.
+Europe allows backward navigation and has separate exit buttons. Both
+versions leave a2 unspecified when sliding the reward image, even though
+the offset setter writes both coordinates.
+
 Page 9 polls port zero before dispatch and applies opposite scroll values
 derived from the vertical sync tick. Handler bit 0x40 skips two steps,
 0x100 backs up one phase, and 0x20 closes the card events before returning
