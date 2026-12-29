@@ -8939,6 +8939,39 @@ issuing the transfer again. A successful account write leaves
 `retryCountInitialized` set, so the following save write shares the
 remaining retries.
 
+### International menu pages
+
+The first 16 pointers in overlay 2 data select lists of page steps.
+Pages 0 and 4 share a list, as do 7 and 8. Two 16-byte tables follow.
+A step result of 1 advances to the next callback. On 0x100 the menu
+always resets the step index, saves the current page if the forward
+entry has bit 7 set and applies the page-specific selection rules.
+On 0x200 it consults the back table. Entry 0x7E restores the saved
+page, and 0x7F keeps the current page.
+
+On page 9, leaving mode bit 8 clears it. Only the US checks difficulty
+here. If difficulty differs from 1, it sets bit 4 at display offset
+0x964, stops all voices and returns 0x60000004. Europe goes straight
+to the regular page choice. Both releases propagate nonzero results
+from the page handler before drawing the frame.
+
+### International menu textures and draw state
+
+The menu steps through a relocated list of TIM images. Raw TIM entries
+upload directly and wait for the GPU. The ULZ decoder returns the next
+free address for compressed entries within the same step. Each step
+starts at the original scratch address. Unknown tags consume an entry
+without uploading. At the end of the list both releases restore the
+arena cursor. Only the US then waits for the GPU. The single-image
+helpers restore the saved cursor even on their uncompressed path.
+
+The 0x528-byte draw state holds two 16-entry ordering tables. The menu
+selects one by the display buffer index, links its first entry to the
+old parent link and points the parent at the last entry. The color
+pulse goes from the second color to the first and back over 60 US or
+50 European vertical blanks. Each channel uses signed division, so a
+falling channel truncates toward zero before adding the start value.
+
 ### International card records
 
 International saves one block. The US header holds three icon frames
