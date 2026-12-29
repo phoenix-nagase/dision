@@ -286,8 +286,22 @@ int closeMenuAxisList(void)
     return 0;
 }
 
-extern void labelMenuAxisDirection(void);
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_axes", labelMenuAxisDirection);
+void labelMenuAxisDirection(void)
+{
+    int axis = PAGE->axis;
+    int choice = PAGE->axisChoice;
+    int reverse = PAGE->reversed[axis];
+
+    clearMenuLabels();
+    if (DISPLAY->input.deviceKind & 16) {
+        enableMenuLabel(choice * 6 + 70 + reverse * 3, 1);
+    } else {
+        int group = choice * 6;
+        int direction = 68 + axis % 2;
+
+        enableMenuLabel(group + direction + reverse * 3, 1);
+    }
+}
 
 int beginMenuAxisDirection(void)
 {

@@ -1034,14 +1034,11 @@ void restoreReplayObjects(void)
         dispatchNextMissionScene();
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/replay_events", updateReplayScene);
-#else
 void updateReplayScene(void)
 {
     s32 r;
     s32 t;
-    char *p;
+    GameDisplayState *p;
 
     t = stageScene->sceneState;
     if (t == 0x80) {
@@ -1050,12 +1047,22 @@ void updateReplayScene(void)
         restoreReplayObjects();
     } else {
         r = advanceReplayFrame();
-        p = (char *)gameDisplayState;
-        if (((GameDisplayState *)p)->replayCycleMode != 0) {
-            if ((((GameDisplayState *)p)->input.pressed & 0x10) || r == 1) {
+        p = gameDisplayState;
+#ifdef REGION_INTERNATIONAL
+        /* Reuse t so the mode 3 check keeps its byte mask in the branch delay slot. */
+        t = p->replayCycleMode;
+        if ((unsigned)(t - 1) < 2) {
+#else
+        if (p->replayCycleMode != 0) {
+#endif
+            if ((p->input.pressed & 0x10) || r == 1) {
                 goto call; /* FAKE(goto): shares the 0x40 branch's call */
             }
-        } else if (((GameDisplayState *)p)->input.pressed & 0x40) {
+#ifdef REGION_INTERNATIONAL
+        } else if ((p->input.pressed & 0x40) && p->replayCycleMode != 3) {
+#else
+        } else if (p->input.pressed & 0x40) {
+#endif
         call:
             requestSceneChange(0x200, stageScene->sceneArgument);
         } else if (r == 1) {
@@ -1065,7 +1072,6 @@ void updateReplayScene(void)
         }
     }
 }
-#endif
 
 void applyReplayGunEffect(short a, short b)
 {

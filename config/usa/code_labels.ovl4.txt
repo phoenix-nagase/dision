@@ -15,6 +15,7 @@ requestStreamFadeOut = 0x8002C4B4;
 enqueueStreamTrackList = 0x8002C670;
 setGameCdVolume = 0x8002D5DC;
 GetTPage = 0x800AAF6C;
+strlen = 0x800AC6FC;
 printf = 0x800AC7BC;
 sprintf = 0x800AD0FC;
 open = 0x800ADBDC;

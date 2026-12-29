@@ -8,15 +8,137 @@
 
 extern void setMenuDrawValue(int, int);
 extern int playGameSample(int);
-extern MenuControlStep *menuButtonHandlers[];
+extern MenuControlStep *menuAxisHandlers[], *menuButtonHandlers[];
 extern void (*menuControlDefaults[])(void);
 extern void updateMenuControlTabs(void);
 extern void setMenuDrawOffset(int, int, int);
 extern int drawMenuControlIcon(int, int, int, int);
 extern void moveMenuButtonCursor(int);
 
-extern int stepMenuAxisEdit(void);
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_control_edit", stepMenuAxisEdit);
+int stepMenuAxisEdit(void)
+{
+    int result, value, state, i;
+    MenuControls *page;
+
+    updateMenuControlTabs();
+    if (!PAGE->selection) {
+        result = menuAxisHandlers[PAGE->subphase][PAGE->substep]();
+        if (PAGE->flags & 128)
+            setMenuDrawOffset(2, 40, 0);
+        else if (PAGE->flags & 64)
+            setMenuDrawOffset(2, -40, 0);
+        else
+            setMenuDrawOffset(2, 0, 0);
+        if (result & 64)
+            return 16;
+        if (result & 1) {
+            PAGE->selection = 3;
+            setMenuDrawOffset(2, 0, 0);
+        } else if (result & 2) {
+            PAGE->selection = 1;
+            setMenuDrawOffset(2, 0, 0);
+        } else if (result & 4) {
+            PAGE->subphase++;
+            PAGE->substep = 0;
+        } else if (result & 16) {
+            PAGE->substep++;
+        } else if (result & 8) {
+            PAGE->subphase--;
+            PAGE->substep = 0;
+        } else if (result & 32) {
+            PAGE->subphase = PAGE->substep = 0;
+        }
+    } else {
+        if ((DISPLAY->input.pressed & 64) && PAGE->selection != 3) {
+            playGameSample(61);
+            PAGE->selection = 3;
+            PAGE->flags &= ~16;
+        } else if (DISPLAY->input.pressed & 16) {
+            if (PAGE->selection == 3) {
+                playGameSample(60);
+                if (PAGE->flags & 16)
+                    menuControlDefaults[PAGE->profile]();
+                else
+                    return 64;
+            }
+        } else if (DISPLAY->input.pressed & 32) {
+            playGameSample(59);
+            return 16;
+        } else if (DISPLAY->input.pressedOrRepeat & 2) {
+            PAGE->selection++;
+            playGameSample(61);
+            if (!(PAGE->flags & 4) && PAGE->selection == 2)
+                PAGE->selection++;
+            if (PAGE->selection > 3)
+                PAGE->selection = 0;
+            page = PAGE;
+            if (page->selection == 0) {
+                if (page->profile == 1) {
+                    page->axis = 3;
+                } else {
+                    page->axis = 0;
+                }
+            }
+        } else if (DISPLAY->input.pressedOrRepeat & 1) {
+            PAGE->selection--;
+            playGameSample(61);
+            if (!(PAGE->flags & 4) && PAGE->selection == 2)
+                PAGE->selection--;
+            if (PAGE->selection < 0)
+                PAGE->selection = 3;
+            page = PAGE;
+            if (page->selection == 0) {
+                page->axis = 3;
+            }
+        } else if (DISPLAY->input.pressed & 8) {
+            switch (PAGE->selection) {
+            case 1:
+                break;
+            case 2:
+                playGameSample(46);
+                return 2;
+            case 3:
+                if (!(PAGE->flags & 16)) {
+                    PAGE->flags |= 16;
+                    playGameSample(46);
+                }
+                break;
+            }
+        } else if (DISPLAY->input.pressed & 4) {
+            switch (PAGE->selection) {
+            case 1:
+                playGameSample(46);
+                return 64;
+            case 2:
+                break;
+            case 3:
+                if (PAGE->flags & 16) {
+                    PAGE->flags &= ~16;
+                    playGameSample(46);
+                }
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (!PAGE->selection && PAGE->axis == i) {
+            value = 31;
+            state = 1;
+        } else {
+            value = 1;
+            state = 2;
+        }
+        setMenuDrawValue(21 + 2 * i, PAGE->axes[i] + PAGE->reversed[i] + value);
+        setMenuDrawValue(22 + 2 * i, PAGE->axes[i] + (1 - PAGE->reversed[i]) + value);
+        {
+            u8 highlight = state;
+
+            setMenuDrawValue(11 + 2 * i, highlight);
+            setMenuDrawValue(12 + 2 * i, highlight);
+        }
+    }
+    return 0;
+}
 
 int beginMenuButtonEdit(void)
 {
