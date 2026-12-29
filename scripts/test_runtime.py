@@ -453,35 +453,43 @@ int main(void) {
     def test_international_prompts_and_alignment(self):
         src = (ROOT / "src/ace3/pause_menu.c").read_text()
         start = src.index("typedef struct {\n    s16 clut;")
-        end = src.index("INCLUDE_ASM", start)
-        run_c(src[start:end], """
-PromptGlyph promptGlyphs[96];
+        end = src.index("int measureLocalizedPrompt(", start)
+        for region in ("USA", "EUR"):
+            with self.subTest(region=region):
+                run_c("""
+#include <stdint.h>
+#define u_long u32
+#include "ace3/structs.h"
+static GameDisplayState context, *gameDisplayState = &context;
 static const u8 *rows[] = {(const u8 *)"A", (const u8 *)"A B"};
 const u8 **promptTranslations[] = {0, rows};
-static u_long packets[4];
-static int expected;
-u_long *drawLocalizedGlyphs(u_long *ot, u_long *p, int x, int y, int color, const u8 *text) {
-    assert(ot == packets && p == packets + 1 && x == expected);
-    assert(y == 60 && color == 17 && text == rows[context.languageId]);
-    return p + 1;
-}
-""", definition(src, "int measureLocalizedPrompt(const u8 *text)"),
-              definition(src, "u_long *drawLocalizedPrompt(u_long *ot,"), """
+""", src[start:end], definition(src, "int measureLocalizedPrompt(const u8 *text)"),
+                      definition(src, "u_long *drawLocalizedPrompt(u_long *ot,"), """
+PromptGlyph promptGlyphs[96];
 int main(void) {
     _Static_assert(sizeof(PromptGlyph) == 8, "glyph stride");
-    promptGlyphs['A' - ' '].width = 5;
+    promptGlyphs['A' - ' '] = (PromptGlyph){-2, 0x4321, 5, 10, -3};
     promptGlyphs['B' - ' '].width = 8;
-    assert(measureLocalizedPrompt(rows[1]) == 19);
     for (int lang = 0; lang < 2; ++lang) {
         context.languageId = lang;
         int w = lang ? 19 : 5;
+        assert(measureLocalizedPrompt(rows[lang]) == w);
         for (int align = 0; align < 3; ++align) {
-            expected = 160 - (align == 1 ? w / 2 : align == 2 ? w : 0);
-            assert(drawLocalizedPrompt(packets, packets + 1, 160, 60, 17, align, 1) == packets + 2);
+            SPRT glyph[2] = {0};
+            u32 ot = 0x1234;
+            int x = 160 - (align == 1 ? w / 2 : align == 2 ? w : 0);
+            u32 *end = drawLocalizedPrompt(&ot, (u32 *)glyph, 160, 60, 17, align, 1);
+            assert(end == (u32 *)(glyph + 1 + lang));
+            assert(ot == ((uintptr_t)&glyph[lang] & 0xFFFFFF));
+            assert(glyph[0].tag == 0x04001234 && glyph[0].code == 0x66 && glyph[0].r0 == 17);
+            assert(glyph[0].x0 == x && glyph[0].y0 == 57 && glyph[0].clut == 0xFFFE);
+            assert(glyph[0].w == 5 && glyph[0].h == 10 && glyph[0].u0 == 0x21 && glyph[0].v0 == 0x43);
+            if (lang)
+                assert(glyph[1].x0 == x + 11 && glyph[1].w == 8);
         }
     }
 }
-""", flags=("-DREGION_EUR",))
+""", flags=(f"-DREGION_{region}", "-Wno-pointer-to-int-cast"), display=False)
 
     def test_international_stage_index_and_glyphs(self):
         stage = (ROOT / "src/ace3/stage_loading.c").read_text()
@@ -1261,6 +1269,113 @@ int main(void) {
         for release in ("REGION_JPN", "REGION_JPN1"):
             with self.subTest(release=release):
                 run_c(helpers, command, writer, check, flags=("-D" + release,))
+
+    def test_international_letterbox_ranges(self):
+        src = (ROOT / "src/ace3/movie_effects.c").read_text()
+        letterbox = definition(src, "u_long *drawLetterbox(")
+        # Use full host addresses for slot arithmetic and model the two PSX partial stores.
+        for region in ("USA", "EUR"):
+            with self.subTest(region=region):
+                run_c("""
+#include <stdint.h>
+#define u_long u32
+#include "ace3/structs.h"
+#define RANGE_SLOT(ot, depth) ((ot) + (depth))
+#define LOW(p) ((uintptr_t)(p) & 0xFFFFFF)
+#define linkPacketChainBlock_l(slot, first, last, tag) do { \\
+    tag = *(slot); *(last) |= LOW(tag); *(slot) = LOW(first); \\
+} while (0)
+static StageScene scene, *stageScene = &scene;
+static GameDisplayState display, *gameDisplayState = &display;
+static u16 anglePairs[2048];
+""", letterbox, """
+int main(void) {
+    s16 depths[17] = {0};
+    scene.rangeThresholds = depths;
+    for (int i = 1; i <= 15; i++)
+        depths[i] = i + 20;
+    for (int skip = 0; skip <= 1; skip++) {
+        scene.flags = skip * 0x200;
+        for (int page = 0; page <= 1; page++) {
+            u32 ot[4096] = {0}, p[59] = {0};
+            int count = skip ? 0 : 15;
+            int y = page * 256;
+            int bottom = RENDER_HEIGHT == 256 ? 32 : 48;
+            display.displayBufferIndex = page;
+            ot[1] = 0x1234;
+            p[58] = 42;
+            assert(drawLetterbox(ot, p, 0) == p && !ot[4095]);
+            assert(drawLetterbox(ot, p, 4096) == p + 13 + 3 * count);
+            assert(ot[4095] == LOW(p) && p[58] == 42);
+            for (int i = 0; i <= count; i++) {
+                assert(p[3*i+1] == (0xE3000000 | ((y + 32) << 10)));
+                assert(p[3*i+2] == (0xE400013F | ((y + RENDER_HEIGHT - bottom - 1) << 10)));
+                if (i)
+                    assert(ot[depths[i]] == LOW(p + 3*i));
+            }
+            u32 *restore = p + 3 * (1 + count);
+            assert(ot[1] == LOW(restore) && restore[3] == 0x06001234);
+            assert(restore[6] == 0x00200140 && restore[9] == ((bottom << 16) | 320));
+        }
+    }
+}
+""", flags=(f"-DREGION_{region}", "-Wno-pointer-to-int-cast"), display=False)
+
+    def test_sky_arc_region_and_clipping(self):
+        sky = (ROOT / "src/ace3/sky_gradient.c").read_text()
+        arc = sky[sky.index("/* The words of stageScene->effectSettings"):sky.index("void emitSkyPoints(")]
+        for region in ("JPN1", "JPN", "USA", "EUR"):
+            with self.subTest(region=region):
+                run_c("""
+#define u_long u32
+#include "ace3/structs.h"
+#define PKT_B(p, n) (((u8 *)(p))[n])
+#define PKT_H(p, n) (((s16 *)(p))[n])
+#define abs(x) __builtin_abs(x)
+static StageScene scene, *stageScene = &scene;
+static u16 anglePairs[8192];
+static int projectionY;
+int ratan2(int x, int scale) {
+#ifdef REGION_EUR
+    assert(x == 205);
+#else
+    assert(x == 200);
+#endif
+    assert(scale == 300);
+    return 0;
+}
+/* Supply the projected endpoints directly to test clipping and packet emission. */
+#define gte_SetRotMatrix(m)
+#define gte_ctc2z(n)
+#define gte_lddp(n)
+#define gte_mtc2(v, n) ((void)(v))
+#define gte_dpcs()
+#define gte_mfc2(v, n)
+#define gte_lwc2o(r, n, off)
+#define gte_mtc2z(n)
+#define gte_rtpt_b()
+#define gte_swc2o(r, n, off) ((r)->vertexXY[(n) - 10] = (n) == 12 ? projectionY << 16 : 0)
+""", arc, """
+int main(void) {
+    Unk80095930_268 settings = {.colorAndPageFlag = 0x01010203};
+    SkyEffectScratch work = {0};
+    u32 packets[22] = {0};
+    SkyEffectDrawHeader view = {.packetCursor = packets, .projectionScale = 300};
+    scene.effectSettings = (void *)&settings;
+    projectionY = RENDER_HEIGHT + 41;
+    emitTexturedSkyArc(&view, &work);
+    assert(view.packetCursor == packets);
+    projectionY--;
+    emitTexturedSkyArc(&view, &work);
+    assert(packets[1] == 0x2E010203 && packets[11] == packets[1]);
+#ifdef REGION_INTERNATIONAL
+    assert(PKT_H(packets, 11) == 0x39 && view.packetCursor == packets + 20);
+#else
+    assert(PKT_H(packets, 11) == 0x59 && view.packetCursor == packets + 22);
+    assert(packets[21] == 0xE1000220);
+#endif
+}
+""", flags=(f"-DREGION_{region}", "-Wno-pointer-to-int-cast"), display=False)
 
     def test_regional_rendering(self):
         source = (ROOT / "src/ace3/avionics_hud.c").read_text()

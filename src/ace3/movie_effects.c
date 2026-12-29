@@ -553,12 +553,12 @@ void emitMovieLineEffect(void *arg)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/movie_effects", drawLetterbox);
-#else
+/* FAKE(expr): keep the signed threshold first in the PSX address addition. */
+#define RANGE_SLOT(ot, depth) ((u_long *)((depth) * sizeof(*(ot)) + (u_long)(ot)))
+
 u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
 {
-    u_long *p1;
+    u_long *p;
     u_long *p2;
     int h1;
     int h2;
@@ -566,7 +566,10 @@ u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
     int pageY;
     int b;
     u_long *o;
-    u_long tag, link;
+    u_long tag;
+#ifndef REGION_INTERNATIONAL
+    u_long link;
+#endif
 
     if (amount <= 0)
         return prim;
@@ -574,38 +577,71 @@ u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
         amount = 0x1000;
     else
         amount = ((const s16 (*)[2])anglePairs)[amount >> 2][0];
+    p = prim;
     h1 = (amount << 5) >> 12;
+#ifdef REGION_EUR
+    h2 = h1;
+#else
     h2 = (amount * 48) >> 12;
+#endif
     b = RENDER_HEIGHT - h2;
     pageY = (gameDisplayState->displayBufferIndex != 0) << 8;
-    prim[0] = 0x02000000;
+    p[0] = 0x02000000;
     y = pageY + h1;
-    prim[1] = ((y & 0x3FF) << 10) | 0xE3000000;
-    prim[2] = (((y + (b - h1) - 1) & 0x3FF) << 10) | 0xE400013F;
-    p2 = prim + 6;
-    prim[0] = ot[0xFFF] | 0x02000000;
-    ot[0xFFF] = (u_long)prim << 8 >> 8;
-    p1 = prim + 3;
-    p1[0] = ((u_long)p2 << 8 >> 8) | 0x02000000;
-    p1[1] = (pageY << 10) | 0xE3000000;
-    p1[2] = ((pageY + 0xEF) << 10) | 0xE400013F;
+    p[1] = ((y & 0x3FF) << 10) | 0xE3000000;
+    p[2] = (((y + (b - h1) - 1) & 0x3FF) << 10) | 0xE400013F;
+    p[0] = ot[0xFFF] | 0x02000000;
+    /* FAKE(expr): the cast keeps the scene load after the OT store. */
+    *(u32 *)&ot[0xFFF] = (u_long)p << 8 >> 8;
+#ifdef REGION_INTERNATIONAL
+    /* queueRangeCopies uses ot + 1. Reapply the clip one slot lower
+       at each of the fifteen interior thresholds. */
+    if (~stageScene->flags & 0x200) {
+        s16 *depth = stageScene->rangeThresholds + 1;
+        int i;
+
+        i = 0;
+        while (i < 15) {
+            int x;
+            u_long *slot;
+
+            p += 3;
+            i++;
+            x = *depth++;
+            p[0] = 0x02000000;
+            p[1] = ((y & 0x3FF) << 10) | 0xE3000000;
+            p[2] = (((y + (b - h1) - 1) & 0x3FF) << 10) | 0xE400013F;
+            slot = RANGE_SLOT(ot, x);
+            p[0] = *slot | 0x02000000;
+            *slot = (u_long)p << 8 >> 8;
+        }
+    }
+#endif
+    p += 3;
+    p2 = p + 3;
+    p[0] = ((u_long)p2 << 8 >> 8) | 0x02000000;
+    p[1] = (pageY << 10) | 0xE3000000;
+    p[2] = ((pageY + (RENDER_HEIGHT - 1)) << 10) | 0xE400013F;
     p2[0] = 0x06000000;
     p2[1] = 0x60000000;
     p2[4] = 0x60000000;
     ((s16 *)p2)[10] = 0;
     ((s16 *)p2)[4] = 0;
     ((s16 *)p2)[5] = 0;
-    ((s16 *)p2)[11] = b;
+    ((s16 *)p2)[11] = RENDER_HEIGHT - h2;
     p2[3] = (h1 << 16) | 0x140;
     p2[6] = (h2 << 16) | 0x140;
     o = ot + 1;
+#ifdef REGION_INTERNATIONAL
+    linkPacketChainBlock_l(o, p, p2, tag);
+#else
     getaddr_l(o, tag);
-    link = (u_long)p1 << 8;
+    link = (u_long)p << 8;
     setaddr_l(p2, tag);
     linkOrderingEntry(o, link);
-    return prim + 13;
-}
 #endif
+    return p + 10;
+}
 
 u_long *drawSignedFadeRect(u_long *ot, u_long *prim, u_long *a2, int a3)
 {
@@ -876,21 +912,119 @@ void triggerMovieSparkGroup(int a0)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/movie_effects", queueRangeCopies);
-#else
 u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 {
+#ifdef REGION_INTERNATIONAL
+    StageScene *scene = stageScene;
+    u_long mask = stageEffects->effectFlags & 4 ? 0xE6000001 : 0xE6000000;
+    s16 *depth = scene->rangeThresholds;
+#else
     s16 *depth = stageScene->rangeThresholds;
     u_long mask = stageEffects->effectFlags & 4 ? 0xE6000001 : 0xE6000000;
+#endif
     int i, x, y;
     int word;
     u32 hi;
     typedef struct { u_long tag, areaStart, areaEnd, drawOffset, pad; } Area;
     typedef struct { u_long tag, maskOn, color, pos, size, maskOff; } Fill;
-    typedef struct { u_long tag, code[12]; } DoubleMove;
     typedef struct { u_long tag, code[7]; } SingleMove;
     Area *area, *restore;
+
+#ifdef REGION_EUR
+    typedef struct { u_long tag, code[8]; } Sprite;
+    /* FAKE(asm): a3 holds the clip start command through the range loop. */
+    register u_long start __asm__("$7");
+    /* FAKE(asm): t7 holds the clip end command across both packet paths. */
+    register u_long end __asm__("$15");
+    u_long drawOffset;
+
+    /* Each PAL range sets its own drawing area, then restores the caller's. */
+    drawOffset = *(s32 *)offset;
+    x = env->clip.x;
+    y = env->clip.y;
+    word = x & 0x3FF;
+    hi = ((y & 0x3FF) << 10) | 0xE3000000;
+    start = word | hi;
+    /* FAKE(asm): finish the a3 clip command before loading clip.w and clip.h. */
+    __asm__("" : "=r"(start) : "0"(start));
+    x = x + env->clip.w - 1;
+    y = y + env->clip.h - 1;
+    word = x & 0x3FF;
+    hi = ((y & 0x3FF) << 10) | 0xE4000000;
+    end = word | hi;
+    word = drawOffset & 0x7FF;
+    hi = ((((s32)drawOffset >> 16) & 0x7FF) << 11) | 0xE5000000;
+    drawOffset = word | hi;
+
+    for (i = 0; i < 17; i++) {
+        u_long *slot;
+        u_long old;
+
+        area = (Area *)p;
+        area->tag = ((u_long)(p + 5) << 8 >> 8) | 0x04000000;
+        area->areaStart = 0xE3040140;
+        area->areaEnd = 0xE404FD4F;
+        area->drawOffset = 0xE5080140;
+        area->pad = 0;
+
+        /* Alternate a VRAM move and a textured sprite, then fill at the last threshold. */
+        if (i == 16) {
+            Fill *fill = (Fill *)(p + 5);
+
+            restore = (Area *)(p + 11);
+            x = stageScene->terrain.environment->farColor;
+            fill->tag = ((u_long)restore << 8 >> 8) | 0x05000000;
+            fill->maskOn = 0xE6000001;
+            fill->color = ((u32)x << 8 >> 8) | 0x60000000;
+            fill->pos = 0;
+            fill->size = 0x400010;
+            fill->maskOff = mask;
+        } else {
+            int sourceY;
+
+            x = (i & 6) << 3;
+            sourceY = (i & 8) << 3;
+            y = sourceY + 128;
+            if (i & 1) {
+                Sprite *sprite = (Sprite *)(p + 5);
+
+                restore = (Area *)(p + 14);
+                sprite->tag = ((u_long)restore << 8 >> 8) | 0x08000000;
+                sprite->code[0] = 0xE6000000;
+                sprite->code[1] = 0xE1000315;
+                sprite->code[2] = 0x66838383;
+                sprite->code[3] = 0;
+                sprite->code[4] = x | (y << 8);
+                sprite->code[5] = 0x400010;
+                sprite->code[6] = 0xE1000335;
+                sprite->code[7] = mask;
+            } else {
+                SingleMove *move = (SingleMove *)(p + 5);
+
+                restore = (Area *)(p + 13);
+                move->tag = ((u_long)restore << 8 >> 8) | 0x07000000;
+                move->code[0] = 0xE6000000;
+                move->code[6] = mask;
+                move->code[1] = 0x01000000;
+                move->code[2] = 0x80000000;
+                move->code[3] = (x + 320) | ((sourceY + 384) << 16);
+                move->code[4] = 0x01000140;
+                move->code[5] = 0x400010;
+            }
+        }
+        x = *depth;
+        restore->tag = 0x04000000;
+        restore->areaStart = start;
+        restore->areaEnd = end;
+        restore->drawOffset = drawOffset;
+        restore->pad = 0;
+        slot = RANGE_SLOT(ot, x);
+        linkPacketChainBlock_l(slot, p, restore, old);
+        p = (u_long *)(restore + 1);
+        depth++;
+    }
+#else
+    typedef struct { u_long tag, code[12]; } DoubleMove;
     Fill *fill;
 
     /* Alternate one tall VRAM copy with two packets of two square copies each. */
@@ -958,8 +1092,13 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     area->drawOffset = 0xE5080140;
     area->pad = 0;
 
+#ifdef REGION_USA
+    /* The US build retains the original scene pointer through the copy loop. */
+    x = scene->terrain.environment->farColor;
+#else
     /* FAKE(var): x holds the fill color in a3 before the clip coordinates. */
     x = stageScene->terrain.environment->farColor;
+#endif
     fill->tag = ((u_long)restore << 8 >> 8) | 0x05000000;
     fill->maskOn = 0xE6000001;
     fill->color = ((u32)x << 8 >> 8) | 0x60000000;
@@ -967,7 +1106,7 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     fill->size = 0x400010;
     fill->maskOff = mask;
 
-    /* FAKE(var): the loop counter and the three packed coordinate pairs share t1. */
+    /* FAKE(var): the counter and packed coordinates share t0 (US) or t1 (Japan). */
     i = *(s32 *)&env->clip.x;
     restore->tag = 0x04000000;
     x = ((s32)((u32)i << 16) >> 16);
@@ -992,6 +1131,8 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     restore->pad = 0;
     addPrims(ot + x, area, restore);
     p = (u_long *)(restore + 1);
+#endif
     return p;
 }
-#endif
+
+#undef RANGE_SLOT
