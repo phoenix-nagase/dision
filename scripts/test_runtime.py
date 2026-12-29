@@ -36,6 +36,73 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_international_title_transitions(self):
+        folder = ROOT / "src/international/ovl1"
+        frame = (folder / "title_frame.c").read_text()
+        main = (folder / "title_main.c").read_text()
+        card = (folder / "title_card.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_card.h"
+#define DISPLAY gameDisplayState
+#ifdef REGION_USA
+#undef MENU_RECORDS
+static MenuRecords titleRecords;
+#define MENU_RECORDS (&titleRecords)
+#endif
+typedef int (*TitleStep)(void);
+static struct { short page, step, previous, selection, choice; } state, *titleFrame = &state;
+static struct { int step, frame, ticks; } screen, *titleScreen = &screen;
+static int result, sample;
+static int action(void) { return result; }
+static int playGameSample(int id) { sample = id; return 0; }
+static TitleStep steps[] = {action};
+static TitleStep *titlePages[9];
+static int account;
+static void unpackMenuSaveAccount(void) { account++; }
+""", frame[frame.index("u8 titleNextPage"):frame.index("int stepTitlePage")],
+                      definition(frame, "int stepTitlePage("), definition(main, "int waitTitleStart("),
+                      definition(card, "int restoreTitleAccount("), """
+int main(void) {
+    for (int i = 0; i < 9; i++)
+        titlePages[i] = steps;
+    result = 0x100;
+    assert(!stepTitlePage());
+#ifdef REGION_USA
+    assert(state.page == 2 && restoreTitleAccount() == 16);
+#else
+    assert(state.page == 1 && restoreTitleAccount() == 1);
+#endif
+    assert(account == 1);
+    state.page = 0;
+    context.menuModeFlags = 1;
+    assert(!stepTitlePage() && state.page == 2);
+#ifdef REGION_USA
+    titleRecords.flags = 4;
+    context.input.held = 0x340;
+    assert(waitTitleStart() == 2 && context.menuStreamIndex == 3);
+    context.input.held = 0;
+#endif
+    screen.ticks = 0;
+    assert(!waitTitleStart() && screen.ticks == -1);
+    assert(waitTitleStart() == 2);
+    context.input.pressed = 0x40;
+    assert(waitTitleStart() == 4 && sample == 88);
+    state.page = 3;
+    state.selection = 1;
+    assert(!stepTitlePage() && state.page == 5);
+    state.choice = 6;
+    assert(!stepTitlePage() && state.page == 7);
+    result = 0x200;
+    assert(!stepTitlePage() && state.page == 5);
+    result = 0x100;
+    state.choice = 7;
+    assert(!stepTitlePage() && state.page == 6 && (context.menuModeFlags & 16));
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_aux_image_scroll(self):
         src = (ROOT / "src/international/aux/display.c").read_text()
         types = src[src.index("typedef struct {"):src.index("extern u_long auxTim")]

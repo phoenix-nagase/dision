@@ -70,7 +70,14 @@ int bindMenuLoadingList(void)
     return 1;
 }
 
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_load", startMenuLoadAnimation);
+int startMenuLoadAnimation(void)
+{
+    selectMenuDrawList(menuLoad->list);
+    /* The PSX call reserves v0 as for an implicit int. No result is read. */
+    ((int (*)(int, int))setMenuEntryValue)(1, 0);
+    menuLoad->frame = 0;
+    return 2;
+}
 
 int measureMenuLoad(void)
 {

@@ -255,6 +255,19 @@ are zero. The remaining sectors contain two repeating patterns. None of
 the eight load images contains the filename. The current executable
 rebuild needs no bytes from this file. Its runtime purpose is unresolved.
 
+The [title dispatcher](../src/international/ovl1/title_frame.c) shares
+the difficulty page between new games and slot choice 6. Slot choice 7
+sets bit 4 in the mode flags and goes to the exit page. The title screen
+sets its wait counter to 600 in the US and 1000 in Europe. The US build
+also checks the held mask `0x340` when record flag 4 is set.
+
+The [card phases](../src/international/ovl1/title_card.c) finish in a
+different order. The US unpacks the selected slot before restoring the
+account. Europe restores the account before slot selection. The last
+phase in either order returns 16 to advance the page. For a US save,
+the title screen divides frames by 30 for the seconds field. The main
+menu slot screen divides by 25. Europe uses 25 on both screens.
+
 ## Mission HUD and targeting
 
 The [mission HUD](../src/ace3/game_800399D4.c) reads the active mission ID
