@@ -28,6 +28,7 @@ TransposeMatrix = 0x800A5918;
 RotMatrix = 0x800A5958;
 DrawSync = 0x800A6664;
 ClearImage2 = 0x800A6878;
+LoadImage = 0x800A6910;
 StoreImage = 0x800A6970;
 MoveImage = 0x800A69D0;
 ClearOTagR = 0x800A6B50;

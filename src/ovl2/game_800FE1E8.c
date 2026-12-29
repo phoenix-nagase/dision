@@ -571,6 +571,32 @@ int retryDiscCheckWhenBusy(void *steps)
 
 #endif
 
+#ifdef REGION_INTERNATIONAL
+/* The five voices now belong to the effect. Read the current
+ * pointer again between the calls, as on the PSX. */
+static inline void setMenuTrailVoices(int level, int frames)
+{
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[0], level, frames);
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[1], level, frames);
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[2], level, frames);
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[3], level, frames);
+    setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[4], level, frames);
+}
+
+void setMenuClearColor(int red, int green, int blue)
+{
+    displayControl->clearR = red;
+    displayControl->clearG = green;
+    displayControl->clearB = blue;
+    displayControl->requestFlags |= 8;
+}
+
+void fadeMenuTrailVoices(int level, int frames)
+{
+    setMenuTrailVoices(level, frames);
+}
+#endif
+
 #define EFFECT_TABLES ((u_long **)menuEffects)
 
 void linkMenuEffectOrderingTable(u_long *dst)
@@ -585,19 +611,6 @@ void linkMenuEffectOrderingTable(u_long *dst)
 
 #undef EFFECT_TABLES
 
-#ifdef REGION_INTERNATIONAL
-/* The five voices now belong to the effect. Read the current
- * pointer again between the calls, as on the PSX. */
-#define FADE_TRAIL(level, frames) \
-    do { \
-        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[0], level, frames); \
-        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[1], level, frames); \
-        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[2], level, frames); \
-        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[3], level, frames); \
-        setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[4], level, frames); \
-    } while (0)
-#endif
-
 void setMenuTrailState(int a0)
 {
     ((MenuEffectState *)menuEffects)->ringState = a0;
@@ -606,14 +619,14 @@ void setMenuTrailState(int a0)
 #ifdef REGION_INTERNATIONAL
     case 1:
         playGameSample(0x62);
-        FADE_TRAIL(100, 60);
+        setMenuTrailVoices(100, 60);
         break;
     case 2:
-        FADE_TRAIL(100, 10);
+        setMenuTrailVoices(100, 10);
         break;
     case 3:
         playGameSample(0x63);
-        FADE_TRAIL(0, 60);
+        setMenuTrailVoices(0, 60);
         break;
 #else
     case 1:
@@ -639,7 +652,7 @@ void setMenuTrailState(int a0)
 void startMenuTrail(void) {
     playGameSample(0x62);
 #ifdef REGION_INTERNATIONAL
-    FADE_TRAIL(100, 60);
+    setMenuTrailVoices(100, 60);
 #endif
     ((MenuEffectState *)menuEffects)->ringState = 1;
     ((MenuEffectState *)menuEffects)->ringTransitionSteps = 0;
@@ -651,7 +664,7 @@ void retractMenuTrailAndStopVoices(void)
     ((MenuEffectState *)menuEffects)->ringTransitionSteps = 0;
     playGameSample(0x63);
 #ifdef REGION_INTERNATIONAL
-    FADE_TRAIL(0, 60);
+    setMenuTrailVoices(0, 60);
 #else
     requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[0]);
     requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[1]);
@@ -732,7 +745,6 @@ void initMenuTrailVoices(void)
     setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[3], 0, 0);
     setGameVoiceLevelTarget(((MenuEffectState *)menuEffects)->menuVoiceIndices[4], 0, 0);
 }
-#undef FADE_TRAIL
 
 INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", advanceMenuTrailPath);
 INCLUDE_ASM(OVL2_ASM "/game_800FE1E8", drawSpacedMenuTrailRings);
