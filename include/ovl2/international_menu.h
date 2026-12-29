@@ -71,6 +71,16 @@ typedef struct {
 extern MenuPanel *menuPanel;
 
 typedef struct {
+    int flags;
+    short difficulty, index;
+    int last;
+    short stages, options;
+    int frames;
+} MenuPage7;
+
+extern MenuPage7 *menuPage7;
+
+typedef struct {
     u8 x, y, color, active;
 } MenuResultMarker;
 

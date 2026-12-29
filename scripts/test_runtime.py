@@ -1050,6 +1050,85 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,))
 
+    def test_international_glyph_spacing(self):
+        src = (ROOT / "src/international/ovl2/menu_spacing.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c(definition(src, "int menuGlyphSpacing("), """
+int main(void) {
+    assert(menuGlyphSpacing(4, 's', 'c') == -1);
+    assert(menuGlyphSpacing(5, '1', '0') == -1);
+    assert(menuGlyphSpacing(6, '1', '0') == 0);
+    assert(menuGlyphSpacing(8, '1', '0') == 0);
+    assert(menuGlyphSpacing(16, 'W', 'i') == 2);
+    assert(menuGlyphSpacing(23, 'W', 'i') == 0);
+#ifdef REGION_USA
+    assert(menuGlyphSpacing(1, 'e', 't') == -1);
+    assert(menuGlyphSpacing(3, 's', 0xed) == 0);
+#else
+    assert(menuGlyphSpacing(1, 'e', 't') == -2);
+    assert(menuGlyphSpacing(3, 's', 0xed) == -1);
+#endif
+}
+""", flags=("-DREGION_" + tag,), display=False)
+
+    def test_international_record_display(self):
+        src = (ROOT / "src/international/ovl2/menu_records.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include <string.h>
+#include "ovl2/international_card.h"
+#include "ovl2/international_menu.h"
+#undef MENU_RECORDS
+static MenuRecords history;
+#define MENU_RECORDS (&history)
+""", src[src.index("extern int menuMissionSlot"):], """
+static MenuPage7 page;
+static MenuFrame frame;
+MenuFrame *menuFrame = &frame;
+MenuPage7 *menuPage7 = &page;
+MenuMissionTable menuMissions;
+static int shown, last, best, total;
+int menuMissionSlot(int index) { assert(index == 1); return 2; }
+void clearMenuLabels(void) {}
+void enableMenuLabel(int i, int on) { assert(on); }
+void setMenuDrawValue(int i, int value) { if (i == 4) shown = value; }
+int drawMenuText(int mode, char *s, u_long *ot, int p, int x, int y, int color) {
+    if (y == 214) assert(!strcmp(s, "test") && x == 179);
+    if (y == 250) {
+        assert(x == 263 && !strcmp(s, "00:02.00"));
+        last++;
+    }
+    if (y == 154) {
+        assert(x == 231 && !strcmp(s, page.flags ? "--:--.--" : "00:01.00"));
+        best++;
+    }
+    if (y == 360) {
+        assert(!strcmp(s, page.flags ? "  2:00:00" : "  1:00:00"));
+        total++;
+    }
+    return p + 1;
+}
+int main(void) {
+    menuMissions.lookup[2].name = "test";
+    page.index = page.difficulty = 1;
+    history.lastRank[1] = 3;
+    history.bestRank[1][1] = 2;
+    history.lastFrames[1] = 2 * FPS;
+    history.bestFrames[1][1] = FPS;
+    history.totalMissionFrames = 3600 * FPS;
+    history.savedMissionFrames = 7200 * FPS;
+    drawMenuRecords(3);
+    assert(last == 1 && best == 1 && total == 1 && shown == 3);
+    page.flags = 1;
+    history.bestRank[1][1] = 5;
+    drawMenuRecords(3);
+    assert(last == 1 && best == 2 && total == 2 && shown == 5);
+    assert(gameDisplayState == &context);
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_result_page(self):
         src = (ROOT / "src/international/ovl2/menu_result.c").read_text()
         for tag in ("USA", "EUR"):
