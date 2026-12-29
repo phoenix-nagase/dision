@@ -225,13 +225,13 @@ int updatePanelTransition(void)
 
 void layoutPanelFrame(s32 arg0)
 {
-    Unk800BCFAC_C0C *r;
+    PanelFrameSprite *r;
     HudLineOrTile *q;
     s32 a;
     s32 b;
     s32 t;
 
-    r = (Unk800BCFAC_C0C *)panelPacketBase;
+    r = (PanelFrameSprite *)panelPacketBase;
     r->r0 = sharedHudState.dimRed;
     r->g0 = sharedHudState.dimGreen;
     b = 0x140 - arg0;
@@ -239,7 +239,7 @@ void layoutPanelFrame(s32 arg0)
     r->x0 = 0x10F - arg0;
     r->y0 = PANEL_TOP_Y;
     r->u0 = (arg0 != 0) ? 0x78 : 0xAA;
-    r = (Unk800BCFAC_C0C *)(panelPacketBase + 0x14);
+    r = (PanelFrameSprite *)(panelPacketBase + 0x14);
     r->r0 = sharedHudState.dimRed;
     r->g0 = sharedHudState.dimGreen;
     r->b0 = sharedHudState.dimBlue;
@@ -285,7 +285,7 @@ void resetPanelPortrait(void)
 
 s32 setPanelPortrait(s32 arg0, s32 arg1, s32 arg2)
 {
-    Unk800C7170 *p;
+    PortraitState *p;
 
     if (arg0 == 0) {
         hidePanelPortrait(1);
@@ -304,7 +304,7 @@ s32 setPanelPortrait(s32 arg0, s32 arg1, s32 arg2)
 
 void hidePanelPortrait(s32 arg0)
 {
-    Unk800C7170 *p = &panelState;
+    PortraitState *p = &panelState;
     s32 v = p->phase;
 
     panelState.openingTick = 0;
@@ -319,7 +319,7 @@ void hidePanelPortrait(s32 arg0)
 
 s32 updatePanelPortrait(void)
 {
-    Unk800C7170 *p;
+    PortraitState *p;
     s32 v;
 
     if (gameDisplayState->flags & 0x20000000)
@@ -368,12 +368,12 @@ typedef struct {
     TILE scanline5x;
     DR_TPAGE scanlineDrawPage;
     DR_TPAGE insetDrawPage;
-} Unk800BCFC8_1E8;
+} PortraitPacketBuffer;
 
 s32 drawPanelPortrait(void)
 {
-    Unk800C7170 *c = &panelState;
-    Unk800BCFC8_1E8 *b;
+    PortraitState *c = &panelState;
+    PortraitPacketBuffer *b;
     POLY_FT4 *p;
     TILE *t;
     s16 w;
@@ -395,12 +395,12 @@ s32 drawPanelPortrait(void)
         w = 1;
     if (h <= 0)
         h = 1;
-    p = &((Unk800BCFC8_1E8 *)panelPacketBase)->windowQuad;
+    p = &((PortraitPacketBuffer *)panelPacketBase)->windowQuad;
     p->r0 = sharedHudState.dimRed;
     p->g0 = sharedHudState.dimGreen;
     p->b0 = sharedHudState.dimBlue;
     setXYWH(p, x, y, c->windowWidth, c->windowHeight);
-    p = &((Unk800BCFC8_1E8 *)panelPacketBase)->portraitQuad;
+    p = &((PortraitPacketBuffer *)panelPacketBase)->portraitQuad;
     p->clut = (c->portraitIndex << 6) + getClut(0x160, 0xC8);
     setXYWH(p, x6, y3, w - 1, h - 1);
     setUVWH(p, (c->portraitIndex & 7) << 5, (c->portraitIndex >> 3) * 36 + 0x80, 0x1F, 0x23);
@@ -410,7 +410,7 @@ s32 drawPanelPortrait(void)
     h -= 3;
     if (h <= 0)
         h = 1;
-    b = (Unk800BCFC8_1E8 *)panelPacketBase;
+    b = (PortraitPacketBuffer *)panelPacketBase;
     t = &b->insetTile;
     t->x0 = x + 7;
     t->y0 = y + 4;
@@ -626,9 +626,9 @@ void updatePanelSelection(MissionHudFrame *state)
 
 void selectPanelMessagePair(s32 arg0)
 {
-    Unk800C7180 *p = &panelSelection;
+    PanelMessageSelection *p = &panelSelection;
     PanelIndicator *q;
-    Unk800B149C *t;
+    PanelMessageChoice *t;
     s32 v, v2;
 
     if (panelSelection.choiceIndex == -1 || arg0 < panelSelection.choiceIndex) {

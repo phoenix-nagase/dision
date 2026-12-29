@@ -40,7 +40,7 @@ void ageLineEffectMasks(u16 *a0)
     prim += 9; \
     p[0] = ((u_long)prim << 8 >> 8) | 0x08000000
 
-u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
+u_long *emitLineEffectCap(u_long *prim, LineCapWork *a1, LineEffectEndpoint *a2)
 {
     int x;
     int y;
@@ -176,7 +176,7 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     return prim;
 }
 
-u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
+u_long *emitLineEffectDisc(u_long *prim, LineCapWork *a1, LineEffectEndpoint *a2)
 {
     int x;
     int y;
@@ -295,7 +295,7 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     "lhu $8, %0\n\tnop\n\tmtc2 $8, $1\n\tmtc2 $8, $3\n\tmtc2 $8, $5\n\tctc2 $0, $7" \
     : : "m"(m0) : "$8")
 
-void drawRoundedLineEffect(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk80091A70 *a3)
+void drawRoundedLineEffect(u_long *ot, LineEffectEndpoint *a1, LineEffectEndpoint *a2, LineCapWork *a3)
 {
     int x;
     int y;
@@ -514,15 +514,15 @@ typedef struct {
     VECTOR viewEnd;
     VECTOR frustumScratch;
     char pad34[0x40];
-    Unk80091CE8 projectedStart;
-    Unk80091CE8 projectedEnd;
-    Unk80091A70 capScratch;
+    LineEffectEndpoint projectedStart;
+    LineEffectEndpoint projectedEnd;
+    LineCapWork capScratch;
     MATRIX savedRotation;
     s32 identityRotation[5];
-} Unk8009236C_w;
+} LineEffectWork;
 
 #define EFFECT_VIEW ((SkyEffectDrawHeader *)view)
-#define EFFECT_WORK ((Unk8009236C_w *)work)
+#define EFFECT_WORK ((LineEffectWork *)work)
 #define EFFECT_SLOT ((LineEffect *)slot)
 
 void drawLineEffectSlot(void *view, void *work, void *slot)

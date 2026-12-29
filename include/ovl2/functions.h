@@ -163,7 +163,7 @@ extern int getStageEntryGroup(int, int);
 extern int getStageOptionId(int, int, int, int);
 extern void setMenuTrailState(int);
 extern void initMenuRingTrail(void *);
-extern void advanceMenuTrailPath(MenuEffectState *, Unk801016A4_1 *);
+extern void advanceMenuTrailPath(MenuEffectState *, MenuTrailWork *);
 extern int drawSpacedMenuTrailRings(void *, int, int);
 extern int drawConsecutiveMenuTrailRings(void *, int, int);
 extern void initMenuPathSprites(void *);

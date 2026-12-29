@@ -522,7 +522,7 @@ void emitScatteredMovieParticles(MoviePointSource *a0, int n)
 /* Kind 3 stores the two widths in the low bytes of the first point. */
 void emitMovieLineEffect(void *arg)
 {
-    Unk80093944 *a0 = arg;
+    MovieLineParams *a0 = arg;
     LineEffect *e;
     int x;
     int y;

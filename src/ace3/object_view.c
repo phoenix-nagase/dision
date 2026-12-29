@@ -1,7 +1,7 @@
 #include "common.h"
 #include "ace3/structs.h"
 
-Unk800C6E90 *objectPaths[4];
+ObjectPathPoint *objectPaths[4];
 ObjectViewState objectViewState;
 
 #if defined(__clang__) && defined(__mips__)

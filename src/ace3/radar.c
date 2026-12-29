@@ -37,7 +37,7 @@ void initSmallRadarPackets(void);
 #define setXY3(p, _x0, _y0, _x1, _y1, _x2, _y2) \
     ((p)->x0 = (_x0), (p)->y0 = (_y0), (p)->x1 = (_x1), (p)->y1 = (_y1), (p)->x2 = (_x2), (p)->y2 = (_y2))
 
-typedef struct { int buf[2]; int blipSpriteCount, mapMarkerTileCount, smallLineCount, smallPolylineCount, specialPointFlags; } Unk800BCFA8_0;
+typedef struct { int buf[2]; int blipSpriteCount, mapMarkerTileCount, smallLineCount, smallPolylineCount, specialPointFlags; } RadarPacketLists;
 void initRadarPackets(void)
 {
     RECT r;
@@ -52,7 +52,7 @@ void initRadarPackets(void)
 
     radarPacketLists = allocResidentBytes(0x1C);
     for (j = 0; j < 2; j++) {
-        ((Unk800BCFA8_0 *)radarPacketLists)->buf[j] = radarPacketBase = (int)allocResidentBytes(0x1080);
+        ((RadarPacketLists *)radarPacketLists)->buf[j] = radarPacketBase = (int)allocResidentBytes(0x1080);
         s = PKT->blipSprites;
         for (i = 0; i < 0x40; i++) {
             setSprt(s);
@@ -358,7 +358,7 @@ void beginRadarPackets(void)
     radarPacketBase = *r;
 }
 
-#define HUD ((Unk800BCFA8_0 *)radarPacketLists)
+#define HUD ((RadarPacketLists *)radarPacketLists)
 
 /* Links a draw-mode packet (two words long) in front of an ordering-table entry. */
 #define ADD_MODE(ot, p) (*(u_long *)(p) = *(ot) | 0x02000000, *(ot) = (u_long)(p) << 8 >> 8)

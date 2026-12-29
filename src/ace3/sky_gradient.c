@@ -718,7 +718,7 @@ typedef struct {
     s32 heightAndFlags;
     char pad8[0x10];
     s32 colorAndPageFlag;
-} Unk80095930_268;
+} SkyArcParams;
 
 /* A halfword of the work words. */
 #define R_H(r, n) (((s16 *)(r)->vertexXY)[n])
@@ -726,7 +726,7 @@ typedef struct {
 void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
 {
     StageScene *ctx;
-    Unk80095930_268 *src;
+    SkyArcParams *src;
     u_long *p;
     u_long *next;
 #ifndef REGION_INTERNATIONAL
@@ -750,7 +750,7 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
     s16 *tbl2;
 
     ctx = stageScene;
-    src = (Unk80095930_268 *)ctx->effectSettings;
+    src = (SkyArcParams *)ctx->effectSettings;
     h = src->heightAndFlags;
     col = src->colorAndPageFlag;
     wide = h & 1;

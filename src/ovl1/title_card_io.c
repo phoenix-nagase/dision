@@ -15,15 +15,15 @@ typedef struct {
     u8 pollStep[2];
     u8 pollEventResult[2];
     u8 tries[2];
-} Unk800D5F6C;
+} TitleCardPollState;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800D5F6C, infoPollCountdown) == 0x318, "card countdown");
-_Static_assert(__builtin_offsetof(Unk800D5F6C, pollStep[1]) == 0x34D, "card port 1 step");
-_Static_assert(__builtin_offsetof(Unk800D5F6C, pollEventResult[1]) == 0x34F, "card port 1 event");
+_Static_assert(__builtin_offsetof(TitleCardPollState, infoPollCountdown) == 0x318, "card countdown");
+_Static_assert(__builtin_offsetof(TitleCardPollState, pollStep[1]) == 0x34D, "card port 1 step");
+_Static_assert(__builtin_offsetof(TitleCardPollState, pollEventResult[1]) == 0x34F, "card port 1 event");
 #endif
 
-#define CARD ((Unk800D5F6C *)cardState)
+#define CARD ((TitleCardPollState *)cardState)
 #define CARD_STEP(n) (CARD->pollStep[n])
 #define CARD_EVENT(n) (CARD->pollEventResult[n])
 #define CARD_TRIES(n) (CARD->tries[n])

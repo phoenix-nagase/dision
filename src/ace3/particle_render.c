@@ -11,7 +11,7 @@ typedef struct {
     u16 f16;
     s16 drawParams;
     s16 f1A;
-} Unk8008700C_e;
+} ParticleDrawSlot;
 
 /* The scratchpad header as drawParticleDotCluster reads it. */
 typedef struct {
@@ -22,7 +22,7 @@ typedef struct {
     s32 cameraZ;
     char pad14[6];
     u16 projectionScale;
-} Unk80086A0C_sp;
+} ParticleDrawContext;
 
 /* drawParticleDotCluster's work area. */
 typedef struct {
@@ -46,7 +46,7 @@ typedef struct {
     s32 f94;
     s32 f98;
     s32 f9C;
-} Unk80086A0C_w;
+} ParticleDrawWork;
 
 void buildScaledParticleRotation(SVECTOR *r, int scale, MATRIX *m);
 void composeGteRotation(MATRIX *);
@@ -56,10 +56,10 @@ void composeGteRotation(MATRIX *);
 #define P_MID(a) (((a) << 11) >> 21)
 #define P_HI(a) ((a) >> 21)
 
-void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
+void drawParticleShard(ParticleDrawSlot *e, void *arg1, MATRIX *arg2)
 {
-    Unk80086A0C_sp *sp = (Unk80086A0C_sp *)arg1;
-    Unk80086A0C_w *w = (Unk80086A0C_w *)arg2;
+    ParticleDrawContext *sp = (ParticleDrawContext *)arg1;
+    ParticleDrawWork *w = (ParticleDrawWork *)arg2;
     s32 a; /* FAKE(var): retail keeps s2 for the x offset, the packed xy, the table word, the size, the first translation word and the packet length in turn; apart they spread over other registers */
     s32 b; /* FAKE(var): likewise s1: the y offset, the depth, the second translation word and the winding */
     s32 c; /* FAKE(var): likewise s3: the z offset, the screen point, the third translation word and the colour word */
@@ -355,10 +355,10 @@ void composeGteRotation(MATRIX *m)
     gte_ctc2(r22, 4);
 }
 
-void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
+void drawParticleDotCluster(ParticleDrawSlot *e, void *arg1, MATRIX *arg2)
 {
-    Unk80086A0C_sp *sp = (Unk80086A0C_sp *)arg1;
-    Unk80086A0C_w *w = (Unk80086A0C_w *)arg2;
+    ParticleDrawContext *sp = (ParticleDrawContext *)arg1;
+    ParticleDrawWork *w = (ParticleDrawWork *)arg2;
     s32 *tbl;
     s32 *q;
     u_long *p;
@@ -567,21 +567,21 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     __asm__ volatile("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "$29", "memory")
 
 /* Ten masks of the records in use, then the ten pools. */
-typedef struct Unk8008700C {
+typedef struct ParticleDrawPool {
     u32 particleMasks[10];
-    Unk8008700C_e particles[10][32];
-} Unk8008700C;
+    ParticleDrawSlot particles[10][32];
+} ParticleDrawPool;
 
-void drawParticleShard(Unk8008700C_e *, void *, MATRIX *);
-void drawParticleDotCluster(Unk8008700C_e *, void *, MATRIX *);
+void drawParticleShard(ParticleDrawSlot *, void *, MATRIX *);
+void drawParticleDotCluster(ParticleDrawSlot *, void *, MATRIX *);
 
-void drawActiveParticles(Unk8008700C *a0)
+void drawActiveParticles(ParticleDrawPool *a0)
 {
     MATRIX *m = (MATRIX *)0x1F80001C;
     void *sp = (void *)0x1F800000;
     int i;
     u32 mask;
-    Unk8008700C_e *e;
+    ParticleDrawSlot *e;
 
     gte_ReadRotMatrix(m);
     SetSpadStack(0x1F8003FC);

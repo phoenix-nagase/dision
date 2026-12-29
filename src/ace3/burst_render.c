@@ -56,15 +56,15 @@ typedef struct {
     s32 cameraZ;
     char pad14[6];
     u16 projectionScale;
-} Unk80089F44_sp;
+} ScreenBurstContext;
 
 /* A halfword of a packet. */
 #define PKT_H(p, n) (((s16 *)(p))[n])
 
 void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
 {
-    Unk80089F44_w *w = &work->first;
-    Unk80089F44_sp *sp;
+    ScreenBurstRingWork *w = &work->first;
+    ScreenBurstContext *sp;
     u_long *p;
     u_long *q;
     u_long *next; /* FAKE(var): retail keeps a2 for the header packet, the next packet and the closing packet in turn */
@@ -80,7 +80,7 @@ void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
     u_long *ot;
     u_long *first;
 
-    sp = (Unk80089F44_sp *)0x1F800000;
+    sp = (ScreenBurstContext *)0x1F800000;
     n = (e->x - sp->cameraX) >> 12;
     w->cameraRelativePosition.vx = n;
     if (abs(n) > 0x7FFF)
@@ -221,7 +221,7 @@ typedef struct {
     s32 cameraX;
     s32 cameraY;
     s32 cameraZ;
-} Unk8008A61C_sp;
+} OrientedBurstContext;
 
 /* The ordering-table slot for the last depth. */
 #define A61C_SLOT() \
@@ -235,8 +235,8 @@ typedef struct {
 
 void drawOrientedBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
 {
-    Unk8008A61C_w *w = &work->second;
-    Unk8008A61C_sp *sp;
+    OrientedBurstRingWork *w = &work->second;
+    OrientedBurstContext *sp;
     u_long *p;
     MATRIX *m;
     s32 d;
@@ -250,7 +250,7 @@ void drawOrientedBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
     s32 g;
     s32 b;
 
-    sp = (Unk8008A61C_sp *)0x1F800000;
+    sp = (OrientedBurstContext *)0x1F800000;
     n = (e->x - sp->cameraX) >> 12;
     w->relativeCenter.vx = n;
     if (abs(n) > 0x7FFF)
@@ -364,7 +364,7 @@ void drawOrientedBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
 
 void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
 {
-    Unk80089F44_sp *sp;
+    ScreenBurstContext *sp;
     u_long *p;
     DR_TPAGE *cmd;
     u_long mask, mode;
@@ -383,7 +383,7 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
     int k;
     u_long tmp;
 
-    sp = (Unk80089F44_sp *)0x1F800000;
+    sp = (ScreenBurstContext *)0x1F800000;
     x = (s32)((u32)e->x - sp->cameraX) >> 12;
     if ((u32)(x + 0x8000) > 0xFFFF)
         return;

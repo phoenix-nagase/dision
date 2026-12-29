@@ -26,7 +26,7 @@ typedef struct {
     s16 filterIndex; /* index into menuDrawFilters */
     s16 transitionIndex;
     s16 orderingTableIndex;
-} Unk800DD9DC_2C;
+} TitleDrawState;
 
 /* An entry of an MenuDrawContext's pageSlots: 12 bytes. */
 typedef struct { s16 f0, f2, offsetX, offsetY, f8, mode; } TitlePageSlot;
@@ -43,8 +43,8 @@ typedef struct {
     TitlePageSlot *pageSlots; /* 0x20 entries */
     s32 **pageScripts; /* relocated menu page scripts */
     char pad28[4];
-    Unk800DD9DC_2C *drawState; /* initialDrawState */
-    Unk800DD9DC_2C initialDrawState;
+    TitleDrawState *drawState; /* initialDrawState */
+    TitleDrawState initialDrawState;
     s16 *transitionTicks; /* 0x10 entries, as transitionLimits and transitionPhases */
     s16 *transitionLimits;
     s16 *transitionPhases;
@@ -55,9 +55,15 @@ typedef struct {
 } MenuDrawContext;
 
 /* A draw-mode record: 12 bytes. */
-typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
+typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } TitleDrawModeCommand;
 
-typedef struct { s16 resourceId; s16 fadeEnabled; s16 fadeTicks; s16 sectorSkip; s32 nextTrack; } Unk800DD9D0_7C;
+typedef struct {
+    s16 resourceId;
+    s16 fadeEnabled;
+    s16 fadeTicks;
+    s16 sectorSkip;
+    s32 nextTrack;
+} TitleStreamTrack;
 
 typedef struct {
     s16 x, y, w, h;
@@ -99,7 +105,7 @@ typedef struct {
     MenuKey *pages[2];
     char pad6C[0xC];
     s32 rankIdleTicks;
-    Unk800DD9D0_7C streamTrack;
+    TitleStreamTrack streamTrack;
     s32 accountWriteDelay;
     char pad8C[8];
     u8 ranks[52];
@@ -265,7 +271,7 @@ _Static_assert(sizeof(MenuRectCommand) == 20, "tile and line payload stride");
 /* A RECT as two words. */
 typedef struct { s32 xy; s32 wh; } RectWords;
 
-typedef struct { char pad0[0x4E]; u16 pageStep; } UnkLocal;
+typedef struct { char pad0[0x4E]; u16 pageStep; } TitlePageStepView;
 
 typedef struct {
     char pad0[0x4C];
@@ -273,21 +279,12 @@ typedef struct {
     u16 pageStep;
     char pad50[0xA];
     u8 cardPort;
-} UnkLocalDD9D0;
+} TitleCardPromptView;
 
 typedef struct {
     char pad0[0x12C];
     s32 pressed;
-} UnkLocalBCE60;
-
-typedef struct {
-    char pad0[0x4E];
-    u16 f4E;
-    char pad1[0xA];
-    u8 f5A;
-} Unk800DD9D0_full;
-
-typedef struct { char pad0[0x4C]; s16 f4C; u16 f4E; char pad2[0xA]; u8 f5A; } Unk800D0BFC;
+} TitleInputView;
 
 typedef struct {
     char pad0[0xC];
@@ -297,7 +294,7 @@ typedef struct {
     u16 pageStep;
     char pad50[0x84];
     s32 discPromptOffset;
-} UnkLocal800DD9D0;
+} TitleDiscPromptView;
 
 typedef struct {
     char pad00[0x4C];
@@ -323,7 +320,7 @@ typedef struct {
     s16 conditionIndex;
     s16 conditionValue;
     char pad18[4];
-} UnkDB024;
+} TitleSpriteCommand;
 
 /* A textured quad to draw, 0x2C bytes. */
 typedef struct {
@@ -338,19 +335,11 @@ typedef struct {
     u8 h;
     char pad27;
     u16 cx, cy; /* the palette */
-} UnkD9748;
+} TitleTextQuad;
+typedef TitleTextQuad UnkD9748; /* Earlier header name. */
 
 /* A 24-byte name, copied as a unit. */
 typedef struct { char s[24]; } Str24;
-
-/* A 0x5C-byte record of the game context (gameDisplayState + 0x15C). */
-typedef struct {
-    char pad0[0x16];
-    u16 f16[20];
-    char pad3E[2];
-    Str24 f40;
-    s32 f58;
-} Unk800BCE60_15C;
 
 /* One memory-card slot's record behind TitleCardState's accounts and workingAccount. */
 typedef struct {
@@ -399,6 +388,13 @@ typedef struct {
     u8 f12;
 } Local800BCE48;
 
-typedef struct { char pad0[0x12C]; s32 pressed; char pad1[0x824]; s16 menuEntryMode; char pad2[0x12]; s32 saveId; } UnkBCE60F;
+typedef struct {
+    char pad0[0x12C];
+    s32 pressed;
+    char pad1[0x824];
+    s16 menuEntryMode;
+    char pad2[0x12];
+    s32 saveId;
+} TitleSaveView;
 
 #endif /* OVL1_STRUCTS_H */

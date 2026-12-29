@@ -93,11 +93,11 @@ void linkGuidancePackets(void)
     s32 i;
 
     for (i = 0; i < guidancePacketLists[2]; i++)
-        addPrim(ot, &((Unk800BCFE4 *)guidancePacketBase)[i]);
+        addPrim(ot, &((ChasePathPacket *)guidancePacketBase)[i]);
     for (i = 0; i < guidancePacketLists[3]; i++)
-        addPrim(ot, &((Unk800BCFE4_0C00 *)guidancePacketBase)->guidanceLines[i]);
+        addPrim(ot, &((GuidanceLineBuffer *)guidancePacketBase)->guidanceLines[i]);
     for (i = 0; i < guidancePacketLists[4]; i++)
-        addPrim(ot, &((Unk800BCFE4_1400s *)guidancePacketBase)->arrowTriangles[i]);
+        addPrim(ot, &((GuidanceArrowBuffer *)guidancePacketBase)->arrowTriangles[i]);
 }
 
 void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -518,7 +518,7 @@ void drawRollAndPitchGuidance(MissionHudFrame *arg0)
         appendGuidanceArrow(3, 0xA0, 0xB4);
     }
     offset = (short)angleSinTable[(-angle) & 0x3FFF] >> 8;
-    line = &((Unk800BCFE4_0C00 *)guidancePacketBase)->guidanceLines[guidancePacketLists[3]];
+    line = &((GuidanceLineBuffer *)guidancePacketBase)->guidanceLines[guidancePacketLists[3]];
     if ((unsigned short)(pitchError + 0xE3) >= 0x1C7) {
         line->r0 = 0x80;
         line->g0 = 0;
@@ -564,7 +564,7 @@ void drawRollAndPitchGuidance(MissionHudFrame *arg0)
 
 void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
-    Unk800BCFE4 *p = &((Unk800BCFE4 *)guidancePacketBase)[guidancePacketLists[2]];
+    ChasePathPacket *p = &((ChasePathPacket *)guidancePacketBase)[guidancePacketLists[2]];
     s32 t = *(s32 *)&stageScene->sceneTicks; /* FAKE(var): read as a word before the stores; in place it is read as a byte after them */
     /* FAKE(var): the three words go through a walking pointer; as members
        their stores sink below the reload of the count. */
@@ -582,7 +582,7 @@ void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 
 void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
-    Unk800BCFE4 *p = &((Unk800BCFE4 *)guidancePacketBase)[guidancePacketLists[2]];
+    ChasePathPacket *p = &((ChasePathPacket *)guidancePacketBase)[guidancePacketLists[2]];
     s32 *q;
 
     p->r0 = 0;
@@ -607,7 +607,7 @@ void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2)
 {
     s8 *t = hudMarkerOffsets[arg0];
-    Unk800BCFE4_1400 *p = (Unk800BCFE4_1400 *)(guidancePacketBase + 0x1400 + guidancePacketLists[4] * 20);
+    GuidanceArrowTriangle *p = (GuidanceArrowTriangle *)(guidancePacketBase + 0x1400 + guidancePacketLists[4] * 20);
     HudLineOrTile *q;
 
     p->x0 = arg1;

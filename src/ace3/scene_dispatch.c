@@ -154,7 +154,7 @@ void initPlayerAircraft(SceneObject *arg0);
 void allocateStageDrawBuffers(u32 arg0);
 void configureStageBounds(int a0);
 
-#define SYS ((Unk80032754_50 *)displayScene)
+#define SYS ((StageSetupResources *)displayScene)
 
 int initStageScene(void)
 {
@@ -167,7 +167,7 @@ int initStageScene(void)
     PlayerAircraftIds aircraftIds;
 #endif
     SceneObject *pl;
-    Unk80032754_Stage *st;
+    StageModelResources *st;
     s32 i;
 
     if (gameDisplayState->f3AC == 0) {
@@ -251,8 +251,8 @@ int initStageScene(void)
     CAM->rangeThresholds = allocResidentBytes(0x24);
     buildRangeThresholds(CAM->stageResources.stageHeader->depthCueNear, CAM->stageResources.stageHeader->depthCueFar, CAM->rangeThresholds);
     {
-        Unk80032754_54 *c = CAM;
-        Unk80032754_Head *h;
+        StageSetupView *c = CAM;
+        StageLightingHeader *h;
         s16 (*a)[3];
         s16 (*b)[3];
         s32 *t;

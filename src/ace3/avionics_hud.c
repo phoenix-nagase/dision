@@ -187,7 +187,7 @@ void linkAvionicsHudPackets(void)
 
 void drawOrientationMarkerForLookOffset(MissionHudFrame *arg0, s32 arg1)
 {
-    unsigned short *p = ((Unk80064400Arg *)arg0)->lookAngles;
+    unsigned short *p = (unsigned short *)arg0->lookAngles;
 
     if ((unsigned short)(p[0] + 2) < 5 &&
         (unsigned short)(p[1] + 2) < 5 &&

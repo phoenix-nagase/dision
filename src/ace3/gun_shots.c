@@ -420,7 +420,7 @@ void updateGunShots(void)
         int r;
 
         if ((t->flags & 0x1020) == 0x1020 && (~t->modelFlags & 2)) {
-            r = castSegmentAgainstObject(&s->start, &s->velocity, (Unk8009B4EC *)t, &at, (u_long *)0x1F800000);
+            r = castSegmentAgainstObject(&s->start, &s->velocity, (CastObjectView *)t, &at, (u_long *)0x1F800000);
         } else {
             at.vx = s->start.vx;
             at.vy = s->start.vy;

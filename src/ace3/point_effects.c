@@ -10,20 +10,20 @@ typedef struct {
     char pad10[8];
     u16 drawParams;
     u16 baseSize;
-} Unk800854B8_pt;
+} PointDrawSlot;
 
 /* drawActivePointEffects's input: a mask of live points for each group. */
-typedef struct Unk800854B8 {
+typedef struct PointEffectPoolView {
     u32 activeMasks[3];
-    Unk800854B8_pt slots[3][0x20];
-} Unk800854B8;
+    PointDrawSlot slots[3][0x20];
+} PointEffectPoolView;
 
 /* A projected point kept for the second pass. */
 typedef struct {
     s32 xy;
     s16 otz;
     s16 size;
-} Unk800854B8_out;
+} ProjectedEffectPoint;
 
 /* drawActivePointEffects's work area on the scratchpad. */
 typedef struct {
@@ -38,8 +38,8 @@ typedef struct {
     s32 loadedRotationIndex;
     char pad5C[4];
     s32 colorCommand;
-    Unk800854B8_out projectedPoints[1];
-} Unk800854B8_1C;
+    ProjectedEffectPoint projectedPoints[1];
+} PointProjectionWork;
 
 /* The scratchpad as drawActivePointEffects uses it. */
 typedef struct {
@@ -51,14 +51,14 @@ typedef struct {
     char pad14[4];
     u16 cameraAngleZ;
     u16 projectionScale;
-} Unk800854B8_sp;
+} PointDrawContext;
 
-void drawActivePointEffects(Unk800854B8 *a0)
+void drawActivePointEffects(PointEffectPoolView *a0)
 {
-    Unk800854B8_sp *sp;
-    Unk800854B8_1C *work;
-    Unk800854B8_pt *pt;
-    Unk800854B8_out *out;
+    PointDrawContext *sp;
+    PointProjectionWork *work;
+    PointDrawSlot *pt;
+    ProjectedEffectPoint *out;
     u32 mask;
     int n;
     int j;
@@ -69,8 +69,8 @@ void drawActivePointEffects(Unk800854B8 *a0)
     int size;
     int u;
 
-    sp = (Unk800854B8_sp *)0x1F800000;
-    work = (Unk800854B8_1C *)0x1F80001C;
+    sp = (PointDrawContext *)0x1F800000;
+    work = (PointProjectionWork *)0x1F80001C;
     n = 0;
     for (j = 0; j < 3; j++) {
         mask = a0->activeMasks[j];

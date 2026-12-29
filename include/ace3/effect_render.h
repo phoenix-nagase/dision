@@ -72,7 +72,7 @@ typedef struct {
     char pad1C[8];
     s16 ringSamples[0x2A];
     s32 restoreMaskCommand;
-} Unk80089F44_w;
+} ScreenBurstRingWork;
 
 /* drawOrientedBurstRing's work area. */
 typedef struct {
@@ -94,12 +94,12 @@ typedef struct {
     MATRIX ringMatrix;
     SVECTOR ringAngles;
     VECTOR ringScale;
-} Unk8008A61C_w;
+} OrientedBurstRingWork;
 
 typedef union {
     BurstSetup setup;
-    Unk80089F44_w first;
-    Unk8008A61C_w second;
+    ScreenBurstRingWork first;
+    OrientedBurstRingWork second;
 } BurstDrawWork;
 
 /* The mask at +0x33C0 precedes 32 six-word slots. Kind 1 uses both angles. */
@@ -125,7 +125,7 @@ void drawBurstFan(BurstDrawRecord *, BurstDrawWork *);
 
 extern const EffectPresetSet effectPresets;
 extern const Fns_80081BC8 velocityEffects;
-extern const Unk80083C3C positionEffects;
+extern const PositionEffectDispatch positionEffects;
 extern void (*stageEffectDrawers[5])(void);
 extern void (*pointEffectDrawers[4])(PointEffectDrawState *, SVECTOR *, s32 *);
 extern u32 particleColorTriples[7][3];

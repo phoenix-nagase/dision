@@ -1493,7 +1493,7 @@ int ratan2(int x, int scale) {
 #define gte_swc2o(r, n, off) ((r)->vertexXY[(n) - 10] = (n) == 12 ? projectionY << 16 : 0)
 """, arc, """
 int main(void) {
-    Unk80095930_268 settings = {.colorAndPageFlag = 0x01010203};
+    SkyArcParams settings = {.colorAndPageFlag = 0x01010203};
     SkyEffectScratch work = {0};
     u32 packets[22] = {0};
     SkyEffectDrawHeader view = {.packetCursor = packets, .projectionScale = 300};

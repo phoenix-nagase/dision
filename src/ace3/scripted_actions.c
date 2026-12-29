@@ -13,8 +13,6 @@ extern s32 actorSpawnZ[];
 u8 secondaryObjectCount;
 
 PrimaryObjectDef *primaryObjectDefs;
-/* The three words at +0xC of a objectControllers record, which the shared struct leaves as padding. */
-typedef struct { char pad0[0xC]; s32 fC; s32 f10; s32 forwardAcceleration; } Unk800BCEC0_C;
 
 void prepareMissionGuidanceActors(void)
 {
@@ -55,9 +53,9 @@ void prepareMissionGuidanceActors(void)
         q->pitchRate = 0;
         q->yawRate = 0;
         q->rollRate = 0;
-        ((Unk800BCEC0_C *)q)->fC = 0;
-        ((Unk800BCEC0_C *)q)->f10 = 0;
-        ((Unk800BCEC0_C *)q)->forwardAcceleration = 0;
+        q->fC = 0;
+        q->f10 = 0;
+        q->forwardAcceleration = 0;
         q->pendingTurn.vx = 0;
         q->pendingTurn.vy = 0;
         q->pendingTurn.vz = 0;
@@ -641,7 +639,7 @@ extern s32 actorPitchBase[];
 extern s32 actorPitchShift[];
 
 /* The per-object indices at +8 correspond to ParticlePools.slots[64]. */
-typedef struct { char pad0[8]; u8 projectileSlotByTarget[0x40]; } Unk800BD080_8;
+typedef struct { char pad0[8]; u8 projectileSlotByTarget[0x40]; } ProjectileTargetMap;
 
 s32 stepThreatResponseAction(s32 arg0)
 {
@@ -649,7 +647,7 @@ s32 stepThreatResponseAction(s32 arg0)
     PrimaryFlightProfile *k = primaryObjectBindings[arg0].flightParams;
     SceneObject *o = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    WeaponProjectile *m = &particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->projectileSlotByTarget[arg0]];
+    WeaponProjectile *m = &particlePools->weaponProjectiles[((ProjectileTargetMap *)particlePools)->projectileSlotByTarget[arg0]];
     s32 lvl;
     s16 ang;
 
@@ -660,7 +658,7 @@ s32 stepThreatResponseAction(s32 arg0)
         p->actionPhase = 1;
         p->actionCounter = w->threatResponseTicks + (w->baseThreatDelayTicks - (w->responseScale - 0x16));
         if (~objectSlotFlags[arg0] & 0x800000) {
-            s32 fl = particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->projectileSlotByTarget[arg0]].sourceFlags;
+            s32 fl = particlePools->weaponProjectiles[((ProjectileTargetMap *)particlePools)->projectileSlotByTarget[arg0]].sourceFlags;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
                 p->actionPhase = 0x10;
@@ -1330,8 +1328,8 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
 s32 updateScriptedSteeringTask(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk80050FA8 *tbl = objectSteps[primaryObjectBindings[arg0].activeStep->tableIndex];
-    Unk80050FA8 *e;
+    SteeringStep *tbl = objectSteps[primaryObjectBindings[arg0].activeStep->tableIndex];
+    SteeringStep *e;
     SceneObject *o;
     SceneObject *pl;
     if (p->taskPhase == 0) {
@@ -1378,7 +1376,7 @@ end:
     return 1;
 }
 
-s32 loadObjectSteeringStep(ObjectController *arg0, Unk80050FA8 *arg1)
+s32 loadObjectSteeringStep(ObjectController *arg0, SteeringStep *arg1)
 {
     arg0->requestedSteeringId = arg1->steeringId;
     arg0->steeringGoal = arg1->steeringGoal;
@@ -1394,9 +1392,9 @@ s32 updateScriptedPathTask(s32 arg0)
     VECTOR v;
     ObjectController *p = &objectControllers[arg0];
     SceneObject *o = sceneObjectSlots[arg0];
-    Unk800C6E90 *tbl;
-    Unk800C6E90 *a;
-    Unk800C6E90 *b;
+    ObjectPathPoint *tbl;
+    ObjectPathPoint *a;
+    ObjectPathPoint *b;
     s32 n;
     s32 f;
     s32 dx;

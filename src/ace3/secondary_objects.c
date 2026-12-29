@@ -277,14 +277,14 @@ typedef struct {
     s32 firstWaypointOrDepthThreshold[3];
     s32 secondWaypoint[3];
     s32 thirdWaypoint[3];
-} Unk800522B0;
+} SecondaryMovementParams;
 
 /* PROTO: Japanese builds return zero on early exit only. The caller ignores the result. */
 SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
 {
     SecondaryObjectBinding *e = &secondaryObjectBindings[arg0];
     SceneObject *o = extendedSceneObjects[arg0];
-    Unk800522B0 *q = (Unk800522B0 *)e->movementParams;
+    SecondaryMovementParams *q = (SecondaryMovementParams *)e->movementParams;
     VECTOR a;
     VECTOR b;
     VECTOR out;

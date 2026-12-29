@@ -95,14 +95,14 @@ _Static_assert(sizeof(effectPresets) == 0x58, "preset copy");
 _Static_assert(sizeof(stageEffectDrawers) == 0x14, "stage effect drawers");
 _Static_assert(sizeof(pointEffectDrawers) == 0x10, "point effect drawers");
 _Static_assert(sizeof(particleColorTriples) == 0x54, "particle colors");
-_Static_assert(__builtin_offsetof(Unk80089F44_w, center) == 0x18, "projected position");
-_Static_assert(__builtin_offsetof(Unk80089F44_w, ringSamples) == 0x24, "fan ring");
-_Static_assert(__builtin_offsetof(Unk80089F44_w, restoreMaskCommand) == 0x78, "mask restore");
+_Static_assert(__builtin_offsetof(ScreenBurstRingWork, center) == 0x18, "projected position");
+_Static_assert(__builtin_offsetof(ScreenBurstRingWork, ringSamples) == 0x24, "fan ring");
+_Static_assert(__builtin_offsetof(ScreenBurstRingWork, restoreMaskCommand) == 0x78, "mask restore");
 _Static_assert(sizeof(BurstDrawRecord) == 0x18, "burst stride");
 _Static_assert(__builtin_offsetof(BurstSetup, ringSamples) == 0x24, "burst angle samples");
-_Static_assert(__builtin_offsetof(Unk80089F44_w, restoreMaskCommand) == 0x78, "first burst mask");
-_Static_assert(__builtin_offsetof(Unk8008A61C_w, restoreMaskCommand) == 0x78, "second burst mask");
-_Static_assert(__builtin_offsetof(Unk8008A61C_w, savedRotation) == 0x88, "burst rotation");
+_Static_assert(__builtin_offsetof(ScreenBurstRingWork, restoreMaskCommand) == 0x78, "first burst mask");
+_Static_assert(__builtin_offsetof(OrientedBurstRingWork, restoreMaskCommand) == 0x78, "second burst mask");
+_Static_assert(__builtin_offsetof(OrientedBurstRingWork, savedRotation) == 0x88, "burst rotation");
 _Static_assert(sizeof(burstDrawers) == 0xC, "burst drawers");
 _Static_assert(sizeof(flareLayers) == 0x50, "flare layers");
 #endif
@@ -112,7 +112,7 @@ void emitSparkWithOptionalColumn(int *, int);
 void emitSparkWithOptionalFlash(int *, int);
 void emitSmallSparkWithOptionalFlash(int *, int);
 
-const Unk80083C3C positionEffects = {{
+const PositionEffectDispatch positionEffects = {{
     emitSparkWithOptionalColumn, emitStationaryParticlePair, emitSparkWithOptionalFlash,
     emitSmallSparkWithOptionalFlash,
 }};

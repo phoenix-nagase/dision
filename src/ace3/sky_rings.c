@@ -1,6 +1,6 @@
 #include "ace3/scene_render.h"
 
-void projectSkyRing(Unk8009757C *out, s16 *src, int scale)
+void projectSkyRing(SkyRingVertex *out, s16 *src, int scale)
 {
     int c;
     int neg;
@@ -70,8 +70,8 @@ typedef struct {
     s32 centerScreenXY;
     s32 centerColor;
     s32 ringAnglePairs[24];
-    Unk8009757C projectedRings[2][25];
-} Unk800976F8_1C;
+    SkyRingVertex projectedRings[2][25];
+} SkyRingWork;
 
 /* The texture corner and page for a strip from the signs of two sums. */
 #define STRIP_UV(a, b) \
@@ -94,10 +94,10 @@ typedef struct {
 
 void emitSkyRingPackets(void)
 {
-    Unk800976F8_1C *base;
+    SkyRingWork *base;
     SkyEffectDrawHeader *sp;
-    Unk8009757C *p0;
-    Unk8009757C *p1; /* FAKE(var): the fan's row pointer and the strips' far row share one variable (s3) */
+    SkyRingVertex *p0;
+    SkyRingVertex *p1; /* FAKE(var): the fan's row pointer and the strips' far row share one variable (s3) */
     u_long *prim;
     u_long *n;
     u_long *q;
@@ -113,7 +113,7 @@ void emitSkyRingPackets(void)
     s32 v; /* FAKE(var): the centre's clip code and the sum of two heights share one variable; a temporary of its own for the sum swaps v0 and v1 */
     s32 d; /* FAKE(var): the line loop keeps its far row code apart from c (t1, not t4) */
 
-    base = (Unk800976F8_1C *)0x1F80001C;
+    base = (SkyRingWork *)0x1F80001C;
     sp = (SkyEffectDrawHeader *)0x1F800000;
     ((SVECTOR *)base)->vx = 0x3000;
     ((SVECTOR *)base)->vy = 0;
@@ -609,7 +609,7 @@ void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t)
     gte_ctc2((u16)sp->projectionScale, 26);
 }
 
-void projectWireGridRow(Unk80098714 *a0, ProjectedRingPoint *out, int a2)
+void projectWireGridRow(WireGridPosition *a0, ProjectedRingPoint *out, int a2)
 {
     int x;
     int y;
@@ -683,14 +683,14 @@ typedef struct {
     s32 f2C;
     s32 rotatedAxisZ;
     ProjectedRingPoint f34[2][17];
-} Unk80098850;
+} WireGridWork;
 
 /* One of the two rows, by the parity of its index. */
 #define ROW_98850(buf, n) ((ProjectedRingPoint *)((char *)(buf) + (((n) & 1) * 0xCC + 0x34)))
 
 void emitWireGridLayers(SkyEffectDrawHeader *sp)
 {
-    Unk80098850 *buf;
+    WireGridWork *buf;
     u_long *prim;
     u_long *n;
     ProjectedRingPoint *r0;
@@ -705,7 +705,7 @@ void emitWireGridLayers(SkyEffectDrawHeader *sp)
     s32 y; /* FAKE(var): retail keeps a0 for a coordinate, the shared clip bits and a screen point in turn */
     s32 k;
 
-    buf = (Unk80098850 *)((char *)sp + 0x1C);
+    buf = (WireGridWork *)((char *)sp + 0x1C);
     x = sp->projectionScale;
     gte_ctc2(0, 21);
     gte_ctc2(0, 22);
@@ -746,7 +746,7 @@ void emitWireGridLayers(SkyEffectDrawHeader *sp)
             hi = 0x10;
         }
         k = x + 1;
-        projectWireGridRow((Unk80098714 *)buf, ROW_98850(buf, k), x);
+        projectWireGridRow((WireGridPosition *)buf, ROW_98850(buf, k), x);
         for (j = k; j <= hi; j++)
         {
             r1 = ROW_98850(buf, j + 1);
@@ -760,7 +760,7 @@ void emitWireGridLayers(SkyEffectDrawHeader *sp)
             }
             else
             {
-                projectWireGridRow((Unk80098714 *)buf, r1, j);
+                projectWireGridRow((WireGridPosition *)buf, r1, j);
             }
             c = r0->clipCode;
             for (i = 0; i < 16; i++, r0++, r1++)

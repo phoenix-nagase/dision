@@ -370,7 +370,7 @@ void emitSmallSparkWithOptionalFlash(int *p, int flag)
 
 void dispatchPositionEffect(int *a0, int a1, unsigned int a2)
 {
-    Unk80083C3C t;
+    PositionEffectDispatch t;
 
     t = positionEffects;
     if (a2 < 4) {

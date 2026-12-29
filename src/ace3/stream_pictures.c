@@ -6,7 +6,7 @@ _Static_assert(__builtin_offsetof(StreamDisplay, cursor) == 0x34, "packet cursor
 _Static_assert(__builtin_offsetof(StreamDisplay, strip) == 0x58, "strip backup");
 _Static_assert(__builtin_offsetof(StreamDisplay, texture) == 0x5C, "texture backup");
 _Static_assert(__builtin_offsetof(MovieInputState, showInput) == 4, "movie input flag");
-_Static_assert(sizeof(Unk800586AC) == 0x20, "stream parameters");
+_Static_assert(sizeof(PictureStreamSetup) == 0x20, "stream parameters");
 _Static_assert(sizeof(HudPackets) == 0x94, "HUD sprites and quads");
 _Static_assert(__builtin_offsetof(HudState, count) == 0x10, "HUD count");
 _Static_assert(__builtin_offsetof(MissionHudFrame, dim) == 0x28, "HUD dim count");
@@ -167,12 +167,12 @@ s32 stepPictureStream(void)
     return 0;
 }
 
-void initPictureStreamState(Unk800586AC *a);
+void initPictureStreamState(PictureStreamSetup *a);
 
 int initPictureStreamArena(int a0, int a1, int cursor, int size, int p5, int p6,
                   int p7, int p8, int p9, int p10, int p11, int p12)
 {
-    Unk800586AC setup;
+    PictureStreamSetup setup;
 
     movieStreamState = (MovieStreamState *)cursor;
     cursor += sizeof(MovieStreamState);
@@ -194,7 +194,7 @@ int initPictureStreamArena(int a0, int a1, int cursor, int size, int p5, int p6,
     return cursor;
 }
 
-void initPictureStreamState(Unk800586AC *a)
+void initPictureStreamState(PictureStreamSetup *a)
 {
     int i, j, k;
     movieStreamState->streamId = a->streamId;

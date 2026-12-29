@@ -771,7 +771,7 @@ void initMenuTrailVoices(void)
 
    va, vb and vc are shared temporaries: retail keeps one register for each
    through both loops (v1, a0, a1). */
-void advanceMenuTrailPath(MenuEffectState *a, Unk801016A4_1 *w)
+void advanceMenuTrailPath(MenuEffectState *a, MenuTrailWork *w)
 {
     int i, ang;
     int r;
@@ -1377,7 +1377,7 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
 
 int runMenuRingTrailFrame(char *a0, int a1, int a2)
 {
-    advanceMenuTrailPath((MenuEffectState *)a0, (Unk801016A4_1 *)a1);
+    advanceMenuTrailPath((MenuEffectState *)a0, (MenuTrailWork *)a1);
     a2 = drawConsecutiveMenuTrailRings(a0, a1, drawSpacedMenuTrailRings(a0, a1, a2));
     if (((MenuEffectState *)a0)->ringState == 1) {
         if (((MenuEffectState *)a0)->ringTransitionSteps / 8 >= 0xC) {
@@ -1697,7 +1697,7 @@ void initTrailGeometry(MenuEffectState *arg)
     *(int *)&arg->trailStep.vz = 0x200;
 }
 
-void resetMenuTrailView(MenuEffectState *a, Unk801016A4_1 *b)
+void resetMenuTrailView(MenuEffectState *a, MenuTrailWork *b)
 {
     a->viewAnglesXY = 0; a->viewAngleZAndPad = 0; a->eye.vx = 0; a->eye.vy = 0; a->eye.vz = 0;
     RotMatrix((SVECTOR *)&a->viewAnglesXY, &a->cameraMatrix);
@@ -1820,7 +1820,7 @@ int hasMenuTrailPointInView(int *p)
     return result;
 }
 
-void *advanceAndDrawMenuTrails(MenuEffectState *a, Unk801016A4_1 *w, void *prim)
+void *advanceAndDrawMenuTrails(MenuEffectState *a, MenuTrailWork *w, void *prim)
 {
     int i, j, k;
 
@@ -1862,10 +1862,10 @@ void *advanceAndDrawMenuTrails(MenuEffectState *a, Unk801016A4_1 *w, void *prim)
     return appendMenuTrailDrawMode(1, a->activeOrderingTable + 0x3FC, prim);
 }
 
-void *runMenuTrailFrame(MenuEffectState *a, Unk801016A4_1 *work, void *prim)
+void *runMenuTrailFrame(MenuEffectState *a, MenuTrailWork *work, void *prim)
 {
     void *cursor = prim;
-    Unk801016A4_1 *w;
+    MenuTrailWork *w;
 
     if (a->saveTrailState == 1)
         a->saveTrailState = 2;
@@ -1941,7 +1941,7 @@ int drawMenuEffects(int prim)
         prim = (int)advanceAndDrawMenuPathSprites((MenuEffectState *)s, (MenuPathSpriteView *)0x1F800000, (POLY_FT4 *)prim);
     }
     if (first == 0 && second == 0 && ((MenuEffectState *)s)->saveTrailState != 0) {
-        prim = (int)runMenuTrailFrame((MenuEffectState *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);
+        prim = (int)runMenuTrailFrame((MenuEffectState *)s, (MenuTrailWork *)0x1F800000, (void *)prim);
     }
     (((MenuEffectState *)s)->effectFrame)++;
     return prim;

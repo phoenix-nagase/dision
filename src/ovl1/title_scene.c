@@ -476,7 +476,7 @@ void beginIntroMenu(void)
 {
     MenuGradient gradient;
     u_long *ot;
-    Unk800DD9D0_7C *p;
+    TitleStreamTrack *p;
 
     titleMenuState->groupStep = 1;
     titleMenuState->stepTimer = 0;

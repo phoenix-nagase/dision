@@ -235,12 +235,12 @@ typedef struct {
     char pad4[0x24];
     u16 clut;
     u16 tpage;
-} Unk80096630_c;
+} CellDrawContext;
 
 /* Split a quad in four around its edge and centre points, and draw or split
    again each quarter. q holds the four corners and receives the quarter's
    own four after them. */
-void subdivideAndDrawCellQuad(CellVertex **q, CellVertex *buf, Unk80096630_c *ctx, int depth)
+void subdivideAndDrawCellQuad(CellVertex **q, CellVertex *buf, CellDrawContext *ctx, int depth)
 {
     CellVertex *v;
     u_long *p;
@@ -858,7 +858,7 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 sp->corners[1]->uv = 0x803F;
                 sp->corners[2]->uv = 0xBF00;
                 sp->corners[3]->uv = 0xBF3F;
-                subdivideAndDrawCellQuad(sp->corners, sp->subdivision, (Unk80096630_c *)sp, 4);
+                subdivideAndDrawCellQuad(sp->corners, sp->subdivision, (CellDrawContext *)sp, 4);
                 continue;
             }
             {

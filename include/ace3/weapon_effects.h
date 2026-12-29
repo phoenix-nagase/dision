@@ -14,7 +14,7 @@ typedef void (*EffectHandler)(WeaponProjectile *);
 extern s32 hitSurface;
 ParticlePools *particlePools;
 extern EffectHandler effectPhase0[5], effectPhase1[5], effectPhase2[5];
-int castSegmentAgainstObject(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
+int castSegmentAgainstObject(VECTOR *, VECTOR *, CastObjectView *, VECTOR *, u_long *);
 
 void updateNearMissileLaunch(WeaponProjectile *arg0);
 void updateFarMissileLaunch(WeaponProjectile *r);

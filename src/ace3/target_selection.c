@@ -862,7 +862,7 @@ s32 targetMarkerSizeFromDepth(s32 arg0)
 
 void setHudDigitSprite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, SPRT *arg4, s32 arg5)
 {
-    Unk800B1074 *t;
+    HudDigitStrip *t;
     s32 ten;
 
     if (arg3 == 0) {

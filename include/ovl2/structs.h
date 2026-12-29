@@ -258,7 +258,7 @@ typedef struct {
     char pad19C[0x1AC - 0x19C];
     VECTOR v1AC;
     MATRIX m1BC;
-} Unk801016A4_1;
+} MenuTrailWork;
 
 typedef struct {
     short previewFile;
@@ -274,11 +274,11 @@ typedef struct {
     s16 f6;
     VECTOR *position;
     int markId;
-} Unk801073B0_R;
+} PreviewDrawEntry;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk801073B0_R) == 0x10, "draw list stride");
-_Static_assert(__builtin_offsetof(Unk801073B0_R, position) == 8, "draw list position");
+_Static_assert(sizeof(PreviewDrawEntry) == 0x10, "draw list stride");
+_Static_assert(__builtin_offsetof(PreviewDrawEntry, position) == 8, "draw list position");
 #endif
 
 /* Source of a LINE_F4 vertex set: four points, a colour and the abe flag. */
