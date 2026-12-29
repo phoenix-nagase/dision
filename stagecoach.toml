@@ -647,6 +647,9 @@ ovl3 = [
     "src/international/ovl2/menu_text.c",
 ]
 ovl4 = [
+    "src/ovl4/game_800CD734.c",
+    "src/international/ovl4/console_messages.c",
+    "src/international/ovl4/console_init.c",
     "src/international/ovl2/menu_spacing.c",
     "src/international/ovl2/menu_text.c",
 ]
@@ -1139,6 +1142,9 @@ ovl3 = [
     "src/international/ovl2/menu_text.c",
 ]
 ovl4 = [
+    "src/ovl4/game_800CD734.c",
+    "src/international/ovl4/console_messages.c",
+    "src/international/ovl4/console_init.c",
     "src/international/ovl2/menu_spacing.c",
     "src/international/ovl2/menu_text.c",
 ]

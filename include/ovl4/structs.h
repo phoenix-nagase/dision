@@ -37,7 +37,9 @@ typedef struct {
     int held;
     int pressed;
     int pressedOrRepeat;
-    char pad134[0x26C];
+    char pad134[0x258];
+    int languageId; /* The console wraps a negative selection back to the last language. */
+    char pad390[0x10];
     int returnSceneIndex;
 } Ovl4Context;
 

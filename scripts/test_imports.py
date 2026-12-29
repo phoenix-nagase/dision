@@ -50,6 +50,10 @@ class OverlayImports(unittest.TestCase):
                 resident = bindings(folder / "symbol_addrs.ace3.txt", "")
                 self.assertTrue(linked)
                 self.assertEqual(linked, named)
+                if overlay == "ovl4":
+                    # The simulator reads 32 KiB into scratch space beyond the overlay.
+                    self.assertEqual(linked.pop("consoleMessages"),
+                                     {"usa": 0x800F7108, "eur": 0x800F6748}[tag])
                 for name, address in linked.items():
                     with self.subTest(tag=tag, overlay=overlay, symbol=name):
                         self.assertEqual(address, resident[self.aliases.get(name, name)])
