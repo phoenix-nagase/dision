@@ -48,6 +48,7 @@ _card_clear = 0x800ABBDC;
 _card_format = 0x800AC00C;
 memset = 0x800AC51C;
 func_800ADD48 = 0x800AC54C;
+strcat = 0x800AC58C;
 strcpy = 0x800AC6AC;
 strlen = 0x800AC6FC;
 sprintf = 0x800AD0FC;

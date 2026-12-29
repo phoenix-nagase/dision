@@ -1,15 +1,7 @@
 #include "common.h"
 #include "ovl2/variables.h"
+#include "ovl2/international_card_page.h"
 
-typedef struct {
-    int f0, flags;
-    short phase, step;
-    int portStatus, f10, f14, f18;
-} MenuCardPage;
-
-typedef int (*MenuPageStep)(void);
-extern MenuCardPage *menuCardPage;
-extern MenuPageStep *menuCardHandlers[];
 extern void initMenuSaveState(s32 *, s32 *);
 extern void enableMenuCardEvents(void);
 extern void clearMenuLabels(void);
@@ -22,12 +14,12 @@ extern void closeMenuCardEventHandles(void);
 
 int initMenuCardPage(void)
 {
-    menuCardPage->f0 = 0;
+    menuCardPage->result = 0;
     menuCardPage->flags = 0;
     menuCardPage->phase = 0;
     menuCardPage->step = 0;
-    menuCardPage->f14 = 0;
-    menuCardPage->f18 = 0;
+    menuCardPage->port = 0;
+    menuCardPage->slot = 0;
     initMenuSaveState(0, 0);
     enableMenuCardEvents();
     clearMenuLabels();
@@ -43,7 +35,7 @@ int stepMenuCardPage(void)
     int result;
 
     updateMenuCardPortPolling();
-    menuCardPage->portStatus = getMenuCardPortStatus(0);
+    menuCardPage->status[0] = getMenuCardPortStatus(0);
     setSmallMenuEntryValue(1, DISPLAY->vsyncTick * 64);
     setSmallMenuEntryValue(2, -DISPLAY->vsyncTick * 64);
     result = menuCardHandlers[menuCardPage->phase][menuCardPage->step]();
