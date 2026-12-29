@@ -2,8 +2,15 @@
 #define DISION_BOOT_H
 
 #include "types.h"
+#include "region.h"
 
-typedef struct { char path[12]; } BootPath;
+typedef struct {
+#ifdef REGION_INTERNATIONAL
+    char path[11];
+#else
+    char path[12];
+#endif
+} BootPath;
 typedef struct { u8 row[31]; } BootRowOrder;
 extern const BootRowOrder bootRowOrder;
 extern const BootPath bootExecutablePath;

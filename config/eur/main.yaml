@@ -54,9 +54,8 @@ segments:
       - [0x34CC, .rodata, libspu_s_sca]
       - [0x350C, .rodata, libspu_s_sva]
       - [0x354C, .rodata, ace3/libpad_padentry]
-      - [0x356C, asm, main]
-      - [0x41E4, c, international/psy]
-      - [0x43C8, asm, boot_tail]
+      - [0x356C, c, international/boot]
+      - [0x5B70, asm, boot_vectors]
       - [0x5BC0, c, libc2_printf]
       - [0x5C00, c, libc2_prnt]
       - [0x62A0, c, libc2_ctype]
@@ -163,6 +162,8 @@ segments:
       - [0x18250, c, ace3/libpad_padif]
       - [0x18880, c, libpad_waitrc2]
       - [0x18940, data]
+      - [0x75100, .data, international/boot]
+      - [0x7510C, data]
       - [0x754B4, .data, libc2_ctype]
       - [0x75544, .data, libc2_putchar]
       - [0x7554C, data]
@@ -233,6 +234,7 @@ segments:
       - [0x77510, .data, pad_reply]
       - [0x7751C, data]
       - {start: 0x77540, type: bss, vram: 0x801D7540, name: boot_state}
+      - {start: 0x77540, type: .bss, vram: 0x801D7E58, name: international/boot}
       - {start: 0x77540, type: .bss, vram: 0x801E6B68, name: console_buffer}
       - {start: 0x77540, type: .bss, vram: 0x801E6B88, name: gpu_clear}
       - {start: 0x77540, type: bss, vram: 0x801E6BAC, name: after_gpu_clear}

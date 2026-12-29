@@ -187,7 +187,7 @@ ovl5 = [0x800CAB28, 0x800CB998]
 # Exact C inputs. An empty list keeps the program in assembly.
 [releases.sources]
 main = [
-    "src/international/psy.c",
+    "src/international/boot.c",
     "src/libc2_printf.c",
     "src/libc2_prnt.c",
     "src/libc2_ctype.c",
@@ -683,7 +683,7 @@ ovl5 = [0x800C9FE0, 0x800CAE54]
 # Exact C inputs. An empty list keeps the program in assembly.
 [releases.sources]
 main = [
-    "src/international/psy.c",
+    "src/international/boot.c",
     "src/libc2_printf.c",
     "src/libc2_prnt.c",
     "src/libc2_ctype.c",

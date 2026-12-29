@@ -36,6 +36,90 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_international_boot_transfer(self):
+        src = (ROOT / "src/game_801233E8.c").read_text()
+        layouts = src[src.index("typedef struct"):src.index("/* Check target offsets")]
+        entry = definition(src, "int main(void)").replace("int main(void)", "int boot(void)")
+        run_c("""
+#include "region.h"
+#include "boot.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+""", layouts, """
+static BootState bootState;
+static CdlFILE bootFile;
+static unsigned bootReadState;
+static u_long bootHeaderBuffer[512];
+const BootPath bootExecutablePath = {"test"};
+static int seeks, reads, polls, updates, displays, stopped, phase;
+#define ResetCallback() ((void)0)
+#define CdInit() 1
+#define VSync(n) ((void)0)
+#define initBootDisplayAndAudio(buffers, state) assert(reads == 3)
+#define clearBootTasks() ((void)0)
+#define initBootItem(p, i) ((p)->sprite.w = 10)
+#define initBootBanner(p) ((void)0)
+#define initBootPalette(p) ((void)0)
+#define initBootBar(p) ((void)0)
+#define initBootFade(p) ((void)0)
+#define addBootTask(...) ((void)0)
+#define advanceBootStripeState() 0
+#define SsUtKeyOnV(i, ...) (i)
+#define SsUtKeyOffV(i) assert((i) == stopped++)
+#define ClearOTagR(p, n) ((void)0)
+#define runBootDraws() ((void)0)
+#define DrawSync(n) ((void)0)
+#define PutDispEnv(p) ((void)0)
+#define PutDrawEnv(p) ((void)0)
+#define DrawOTag(p) do { assert(bootState.frame % 5 != 4); displays++; } while (0)
+#define finishBootDisplay() assert(phase++ == 0 && stopped == 3)
+#define shutdownBootDevices(s) assert(phase++ == 1)
+#define startPsyExecutable(p) assert(phase++ == 2 && (p) == (u32 *)0x80010000)
+#define runBootFallback(path) (phase == 3 ? 42 : 0)
+CdlFILE *CdSearchFile(CdlFILE *file, char *path) {
+    assert(*path == 't');
+    file->pos.sector = 7;
+    file->size = 4097;
+    return file;
+}
+int CdControlB(u_char command, u_char *arg, u_char *out) {
+    if (command == 14) {
+        assert(*arg == 128);
+    } else {
+        assert(command == 2 && ((CdlLOC *)arg)->sector == 7);
+        seeks++;
+    }
+    return 1;
+}
+int CdRead(int n, u_long *dest, int mode) {
+    assert(mode == 128 && ++reads == seeks);
+    if (reads <= 2) {
+        assert(n == 1 && dest == bootHeaderBuffer);
+        bootHeaderBuffer[2] = 0x80010000;
+    } else {
+        assert(n == 3 && dest == (u_long *)0x80010000);
+    }
+    return 1;
+}
+int CdReadSync(int mode, u_char *out) {
+    int results[] = {-1, 1, 0, -1, 0};
+    assert(mode == 1 && !out && polls < 5);
+    return results[polls++];
+}
+void runBootUpdates(void) {
+    assert(bootState.frame == updates && updates < 120);
+    if (++updates == 118)
+        bootState.fadeComplete = 1;
+}
+""", entry, """
+int main(void) {
+    assert(boot() == 42 && reads == 4 && polls == 5);
+    assert(updates == 118 && displays == 95);
+    return 0;
+}
+""", flags=("-DREGION_USA", "-Wno-int-to-pointer-cast", "-Wno-pointer-to-int-cast"),
+              display=False)
+
     def test_international_music_player(self):
         src = (ROOT / "src/international/ovl5/music_player.c").read_text()
         run_c(src[src.index("typedef struct"):src.index("} PlayerState;") + len("} PlayerState;")], """
@@ -689,7 +773,7 @@ int main(void) {
                 run_c(helpers, *functions, check, flags=("-DREGION_" + release,), display=False)
 
     def test_international_boot_stream(self):
-        source = (ROOT / "src/international/psy.c").read_text()
+        source = (ROOT / "src/international/psy.inc").read_text()
         check = """
 int main(void) {
     /* Two literals, a distance-two overlapping copy, then a new group. */

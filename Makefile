@@ -164,6 +164,8 @@ $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 $(BUILD)/src/international/aux/display.c.o: SDATA_G := 8
 # Include the two bytes of SUBALIGN(4) after the stripe seed in the input section.
 $(BUILD)/src/game_801233E8.c.o: SDATA_ALIGN := 4
+# The International entry point shares the Japanese boot implementation.
+$(BUILD)/src/international/boot.c.o: src/game_801233E8.c src/international/psy.inc src/international/boot_end.inc
 # Finish the small-data fallback string at the next word boundary.
 $(BUILD)/src/ace3/format_fallback.c.o: SDATA_ALIGN := 4
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
