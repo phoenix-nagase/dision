@@ -2,29 +2,7 @@
 #include "ovl2/variables.h"
 #include "ace3/resident.h"
 #include "ace3/offset_list.h"
-
-typedef struct { s16 index, f2, f4, f6, f8, fA, fC, fE; } MenuEntry16;
-typedef struct { s16 index, f2, f4, f6; } MenuEntry8;
-typedef struct {
-    int flags;
-    u_long *packet, *ot, *cursor;
-    u_long tables[2][16];
-    int bufferIndex, f94;
-    CVECTOR colors[128];
-    struct { short x, y; } offsets[32];
-    MenuEntry16 entries[16];
-    MenuEntry8 smallEntries[16];
-    int f498, f49C, selection;
-    u8 values[128];
-    s32 **list;
-} MenuDrawState;
-
-#if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(MenuDrawState) == 0x528, "draw state allocation");
-_Static_assert(__builtin_offsetof(MenuDrawState, selection) == 0x4A0, "draw list selection");
-#endif
-
-extern MenuDrawState *menuDrawState;
+#include "ovl2/international_draw.h"
 
 void setMenuDrawValue(int i, int value)
 {
@@ -95,7 +73,7 @@ void initMenuDrawState(void)
             menuDrawState->colors[i].b = 128;
     for (i = 0; i < 32; i++)
         menuDrawState->offsets[i].x = menuDrawState->offsets[i].y = 0;
-    menuDrawState->f498 = 0;
+    menuDrawState->activeEntry = 0;
     for (i = 0; i < 16; i++) {
         menuDrawState->entries[i].index = i;
         menuDrawState->entries[i].f2 =
@@ -103,7 +81,7 @@ void initMenuDrawState(void)
             menuDrawState->entries[i].f8 = menuDrawState->entries[i].fA =
             menuDrawState->entries[i].fC = menuDrawState->entries[i].fE = 0;
     }
-    menuDrawState->f49C = 0;
+    menuDrawState->activeSmallEntry = 0;
     for (i = 0; i < 16; i++) {
         menuDrawState->smallEntries[i].index = i;
         menuDrawState->smallEntries[i].f2 = menuDrawState->smallEntries[i].f4 =
@@ -134,4 +112,59 @@ void linkMenuDrawTable(u_long *parent)
 u_long *getMenuDrawTable(void)
 {
     return menuDrawState->ot;
+}
+
+extern int menuCommandLengths[28];
+extern u8 menuCommandConditions[28];
+#ifdef REGION_USA
+#define TOP_Y (-1)
+#else
+#define TOP_Y (-2)
+#endif
+
+int drawMenuList(int packet)
+{
+    int i;
+    TILE *tile;
+
+    menuDrawScript = (MenuDrawScript *)0x1F800000;
+    menuDrawState->packet = (u_long *)packet;
+    menuDrawScript->flags = 0;
+    menuDrawScript->y = 0;
+    menuDrawScript->x = 0;
+    menuDrawScript->condition.match.expected = 0;
+    menuDrawScript->condition.match.index = 0;
+    menuDrawScript->blend = -1;
+    menuDrawScript->value = 0;
+    menuDrawScript->color = 0;
+    menuDrawScript->offset = 0;
+    for (i = 0; i < 28; i++) {
+        menuDrawScript->lengths[i] = menuCommandLengths[i];
+        menuDrawScript->conditional[i] = menuCommandConditions[i];
+    }
+    menuDrawState->cursor = &menuDrawState->ot[1];
+    runMenuDrawCommands(menuDrawState->selection);
+    tile = (TILE *)menuDrawState->packet;
+    menuDrawState->packet += sizeof(TILE) / sizeof(u_long);
+    setTile(tile);
+    tile->r0 = displayControl->clearR;
+    tile->g0 = displayControl->clearG;
+    tile->b0 = displayControl->clearB;
+    tile->x0 = 0;
+    tile->y0 = TOP_Y;
+    tile->w = 320;
+    tile->h = 4;
+    addPrim(&menuDrawState->ot[15], tile);
+    tile = (TILE *)menuDrawState->packet;
+    menuDrawState->packet += sizeof(TILE) / sizeof(u_long);
+    setTile(tile);
+    tile->r0 = displayControl->clearR;
+    tile->g0 = displayControl->clearG;
+    tile->b0 = displayControl->clearB;
+    tile->x0 = 0;
+    tile->y0 = 511;
+    tile->w = 320;
+    tile->h = 4;
+    addPrim(&menuDrawState->ot[15], tile);
+    return (int)menuDrawState->packet;
 }

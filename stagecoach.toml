@@ -546,6 +546,7 @@ ovl2 = [
     "src/international/ovl2/menu_page5.c",
     "src/international/ovl2/menu_page1_reset.c",
     "src/international/ovl2/menu_page1.c",
+    "src/international/ovl2/menu_commands.c",
     "src/international/ovl2/menu_draw.c",
     "src/ovl2/game_800FE1E8.c",
 ]
@@ -940,6 +941,7 @@ ovl2 = [
     "src/international/ovl2/menu_page5.c",
     "src/international/ovl2/menu_page1_reset.c",
     "src/international/ovl2/menu_page1.c",
+    "src/international/ovl2/menu_commands.c",
     "src/international/ovl2/menu_draw.c",
     "src/ovl2/game_800FE1E8.c",
 ]

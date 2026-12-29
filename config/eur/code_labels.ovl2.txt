@@ -32,6 +32,7 @@ LoadImage = 0x800A6910;
 StoreImage = 0x800A6970;
 MoveImage = 0x800A69D0;
 ClearOTagR = 0x800A6B50;
+SetDrawArea = 0x800A73F0;
 StoreImage2 = 0x800A8E9C;
 SetDrawMode = 0x800AAC38;
 _card_info = 0x800AB7E8;

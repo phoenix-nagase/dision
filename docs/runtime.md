@@ -9028,6 +9028,38 @@ here. If difficulty differs from 1, it sets bit 4 at display offset
 to the regular page choice. Both releases propagate nonzero results
 from the page handler before drawing the frame.
 
+### International menu drawing commands
+
+The interpreter uses a 0x7C-byte scratchpad block at 0x1F800000. It copies
+28 lengths and 28 condition flags there, then follows the selected draw
+list. Lengths include the opcode and count 32-bit words. A zero opcode
+ends the list. Conditional commands advance by the fixed length when the
+current value differs from the expected value. Other commands execute and
+add any extra words to the fixed length.
+
+| Opcodes | Action |
+| --- | --- |
+| 1, 7, 9 | Draw a tile, sprite or textured quad |
+| 2–5, 8 | Select or write a color, select blending, change the ordering table or issue a draw mode |
+| 6, 20–22, 24–25 | Select and test a value or change the range flag |
+| 10–12 | Move, run a nested list or select an offset |
+| 13–16 | Populate and select full or small entries |
+| 17–19 | Draw a two-, three- or four-point line |
+| 23 | Set the draw area |
+| 26–27 | Select a sprite or tile from a variable-length list |
+
+Nested lists share the interpreter state. The call adds its displacement
+on entry and subtracts it on return. A move inside the child persists.
+For mode 2, the US can suppress a nested call based on the active entry
+and its current value. Europe omits that check. The variable-length list
+handlers account for six words per sprite and three per tile even when
+the selection lies outside the range.
+
+A draw-area x of -1 restores the full 320-pixel width with a height of
+480 in the US and 511 in Europe. Both releases test the rectangle width
+when checking whether its bottom edge exceeds the limit. The two border
+tiles start at y = -1 and 511 in the US, or -2 and 511 in Europe.
+
 ### International menu textures and draw state
 
 The menu steps through a relocated list of TIM images. Raw TIM entries
