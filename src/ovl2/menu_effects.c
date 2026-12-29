@@ -911,8 +911,8 @@ typedef struct {
 /* The image and palette are adjacent VRAM rectangles. The image is 4 bpp. */
 #define TRAIL_U ((short)(image->x % 64) * 4)
 #define TRAIL_V ((short)(image->y % 256))
-INCLUDE_ASM(OVL2_ASM "/menu_effects", drawSpacedMenuTrailRings);
-#else
+#endif
+
 /* The trail's 16 ring points, reread after every store to them. */
 #define PTS (*(SVECTOR **)((char *)ACT + 0x104))
 
@@ -947,10 +947,12 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
     int *ot;
     int i;
     int mac;
+#ifndef REGION_INTERNATIONAL
     int uv0;
     int uv1;
     int uv2;
     int uv3;
+#endif
     u_long *pkt;
     u_long *load;
     DVECTOR *p;
@@ -965,12 +967,24 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
     int *out;
     int k;
 
+#ifdef REGION_INTERNATIONAL
+    RECT *image = menuTrailRects;
+    RECT *palette = &menuTrailRects[1];
+
+    idx = 0;
+    tpage = getTPage(0, 0, image->x, image->y);
+    clut = getClut(palette->x, palette->y);
+    v = TRAIL_V + 32 - ((ACT->ringScrollPhase << 2) & 0x1F);
+    ot = (int *)ACT->activeOrderingTable;
+    ring = 0;
+#else
     idx = 0;
     ring = 0;
     tpage = *(u16 *)((char *)ACT + 0xB0);
     clut = *(u16 *)((char *)ACT + 0xB2);
     v = 0xE0 - ((ACT->ringScrollPhase << 2) & 0x1F);
     ot = (int *)ACT->activeOrderingTable;
+#endif
     for (; ring < 7; ring++, idx += 8) {
         func_800A79A8(&((MenuEffectState *)menuEffects)->pathAngles[idx], &PRJ->local);
         func_800A6ED8(&PRJ->local, &ACT->pathPositions[idx]);
@@ -1011,16 +1025,22 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
             i++;
             gte_rtpt_b();
             out = (int *)&PRJ->xy[i - 3];
-            gte_stsxy3c(out);
+            /* Separate GTE stores keep the shared point counter in t1 through the final copy. */
+            gte_swc2o(out, 12, 0);
+            gte_swc2o(out, 13, 4);
+            gte_swc2o(out, 14, 8);
             out = &PRJ->depth[i - 3];
             gte_mfc2(mac, 8);
-            gte_stsz3c(out);
+            gte_swc2o(out, 17, 0);
+            gte_swc2o(out, 18, 4);
+            gte_swc2o(out, 19, 8);
             PRJ->cue[i - 3] = PRJ->cue[i - 2] = PRJ->cue[i - 1] = mac;
         } while (i < 16);
         if (ring != 0) {
             gte_ldfc123(0x800);
             pkt = (u_long *)cursor;
             i = 0;
+#ifndef REGION_INTERNATIONAL
             uv0 = (v << 8) | (clut << 16);
             {
                 int page = (tpage << 16) | 0x1F;
@@ -1028,6 +1048,7 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
             }
             uv2 = (v + 0x1F) << 8;
             uv3 = uv2 | 0x1F;
+#endif
             for (; i < 16; i++) {
                 if (ACT->ringState == 1 && ACT->ringTransitionSteps / 8 < ring - 1) {
                     break;
@@ -1049,7 +1070,11 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
                 if (prevP->vx > 320 && prevQ->vx > 320 && p->vx > 320 && q->vx > 320) {
                     continue;
                 }
+#ifdef REGION_INTERNATIONAL
+                if (prevP->vy > 512 && prevQ->vy > 512 && p->vy > 512 && q->vy > 512) {
+#else
                 if (prevP->vy > 480 && prevQ->vy > 480 && p->vy > 480 && q->vy > 480) {
+#endif
                     continue;
                 }
                 x = *(int *)prevP;
@@ -1073,10 +1098,17 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
                         continue;
                     }
                 }
+#ifdef REGION_INTERNATIONAL
+                pkt[3] = TRAIL_U | (v << 8) | (clut << 16);
+                pkt[5] = (TRAIL_U + 31) | (v << 8) | (tpage << 16);
+                pkt[7] = TRAIL_U | ((v + 31) << 8);
+                pkt[9] = (TRAIL_U + 31) | ((v + 31) << 8);
+#else
                 pkt[3] = uv0;
                 pkt[5] = uv1;
                 pkt[7] = uv2;
                 pkt[9] = uv3;
+#endif
                 x = PRJ->depth[i + 16] >> 8;
                 if (x >= 0x100) {
                     x = 0xFF;
@@ -1091,9 +1123,15 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
             cursor += 0x34;
             pkt[0] = 0x0C000000;
             pkt[1] = 0xA0000000;
+#ifdef REGION_INTERNATIONAL
+            pkt[2] = palette->x | (palette->y << 16);
+            pkt[3] = 0x00010010;
+            pkt[12] = 0x01000000;
+#else
             pkt[12] = 0x01000000;
             pkt[2] = 0x00D103F0;
             pkt[3] = 0x00010010;
+#endif
             gte_ldrfc(displayControl->clearR << 4);
             gte_ldgfc(displayControl->clearG << 4);
             gte_ldbfc(displayControl->clearB << 4);
@@ -1129,7 +1167,6 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
 
 #undef PTS
 #undef TRAIL_Z
-#endif
 
 /* Draws the 16-ring trail as textured quads between consecutive rings.
    One variable carries the neighbour index, the copied corner words and the

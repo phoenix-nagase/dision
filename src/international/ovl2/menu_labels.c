@@ -17,7 +17,10 @@ typedef struct {
 } MenuLabels;
 
 extern MenuLabels *menuLabels;
-
+extern char *menuLanguageText(int, s32 *);
+extern int drawMenuText(int, char *, u_long *, int, int, int, int);
+extern void getMenuDrawOffset(int, short *, short *);
+extern int sprintf(char *, const char *, ...);
 
 void initMenuLabels(void)
 {
@@ -71,4 +74,39 @@ void encodeMenuSpaces(char *text)
     }
 }
 
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_labels", drawMenuLabels);
+int drawMenuLabels(int packet, u_long *ot)
+{
+    int i;
+    char buffer[80];
+    short dx, dy;
+
+    menuLabels->current = menuLabels->rows;
+    for (i = 0; i < 256; i++) {
+        if (menuLabels->enabled[i]) {
+            MenuLabel *row = menuLabels->current;
+            short x, y;
+
+            getMenuDrawOffset(row->offset, &dx, &dy);
+            if (row->flags & 2) {
+                int language = ((GameDisplayState *)gameDisplayState)->languageId;
+
+                x = row->positions[language].x + dx;
+                y = row->positions[language].y + dy;
+            } else {
+                x = row->positions[0].x + dx;
+                y = row->positions[0].y + dy;
+            }
+
+            /* Separate calls let the PSX compiler share the draw setup with the string in a1. */
+            if (row->flags & 1) {
+                sprintf(buffer, menuLanguageText(i, menuLabels->text), menuLabels->value);
+                packet = drawMenuText(row->font, buffer, ot, packet, x, y, 0x808080);
+            } else {
+                packet = drawMenuText(row->font, menuLanguageText(i, menuLabels->text),
+                                      ot, packet, x, y, 0x808080);
+            }
+        }
+        menuLabels->current++;
+    }
+    return packet;
+}

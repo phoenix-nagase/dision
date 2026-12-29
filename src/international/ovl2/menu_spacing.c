@@ -1,4 +1,6 @@
 #include "common.h"
+#include "psyq/libgpu.h"
+#include "psyq/string.h"
 
 /* Font IDs group the spacing rules. Arguments are string bytes, independent of the glyph ID table. */
 int menuGlyphSpacing(int font, int current, int next)
@@ -674,4 +676,199 @@ int menuGlyphSpacing(int font, int current, int next)
         return 0;
     }
     return 0;
+}
+
+typedef struct {
+    u8 u, v, width;
+    s8 y;
+} MenuGlyph;
+
+typedef struct {
+    u8 u, v, width, height;
+    s8 lineHeight;
+    u16 tpage, clut;
+    MenuGlyph *glyphs;
+} MenuFont;
+
+extern MenuFont menuFonts[];
+extern u8 menuGlyphIds[];
+
+int drawMenuText(int font, char *text, u_long *ot, int packet, int left, int top, int color)
+{
+    int i;
+    int x = left, y = top;
+    int count;
+    MenuFont *face = &menuFonts[font];
+    SPRT *sprite = (SPRT *)packet;
+    DR_TPAGE *page;
+    int c, id, previous;
+    int u, v, width, dy;
+    MenuGlyph *glyph;
+    int lineFeed = '\n'; /* The PSX compiler reloads the line feed in t5. */
+
+    count = strlen(text);
+    for (i = 0; i < count; i++) {
+        c = (unsigned char)*text++;
+        if (c == lineFeed) {
+            x = left;
+            y += 1 + face->lineHeight;
+            continue;
+        }
+        if (c == '\r')
+            continue;
+
+        id = menuGlyphIds[c];
+        glyph = &face->glyphs[id];
+        u = face->u + glyph->u;
+        v = face->v + glyph->v;
+        width = glyph->width;
+        dy = glyph->y;
+        *(u_long *)&sprite->r0 = color | 0x66000000;
+        *(u_long *)&sprite->u0 = u | (v << 8) | ((u_long)face->clut << 16);
+
+        /* Each font group writes the size. The compiler shares the tails of the
+         * preceding-character tests and the final store. */
+        switch (font) {
+        case 6:
+        case 8:
+            if (id == 0 || (id >= 16 && id <= 25))
+                width = 5;
+            /* fall through */
+        case 5:
+        case 7:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+            if (i > 0) {
+                previous = (unsigned char)text[-2];
+                if (c == 'l' && previous != 'l' && previous != 'b' && previous != 'd' &&
+                    previous != 'e' && previous != 'f' && previous != 'i' && previous != 'j' &&
+                    previous != 'u')
+                    x--;
+                if (c == 't' && previous != 'B' && previous != 'L' && previous != 'Q' &&
+                    previous != 'W' && previous != 'Z' && previous != 'a' && previous != 'd' &&
+                    previous != 'f' && previous != 'g' && previous != 'i' && previous != 'j' &&
+                    previous != 'r' && previous != 'w' && previous != 'x' && previous != 'y' &&
+                    previous != 'z')
+                    x--;
+                if (c == '.')
+                    x++;
+            }
+            *(u_long *)&sprite->w = width | (face->height << 16);
+            break;
+        case 16:
+        case 17:
+            if (c >= 1 && c <= 6) {
+                *(u_long *)&sprite->w = width | (20 << 16);
+                break;
+            }
+            if (c == 7)
+                width = 6;
+            if (i > 0) {
+                previous = (unsigned char)text[-2];
+                switch (c) {
+                case 'i':
+                    /* Both tests for 'r' occur in the original comparison chain. */
+                    if (previous != 'l' && previous != 'v' && previous != 'g' && previous != 'M' &&
+                        previous != 'm' && previous != 'r' && previous != 'L' && previous != 'G' &&
+                        previous != 'c' && previous != 'V' && previous != '/' && previous != 's' &&
+                        previous != 'o' && previous != 'w' && previous != 'f' && previous != 'a' &&
+                        previous != 'd' && previous != 'E' && previous != 'u' && previous != 'r' &&
+                        previous != 'n' && previous != 'R' && previous != 'e' && previous != 'h' &&
+                        previous != 'z' && previous != 'b' && previous != 'Z' && previous != 'p' &&
+                        previous != 'N' && previous != 'B' && previous != 'k' && previous != 'D' &&
+                        previous != 'S' && previous != 'A' && previous != 'C' && previous != 'x' &&
+#ifdef REGION_EUR
+                        previous != 'T' && previous != 'H')
+#else
+                        previous != 'T')
+#endif
+                        x--;
+                    break;
+                case 't':
+                    if (previous != 'i' && previous != 'u' && previous != 'o' && previous != 'p' &&
+                        previous != 's' && previous != 'r' && previous != 'x' && previous != 'k' &&
+                        previous != 'a' && previous != 'S' &&
+#ifdef REGION_EUR
+                        previous != 0xe9 && previous != 0xc9 && previous != 0xe4 &&
+#endif
+                        previous != 'A')
+                        x--;
+                    break;
+                case 'g':
+                    if (previous != 'i' && previous != 'n' &&
+#ifdef REGION_EUR
+                        previous != 0xe4 &&
+#endif
+                        previous != 'r' && previous != 'a' && previous != 'o' &&
+#ifdef REGION_EUR
+                        previous != 'e' && previous != 0xe9)
+#else
+                        previous != 'e')
+#endif
+                        x--;
+                    break;
+                case 'c':
+                    if (previous != 'a' && previous != 'o' &&
+#ifdef REGION_EUR
+                        previous != 0xe9 &&
+#endif
+                        previous != 'i' && previous != 'p' && previous != 's' && previous != 'n' &&
+                        previous != 'r' &&
+#ifdef REGION_EUR
+                        previous != 0xe4 &&
+#endif
+                        previous != 'A')
+                        x--;
+                    break;
+                case '!':
+                    x++;
+                    break;
+                }
+            }
+            *(u_long *)&sprite->w = width | (face->height << 16);
+            break;
+        case 18:
+        case 19:
+        case 20:
+            if (id >= 156) {
+                *(u_long *)&sprite->w = width | (20 << 16);
+                break;
+            }
+            *(u_long *)&sprite->w = width | (face->height << 16);
+            break;
+        case 21:
+            if (i > 0 && c == 'j')
+                x--;
+            *(u_long *)&sprite->w = width | (face->height << 16);
+            break;
+        case 22:
+            if (i > 0 && (c == 'T' || c == 'V'))
+                x--;
+            *(u_long *)&sprite->w = width | (face->height << 16);
+            break;
+        default:
+            *(u_long *)&sprite->w = width | (face->height << 16);
+            break;
+        }
+
+        sprite->x0 = x;
+        sprite->y0 = y + dy;
+        sprite->tag = *ot | 0x04000000;
+        *ot = (u_long)sprite << 8 >> 8;
+        sprite++;
+        x += width + menuGlyphSpacing(font, c, (unsigned char)*text);
+    }
+
+    page = (DR_TPAGE *)sprite;
+    setlen(page, 1);
+    page->code[0] = 0xE1000000 | (face->tpage & 0x9FF);
+    addPrim(ot, page);
+    /* Returning through packet keeps the sprite field cursor in s1 and the tag base in s5. */
+    packet = (int)(page + 1);
+    return packet;
 }

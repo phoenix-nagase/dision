@@ -200,8 +200,7 @@ The radio queue uses a separate caption directory. The loader reads the
 language offset from the mission block and skips one word before resolving
 three relative offsets. Each range contains a first step and count. A step
 contains a text offset and a duration. Selecting a caption clears the step
-index and elapsed counter. An active ID of -1 suppresses drawing. The
-queue initializer, timing loop and text renderer remain in assembly.
+index and elapsed counter. An active ID of -1 suppresses drawing. See the [cue timing rules](#radio-captions-and-mission-prompts).
 
 The rank-set branch tests slots 1 through 34 at display offset `0xD50`
 and the calculated rank. Each must be 1 or 2 to take the first branch.
@@ -299,6 +298,20 @@ Their callers ignore the result. Lock cancellation still returns `0xFF`,
 and the International callers pass no argument. Guidance modes 5 and 6
 skip the empty routine present in Japan.
 
+## Flight controls
+
+In bank-assisted flight, International applies stick and yaw corrections
+twice. The first pass limits bank at `0x800`. The leveling step uses a
+threshold of `0xA00`, then damps the accumulated roll correction as pitch
+input increases. The second pass limits bank at `0x820`. Japan levels at
+`0x800` and applies the stick and yaw correction once.
+
+In [winged flight](../src/ace3/player_flight.c), both versions weight roll
+by its share of the total absolute pitch and roll input. A centered stick
+gives zero weight. Japan also weights pitch by its share. International
+uses four times the absolute pitch input, capped at `0x1000`, so pitch can
+reach full weight while the player is also rolling.
+
 ## Stage effects and replay
 
 The International update keeps one effects buffer across callbacks.
@@ -315,6 +328,8 @@ the returned packet cursor before linking the frame.
 Replay mode 0 queues the default track. Modes 1 and 2 choose the mission
 track or a fallback based on the mission slot. International mode 3
 skips the queue call even though it still looks up the track.
+In `updateReplayScene`, modes 1 and 2 test button mask `0x10` or a frame
+advance result of 1. Mode 0 tests `0x40`. Mode 3 skips both exit paths.
 
 ### Mission slots and replay continuity
 
@@ -354,6 +369,22 @@ The palette read uses the second of two adjacent VRAM rectangles.
 It copies 16 colors to +0xBC, then waits for the GPU. The code that
 sets up the ring geometry remains in assembly on both releases.
 
+### Menu text and controller calibration
+
+The [text renderer](../src/international/ovl2/menu_spacing.c) is shared by
+overlays 1, 2 and 4 and by the US credits. It skips carriage returns and
+moves down by the font line height plus one on a line feed. Each visible
+glyph uses a 20-byte sprite. A final texture page packet is linked last,
+so the GPU sees it first.
+
+The [stick calibration screen](../src/international/ovl2/menu_control_range.c)
+enables labels 128 through 132 with only the label ID in `a0`. The last
+triangle link and `clearMenuLabels` leave the ordering table pointer in
+`a1`. The setter stores its low byte as the flag. The label walker tests
+for a nonzero byte. This depends on the PSX instruction sequence and is
+undefined in portable C. Twist calibration passes an explicit 1 for
+labels 133 through 135.
+
 ### Overlay 2 memory cards
 
 Both ports share the layout below. The start of polling state moves
@@ -390,8 +421,9 @@ The [scroll loop](../src/international/ovl3/credits_scroll.inc) advances
 two lines every other tick. The US start frame determines which ticks
 advance. Europe advances on even elapsed ticks. Selectors 0 and 1 draw
 text and selectors 2 through 5 draw sprites. The penultimate row is
-centered using its measured width. The frame compositor and glyph
-renderer remain in assembly.
+centered using its measured width. The frame compositor remains in assembly on both
+releases. Europe uses a separate 536-byte glyph renderer that also
+remains in assembly.
 
 ### Sample playback and console messages
 

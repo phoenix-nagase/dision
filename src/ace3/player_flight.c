@@ -407,11 +407,6 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
-                   Unk800BCE4C *player, s32 *rates, PlayerFlightState *settings);
-INCLUDE_ASM(RESIDENT_ASM "/player_flight", updateBankAssistedFlightAxes);
-#else
 void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
                    Unk800BCE4C *player, s32 *rates, PlayerFlightState *settings)
 {
@@ -422,6 +417,11 @@ void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, 
     s32 dx;
     u32 buttons;
     s32 scaled;
+#ifdef REGION_INTERNATIONAL
+    enum { bankLimit = 0x820 };
+#else
+    enum { bankLimit = 0x800 };
+#endif
 
     maxY = 0x1000;
     maxX = 0x1000;
@@ -449,9 +449,61 @@ void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, 
             rawX -= maxX;
     }
 
-    /* Ease the bank back toward level with the stick near center. */
     dx = 0;
     dz = 0;
+#ifdef REGION_INTERNATIONAL
+    {
+        s32 pitchWeight, weight, absBank, firstAmount, firstBank, firstLimit;
+
+        /* International applies bank input and yaw twice, once before
+         * leveling and once after it. Only the first contribution is damped. */
+        weight = AXIS_ABS(rawZ);
+        angleFactor = 0x1000;
+        absBank = AXIS_ABS(rot->vz);
+        pitchWeight = angleFactor - AXIS_ABS(rot->vx);
+        firstBank = absBank;
+        firstAmount = 0x400;
+
+        if ((rot->vz > 0 && rawZ > 0) || (rot->vz < 0 && rawZ < 0)) {
+            firstLimit = 0x1000;
+            if (firstBank >= firstAmount)
+                firstLimit = 0x1000 - ((firstBank - firstAmount) << 12) / (0x800 - firstAmount);
+            if (firstLimit > 0x1000)
+                firstLimit = 0x1000;
+            if (firstLimit < 0)
+                firstLimit = 0;
+            firstAmount = rates[0];
+        } else {
+            firstLimit = 0x1000;
+            firstAmount = rates[1];
+        }
+        dz += firstLimit * rawZ / 0x1000;
+        firstLimit = angleSinTable[rot->vz & 0x3FFF] >> 2;
+        if (firstLimit > 0x1000)
+            firstLimit = 0x1000;
+        if (firstLimit < -0x1000)
+            firstLimit = -0x1000;
+        /* Round the signed product toward zero before shifting. */
+        firstLimit = firstLimit * firstAmount;
+        if (firstLimit < 0)
+            firstLimit += 0xFFF;
+        firstLimit >>= 12;
+        firstLimit = firstLimit * settings->controlAuthority / 0x1000;
+        scaled = (u16)rot->vy + firstLimit;
+        rot->vy = scaled;
+        /* Level at the wider threshold and add to the first pass. */
+        if (weight < 0xA00) {
+            weight = 0xA00 - weight;
+            dz += (-rot->vz * weight / 0xA00) * pitchWeight / 0x1000;
+        }
+        if (rot->vz > 0xA00)
+            dz -= (absBank - 0xA00) * pitchWeight / 0x1000;
+        if (rot->vz < -0xA00)
+            dz += (absBank - 0xA00) * pitchWeight / 0x1000;
+        dz = dz * (0x1000 - AXIS_ABS(rawX)) / 0x1000;
+    }
+#else
+    /* Ease the bank back toward level with the stick near center. */
     amount = AXIS_ABS(rawZ);
     limit = AXIS_ABS(rot->vz);
     angleFactor = 0x1000 - AXIS_ABS(rot->vx);
@@ -464,14 +516,16 @@ void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, 
     if (rot->vz < -0x800)
         dz += (limit - 0x800) * angleFactor / 0x1000;
     dz = dz * (0x1000 - AXIS_ABS(rawX)) / 0x1000;
+#endif
 
-    /* Reduce input that would steepen the bank. */
+    /* The second pass in International has a slightly higher bank limit.
+     * Keep the two passes separate to preserve register allocation. */
     angleFactor = AXIS_ABS(rot->vz);
     amount = 0x400;
     if ((rot->vz > 0 && rawZ > 0) || (rot->vz < 0 && rawZ < 0)) {
         limit = 0x1000;
         if (angleFactor >= amount)
-            limit = 0x1000 - ((angleFactor - amount) << 12) / (0x800 - amount);
+            limit = 0x1000 - ((angleFactor - amount) << 12) / (bankLimit - amount);
         if (limit > 0x1000)
             limit = 0x1000;
         if (limit < 0)
@@ -584,7 +638,6 @@ void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, 
     out->z = p->z;
     out->throttle = p->throttle;
 }
-#endif
 
 #undef AXIS_ABS
 
@@ -832,10 +885,6 @@ void playFlightPadEffect(int);
    bank, the nose is drawn toward the aim angles, the stick axes scaled by
    the rate limits feed the running turn rates (clamped, then decayed), and
    thrust from computeWingedThrust plus two drag terms change the velocity. */
-#ifdef REGION_INTERNATIONAL
-void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFlightState *st);
-INCLUDE_ASM(RESIDENT_ASM "/player_flight", stepWingedFlight);
-#else
 void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFlightState *st)
 {
     SVECTOR sv;
@@ -1104,6 +1153,9 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
         rate = lim[0];
     }
     {
+#ifdef REGION_INTERNATIONAL
+        s32 sum, dragLoss, rollWeight;
+#endif
         s32 ca = 0xC78;
         s32 cb = 0x3200;
         s32 load = aim->vx * (speed >> 1);
@@ -1116,6 +1168,29 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
         if (cb < load) {
             load = 0x3200;
         }
+#ifdef REGION_INTERNATIONAL
+        dragLoss = load * ca / cb;
+        load = ABS(in->x);
+        gain = (ca - dragLoss) * load / 4096;
+        gain = rate * gain / 4096;
+        rate += gain;
+
+        /* Keep the roll input in gain for the PSX register allocation.
+         * Only roll is normalized against the combined inputs here. */
+        gain = in->z;
+        gain = ABS(gain);
+        sum = load + gain;
+        if (sum == 0) {
+            rollWeight = 0;
+        } else {
+            rollWeight = (gain << 12) / sum;
+        }
+        load *= 4;
+        if (load > 4096)
+            load = 4096;
+        px = px * load / 4096;
+        pz = pz * rollWeight / 4096;
+#else
         gain = ca - load * ca / cb;
         load = in->x;
         ca = ABS(load);
@@ -1134,6 +1209,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
         }
         px = px * ca / 4096;
         pz = pz * load / 4096;
+#endif
     }
     px = px * eff / 4096;
     pz = pz * eff / 4096;
@@ -1294,7 +1370,6 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
     updateRelativeAimAngles(player, st);
     playFlightPadEffect(0x1000 - ctl);
 }
-#endif
 
 /* One step of flight control. The three stick axes scaled by their rate
    limits are added to the running turn rates, which are clamped, applied to
