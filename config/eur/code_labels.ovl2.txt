@@ -32,6 +32,7 @@ RotTrans = 0x800A58B8;
 TransposeMatrix = 0x800A5918;
 RotMatrix = 0x800A5958;
 RotMatrixYXZ = 0x800A5BE8;
+func_800A79A8 = 0x800A5E78;
 ratan2 = 0x800A6088;
 DrawSync = 0x800A6664;
 ClearImage2 = 0x800A6878;

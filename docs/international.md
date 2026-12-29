@@ -481,3 +481,18 @@ the high style nibble. Radio captions have their own four-byte glyph
 records. A tab advances to the next multiple of four spaces. The last
 byte of the space record supplies line height, while a visible glyph
 uses its last byte as a signed vertical offset.
+
+## Menu trails
+
+Overlay 2 advances the path in steps of 390 units. Both International builds
+use an increment of 512 while the ring trail grows or retracts. The US build
+also uses 512 while the path sprites retract. At other times the increment
+follows the frame counter as it does in Japan. An update can move two steps
+when the previous frame leaves a large remainder.
+
+The ring and sprite renderers read separate pairs of VRAM rectangles. Each
+pair describes a 4-bit image and its palette. Horizontal offsets are in
+16-bit words, so each word spans four texels. The sprite and consecutive
+ring draws clip at 512 lines. Resetting a trail at the left or right edge
+uses a random vertical offset from −256 through 255 before depth scaling.
+The top and bottom edges still use the original 240-line half-height.
