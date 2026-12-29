@@ -44,14 +44,15 @@ class OverlayImports(unittest.TestCase):
     def test_international_menu_imports(self):
         for tag in ("usa", "eur"):
             folder = CONFIG.parent / tag
-            linked = bindings(folder / "code_labels.ovl2.txt", "")
-            named = bindings(folder / "symbol_addrs.ovl2.txt", r" // (?:type:func )?absolute:True")
-            resident = bindings(folder / "symbol_addrs.ace3.txt", "")
-            self.assertTrue(linked)
-            self.assertEqual(linked, named)
-            for name, address in linked.items():
-                with self.subTest(tag=tag, symbol=name):
-                    self.assertEqual(address, resident[self.aliases.get(name, name)])
+            for overlay in ("ovl1", "ovl2", "ovl3", "ovl4"):
+                linked = bindings(folder / f"code_labels.{overlay}.txt", "")
+                named = bindings(folder / f"symbol_addrs.{overlay}.txt", r" // (?:type:func )?absolute:True")
+                resident = bindings(folder / "symbol_addrs.ace3.txt", "")
+                self.assertTrue(linked)
+                self.assertEqual(linked, named)
+                for name, address in linked.items():
+                    with self.subTest(tag=tag, overlay=overlay, symbol=name):
+                        self.assertEqual(address, resident[self.aliases.get(name, name)])
 
     def test_original_resident_addresses(self):
         other = CONFIG.parent / "jpn"

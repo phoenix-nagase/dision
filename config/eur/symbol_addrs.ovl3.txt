@@ -1,0 +1,4 @@
+gameDisplayState = 0x800BACD0; // absolute:True
+menuLanguageText = 0x800D97C8; // type:func
+menuResultLine = 0x800D9814; // type:func
+menuResultLineCount = 0x800D9878; // type:func

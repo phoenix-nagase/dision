@@ -9,7 +9,8 @@ options:
   target_path: disc/usa/ovl4.text
   asm_path: asm/usa/ovl4
   asset_path: asm/usa/ovl4/assets
-  src_path: src/ovl4
+  src_path: src
+  symbol_addrs_path: config/usa/symbol_addrs.ovl4.txt
   build_path: build/usa
   ld_script_path: config/usa/ovl4.ld
   elf_path: build/usa/ovl4.elf
@@ -30,6 +31,11 @@ segments:
     vram: 0x800CA908
     subsegments:
       - [0x0, rodata]
-      - [0x2164, asm, ovl4]
+      - [0x1A74, .rodata, international/ovl2/menu_spacing]
+      - [0x211C, rodata]
+      - [0x2164, asm, ovl4_2164]
+      - [0x37BC, c, international/ovl2/menu_spacing]
+      - [0x4684, asm, ovl4_4684]
+      - [0x4CC0, c, international/ovl2/menu_text]
       - [0x4DC4, data]
   - [0xF1B4]

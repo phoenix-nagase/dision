@@ -520,7 +520,21 @@ ace3 = [
     "src/ace3/stage_pointer.c",
 ]
 aux = []
-ovl1 = []
+ovl1 = [
+    "src/international/ovl2/card_ports.c",
+    "src/international/ovl2/card_save.c",
+    "src/international/ovl2/card_directory.c",
+    "src/international/ovl2/card_transfer.c",
+    "src/international/ovl2/menu_tim.c",
+    "src/international/ovl2/menu_primitives.c",
+    "src/international/ovl2/menu_spacing.c",
+    "src/international/ovl2/menu_text.c",
+    "src/international/ovl2/menu_audio.c",
+    "src/international/ovl2/menu_labels.c",
+    "src/international/ovl2/menu_geometry.c",
+    "src/international/ovl2/menu_commands.c",
+    "src/international/ovl1/menu_draw.c",
+]
 ovl2 = [
     "src/international/ovl2/menu_frame.c",
     "src/international/ovl2/card_ports.c",
@@ -579,8 +593,14 @@ ovl2 = [
     "src/international/ovl2/menu_draw.c",
     "src/ovl2/game_800FE1E8.c",
 ]
-ovl3 = []
-ovl4 = []
+ovl3 = [
+    "src/international/ovl2/menu_spacing.c",
+    "src/international/ovl2/menu_text.c",
+]
+ovl4 = [
+    "src/international/ovl2/menu_spacing.c",
+    "src/international/ovl2/menu_text.c",
+]
 ovl5 = []
 
 [[releases]]
@@ -944,7 +964,21 @@ ace3 = [
     "src/ace3/stage_pointer.c",
 ]
 aux = []
-ovl1 = []
+ovl1 = [
+    "src/international/ovl2/card_ports.c",
+    "src/international/ovl2/card_save.c",
+    "src/international/ovl2/card_directory.c",
+    "src/international/ovl2/card_transfer.c",
+    "src/international/ovl2/menu_tim.c",
+    "src/international/ovl2/menu_primitives.c",
+    "src/international/ovl2/menu_spacing.c",
+    "src/international/ovl2/menu_text.c",
+    "src/international/ovl2/menu_audio.c",
+    "src/international/ovl2/menu_labels.c",
+    "src/international/ovl2/menu_geometry.c",
+    "src/international/ovl2/menu_commands.c",
+    "src/international/ovl1/menu_draw.c",
+]
 ovl2 = [
     "src/international/ovl2/menu_frame.c",
     "src/international/ovl2/card_ports.c",
@@ -1003,6 +1037,11 @@ ovl2 = [
     "src/international/ovl2/menu_draw.c",
     "src/ovl2/game_800FE1E8.c",
 ]
-ovl3 = []
-ovl4 = []
+ovl3 = [
+    "src/international/ovl2/menu_text.c",
+]
+ovl4 = [
+    "src/international/ovl2/menu_spacing.c",
+    "src/international/ovl2/menu_text.c",
+]
 ovl5 = []

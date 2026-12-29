@@ -9,7 +9,8 @@ options:
   target_path: disc/eur/ovl4.text
   asm_path: asm/eur/ovl4
   asset_path: asm/eur/ovl4/assets
-  src_path: src/ovl4
+  src_path: src
+  symbol_addrs_path: config/eur/symbol_addrs.ovl4.txt
   build_path: build/eur
   ld_script_path: config/eur/ovl4.ld
   elf_path: build/eur/ovl4.elf
@@ -30,6 +31,11 @@ segments:
     vram: 0x800C9DC0
     subsegments:
       - [0x0, rodata]
-      - [0x2714, asm, ovl4]
+      - [0x1A74, .rodata, international/ovl2/menu_spacing]
+      - [0x26CC, rodata]
+      - [0x2714, asm, ovl4_2714]
+      - [0x3D64, c, international/ovl2/menu_spacing]
+      - [0x4DA8, asm, ovl4_4DA8]
+      - [0x5408, c, international/ovl2/menu_text]
       - [0x550C, data]
   - [0xF8FC]
