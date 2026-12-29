@@ -259,6 +259,6 @@ void mergeMenuSaveRecords(void)
         r->f618 = m->f274;
     if (r->f610 < m->f278)
         r->f610 = m->f278;
-    if (r->f614 > m->f27C)
-        r->f614 = m->f27C;
+    if (r->menuCrashTotal > m->menuCrashTotal)
+        r->menuCrashTotal = m->menuCrashTotal;
 }

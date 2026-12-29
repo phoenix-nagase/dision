@@ -79,7 +79,7 @@ void initMenuSaveAccount(MenuSaveAccount *m)
         ((u8 *)m + i)[0x256] = 0;
     }
     m->f278 = 0;
-    m->f27C = 0;
+    m->menuCrashTotal = 0;
     for (i = 0; i < 6; i++) {
         d = &m->profiles[i];
         for (j = 0; j < 20; j++)
@@ -204,7 +204,7 @@ void unpackMenuSaveAccount(void)
         }
     }
     r->f610 = m->f278;
-    r->f614 = m->f27C;
+    r->menuCrashTotal = m->menuCrashTotal;
     for (j = 0; j < 6; j++) {
         d = &m->profiles[j];
         for (i = 11; i < 31; i++)
@@ -327,7 +327,7 @@ void packMenuSaveAccount(int slot)
     m->cdVolume = DISPLAY->cdVolume;
     m->audioFlags = DISPLAY->audioFlags;
     m->f278 = r->f610;
-    m->f27C = r->f614;
+    m->menuCrashTotal = r->menuCrashTotal;
     m->selectedSaveSlot = slot;
     if (DISPLAY->f39C & 1)
         m->optionBits |= 1;

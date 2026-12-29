@@ -12,10 +12,10 @@ typedef struct {
 
 extern MenuLoad *menuLoad;
 extern s32 menuLoadingList[];
-extern int func_800D1E24(int);
+extern int menuMissionFile(int);
 extern void requestStreamReset(void *, void (*)(s32));
 extern void copyMenuCardIcons(s32 *, s32 *);
-extern void func_800D1460(s32 *, s32 *);
+extern void bindMenuLabels(s32 *, s32 *);
 extern void loadSampleBank(void *);
 extern void initMenuTrailVoices(void);
 extern void readMenuTrailPalette(void);
@@ -75,7 +75,7 @@ INCLUDE_ASM(INTL_OVL2_ASM "/menu_load", startMenuLoadAnimation);
 int measureMenuLoad(void)
 {
     menuLoad->completed = 0;
-    SLOT = func_800D1E24(DISPLAY->missionSlot);
+    SLOT = menuMissionFile(DISPLAY->missionSlot);
     menuLoad->total = streamReadListSize(&SLOT, 1);
     SLOT = 0x48;
     menuLoad->total += streamReadListSize(&SLOT, 1);
@@ -87,7 +87,7 @@ int requestMissionMenuAssets(void)
     int address;
 
     requestStreamReset(0, 0);
-    SLOT = func_800D1E24(DISPLAY->missionSlot);
+    SLOT = menuMissionFile(DISPLAY->missionSlot);
     menuLoad->missionSize = streamReadListSize(&SLOT, 1);
     address = (int)allocResidentBytes(menuLoad->missionSize);
     DISPLAY->assetReadPending = 1;
@@ -112,7 +112,7 @@ int initMissionMenuAssets(void)
     menuLoad->mission = data;
     menuFrame->f20098 = menuLoad->mission[0];
     menuFrame->f2009C = menuLoad->mission[1];
-    menuFrame->f200B8 = menuLoad->mission[2];
+    menuFrame->resultText = menuLoad->mission[2];
     if (*menuLoad->mission[3])
         menuFrame->f200BC = relocateOffsetList(menuLoad->mission[3]);
     else
@@ -170,7 +170,7 @@ int initCommonMenuAssets(void)
     menuFrame->f200C0 = data[4];
     menuFrame->f200C4 = data[5];
     menuFrame->f200B4 = data[7];
-    func_800D1460(data[8], data[7]);
+    bindMenuLabels(data[8], data[7]);
     initMenuTimBatch(data[10], 0x10000, 10);
     return 1;
 }

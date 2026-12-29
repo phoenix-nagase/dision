@@ -7,15 +7,15 @@ extern void stopAllGameVoices(void);
 extern void initMenuDrawState(void);
 extern void setMenuDrawValue(int, int);
 extern void linkMenuDrawTable(u_long *);
-extern void func_800D11C0(void);
-extern void func_800D1424(void);
-extern void func_800D1C30(void);
+extern void initMenuAudio(void);
+extern void initMenuLabels(void);
+extern void initMenuPanel(void);
 extern void initMenuEffects(void);
-extern int func_800D1554(int, u_long *);
+extern int drawMenuLabels(int, u_long *);
 extern void linkMenuEffectOrderingTable(u_long *);
 extern int drawMenuEffects(int);
 extern int drawMenuList(int);
-extern void func_800D1258(void);
+extern void updateMenuTrack(void);
 
 typedef int (*MenuStep)(void);
 
@@ -204,9 +204,9 @@ int initInternationalMenu(void)
     updateMenuMissionFlag();
     initMenuDrawState();
     bindMenuDrawList(0);
-    func_800D11C0();
-    func_800D1424();
-    func_800D1C30();
+    initMenuAudio();
+    initMenuLabels();
+    initMenuPanel();
     initMenuEffects();
     return 0x4000000;
 }
@@ -238,11 +238,11 @@ int runMenuFrame(void)
     if (result)
         return result;
 
-    menuFrame->packet = func_800D1554(menuFrame->packet, menuFrame->ot);
+    menuFrame->packet = drawMenuLabels(menuFrame->packet, menuFrame->ot);
     linkMenuEffectOrderingTable(menuFrame->ot + 15);
     menuFrame->packet = drawMenuEffects(menuFrame->packet);
     menuFrame->packet = drawMenuList(menuFrame->packet);
-    func_800D1258();
+    updateMenuTrack();
     return 0;
 }
 
