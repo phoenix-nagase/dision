@@ -1793,7 +1793,7 @@ int main(void) {
         src = (ROOT / "src/international/ovl2/menu_card_page.c").read_text()
         for tag in ("USA", "EUR"):
             with self.subTest(tag=tag):
-                run_c(src[src.index("typedef struct"):src.index("int (*menuPage9Steps")], """
+                run_c(src[src.index('#include "ovl2/international_card_page.h"'):src.index("int (*menuPage9Steps")], """
 static MenuCardPage state;
 MenuCardPage *menuCardPage = &state;
 static int closed, polls, result;
@@ -1817,8 +1817,78 @@ int main(void) {
         result = codes[i];
         assert(stepMenuCardPage() == (i == 7 ? 0x100 : 0));
         assert(state.phase == phase[i] && state.step == (i == 0 ? 1 : i == 1 ? 2 : 0));
-        assert(state.portStatus == 7 && polls == i + 1 && closed == (i == 7));
+        assert(state.status[0] == 7 && polls == i + 1 && closed == (i == 7));
     }
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
+    def test_international_card_slot_display_and_errors(self):
+        src = (ROOT / "src/international/ovl2/menu_card_steps.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include <stdio.h>
+#include <string.h>
+#include "ovl2/international_menu.h"
+#include "ovl2/international_card.h"
+#include "ovl2/international_card_page.h"
+static MenuCardPage state;
+MenuCardPage *menuCardPage = &state;
+static MenuFrame frame;
+MenuFrame *menuFrame = &frame;
+MenuMissionTable menuMissions;
+static MenuSaveSlot save;
+static int ranks[47], labels[22], sound;
+static char clockText[80];
+static MenuSaveSlot *getOccupiedMenuSlot(int slot) { return slot == 2 ? &save : 0; }
+static void setMenuDrawValue(int i, int value) { ranks[i] = value; }
+static void enableMenuLabel(int i, int value) { labels[i] = value; }
+static void playGameSample(int i) { sound = i; }
+static int drawMenuText(int font, char *text, u_long *ot, int packet, int x, int y, int color) {
+    assert(font == 5 && color == 0x808080);
+    if (!packet) {
+        assert(x == 100 && y == 274 && text == menuMissions.data.rows[5].name);
+    } else {
+        assert(x == 150 && y == 326);
+        strcpy(clockText, text);
+    }
+    return packet + 1;
+}
+""", src[src.index("#define DISPLAY"):src.index("int beginMenuCardFade")],
+                      definition(src, "void showMenuSlotRanks("),
+                      definition(src, "void drawMenuSlotDetails("),
+                      definition(src, "int waitMenuCardWriteError("), """
+int main(void) {
+    menuMissions.data.rows[5].name = "test";
+    save.missionSlot = 5;
+    save.difficulty = 2;
+    save.packedLastRank[0] = 0x42;
+    save.packedLastRank[1] = 0x13;
+    save.packedLastRank[18] = 7;
+    showMenuSlotRanks(2);
+    assert(ranks[1] == 2 && ranks[3] == 1 && ranks[6] == 2);
+    assert(ranks[11] == 4 && ranks[12] == 3 && ranks[13] == 1 && ranks[46] == 7);
+    showMenuSlotRanks(4);
+    for (int i = 11; i <= 46; i++) assert(!ranks[i]);
+    drawMenuSlotDetails(4);
+    assert(labels[15] && !frame.packet);
+    save.frames = 108025;
+    drawMenuSlotDetails(2);
+    assert(frame.packet == 2 && labels[14] && !labels[12] && labels[21]);
+    context.input.pressed = 32;
+#ifdef REGION_USA
+    assert(!strcmp(clockText, "1:00:01"));
+    assert(waitMenuCardWriteError() == 16 && !sound);
+#else
+    assert(!strcmp(clockText, "1:12:01"));
+    assert(waitMenuCardWriteError() == 4 && sound == 59);
+#endif
+    state.status[0] = 4;
+    context.input.pressed = 0;
+    assert(waitMenuCardWriteError() == 0);
+    context.input.pressed = 32;
+    assert(waitMenuCardWriteError() == 4 && sound == 59);
     return 0;
 }
 """, flags=("-DREGION_" + tag,))

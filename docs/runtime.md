@@ -8983,6 +8983,19 @@ derived from the vertical sync tick. Handler bit 0x40 skips two steps,
 0x100 to the outer dispatcher. The order of the tests matters for combined
 bits.
 
+Page 9 has 20 phases. The US slot list starts with two extra callbacks
+that set a 100-tick delay and count it down while the card is present.
+The US also checks for card removal during slot confirmation and while
+waiting for acknowledgement of a write error. The European format success
+call supplies only the label index in a0. The enabled argument in a1
+depends on the register state at that call.
+
+The slot display reads ranks 1 through 36 from packed nibbles, starting
+with the high nibble of byte zero. An empty slot clears all 36 entries.
+Both releases divide the frame count by 25 for seconds. The US divides by
+1,800 and 108,000 for minutes and hours, while Europe uses 1,500 and
+90,000. The US clock can therefore wrap seconds before advancing minutes.
+
 ### International mission slots and results
 
 Overlay 2 maps 41 menu slots to 37 mission indices. Slots 16 and 17 share
