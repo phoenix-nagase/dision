@@ -10,8 +10,8 @@ extern void uploadTim(void *);
 extern void *allocResidentBytes(int);
 extern int sprintf(char *, const char *, ...);
 extern DisplayControl *displayControl;
-extern char consoleFontPath[];
-extern char consoleMessageFile[];
+extern const char consoleFontPath[];
+extern const char consoleMessageFile[];
 typedef struct {
     u_long *bufs[2];
     u_long *cur;
@@ -20,7 +20,7 @@ extern Ovl4Buffers *consoleDrawBuffers;
 extern u32 transitionPages[];
 #define STATE ((Ovl4State *)consoleTextState)
 
-extern char consoleFont0[], consoleFont1[], consoleFont2[], consoleFont3[];
+extern const char consoleFont0[], consoleFont1[], consoleFont2[], consoleFont3[];
 
 int initConsoleScene(void)
 {
@@ -46,7 +46,7 @@ int initConsoleScene(void)
     /* Original simulator files. As in the message browser, a failed
      * open is logged and the read and close calls still run. */
     {
-        char *fonts[4] = {consoleFont0, consoleFont1, consoleFont2, consoleFont3};
+        const char *fonts[4] = {consoleFont0, consoleFont1, consoleFont2, consoleFont3};
         char file[256];
         int i;
 
@@ -60,7 +60,7 @@ int initConsoleScene(void)
             uploadTim(image);
         }
     }
-    fd = open(consoleMessageFile, 1);
+    fd = open((char *)consoleMessageFile, 1);
     if (fd == -1)
         printf(consoleOpenError, consoleMessageFile);
     read(fd, consoleMessages, sizeof(consoleMessages));
@@ -78,3 +78,6 @@ int initConsoleScene(void)
     consoleScroll[1] = 400;
     return 0x4000000;
 }
+
+int consoleScroll[2] = {0};
+Ovl4Buffers *consoleDrawBuffers = 0;

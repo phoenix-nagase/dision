@@ -276,6 +276,9 @@ extern char menuResultName43[];
 extern char menuResultName44[];
 extern char menuResultName45[];
 
+extern MenuResultPage menuResultStorage;
+MenuResultPage *menuResultPage = &menuResultStorage;
+
 char *menuResultAircraft[] = {
     menuResultName0, menuResultName1, menuResultName2, menuResultName3,
     menuResultName4, menuResultName5, menuResultName6, menuResultName7,

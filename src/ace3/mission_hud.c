@@ -655,12 +655,7 @@ void tickMissionGuidance(void)
 }
 
 #ifdef REGION_INTERNATIONAL
-typedef struct {
-    s16 x, y;
-    u16 f4, f6;
-    u8 r, g, b;
-    s32 fC;
-} CaptionStyle;
+#include "ace3/caption_types.h"
 
 extern CaptionStyle captionStyle;
 

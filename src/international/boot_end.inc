@@ -1,15 +1,13 @@
 #include "psyq/stdio.h"
 
 extern void bootBios71(void);
-extern void bootLoadExec(char *, u32, int);
-extern char bootTimOpenError[], bootTimReadError[];
+extern void bootLoadExec(const char *, u32, int);
+extern const char bootTimOpenError[], bootTimReadError[];
 extern u_long bootEndTim[], bootEndOt[];
-extern DRAWENV bootEndDraw;
-extern DISPENV bootEndDisplay;
 extern SPRT bootEndSprite;
 extern TILE bootEndTile;
 
-int runBootFallback(char *path)
+int runBootFallback(const char *path)
 {
     bootBios71();
     bootLoadExec(path, 0x801FFF00, 0);

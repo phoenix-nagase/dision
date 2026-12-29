@@ -1,13 +1,9 @@
 #include "common.h"
+#include "ovl2/international_storage.h"
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 #include "ovl2/international_card.h"
 #include "psyq/string.h"
-
-typedef struct {
-    short phase, step;
-    int frames;
-} MenuLoadPage;
 
 typedef int (*MenuLoadStep)(void);
 extern MenuLoadStep *menuLoadSteps[];

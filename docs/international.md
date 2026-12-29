@@ -440,6 +440,27 @@ and wait for both ports to become idle. File creation requests one
 block on International (0x10200) and two on Japan (0x20200). The
 original failure path closes descriptor -1 before it restarts polling.
 
+## Data and disc resources
+
+The local tracker separates resources from program data by overlay, input
+section and address range. The title and mission overlays share the
+[menu catalog](../src/international/ovl2/menu_catalog.c) and
+[font metrics](../src/international/ovl2/menu_metrics.inc). Names, prompts
+and packed drawing commands stay on disc. Each drawing directory has 256
+entries. Following the command lists accounts for 0xA34 bytes in the title
+overlay and 0x1B68 bytes in the mission overlay, including the directories.
+The gaps before the loader callbacks remain unassigned.
+
+| Release | Reconstructed data | Disc resources | Unresolved data |
+| --- | ---: | ---: | ---: |
+| US | 410,370 | 632,730 | 1,781 |
+| Europe | 410,658 | 632,177 | 1,778 |
+
+Unresolved data includes storage with no proven owner, bytes after
+terminated strings and a jump table in the mission menu. These count
+against data progress. Linker fill between input sections falls outside
+the object totals.
+
 ## Credits playback
 
 Overlay 3 shares the stream reader, marker trail and display lifecycle
@@ -451,7 +472,10 @@ Both builds space image pages 256 lines apart. The US rectangles upload
 The [row initializer](../src/international/ovl3/credits_rows.inc) reads
 194 records in the US version and 197 in Europe. Each record contains a
 32-bit selector, a 64-byte text field and two signed 16-bit coordinates.
-Text, glyphs, captions and images come from the disc. The runtime buffers
+The [table](../src/international/ovl3/credits_table.c) includes two
+additional stored records in each release. The build reads every 64-byte
+field from the disc, preserving bytes past the first NUL. The tracker counts
+only the selector and coordinates as reconstructed data. The runtime buffers
 store the fields separately and add 680 to the starting Y coordinate.
 
 The [scroll loop](../src/international/ovl3/credits_scroll.inc) advances

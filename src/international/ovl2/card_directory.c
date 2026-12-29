@@ -3,7 +3,7 @@
 #include "ovl2/functions.h"
 #include "ovl2/international_card.h"
 
-extern char menuCardDirectoryPattern[];
+extern const char menuCardDirectoryPattern[];
 
 int scanMenuCardDirectory(int port)
 {

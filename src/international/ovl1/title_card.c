@@ -2,13 +2,6 @@
 #include "ovl2/international_card.h"
 #include "psyq/string.h"
 
-typedef struct {
-    int flags;
-    short phase, step;
-    int status[2];
-    int port, slot, count;
-} TitleCard;
-
 extern TitleCard *titleCard;
 extern TitleStep *titleCardPhases[];
 extern void enableMenuLabel(int, int);
@@ -19,7 +12,6 @@ extern int getMenuSaveSlot(void);
 extern MenuSaveSlot *getOccupiedMenuSlot(int);
 extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern int sprintf(char *, const char *, ...);
-extern MenuMissionTable titleMissions;
 
 #define CARD titleCard
 #define STATUS (CARD->status[CARD->port])
@@ -256,7 +248,7 @@ int chooseTitleSlot(void)
         for (i = 0; i < 36; i++)
             setMenuDrawValue(i + 11, 0);
     } else {
-        titleFrame->packet = drawMenuText(5, titleMissions.data.rows[save->missionSlot].name,
+        titleFrame->packet = drawMenuText(5, menuMissions.data.rows[save->missionSlot].name,
                                          titleFrame->ot, titleFrame->packet, 110, 274, 0x808080);
         enableMenuLabel(16, 1);
         for (i = 0; i < 3; i++) {

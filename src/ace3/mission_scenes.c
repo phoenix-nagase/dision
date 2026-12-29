@@ -696,6 +696,27 @@ void *readMovieEffectCommand(void *p)
     return (int *)wp + 6;
 }
 
+#ifdef REGION_INTERNATIONAL
+extern const char stageTitleText[];
+extern const char shortStageTitles[];
+
+const char *stageTitles[41] = {
+    stageTitleText + 0x1C8, stageTitleText + 0x1BC, stageTitleText + 0x1AC,
+    stageTitleText + 0x19C, stageTitleText + 0x190, stageTitleText + 0x184,
+    stageTitleText + 0x170, stageTitleText + 0x160, stageTitleText + 0x14C,
+    stageTitleText + 0x138, shortStageTitles + 0x2C, shortStageTitles + 0x24,
+    stageTitleText + 0x128, stageTitleText + 0x118, stageTitleText + 0x104,
+    stageTitleText + 0xF4, stageTitleText + 0xE4, stageTitleText + 0xE4,
+    stageTitleText + 0xD4, stageTitleText + 0xC8, stageTitleText + 0xBC,
+    shortStageTitles + 0x1C, stageTitleText + 0xA8, shortStageTitles + 0x18,
+    shortStageTitles + 0x10, stageTitleText + 0x98, stageTitleText + 0x8C,
+    stageTitleText + 0x80, shortStageTitles + 0x8, stageTitleText + 0x74,
+    stageTitleText + 0x68, stageTitleText + 0x54, stageTitleText + 0x44,
+    stageTitleText + 0x38, stageTitleText + 0x28, shortStageTitles,
+    stageTitleText + 0x18, stageTitleText + 0x18, stageTitleText + 0x18,
+    stageTitleText + 0xC, stageTitleText + 0xC,
+};
+#else
 /* The five short titles share small data with the blinking prompt marker. */
 extern const char stageLabel52[];
 extern const char stageLabel47[];
@@ -703,7 +724,6 @@ extern const char stageLabel29[];
 extern const char stageLabel17[];
 extern const char stageLabel2[];
 
-#ifndef REGION_INTERNATIONAL
 const char *stageTitles[] = {
     stageLabel0, stageLabel1, stageLabel2, stageLabel3,
     stageLabel4, stageLabel5, stageLabel6, stageLabel7,
@@ -725,7 +745,7 @@ const char *stageTitles[] = {
 const char *levelTitles[] = {
     levelLabel0, levelLabel1, levelLabel2, levelLabel3,
 };
-
 #endif
+
 extern FadeState stageFade;
 FadeState *stageFadePtr = &stageFade;

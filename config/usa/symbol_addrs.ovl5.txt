@@ -33,3 +33,6 @@ playerRequests = 0x800CC300;
 playerNames = 0x800CC4D4;
 playerSceneStep = 0x800CC574;
 player = 0x800CC578;
+overlayTag = 0x800CA908; // size:0x4
+playerStatusText = 0x800CAAE0; // size:0x10
+overlay5SceneHandlers = 0x800CB998; // size:0x8

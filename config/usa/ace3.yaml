@@ -256,7 +256,7 @@ segments:
       - [0x9E07C, asm, after_libapi_first]
       - [0x9E08C, c, libapi_pad]
       - [0x9E38C, asm, after_libapi_pad]
-      - [0x9E914, data]
+      - [0x9E914, .data, game_scenes]
       - [0x9E9B8, .data, game_pad]
       - [0x9E9D4, .data, pad_and_cd]
       - [0x9EB74, .data, cd_requests]
@@ -265,14 +265,27 @@ segments:
       - [0x9ECF4, .data, audio_pitch_curve]
       - [0x9F0F4, .data, tracked_voices]
       - [0x9F198, data]
+      - [0x9F1B8, .data, stage_scene]
+      - [0x9F25C, .data, pause_menu]
+      - [0x9F95C, .data, pause_sprites]
+      - [0x9FB10, data]
+      - [0x9FB1C, .data, stage_files]
+      - [0x9FC18, .data, mission_scenes]
+      - [0x9FCBC, .data, stage_movies]
+      - [0x9FDAC, data]
       - [0x9FDB0, .data, movie_commands]
-      - [0x9FE30, data]
+      - [0x9FE30, .data, hud_tables]
+      - [0xA0324, .data, mission_tables]
+      - [0xA0B20, .data, mission_groups]
+      - [0xA0B84, .data, actor_motion]
+      - [0xA0C24, .data, actor_shuffle]
+      - [0xA0C30, .data, actor_presets]
       - [0xA0CAC, .data, mission_runtime]
-      - [0xA0FA0, data]
+      - [0xA0FA0, .data, mission_cues]
       - [0xA13E8, .data, avionics_hud]
       - [0xA143C, data]
       - [0xA1450, .data, gun_shots]
-      - [0xA14EC, data]
+      - [0xA14EC, .data, aircraft_specs]
       - [0xA22F8, .data, weapon_handlers]
       - [0xA2364, .data, target_views]
       - [0xA287C, .data, replay_modes]
@@ -286,9 +299,13 @@ segments:
       - [0xA2FB4, .data, pad_serial]
       - [0xA2FD0, data]
       - [0xA2FDC, .data, pad_reply]
-      - [0xA2FEC, data]
+      - [0xA2FEC, .data, pad_steps]
+      - [0xA3000, data]
       - [0xA300C, .data, pad_direct_serial]
       - [0xA3010, data]
+      - [0xA301C, .data, startup_stack]
+      - [0xA3020, data]
+      - [0xA3024, .data, psyq_stamp_11]
       - [0xA302C, .data, spu_driver_state]
       - [0xA3044, data]
       - [0xA3048, .data, spu_reverb_state]
@@ -306,8 +323,10 @@ segments:
       - [0xA365C, data]
       - [0xA3664, .data, spu_reverb_presets]
       - [0xA390C, data]
+      - [0xA3914, .data, psyq_stamp_06]
       - [0xA391C, .data, libetc_vsync]
       - [0xA392C, data]
+      - [0xA3934, .data, psyq_notice]
       - [0xA398C, .data, interrupt_state]
       - [0xA49F4, .data, libetc_intr]
       - [0xA4A24, .data, intr_counter]
@@ -323,7 +342,7 @@ segments:
       - [0xA4AA4, .data, cd_read_callbacks]
       - [0xA4AAC, data]
       - [0xA4AB4, .data, cd_setloc]
-      - [0xA4B34, data]
+      - [0xA4B34, .data, psyq_stamp_04]
       - [0xA4B3C, .data, cd_state]
       - [0xA4B5C, data]
       - [0xA4B60, .data, cd_command_tables]
@@ -334,33 +353,57 @@ segments:
       - [0xA4E5C, data]
       - [0xA4E64, .data, cd_read_state]
       - [0xA4E9C, data]
+      - [0xA4EA4, .data, gte_quarter]
+      - [0xA56A8, data]
+      - [0xA56B4, .data, gte_sqrt]
+      - [0xA5834, .data, gte_init_return]
+      - [0xA5838, data]
+      - [0xA5858, .data, gte_rsqrt]
+      - [0xA59D8, data]
+      # RotMatrix loads packed sine and cosine with a 12-bit index.
+      - [0xA59E4, .data, angle_pairs]
       - [0xA99E4, .data, libgte_ratan]
       - [0xAA1E8, data]
+      - [0xAA1F4, .data, psyq_stamp_07]
       - [0xAA1FC, .data, libgpu_sys]
-      - [0xAA23C, data]
+      - [0xAA23C, .data, gpu_environment]
       - [0xAA2DC, .data, gpu_order_packets]
       - [0xAA318, .data, gpu_display_ranges]
       - [0xAA348, .data, gpu_ports]
       - [0xAA388, data]
       - [0xAA394, .data, mdec_tables]
-      - [0xAA49C, data]
+      - [0xAA49C, .data, psyq_stamp_0e]
+      - [0xAA4A4, .data, mdec_ports]
+      - [0xAA4E0, data]
+      - [0xAA4E4, .data, vlc_state]
+      - [0xAA510, data]
+      - [0xAB324, .data, psyq_stamp_03]
+      - [0xAB32C, data]
       - [0xAB334, .data, libc2_ctype]
       - [0xAB3C4, .data, libc2_putchar]
       - [0xAB3CC, data]
       - [0xAB3D4, .data, libc2_sprintf]
-      - [0xAB3E4, data]
+      - [0xAB3E4, .data, psyq_stamp_02]
+      - [0xAB3EC, data]
       - [0xAB3F4, .data, counter_ports]
       - [0xAB40C, data]
+      - [0xAB414, .data, pad_patch]
+      - [0xAB420, data]
       - {start: 0xAB454, type: .sdata, name: game_pad, linker_section_order: .data}
       - {start: 0xAB468, type: .sdata, name: pad_and_format, linker_section_order: .data}
-      - [0xAB47C, data]
+      - {start: 0xAB47C, type: .sdata, name: format_fallback, linker_section_order: .data}
+      - {start: 0xAB484, type: .sdata, name: pad_cd_state, linker_section_order: .data}
+      - {start: 0xAB494, type: .sdata, name: cd_buffers, linker_section_order: .data}
+      - {start: 0xAB4A0, type: sdata, linker_section_order: .data}
+      - {start: 0xAB580, type: .sdata, name: pause_rects, linker_section_order: .data}
       - {start: 0xAB5A0, type: .sdata, name: pause_menu, linker_section_order: .data}
       - {start: 0xAB5A4, type: .sdata, name: mission_scenes, linker_section_order: .data}
-      - [0xAB5A8, data]
+      - {start: 0xAB5A8, type: sdata, linker_section_order: .data}
       - {start: 0xAB5E0, type: .sdata, name: movie_transition, linker_section_order: .data}
-      - [0xAB5EC, data]
+      - {start: 0xAB5EC, type: sdata, linker_section_order: .data}
       - {start: 0xAB5F4, type: .sdata, name: radar, linker_section_order: .data}
       - [0xAB658, data]
+      - {start: 0xAB754, type: .sdata, name: movie_defaults, linker_section_order: .data}
       - {start: 0xAB76C, type: .sdata, name: mission_hud, linker_section_order: .data}
       - {start: 0xAB794, type: .sdata, name: avionics_hud, linker_section_order: .data}
       - {start: 0xAB7A4, type: .sdata, name: projectiles, linker_section_order: .data}
@@ -368,9 +411,10 @@ segments:
       - {start: 0xAB7EC, type: .sdata, name: camera_label, linker_section_order: .data}
       - {start: 0xAB7F0, type: .sdata, name: replay_camera, linker_section_order: .data}
       - {start: 0xAB7F8, type: .sdata, name: overlay_read, linker_section_order: .data}
-      - {start: 0xAB808, type: bss, vram: 0x800BB808, name: resident_state}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB808, name: startup_return}
+      - {start: 0xAB808, type: bss, vram: 0x800BB80C, name: after_startup_return}
       - {start: 0xAB808, type: .bss, vram: 0x800BB810, name: display_control}
-      - {start: 0xAB808, type: bss, vram: 0x800BB814, name: after_display_control}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB814, name: object_tail}
       - {start: 0xAB808, type: .bss, vram: 0x800BB818, name: display_scene}
       - {start: 0xAB808, type: .bss, vram: 0x800BB81C, name: stage_pointer}
       - {start: 0xAB808, type: .bss, vram: 0x800BB820, name: frame_pointer}
@@ -382,44 +426,150 @@ segments:
       - {start: 0xAB808, type: .sbss, vram: 0x800BB838, name: cd_requests, linker_section_order: .bss}
       - {start: 0xAB808, type: .bss, vram: 0x800BB848, name: deferred_sector}
       - {start: 0xAB808, type: bss, vram: 0x800BB84C, name: after_deferred_sector}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB850, name: input_pointer}
+      - {start: 0xAB808, type: bss, vram: 0x800BB854, name: after_input_pointer}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB858, name: input_codes}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB860, name: sound_queue_indices}
+      - {start: 0xAB808, type: bss, vram: 0x800BB864, name: after_sound_queue_indices}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB868, name: engine_voices}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB870, name: mission_state}
+      - {start: 0xAB808, type: bss, vram: 0x800BB884, name: after_mission_state}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB888, name: object_slots}
+      - {start: 0xAB808, type: bss, vram: 0x800BB88C, name: after_object_slots}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB890, name: lock_reticle}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB898, name: stage_loading, linker_section_order: .bss}
-      - {start: 0xAB808, type: bss, vram: 0x800BB8A4, name: after_mission_ticks}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB8A4, name: mission_events}
+      - {start: 0xAB808, type: bss, vram: 0x800BB8AC, name: after_tile_changes}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB8B0, name: object_groups}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB8C0, name: object_records}
+      - {start: 0xAB808, type: bss, vram: 0x800BB8D0, name: after_object_records}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB8D4, name: object_link_table}
+      - {start: 0xAB808, type: bss, vram: 0x800BB8D8, name: after_object_link_table}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB8E0, name: object_parameters}
+      - {start: 0xAB808, type: bss, vram: 0x800BB8FC, name: after_object_parameters}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB900, name: object_damage_table}
+      - {start: 0xAB808, type: bss, vram: 0x800BB904, name: after_object_damage_table}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB908, name: object_step_tables}
+      - {start: 0xAB808, type: bss, vram: 0x800BB914, name: after_object_step_tables}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB918, name: mission_block}
+      - {start: 0xAB808, type: bss, vram: 0x800BB91C, name: after_mission_block}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB920, name: actor_snapshot}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB928, name: movie_playback}
+      - {start: 0xAB808, type: bss, vram: 0x800BB944, name: after_movie_playback}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB948, name: movie_chunk}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB950, name: movie_commands, linker_section_order: .bss}
-      - {start: 0xAB808, type: bss, vram: 0x800BB958, name: after_movie_chunks}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB958, name: effect_pool}
+      - {start: 0xAB808, type: bss, vram: 0x800BB95C, name: after_effect_pool}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB960, name: target_delay}
+      - {start: 0xAB808, type: bss, vram: 0x800BB964, name: after_target_delay}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB968, name: object_voice}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB970, name: radar_buffers}
+      - {start: 0xAB808, type: bss, vram: 0x800BB97C, name: after_radar_buffers}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB980, name: panel_buffers}
+      - {start: 0xAB808, type: bss, vram: 0x800BB994, name: after_panel_buffers}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB998, name: panel_indicator}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9A8, name: chase_guidance, linker_section_order: .bss}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9B0, name: object_tasks, linker_section_order: .bss}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9B8, name: mission_links, linker_section_order: .bss}
-      - {start: 0xAB808, type: bss, vram: 0x800BB9C0, name: after_object_tasks}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB9C0, name: source_effects}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB9CC, name: formation_effects}
+      - {start: 0xAB808, type: bss, vram: 0x800BB9DC, name: after_formation_effects}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9E0, name: mission_runtime, linker_section_order: .bss}
-      - {start: 0xAB808, type: bss, vram: 0x800BB9E4, name: after_mission_events}
+      - {start: 0xAB808, type: .bss, vram: 0x800BB9E4, name: scene_cues}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA14, name: after_scene_cues}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA18, name: movie_rect}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA20, name: movie_decode, linker_section_order: .bss}
-      - {start: 0xAB808, type: bss, vram: 0x800BBA24, name: after_movie_input_wait}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA24, name: movie_decoder}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA2C, name: after_movie_decoder}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA30, name: movie_pointers}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA38, name: mission_hud, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BBA44, name: after_mission_hud}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA48, name: grid_origin}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA50, name: avionics_hud, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BBA5C, name: after_avi_packets}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA60, name: particle_pools}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA64, name: after_particle_pools}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA68, name: player_flight, linker_section_order: .bss}
-      - {start: 0xAB808, type: bss, vram: 0x800BBA70, name: after_flight_axes}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA70, name: flight_controls}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA7C, name: after_flight_controls}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA80, name: chase_view}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA84, name: after_chase_view}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA88, name: replay_camera, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BBA8C, name: after_replay_mode}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA90, name: message_channels}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA94, name: after_message_channels}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBA98, name: replay_ring}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA9C, name: after_replay_ring}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBAA0, name: collision_result}
+      - {start: 0xAB808, type: .bss, vram: 0x800BBAA8, name: overlay_pending}
+      - {start: 0xAB808, type: bss, vram: 0x800BBAAC, name: after_overlay_pending}
       - {start: 0xAB808, type: .bss, vram: 0x800BBAB0, name: resident_startup}
       - {start: 0xAB808, type: .bss, vram: 0x800BED38, name: game_pad}
       - {start: 0xAB808, type: .bss, vram: 0x800BEE08, name: pad_and_format}
-      - {start: 0xAB808, type: bss, vram: 0x800BFC70, name: after_text_queue}
+      - {start: 0xAB808, type: .bss, vram: 0x800BFC70, name: pad_effects}
+      - {start: 0xAB808, type: .bss, vram: 0x800BFC88, name: pad_cd_state}
+      - {start: 0xAB808, type: .bss, vram: 0x800BFD28, name: cd_buffers}
+      - {start: 0xAB808, type: .bss, vram: 0x800C3D28, name: stream_cursor}
+      - {start: 0xAB808, type: bss, vram: 0x800C3D6C, name: after_stream_cursor}
+      - {start: 0xAB808, type: .bss, vram: 0x800C3D70, name: stream_channels}
+      - {start: 0xAB808, type: bss, vram: 0x800C3F74, name: after_stream_channels}
+      - {start: 0xAB808, type: .bss, vram: 0x800C3F78, name: stream_queue}
+      - {start: 0xAB808, type: bss, vram: 0x800C40FC, name: after_stream_queue}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4100, name: input_state}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4120, name: spu_common}
+      - {start: 0xAB808, type: bss, vram: 0x800C4148, name: after_spu_common}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4150, name: game_voices}
       - {start: 0xAB808, type: .bss, vram: 0x800C4330, name: game_sound}
-      - {start: 0xAB808, type: bss, vram: 0x800C4E70, name: after_sample_descriptors}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4E70, name: sound_timers}
+      - {start: 0xAB808, type: bss, vram: 0x800C4F1C, name: after_sound_timers}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4F30, name: slot_channels}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4F40, name: slot_origin}
+      - {start: 0xAB808, type: .bss, vram: 0x800C4F50, name: tracked_slots}
+      - {start: 0xAB808, type: .bss, vram: 0x800C51C0, name: fade_state}
+      - {start: 0xAB808, type: bss, vram: 0x800C51FC, name: after_fade_state}
+      - {start: 0xAB808, type: .bss, vram: 0x800C5200, name: object_tables}
+      - {start: 0xAB808, type: .bss, vram: 0x800C5680, name: object_links}
+      - {start: 0xAB808, type: bss, vram: 0x800C57A0, name: after_object_links}
+      - {start: 0xAB808, type: .bss, vram: 0x800C57B0, name: object_view}
+      - {start: 0xAB808, type: .bss, vram: 0x800C57F0, name: object_state}
+      - {start: 0xAB808, type: .bss, vram: 0x800C5A30, name: object_steps}
+      - {start: 0xAB808, type: bss, vram: 0x800C5A8C, name: after_object_steps}
+      - {start: 0xAB808, type: .bss, vram: 0x800C5A90, name: panel_state}
+      - {start: 0xAB808, type: bss, vram: 0x800C5A9C, name: after_panel_state}
+      - {start: 0xAB808, type: .bss, vram: 0x800C5AA0, name: panel_selection}
+      - {start: 0xAB808, type: .bss, vram: 0x800C5AB0, name: pose_history}
+      - {start: 0xAB808, type: .bss, vram: 0x800C60F0, name: spatial_audio}
+      - {start: 0xAB808, type: bss, vram: 0x800C60FC, name: after_spatial_audio}
+      - {start: 0xAB808, type: .bss, vram: 0x800C6100, name: stream_request}
+      - {start: 0xAB808, type: bss, vram: 0x800C610C, name: after_stream_request}
+      - {start: 0xAB808, type: .bss, vram: 0x800C6110, name: stream_image_rects}
+      - {start: 0xAB808, type: bss, vram: 0x800C61A0, name: after_stream_image_rects}
+      - {start: 0xAB808, type: .bss, vram: 0x800C61B0, name: stream_image_sources}
+      - {start: 0xAB808, type: bss, vram: 0x800C61F8, name: after_stream_image_sources}
+      - {start: 0xAB808, type: .bss, vram: 0x800C6200, name: profile_jitter}
+      - {start: 0xAB808, type: bss, vram: 0x800C6298, name: after_profile_jitter}
+      - {start: 0xAB808, type: .bss, vram: 0x800C62A0, name: profile_choices}
+      - {start: 0xAB808, type: bss, vram: 0x800C62B0, name: after_profile_choices}
+      - {start: 0xAB808, type: .bss, vram: 0x800C62C0, name: saved_poses}
+      - {start: 0xAB808, type: .bss, vram: 0x800C62D8, name: position_history}
+      - {start: 0xAB808, type: .bss, vram: 0x800C64E8, name: rotated_pose}
+      - {start: 0xAB808, type: bss, vram: 0x800C6500, name: after_rotated_pose}
+      - {start: 0xAB808, type: .bss, vram: 0x800C6508, name: flight_audio}
       - {start: 0xAB808, type: .bss, vram: 0x800C6518, name: pad_interrupt}
       - {start: 0xAB808, type: bss, vram: 0x800C6530, name: after_pad_interrupt}
       - {start: 0xAB808, type: .bss, vram: 0x800C6538, name: pad_cursor}
       - {start: 0xAB808, type: bss, vram: 0x800C653C, name: after_pad_cursor}
       - {start: 0xAB808, type: .bss, vram: 0x800C6548, name: pad_status}
       - {start: 0xAB808, type: .bss, vram: 0x800C6590, name: pad_aux}
-      - {start: 0xAB808, type: bss, vram: 0x800C65D8, name: after_pad_aux}
+      - {start: 0xAB808, type: .bss, vram: 0x800C65D8, name: direct_ports}
       - {start: 0xAB808, type: .bss, vram: 0x800C67B8, name: pad_timer}
       - {start: 0xAB808, type: .bss, vram: 0x800C67C0, name: spu_requests}
       - {start: 0xAB808, type: bss, vram: 0x800C67D4, name: after_spu_requests}
       - {start: 0xAB808, type: .bss, vram: 0x800C67E0, name: cd_results}
       - {start: 0xAB808, type: bss, vram: 0x800C6804, name: after_cd_results}
+      - {start: 0xAB808, type: .bss, vram: 0x800C6818, name: iso_cache}
+      - {start: 0xAB808, type: .bss, vram: 0x800C8C18, name: gte_patch_return}
+      - {start: 0xAB808, type: bss, vram: 0x800C8C1C, name: after_gte_patch_return}
       - {start: 0xAB808, type: .bss, vram: 0x800C8C28, name: gpu_clear}
       - {start: 0xAB808, type: bss, vram: 0x800C8C4C, name: after_gpu_clear}
       - {start: 0xAB808, type: .bss, vram: 0x800C8C50, name: gpu_restore}
@@ -429,6 +579,10 @@ segments:
       - {start: 0xAB808, type: .bss, vram: 0x800C8D78, name: gpu_queue}
       - {start: 0xAB808, type: .bss, vram: 0x800CA578, name: gpu_cursors}
       - {start: 0xAB808, type: bss, vram: 0x800CA58C, name: after_gpu_cursors}
+      - {start: 0xAB808, type: .bss, vram: 0x800CA598, name: card_patch_return}
+      - {start: 0xAB808, type: bss, vram: 0x800CA59C, name: after_card_patch_return}
+      - {start: 0xAB808, type: .bss, vram: 0x800CA5A8, name: card_return}
+      - {start: 0xAB808, type: bss, vram: 0x800CA5AC, name: after_card_return}
       - {start: 0xAB808, type: .bss, vram: 0x800CA5B8, name: card_format_state}
       - {start: 0xAB808, type: bss, vram: 0x800CA7E8, name: after_card_format_state}
       - {start: 0xAB808, type: .bss, vram: 0x800CA7F8, name: card_frame}
@@ -437,4 +591,8 @@ segments:
       - {start: 0xAB808, type: .bss, vram: 0x800CA888, name: console_buffer}
       - {start: 0xAB808, type: .bss, vram: 0x800CA8A8, name: first_handler}
       - {start: 0xAB808, type: bss, vram: 0x800CA8AC, name: after_first_handler}
+      - {start: 0xAB808, type: .bss, vram: 0x800CA8D8, name: pad_patch}
+      - {start: 0xAB808, type: bss, vram: 0x800CA8EC, name: after_pad_patch}
+      - {start: 0xAB808, type: .bss, vram: 0x800CA8F0, name: pad_hooks}
+      - {start: 0xAB808, type: bss, vram: 0x800CA8FC, name: after_pad_hooks}
   - [0xAC000]

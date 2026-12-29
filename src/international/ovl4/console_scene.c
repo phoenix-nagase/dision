@@ -13,13 +13,14 @@ typedef struct {
     ConsoleFont fonts[25];
 } ConsoleStyles;
 
-extern ConsoleStyles consoleStyles;
+extern const ConsoleStyles consoleStyles;
 extern DisplayControl *displayControl;
 extern int sprintf(char *, const char *, ...);
 
 extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern int consoleFont, consoleBackground;
-extern char consoleFormat[], consolePreview[];
+extern const char consoleFormat[];
+extern char consolePreview[];
 
 #define STATE ((Ovl4State *)consoleTextState)
 #define TEXT(text, x, y) \

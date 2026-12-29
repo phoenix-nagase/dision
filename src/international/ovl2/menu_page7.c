@@ -128,4 +128,7 @@ int exitMenuPage7(void)
     return 0;
 }
 
+extern MenuPage7 menuPage7State;
+MenuPage7 *menuPage7 = &menuPage7State;
+
 int (*menuPage7Steps[4])(void) = {initMenuPage7, enterMenuPage7, stepMenuPage7, exitMenuPage7};

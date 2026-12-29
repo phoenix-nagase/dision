@@ -33,7 +33,7 @@ extern u16 groupRolls[];
 extern u8 groupRollIndices[][8];
 extern u8 messageGlyphRects[][4];
 extern u8 messageStreamCommands[][12];
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_USA)
 #define DISPLAY_MESSAGE_COUNT 54
 #else
 #define DISPLAY_MESSAGE_COUNT 52

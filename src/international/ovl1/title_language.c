@@ -1,9 +1,5 @@
 #include "ovl1/international_title.h"
 
-typedef struct {
-    int step, frame, row;
-} TitleLanguage;
-
 extern TitleLanguage *titleLanguage;
 extern char *titleLanguageNames[];
 extern int (*titleLanguageSteps[])(void);

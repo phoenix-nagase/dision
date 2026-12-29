@@ -316,7 +316,7 @@ static void uploadTim(u32 *img) {
     assert(img[6 + page] == (u32)((page * 17 << 16) | page * 64));
     uploads++;
 }
-""", src[src.index("typedef struct"):src.index("extern char consolePagePath")],
+""", src[src.index("typedef struct"):src.index("extern const char consolePagePath")],
               definition(src, "void loadConsolePages("), """
 int main(void) {
     for (int i = 1; i <= 9; i++) {
@@ -780,7 +780,7 @@ int main(void) {
 
     def test_international_caption_packets(self):
         src = (ROOT / "src/ace3/mission_hud.c").read_text()
-        start = src.rindex("typedef struct {", 0, src.index("} CaptionStyle;"))
+        start = src.index('#include "ace3/caption_types.h"')
         # Keep packet words at 32 bits and use the host width for the glyph table address.
         emit = definition(src, "u_long *emitCaptionText(").replace("(u_long)table", "(uintptr_t)table")
         run_c("""
@@ -813,8 +813,8 @@ int main(void) {
     def test_international_radio_and_rank_branches(self):
         src = (ROOT / "src/ace3/mission_runtime.c").read_text()
         style = (ROOT / "src/ace3/mission_hud.c").read_text()
-        start = style.rindex("typedef struct {", 0, style.index("} CaptionStyle;"))
-        radio = src.index("typedef struct { s16 first, count; } CaptionRange;")
+        start = style.index('#include "ace3/caption_types.h"')
+        radio = src.index('#include "ace3/caption_types.h"')
         run_c(style[start:style.index("extern u8 captionGlyphs", start)], """
 CaptionStyle captionStyle;
 static int rank;
@@ -1623,12 +1623,13 @@ int main(void) {
         folder = ROOT / "src/international/ovl2"
         missions = (folder / "menu_missions.c").read_text()
         pages = (folder / "menu_load_pages.c").read_text()
-        table = missions[missions.index("extern char menuMissionName0"):missions.index("void initMenuPanel")]
+        catalog = (folder / "menu_catalog.c").read_text()
+        table = catalog[catalog.index("MenuMissionTable menuMissions"):catalog.index("/* Each image")]
         # Use distinct addresses for the name pointers without any string data.
         names = "".join(f"char menuMissionName{i}[1];\n" for i in range(41))
         for tag, delta in (("USA", 7), ("EUR", 0)):
             with self.subTest(tag=tag):
-                run_c('#include "ovl2/international_menu.h"', table, names,
+                run_c('#include "ovl2/international_menu.h"', names, table,
                       missions[missions.index("int menuMissionIndexAt"):], """
 #define DISPLAY gameDisplayState
 typedef struct { short phase, step; int frames; } MenuLoadPage;
@@ -1754,9 +1755,8 @@ int main(void) {
         for tag in ("USA", "EUR"):
             with self.subTest(tag=tag):
                 run_c('#include "ovl2/international_menu.h"', src[src.index("extern void setMenuDrawOffset"):], """
-static MenuPage0 page;
+MenuPage0 menuPage0State;
 static MenuFrame frame;
-MenuPage0 *menuPage0 = &page;
 MenuFrame *menuFrame = &frame;
 static int retracted, layer2, layer3;
 void retractMenuPathSprites(void) { retracted++; }
@@ -1769,30 +1769,32 @@ void setMenuEntryValue(int i, int v) { assert(i == 1 && v == 10); }
 void setMenuClearColor(int r, int g, int b) { assert(r == 143 && g == 135 && b == 83); }
 int playGameSample(int i) { return i; }
 int main(void) {
-    page.frames = SLIDE_FRAMES;
-    page.flags = 1;
+    assert(menuPage0 == &menuPage0State);
+    assert(menuPage0Handlers[0] == slideInMenuPage0 && menuPage0Handlers[3] == slideOutMenuPage0);
+    menuPage0State.frames = SLIDE_FRAMES;
+    menuPage0State.flags = 1;
     context.input.pressed = 4;
-    assert(slideInMenuPage0() == 0 && page.selection == 3);
+    assert(slideInMenuPage0() == 0 && menuPage0State.selection == 3);
     assert(layer2 == -SLIDE_FRAMES * SLIDE_FRAMES);
     context.input.pressed = 16;
-    assert(slideInMenuPage0() == 1 && page.flags == 4 && layer2 == 0);
+    assert(slideInMenuPage0() == 1 && menuPage0State.flags == 4 && layer2 == 0);
     context.input.pressed = 8;
-    assert(revealMenuPage0() == 1 && page.flags == 0 && page.selection == 0);
-    assert(page.revealFrame == 120);
+    assert(revealMenuPage0() == 1 && menuPage0State.flags == 0 && menuPage0State.selection == 0);
+    assert(menuPage0State.revealFrame == 120);
     context.input.pressed = 16;
     context.menuModeFlags = 16;
     frame.selection = 3;
-    assert(chooseMenuPage0() == 1 && frame.selection == 0 && page.flags == 0);
+    assert(chooseMenuPage0() == 1 && frame.selection == 0 && menuPage0State.flags == 0);
 #ifdef REGION_USA
     assert(retracted == 1);
 #else
     assert(retracted == 0);
 #endif
     assert(slideOutMenuPage0() == 0 && layer2 == 0 && layer3 == -1);
-    page.flags = 2;
-    page.frames = SLIDE_FRAMES - 1;
+    menuPage0State.flags = 2;
+    menuPage0State.frames = SLIDE_FRAMES - 1;
     assert(slideOutMenuPage0() == 0 && layer2 == -SLIDE_FRAMES * SLIDE_FRAMES);
-    assert(slideOutMenuPage0() == 2 && page.flags == 0);
+    assert(slideOutMenuPage0() == 2 && menuPage0State.flags == 0);
 }
 """, flags=("-DREGION_" + tag,))
 
@@ -1852,6 +1854,35 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,))
 
+    def test_international_font_tables(self):
+        for tag in ("USA", "EUR"):
+            with self.subTest(region=tag):
+                run_c("""
+#include "src/international/ovl2/menu_fonts.c"
+int main(void) {
+    for (int i = 0; i < 256; i++)
+        assert(menuGlyphIds[i] < 182);
+    assert(menuFonts[0].glyphs == menuFonts[1].glyphs);
+    assert(menuFonts[23].glyphs == menuFonts[24].glyphs);
+#ifdef REGION_USA
+    assert(menuMetrics[3][174].width == 8 && menuMetrics[5][13].width == 11);
+#else
+    assert(menuMetrics[3][174].width == 9 && menuMetrics[5][13].width == 8);
+#endif
+    return 0;
+}
+""", flags=("-I", ROOT, "-DREGION_" + tag), display=False)
+        run_c("""
+#include "src/international/ovl3/credits_fonts.c"
+int main(void) {
+    for (int i = 0; i < 256; i++)
+        assert(creditsGlyphIds[i] < 182);
+    assert(creditsFaces[0].glyphs == menuMetrics[0]);
+    assert(creditsFaces[23].glyphs == menuMetrics[7]);
+    return 0;
+}
+""", flags=("-I", ROOT, "-DREGION_EUR"), display=False)
+
     def test_international_glyph_spacing(self):
         src = (ROOT / "src/international/ovl2/menu_spacing.c").read_text()
         for tag in ("USA", "EUR"):
@@ -1885,7 +1916,9 @@ int main(void) {
 #undef MENU_RECORDS
 static MenuRecords history;
 #define MENU_RECORDS (&history)
-""", src[src.index("extern int menuMissionSlot"):], """
+static char menuNoTime[] = "no time";
+""", src[src.index("static const char menuCountFormat"):src.index("extern char menuNoTime")],
+     src[src.index("extern int menuMissionSlot"):], """
 static MenuPage7 page;
 static MenuFrame frame;
 MenuFrame *menuFrame = &frame;
@@ -1903,7 +1936,7 @@ int drawMenuText(int mode, char *s, u_long *ot, int p, int x, int y, int color) 
         last++;
     }
     if (y == 154) {
-        assert(x == 231 && !strcmp(s, page.flags ? "--:--.--" : "00:01.00"));
+        assert(x == 231 && !strcmp(s, page.flags ? menuNoTime : "00:01.00"));
         best++;
     }
     if (y == 360) {
@@ -2002,7 +2035,7 @@ int main(void) {
 
     def test_international_menu_load(self):
         source = (ROOT / "src/international/ovl2/menu_load.c").read_text()
-        state = definition(source, "typedef struct {") + " MenuLoad;"
+        state = '#include "ovl2/international_storage.h"'
         helpers = """
 #define DISPLAY gameDisplayState
 #define SLOT scene.streamReadSlot
@@ -2483,7 +2516,9 @@ void uploadTimAt(u_long *p, short x, short y, short cx, short cy) {
     assert(p == (u_long *)scratch && x == 4 && y == -3 && cx == 7 && cy == 8);
     uploads++;
 }
-""", tim[tim.index("#define ULZ_MAGIC"):], """
+#include "ovl2/international_storage.h"
+""", tim[tim.index("#define ULZ_MAGIC"):tim.index("extern MenuTimBatch menuTimStorage;")],
+              "extern MenuTimBatch *menuTimBatch;", tim[tim.index("void initMenuTimBatch("):], """
 static MenuTimBatch state;
 MenuTimBatch *menuTimBatch = &state;
 int main(void) {

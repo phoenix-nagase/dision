@@ -2,14 +2,6 @@
 #include "ovl2/international_card.h"
 #include "psyq/string.h"
 
-typedef struct {
-    int step, card, load, language, ticks;
-} TitleStart;
-
-typedef struct {
-    int step, phase, load;
-} TitlePrompt;
-
 extern TitleStart *titleStart;
 extern TitlePrompt *titlePrompt;
 extern TitleStep titleStartSteps[], titleCardSteps[], titleLoadSteps[], titlePromptSteps[];

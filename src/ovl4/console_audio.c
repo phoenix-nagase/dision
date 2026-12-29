@@ -105,11 +105,23 @@ static const char sampleAttenuationFormat[] = "AT-VOL : %3d%%[%02XH] %s\n";
 extern char sampleMonoLabel[];
 extern char sampleStereoLabel[];
 
+#define SAMPLE_TRANSFER_FORMAT "TRF : %4d %4d %4d [%2d %2d %2d %2d %2d %2d %2d]\n"
 #ifdef REGION_INTERNATIONAL
-/* Keep the retail spelling and the trailing bytes after the format on disc. */
-extern char sampleTransferFormat[];
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/ovl4/console_audio", sampleMonoLabel);
+INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/ovl4/console_audio", sampleStereoLabel);
+const char sampleTransferFormat[] __attribute__((aligned(4))) = SAMPLE_TRANSFER_FORMAT;
+#if defined(REGION_USA) && __GNUC__ == 2 && !defined(M2CTX)
+/* FAKE(asm): the US disc has three nonzero bytes after the terminating NUL.
+ * Preserve them as unmatched data before the next word-aligned input. */
+__asm__(".pushsection .rodata, 1\n"
+        "nonmatching sampleTransferTail, 3\n"
+        "dlabel sampleTransferTail\n"
+        ".incbin \"disc/usa/ovl4.text\", 0x201, 3\n"
+        "enddlabel sampleTransferTail\n"
+        ".popsection\n");
+#endif
 #else
-#define sampleTransferFormat "TRF : %4d %4d %4d [%2d %2d %2d %2d %2d %2d %2d]\n"
+#define sampleTransferFormat SAMPLE_TRANSFER_FORMAT
 INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/console_audio", sampleMonoLabel);
 INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/console_audio", sampleStereoLabel);
 #endif
@@ -209,7 +221,7 @@ void updateSamplePlayer(void)
                PLAYER->mono ? sampleMonoLabel : sampleStereoLabel);
     tr = (Transfer *)getBusyStreamSlot();
     if (tr) {
-        queueTextf(sampleTransferFormat,
+        queueTextf((char *)sampleTransferFormat,
                        tr->valid, tr->id, tr->value, tr->f8, tr->fA[0], tr->fA[1], tr->fA[2],
                        tr->fA[3], tr->fA[4], tr->fA[5]);
     }

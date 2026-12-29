@@ -128,6 +128,12 @@ _Static_assert(__builtin_offsetof(BootTask, a0) == 8, "first task argument");
 _Static_assert(sizeof(BootTask) == 0x14, "callback stride");
 #endif
 
+#ifdef REGION_INTERNATIONAL
+/* The final screen has its own environments, outside the frame buffers. */
+static DRAWENV bootEndDraw;
+static DISPENV bootEndDisplay;
+#endif
+
 /* main passes this same storage to both display setup and the task loop. */
 static BootState bootState;
 static BootTask bootTasks[1000];
@@ -135,8 +141,8 @@ static BootTask bootTasks[1000];
 extern CdlFILE bootFile;
 #ifdef REGION_INTERNATIONAL
 extern void finishBootDisplay(void);
-extern char bootFallbackPath[];
-extern int runBootFallback(char *);
+extern const char bootFallbackPath[];
+extern int runBootFallback(const char *);
 extern int startPsyExecutable(u32 *);
 extern int exchangeVideoMode(int);
 #else

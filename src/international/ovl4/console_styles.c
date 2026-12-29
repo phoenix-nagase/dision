@@ -1,0 +1,27 @@
+#include "types.h"
+
+typedef struct {
+    char *name;
+    int color;
+} ConsoleFont;
+
+typedef struct {
+    ConsoleFont fonts[25];
+} ConsoleStyles;
+
+extern char consoleStyleNames[];
+#define STYLE(offset, color) {consoleStyleNames + (offset), color}
+const ConsoleStyles consoleStyles = {{
+    STYLE(0x000, 0x000000), STYLE(0x00C, 0xFFFFFF), STYLE(0x018, 0xFFFFFF),
+    STYLE(0x024, 0xC0C808), STYLE(0x030, 0x787000), STYLE(0x03C, 0xC0C808),
+    STYLE(0x048, 0x1A9CFF), STYLE(0x054, 0x838383), STYLE(0x060, 0xD5D5D5),
+    STYLE(0x06C, 0x787000), STYLE(0x078, 0x202020), STYLE(0x084, 0x202020),
+    STYLE(0x090, 0x202020), STYLE(0x09C, 0x544A00), STYLE(0x0A8, 0x010101),
+    STYLE(0x0B4, 0xFFFFFF), STYLE(0x0C0, 0xE8F8F8), STYLE(0x0CC, 0xC0C808),
+    STYLE(0x0D8, 0x787000), STYLE(0x0E4, 0x202020), STYLE(0x0F0, 0x544A00),
+    STYLE(0x0FC, 0x000000), STYLE(0x10C, 0x000000), STYLE(0x11C, 0x202020),
+    STYLE(0x124, 0x202020),
+}};
+#undef STYLE
+
+const char consoleFormat[] = "%s   BG:%d";

@@ -1,15 +1,3 @@
-/* International stores text and image selectors in 72-byte rows. */
-typedef struct {
-    int font;
-    char text[64];
-    short x, y;
-} CreditsRow;
-
-#if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(CreditsRow) == 72, "credit row stride on disc");
-#endif
-
-extern CreditsRow creditsRows[CREDIT_ROWS];
 extern char *strcpy(char *, const char *);
 
 void initCreditsPictures(Ovl3Records *p)
@@ -38,7 +26,13 @@ extern short image2X, image2Y, image2W, image2H, image2ClutX, image2ClutY;
 extern u_long creditsImage2Pixels[], creditsPalette2[];
 extern short image3X, image3Y, image3W, image3H, image3ClutX, image3ClutY;
 extern u_long creditsImage3Pixels[], creditsPalette3[];
-extern short image4X, image4Y, image4W, image4H, image4ClutX, image4ClutY;
+/* The font upload follows two unreferenced words after image 3. */
+short image4W __attribute__((aligned(4))) = 64;
+short image4H __attribute__((aligned(4))) = 256;
+short image4X __attribute__((aligned(4))) = 704;
+short image4Y __attribute__((aligned(4))) = 0;
+short image4ClutX __attribute__((aligned(4))) = 768;
+short image4ClutY __attribute__((aligned(4))) = 0;
 extern u_long creditsImage4Pixels[], creditsPalette4[];
 
 #define UPLOAD_IMAGE(i, image, pixels) \

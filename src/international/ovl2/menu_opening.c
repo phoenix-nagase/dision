@@ -167,6 +167,9 @@ int slideOutMenuPage0(void)
     return 2;
 }
 
+extern MenuPage0 menuPage0State;
+MenuPage0 *menuPage0 = &menuPage0State;
+
 int (*menuPage0Handlers[])(void) = {
     slideInMenuPage0, revealMenuPage0, chooseMenuPage0, slideOutMenuPage0,
 };

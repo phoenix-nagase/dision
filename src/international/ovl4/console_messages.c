@@ -9,8 +9,8 @@ extern int sprintf(char *, const char *, ...);
 extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern char *menuLanguageText(int, s32 *);
 extern char consoleLang0[], consoleLang1[], consoleLang2[], consoleLang3[], consoleLang4[];
-extern char consoleFileError[], consoleMessageCount[];
-extern char missionMessagePath[], extraMessagePath[], networkMessagePath[], titleMessagePath[];
+extern const char consoleFileError[], consoleMessageCount[];
+extern const char missionMessagePath[], extraMessagePath[], networkMessagePath[], titleMessagePath[];
 extern int consoleFile, consoleLine;
 extern s32 consoleBank[];
 

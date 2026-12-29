@@ -1,22 +1,10 @@
 #include "common.h"
+#include "ovl2/international_storage.h"
 #include "ovl2/variables.h"
 #include "psyq/string.h"
 
-typedef struct {
-    short font;
-    u8 offset, flags;
-    struct { short x, y; } positions[5];
-} MenuLabel;
-
-typedef struct {
-    MenuLabel *rows;
-    s32 *text;
-    MenuLabel *current;
-    int value;
-    u8 enabled[256];
-} MenuLabels;
-
-extern MenuLabels *menuLabels;
+extern MenuLabels menuLabelStorage;
+MenuLabels *menuLabels = &menuLabelStorage;
 extern char *menuLanguageText(int, s32 *);
 extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern void getMenuDrawOffset(int, short *, short *);

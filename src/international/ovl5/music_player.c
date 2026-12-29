@@ -15,9 +15,6 @@ typedef struct {
     int delay;
 } PlayerState;
 
-/* The player waits for step 9 in the resident stage scene. */
-extern int playerSceneStep;
-extern PlayerState *player;
 extern GameDisplayState *gameDisplayState;
 extern u32 playerTim[];
 extern void uploadTim(void *);
@@ -81,6 +78,10 @@ const u8 *playerNames[40] = {
     playerTitleText + 0x020, playerTitleText + 0x014, playerTitleText + 0x00C,
     playerTitleText + 0x000,
 };
+
+/* The player waits for step 9 in the resident stage scene. */
+int playerSceneStep = 0;
+PlayerState *player = 0;
 
 void resetPlayerStage(void)
 {

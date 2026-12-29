@@ -1,8 +1,8 @@
 #include "common.h"
+#include "ovl2/international_storage.h"
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 
-typedef struct { int frame; } MenuPage3;
 extern MenuPage3 *menuPage3;
 extern void setMenuDrawValue(int, int);
 extern void setMenuDrawOffset(int, int, int);
@@ -52,5 +52,8 @@ int stepMenuPage3(void)
     menuPage3->frame++;
     return 0;
 }
+
+extern MenuPage3 menuPage3State;
+MenuPage3 *menuPage3 = &menuPage3State;
 
 int (*menuPage3Steps[2])(void) = {initMenuPage3, stepMenuPage3};

@@ -1,20 +1,7 @@
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "psyq/string.h"
-
-typedef struct {
-    u8 u, v, width;
-    s8 dy;
-} CreditsGlyph;
-
-typedef struct {
-    u8 u, v, width, height;
-    u16 tpage, clut;
-    CreditsGlyph *glyphs;
-} CreditsFont;
-
-extern CreditsFont creditsFaces[];
-extern u8 creditsGlyphIds[];
+#include "ovl2/international_fonts.h"
 
 u_long *drawMenuText(int font, char *text, u_long *ot, u_long *packet, int left, int top, int color)
 {
@@ -26,7 +13,7 @@ u_long *drawMenuText(int font, char *text, u_long *ot, u_long *packet, int left,
     DR_TPAGE *page;
     int c, id;
     int u, v, width, dy;
-    CreditsGlyph *glyph;
+    MenuGlyph *glyph;
     u8 lineFeed;
 
     count = strlen(text);
@@ -47,7 +34,7 @@ u_long *drawMenuText(int font, char *text, u_long *ot, u_long *packet, int left,
         u = face->u + glyph->u;
         v = face->v + glyph->v;
         width = glyph->width;
-        dy = glyph->dy;
+        dy = glyph->y;
         *(u_long *)&sprite->r0 = color | 0x66000000;
         *(u_long *)&sprite->u0 = u | (v << 8) | ((u_long)face->clut << 16);
 

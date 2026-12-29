@@ -134,7 +134,11 @@ All four releases share [resident startup](src/ace3/resident_startup.c),
 [controller tables](src/ace3/game_pad.c) and parts of the SDK in both programs.
 The [assembly inventory](docs/assembly.md#international-releases) identifies
 reviewed SDK and startup spans. Remaining code builds from split assembly.
-Each release has its own link maps. Public progress reports are pending separate inventories.
+Each release has its own link maps and embedded resource inventory
+([US](config/usa/assets.tsv), [Europe](config/eur/assets.tsv)).
+After building, run `python3 scripts/tracker.py --region usa --live` or
+use `--region eur` for a local breakdown. Published reports still cover
+the two Japanese releases while we review International code coverage.
 See the [regional differences](docs/international.md) for timing, overlays
 and archive layout.
 

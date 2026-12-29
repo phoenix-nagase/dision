@@ -33,7 +33,8 @@ segments:
     # crt0 clears 0x801D7528 up to 0x801EBCA8.
     bss_size: 0x144A8
     subsegments:
-      - [0x0, rodata]
+      - [0x0, .rodata, boot_constants]
+      - [0x7C, rodata]
       - [0x294C, .rodata, libc2_prnt]
       - [0x2B6C, .rodata, ace3/libgpu_sys]
       - [0x2D8C, .rodata, ace3/libgpu_tmd]
@@ -164,11 +165,18 @@ segments:
       - [0x18928, data]
       - [0x750E8, .data, international/boot]
       - [0x750F4, data]
+      - [0x75364, .data, international/boot_heights]
+      - [0x7538C, data]
+      - [0x75390, .data, international/boot_curves]
+      - [0x753B4, data]
+      - [0x753B8, .data, international/boot_item_tables]
+      - [0x75474, .data, boot_display]
       - [0x7549C, .data, libc2_ctype]
       - [0x7552C, .data, libc2_putchar]
       - [0x75534, data]
+      - [0x7553C, .data, ace3/psyq_stamp_07]
       - [0x75544, .data, ace3/libgpu_sys]
-      - [0x75584, data]
+      - [0x75584, .data, gpu_environment]
       - [0x75624, .data, gpu_order_packets]
       - [0x75660, .data, gpu_display_ranges]
       - [0x75690, .data, gpu_ports]
@@ -176,19 +184,23 @@ segments:
       - [0x756DC, .data, cd_read_callbacks]
       - [0x756E4, data]
       - [0x756EC, .data, cd_setloc]
-      - [0x7576C, data]
+      - [0x7576C, .data, ace3/psyq_stamp_04]
       - [0x75774, .data, cd_state]
       - [0x75794, data]
       - [0x75798, .data, cd_command_tables]
       - [0x75A38, .data, cd_ports]
       - [0x75A6C, .data, cd_dma]
       - [0x75A80, data]
+      - [0x75A8C, .data, ace3/psyq_stamp_02]
+      - [0x75A94, data]
       - [0x75A9C, .data, iso_state]
       - [0x75AA4, data]
       - [0x75AAC, .data, cd_read_state]
       - [0x75AE0, data]
+      - [0x75AEC, .data, ace3/psyq_stamp_06]
       - [0x75AF4, .data, libetc_vsync]
       - [0x75B04, data]
+      - [0x75B0C, .data, psyq_notice]
       - [0x75B64, .data, interrupt_state]
       - [0x76BCC, .data, libetc_intr]
       - [0x76BFC, .data, intr_counter]
@@ -202,7 +214,7 @@ segments:
       - [0x76C64, data]
       - [0x76C6C, .data, libetc_vmode]
       - [0x76C7C, .data, voice_exclusion]
-      - [0x76C80, data]
+      - [0x76C80, .data, international/psyq_stamp_10]
       - [0x76C88, .data, libsnd_ssinit]
       - [0x76CA8, data]
       - [0x76CAC, .data, sound_tick]
@@ -211,6 +223,7 @@ segments:
       - [0x76CE4, data]
       - [0x76CEC, .data, sound_pitch]
       - [0x76E04, data]
+      - [0x76E0C, .data, ace3/psyq_stamp_11]
       - [0x76E14, .data, spu_driver_state]
       - [0x76E2C, data]
       - [0x76E30, .data, spu_reverb_state]
@@ -226,15 +239,23 @@ segments:
       - [0x77414, data]
       - [0x7741C, .data, spu_reverb]
       - [0x77444, data]
+      - [0x7744C, .data, international/startup]
+      - [0x77478, .data, ace3/psyq_stamp_0c]
       - [0x77480, .data, pad_callbacks]
       - [0x77490, data]
       - [0x77494, .data, pad_dispatch]
       - [0x774D0, .data, pad_serial]
       - [0x774EC, data]
-      - [0x774F8, .data, pad_reply]
-      - [0x77504, data]
-      - {start: 0x77528, type: bss, vram: 0x801D7528, name: boot_state}
-      - {start: 0x77528, type: .bss, vram: 0x801D7E40, name: international/boot}
+      - [0x774F8, .data, ace3/pad_reply]
+      - [0x77508, .data, pad_steps]
+      - [0x7751C, data]
+      - {start: 0x77528, type: .bss, vram: 0x801D7528, name: startup_return}
+      - {start: 0x77528, type: bss, vram: 0x801D752C, name: after_startup_return}
+      - {start: 0x77528, type: .bss, vram: 0x801D7570, name: boot_file}
+      - {start: 0x77528, type: bss, vram: 0x801D7588, name: after_boot_file}
+      - {start: 0x77528, type: .bss, vram: 0x801D7590, name: boot_sector}
+      - {start: 0x77528, type: bss, vram: 0x801D7DB8, name: after_boot_sector}
+      - {start: 0x77528, type: .bss, vram: 0x801D7DC0, name: international/boot}
       - {start: 0x77528, type: .bss, vram: 0x801E6B50, name: console_buffer}
       - {start: 0x77528, type: .bss, vram: 0x801E6B70, name: gpu_clear}
       - {start: 0x77528, type: bss, vram: 0x801E6B94, name: after_gpu_clear}
@@ -243,9 +264,11 @@ segments:
       - {start: 0x77528, type: .bss, vram: 0x801E6BB8, name: gpu_control}
       - {start: 0x77528, type: bss, vram: 0x801E6CB8, name: after_gpu_control}
       - {start: 0x77528, type: .bss, vram: 0x801E6CC0, name: gpu_queue}
-      - {start: 0x77528, type: bss, vram: 0x801E84C0, name: after_gpu_queue}
+      - {start: 0x77528, type: .bss, vram: 0x801E84C0, name: ace3/gpu_cursors}
+      - {start: 0x77528, type: bss, vram: 0x801E84D4, name: after_gpu_queue}
       - {start: 0x77528, type: .bss, vram: 0x801E84E0, name: cd_results}
       - {start: 0x77528, type: bss, vram: 0x801E8504, name: after_cd_results}
+      - {start: 0x77528, type: .bss, vram: 0x801E8518, name: iso_cache}
       - {start: 0x77528, type: .bss, vram: 0x801EA918, name: midi_callbacks}
       - {start: 0x77528, type: .bss, vram: 0x801EA9AC, name: sequence_state}
       - {start: 0x77528, type: .bss, vram: 0x801EA9B8, name: sound_rows}
@@ -263,8 +286,15 @@ segments:
       - {start: 0x77528, type: bss, vram: 0x801EB98C, name: after_boot_reverb}
       - {start: 0x77528, type: .bss, vram: 0x801EB998, name: vab_tables}
       - {start: 0x77528, type: bss, vram: 0x801EBA1C, name: after_vab_tables}
+      - {start: 0x77528, type: .bss, vram: 0x801EBA20, name: vab_tones}
+      - {start: 0x77528, type: bss, vram: 0x801EBA68, name: after_vab_tones}
+      - {start: 0x77528, type: .bss, vram: 0x801EBA6C, name: vab_selection}
+      - {start: 0x77528, type: bss, vram: 0x801EBA7C, name: after_vab_selection}
+      - {start: 0x77528, type: .bss, vram: 0x801EBA80, name: voice_selection}
+      - {start: 0x77528, type: bss, vram: 0x801EBA9C, name: after_voice_selection}
       - {start: 0x77528, type: .bss, vram: 0x801EBAA0, name: vab_state}
-      - {start: 0x77528, type: bss, vram: 0x801EBAB0, name: after_vab_state}
+      - {start: 0x77528, type: .bss, vram: 0x801EBAB0, name: voice_cleanup}
+      - {start: 0x77528, type: .bss, vram: 0x801EBAB8, name: vab_sizes}
       - {start: 0x77528, type: .bss, vram: 0x801EBAF8, name: vab_count}
       - {start: 0x77528, type: bss, vram: 0x801EBAFC, name: after_vab_count}
       - {start: 0x77528, type: .bss, vram: 0x801EBB00, name: vab_addresses}

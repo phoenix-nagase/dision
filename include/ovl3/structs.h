@@ -67,6 +67,21 @@ typedef struct {
 #define CREDIT_FONT 21
 #endif
 #define CREDIT_CENTER (CREDIT_ROWS - 2)
+
+/* International stores text and image selectors in 72-byte rows. */
+typedef struct {
+    int font;
+    char text[64];
+    short x, y;
+} CreditsRow;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(CreditsRow, text) == 4, "credit label offset");
+_Static_assert(sizeof(CreditsRow) == 72, "credit row stride on disc");
+#endif
+
+/* Both discs store two further rows after the last one copied. */
+extern CreditsRow creditsRows[CREDIT_ROWS + 2];
 #endif
 
 typedef struct {
