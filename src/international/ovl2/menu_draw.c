@@ -46,12 +46,12 @@ void getMenuDrawOffset(int i, short *x, short *y)
 
 void setMenuEntryValue(int i, int value)
 {
-    menuDrawState->entries[i].fE = value;
+    menuDrawState->entries[i].value = value;
 }
 
 void setSmallMenuEntryValue(int i, int value)
 {
-    menuDrawState->smallEntries[i].f6 = value;
+    menuDrawState->smallEntries[i].angle = value;
 }
 
 void selectMenuDrawList(int index)
@@ -76,16 +76,16 @@ void initMenuDrawState(void)
     menuDrawState->activeEntry = 0;
     for (i = 0; i < 16; i++) {
         menuDrawState->entries[i].index = i;
-        menuDrawState->entries[i].f2 =
-            menuDrawState->entries[i].f4 = menuDrawState->entries[i].f6 =
-            menuDrawState->entries[i].f8 = menuDrawState->entries[i].fA =
-            menuDrawState->entries[i].fC = menuDrawState->entries[i].fE = 0;
+        menuDrawState->entries[i].mode =
+            menuDrawState->entries[i].originX = menuDrawState->entries[i].originY =
+            menuDrawState->entries[i].start = menuDrawState->entries[i].middle =
+            menuDrawState->entries[i].end = menuDrawState->entries[i].value = 0;
     }
     menuDrawState->activeSmallEntry = 0;
     for (i = 0; i < 16; i++) {
         menuDrawState->smallEntries[i].index = i;
-        menuDrawState->smallEntries[i].f2 = menuDrawState->smallEntries[i].f4 =
-            menuDrawState->smallEntries[i].f6 = 0;
+        menuDrawState->smallEntries[i].originX = menuDrawState->smallEntries[i].originY =
+            menuDrawState->smallEntries[i].angle = 0;
     }
 }
 

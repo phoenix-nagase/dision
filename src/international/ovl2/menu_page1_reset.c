@@ -21,12 +21,12 @@ void resetMenuPageObjects(void)
 {
     int i;
 
-    menuPage1->f504 = 0;
+    menuPage1->selectedObject = 0;
     for (i = 0; i < 8; i++) {
         MenuPageObject *obj = &menuPage1->objects[i];
         obj->flags = 0;
-        obj->f5 = 0;
-        obj->f4 = 0;
+        obj->itemIndex = 0;
+        obj->value = 0;
         obj->fA = 0;
         obj->f8 = 0;
         obj->f6 = 0;
@@ -36,9 +36,9 @@ void resetMenuPageObjects(void)
 
 void resetMenuPageCounters(void)
 {
-    menuPage1->f52C = 0;
-    menuPage1->f518 = 0;
+    menuPage1->moveSpeed = 0;
+    menuPage1->moveFrames = 0;
     menuPage1->f530 = 0;
-    menuPage1->f532 = 0;
+    menuPage1->heading = 0;
     menuPage1->f534 = 0;
 }

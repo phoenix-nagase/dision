@@ -11,25 +11,6 @@ extern u_long *getMenuDrawTable(void);
 extern void func_800D1880(int);
 extern int func_800D197C(int, u_long *);
 
-typedef struct {
-    u8 slot, stage, index, group;
-    int file;
-    char *name;
-} MenuMission;
-
-typedef union {
-    struct {
-        MenuMission rows[41];
-        char *extraNames[4];
-    } data;
-    MenuMission lookup[42];
-} MenuMissionTable;
-
-#if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(MenuMission) == 12, "mission row stride");
-_Static_assert(sizeof(MenuMissionTable) == 508, "mission rows and trailing names");
-#endif
-
 extern char menuMissionName0[];
 extern char menuMissionName1[];
 extern char menuMissionName2[];

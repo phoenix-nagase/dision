@@ -910,12 +910,13 @@ int main(void) {
         folder = ROOT / "src/international/ovl2"
         missions = (folder / "menu_missions.c").read_text()
         pages = (folder / "menu_load_pages.c").read_text()
-        table = missions[missions.index("typedef struct {\n    u8 slot"):missions.index("void initMenuPanel")]
+        table = missions[missions.index("extern char menuMissionName0"):missions.index("void initMenuPanel")]
         # Use distinct addresses for the name pointers without any string data.
         names = "".join(f"char menuMissionName{i}[1];\n" for i in range(41))
         for tag, delta in (("USA", 7), ("EUR", 0)):
             with self.subTest(tag=tag):
-                run_c(table, names, missions[missions.index("int menuMissionIndexAt"):], """
+                run_c('#include "ovl2/international_menu.h"', table, names,
+                      missions[missions.index("int menuMissionIndexAt"):], """
 #define DISPLAY gameDisplayState
 typedef struct { short phase, step; int frames; } MenuLoadPage;
 static MenuLoadPage page, *menuPage13 = &page;
@@ -1128,6 +1129,122 @@ int main(void) {
     assert(stepMenuPage() == 0x60000009 && context.f3A0 == 3 && (context.menuReopenFlags & 0x20));
 }
 """, flags=("-DREGION_" + tag,))
+
+    def test_international_menu_geometry(self):
+        src = (ROOT / "src/international/ovl2/menu_geometry.c").read_text()
+        run_c("""
+#include "ovl2/international_draw.h"
+#include "psyq/libgte.h"
+static int calls;
+MATRIX *RotMatrix(SVECTOR *v, MATRIX *m) {
+    assert(v->vx == 0 && v->vy == 0 && v->vz == -1);
+    *m = (MATRIX){0};
+    m->m[1][0] = 1;
+    m->m[1][1] = -2;
+    m->m[1][2] = 3;
+    return m;
+}
+void func_800A6ED8(MATRIX *m, VECTOR *v) {
+    assert(v->vx == 10 && v->vy == 20 && v->vz == 0);
+}
+void SetRotMatrix(MATRIX *m) {
+    assert(m->m[1][0] == 2 && m->m[1][1] == -4 && m->m[1][2] == 6);
+}
+void SetTransMatrix(MATRIX *m) { assert(m->m[1][1] == -4); }
+void RotTrans(SVECTOR *v, VECTOR *out, long *flag) {
+    assert(v->vz == 0);
+    out->vx = v->vx;
+    out->vy = v->vy;
+    calls++;
+}
+""", src[src.index("void doubleMenuMatrixY"):], """
+int main(void) {
+    MenuDrawRect r = {14, 16, 12, 8};
+    MenuEntry16 e = {1, 1, 10, 20, 0, 4, 8, 0};
+    MenuEntry8 small = {1, 10, 20, -4097};
+    POLY_FT4 p = {0};
+    assert(!clipMenuRectangle(&r, &e));
+    e.value = 2;
+    assert(clipMenuRectangle(&r, &e));
+    assert(r.x == 12 && r.y == 19 && r.w == 6 && r.h == 2);
+    r = (MenuDrawRect){14, 16, 12, 8};
+    e.mode = 2;
+    assert(clipMenuRectangle(&r, &e));
+    assert(r.x == 11 && r.y == 18 && r.w == 1 && r.h == 4);
+    r = (MenuDrawRect){14, 16, 12, 8};
+    e.mode = 3;
+    assert(clipMenuRectangle(&r, &e));
+    assert(r.x == 12 && r.y == 18 && r.w == 3 && r.h == 4);
+    e.mode = 4;
+    assert(!clipMenuRectangle(&r, &e));
+    e.value = e.end;
+    assert(clipMenuRectangle(&r, &e));
+    assert(placeMenuQuad(&p, &r, &small, 0) == 2 && !calls);
+    assert(p.x0 == 12 && p.y0 == 18 && p.x3 == 15 && p.y3 == 22);
+    assert(placeMenuQuad(&p, &r, &small, 1) == 1 && calls == 4);
+    assert(p.x0 == 2 && p.y0 == -2 && p.x3 == 3 && p.y3 == 0);
+    return 0;
+}
+""", flags=("-DREGION_USA",), display=False)
+
+    def test_international_page_timeline(self):
+        folder = ROOT / "src/international/ovl2"
+        steps = (folder / "menu_page1_steps.c").read_text()
+        commands = (folder / "menu_page1_commands.c").read_text()
+        for tag, line, delay in (("USA", 115, 30), ("EUR", 95, 25)):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_menu.h"
+#include "ovl2/international_menu_page1.h"
+static MenuPage1 page;
+MenuPage1 *menuPage1 = &page;
+static MenuFrame frame;
+MenuFrame *menuFrame = &frame;
+static int ticks, lines;
+static void func_800EBF30(void) { ticks++; }
+static void func_800EC2C4(void) { ticks++; }
+static void func_800EC4F0(void) { ticks++; }
+static void playGameSample(int id) { assert(id == 60 || id == 101); }
+static char *menuResultLine(int group, int i, s32 *data) {
+    assert(group == 2 && i == lines++);
+    return "text";
+}
+static int drawMenuText(int font, char *s, u_long *ot, int p, int x, int y, int rgb) {
+    assert(x == 25 && y == 320 + (lines - 1) * 20);
+    return p + 1;
+}
+""", steps[steps.index("#ifdef REGION_USA"):steps.index("MenuPageObject *cycle")],
+                      definition(commands, "void setMenuPageOrigin("), """
+static void (*menuPageCommands[8])(MenuPageCommand *) = { [6] = setMenuPageOrigin };
+""", definition(steps, "int runMenuPageTimeline("),
+                      definition(steps, "int waitMenuPageTimeline("),
+                      definition(steps, "MenuPageObject *cycleMenuPageObject("), """
+int main(void) {
+    MenuPageCommand cmds[] = {
+        {.time = 0, .opcode = 6, .x = 130, .z = 127},
+        {.time = 2, .opcode = 6, .x = 120, .z = 129},
+        {.time = -2}
+    };
+    page.command = cmds;
+    page.lineCount = 4;
+    page.lineFrame = LINE_LIMIT;
+    assert(runMenuPageTimeline() == 0);
+    assert(page.x == 256 && page.z == -128 && page.command == &cmds[1]);
+    assert(page.lineIndex == 1 && lines == 2 && frame.packet == 2);
+    context.input.pressed = 0x40;
+    assert(runMenuPageTimeline() == 2 && ticks == 3);
+    assert(page.x == -1024 && page.z == 128 && page.command == &cmds[2]);
+    context.input.pressed = 0;
+    page.delay = WAIT_LIMIT - 1;
+    assert(!waitMenuPageTimeline() && waitMenuPageTimeline() == 2);
+    page.objectCount = 3;
+    page.objects[0].flags = 0x42;
+    assert(cycleMenuPageObject(4) == &page.objects[2]);
+    assert(!page.objects[0].flags && page.objects[2].flags == 0x42);
+    assert(cycleMenuPageObject(12) == &page.objects[0]);
+    return 0;
+}
+""", flags=(f"-DREGION_{tag}", f"-DLINE_LIMIT={line}", f"-DWAIT_LIMIT={delay}"))
 
     def test_international_menu_commands(self):
         src = (ROOT / "src/international/ovl2/menu_commands.c").read_text()
