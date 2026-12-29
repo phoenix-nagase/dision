@@ -9014,6 +9014,19 @@ The clock stops randomizing the fraction at the same 30-tick
 threshold on both discs. Europe scales displayed seconds by 30/25
 and computes the final hundredths from the remainder modulo 25.
 
+Page 7 uses the mission index for ranks and times but converts it to
+a slot for the name. Flag 1 selects best ranks and the saved frame
+total. Otherwise the page shows the last attempt and uses the current
+frame total. Best times are hidden for ranks 0 and 5. The last time
+is hidden only for rank 0. This page divides ticks at 30 Hz in the US
+and 25 Hz in Europe.
+
+Menu font spacing uses the current and following encoded bytes.
+For example, fonts 0 and 1 tighten the pair `et` by one pixel in the
+US and two in Europe. Fonts 6 and 8 skip the usual one-pixel shift
+after the digit `1`. Keep the input bytes unsigned for the extra
+European letter pairs.
+
 Page 10 dispatches the controller editor, options and the two exit
 sequences. Both discs have five option handler pairs. The US cursor
 wraps after gameplay settings, bypassing the fifth pair. Europe exposes

@@ -4,20 +4,11 @@
 #include "ovl2/international_card.h"
 #include "psyq/string.h"
 
-typedef struct {
-    int flags;
-    short difficulty, index;
-    int last;
-    short stages, options;
-    int frames;
-} MenuPage7;
-
-extern MenuPage7 *menuPage7;
 extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
 extern int menuMissionIndex(int);
 extern void uploadMenuTim(s32 **, int, int, RECT *, int);
-extern void func_800DB150(int);
+extern void drawMenuRecords(int);
 extern void retractMenuPathSprites(void);
 extern void startMenuPathSprites(void);
 extern void pulseMenuDrawColor(int, CVECTOR *, CVECTOR *);
@@ -66,7 +57,7 @@ int enterMenuPage7(void)
     setMenuDrawOffset(2, 0, -frame * frame);
     setMenuDrawOffset(3, frame * frame, 0);
     setMenuDrawOffset(4, -frame * frame, 0);
-    func_800DB150(frame);
+    drawMenuRecords(frame);
     retractMenuPathSprites();
     if (frame > 0)
         menuPage7->frames--;
@@ -77,7 +68,7 @@ int enterMenuPage7(void)
 
 int stepMenuPage7(void)
 {
-    func_800DB150(0);
+    drawMenuRecords(0);
     {
         CVECTOR color = {248, 248, 240, 0};
         CVECTOR b = {0};
@@ -127,7 +118,7 @@ int exitMenuPage7(void)
     setMenuDrawOffset(2, 0, -frame * frame);
     setMenuDrawOffset(3, frame * frame, 0);
     setMenuDrawOffset(4, -frame * frame, 0);
-    func_800DB150(frame);
+    drawMenuRecords(frame);
     if (frame < 25)
         menuPage7->frames++;
     else {
