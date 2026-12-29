@@ -9,15 +9,20 @@ copy of the game.
 
 ## Progress
 
-| Release | Code | Non-asset data |
-|---|---|---|
-| Japan Rev 1 (SLPS-02020, `jpn1`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=nonasset) |
-| Japan original (SLPS-02020, `jpn`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20&category=nonasset) |
+| Release | Code | Non-asset data | Unit map |
+|---|---|---|---|
+| Japan Rev 1 (SLPS-02020, `jpn1`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=nonasset) | [ByteMatch](https://bytematch.dev/phoenix-nagase/dision/SLPS_020.20_rev1) |
+| Japan original (SLPS-02020, `jpn`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20&category=nonasset) | [ByteMatch](https://bytematch.dev/phoenix-nagase/dision/SLPS_020.20) |
+| US (SLUS-00972, `usa`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLUS_009.72&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLUS_009.72&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLUS_009.72&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLUS_009.72&category=nonasset) | [ByteMatch](https://bytematch.dev/phoenix-nagase/dision/SLUS_009.72) |
+| Europe (SCES-02066, `eur`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SCES_020.66&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SCES_020.66&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SCES_020.66&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SCES_020.66&category=nonasset) | [ByteMatch](https://bytematch.dev/phoenix-nagase/dision/SCES_020.66) |
 
-The code badge counts matching C and [reviewed assembly](docs/assembly.md).
-C accounts for **967,616 of 977,920 code bytes** in Rev 1 and **967,780
+The badges link to decmp.dev. The code total counts matching C and
+[reviewed assembly](docs/assembly.md) for each release. All four releases
+cover **100% of tracked code**.
+
+In the Japanese releases, C accounts for **967,616 of 977,920 code bytes** in Rev 1 and **967,780
 of 978,084** in the original. Both retain 10,304 bytes of assembly and
-embedded records. Together they cover **100% of tracked code**.
+embedded records.
 After building, `make progress REGION=<region>` prints matching C, retained
 assembly and unmatched code bytes by program, then the tracker totals.
 It uses the linked build, including code compiled from shared include files.
@@ -58,12 +63,16 @@ includes those bytes. The [asset category](https://decmp.dev/phoenix-nagase/disi
 can show 0% matched even when every asset is present and the build is
 byte-identical.
 
-Run `python3 scripts/tracker.py` with Python 3.12 and the tools submodule
-to inspect the committed totals without a disc. Pass an output path to
-write the tracker JSON. Select the original with `--region jpn`.
-Use `make progress` or `make progress REGION=jpn` for the local build.
-After verifying a new original build, refresh its raw report with
-`python3 tools/objdiff_report.py jpn -o progress/SLPS_020.20.json`.
+With Python 3.12 and the tools submodule, `python3 scripts/tracker.py`
+reads the committed Rev 1 report without a disc. Use `--region jpn`,
+`--region usa` or `--region eur` to select another release. Pass an output
+path to write the categorized JSON used by both trackers.
+
+After a verified build, refresh the corresponding raw report in
+[progress/](progress/). For example, the US command is
+`python3 tools/objdiff_report.py usa -o progress/SLUS_009.72.json`.
+The [progress workflow](.github/workflows/progress.yml) publishes all
+four versions on pushes to main.
 
 ### Running checks without a disc
 
@@ -145,8 +154,7 @@ Each release has its own link maps and embedded resource inventory
 Use `make progress REGION=usa` or `make progress REGION=eur` for the
 linked build. To export a local categorized report, run
 `python3 scripts/tracker.py --region usa --live build/usa/report.json`
-or substitute `eur` in both places. Published reports cover the two
-Japanese releases.
+or substitute `eur` in both places.
 See the [regional differences](docs/international.md) for timing, overlays
 and archive layout.
 
@@ -201,7 +209,7 @@ src/            C source, one file per translation unit
 include/        headers
 config/         splat configuration and symbols, per release
 scripts/        disc extraction, table generation and assembler driver
-progress/       progress reports, for decmp.dev
+progress/       raw reports for decmp.dev and ByteMatch
 tools/          the toolkit (Stagecoach), as a submodule
 ```
 

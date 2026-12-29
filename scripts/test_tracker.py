@@ -31,8 +31,6 @@ class InternationalDiscTest(unittest.TestCase):
     def test_international_assets(self):
         for tag, (offset, rows) in ROWS.items():
             with self.subTest(region=tag):
-                with self.assertRaisesRegex(ValueError, "live"):
-                    selected_report(tag)
                 root = RAW.parents[1] / "config" / tag
                 assets = inventory(root / "assets.tsv")
                 intervals = {}
@@ -54,6 +52,9 @@ class InternationalDiscTest(unittest.TestCase):
     def test_international_retained_assembly(self):
         root = RAW.parents[1] / 'config'
         for tag in ('usa', 'eur'):
+            retained = {unit['name']: unit['functions'] for unit in selected_report(tag)['units']
+                        if unit['name'].endswith('/asm')}
+            self.assertEqual(set(retained), {'main/asm', 'ace3/asm', 'aux/asm'})
             for prog, counts in (('main', (30, 808)), ('ace3', (104, 9688)), ('aux', (17, 652))):
                 with self.subTest(tag=tag, prog=prog):
                     config = root / tag
@@ -73,6 +74,10 @@ class InternationalDiscTest(unittest.TestCase):
                         end = address + size
                         total += size
                     self.assertEqual((len(spans), total), counts)
+                    self.assertCountEqual(
+                        [(f["name"], f["metadata"]["virtual_address"], f["size"])
+                         for f in retained[prog + "/asm"] if f["fuzzy_match_percent"] == 100],
+                        [(row["name"], int(row["address"], 16), int(row["size"])) for row in spans])
 
     @staticmethod
     def packed(stream, image):
@@ -104,7 +109,7 @@ class InternationalDiscTest(unittest.TestCase):
                 self.assertEqual({p.name for p in game.region_programs(tag)}, {"main", *programs})
                 self.assertIn("src/international/boot.c", game.region_sources("main", tag))
                 self.assertIn("src/libc2_memchr.c", game.region_sources("main", tag))
-                self.assertNotIn(tag, REPORTS)
+                self.assertEqual(REPORTS[tag].name, boot + ".json")
         for tag in ("jpn1", "jpn"):
             self.assertEqual(len(list(game.region_programs(tag))), 6)
 
@@ -202,6 +207,50 @@ class TrackerTest(unittest.TestCase):
             "ovl2": "f87167f09398ec17a8c64e262f067372a02a6cdd88b555cb2f4b3a03377f4c88",
             "ovl3": "b5b89944ef8e50aaf9f4a23194647661393a684bb192cc79cfcba8972b91abc8",
             "ovl4": "c0e58f1b2f40e9be1fd6878a832d6d1892501e50553632881b69728ef5e4ff1d",
+        })
+
+    def test_international_reports(self):
+        # Individual linked programs share overlay addresses. Check each separately.
+        for tag, entries, code, data, assets in (
+            ("usa", 2912, 910848, 412151, 632730),
+            ("eur", 2906, 904660, 412436, 632177),
+        ):
+            with self.subTest(region=tag):
+                report = selected_report(tag)
+                totals = report["measures"]
+                self.assertEqual(totals["total_functions"], entries)
+                self.assertEqual(totals["matched_functions"], entries)
+                self.assertEqual(totals["total_code"], code)
+                self.assertEqual(list(map(sum, zip(*code_counts(report).values()))),
+                                 [code - 11148, 11148, 0])
+                cats = {c["id"]: c["measures"] for c in report["categories"]}
+                self.assertEqual(cats["assets"]["total_data"], assets)
+                self.assertEqual(cats["assets"]["matched_data"], 0)
+                self.assertEqual(cats["nonasset"]["total_data"], data)
+                self.assertEqual(cats["nonasset"]["matched_data"], totals["matched_data"])
+                self.assertEqual(totals["total_data"], data + assets)
+                self.assertEqual(len({u["name"] for u in report["units"]}), len(report["units"]))
+
+    def test_international_layouts(self):
+        self.check_layout(selected_report("usa"), {
+            "main": "8d730caed0400816d516993023990046451b3d945079f621eb314c1aa696e19e",
+            "ace3": "47889fc3f373627387da60f36101e6581b24330ddf5cba974c4b5811fd1bb478",
+            "ovl1": "9ad2c55505d021fd44f2ddbf08fe7cc9de4f7abca785880a2b932db5bc5bd5b5",
+            "ovl2": "e3bfc808a21b0c3c75e04765ddcb7dbcfa5476e2ed151363fa3b38ee2ff44f40",
+            "ovl3": "51b3dbc5a7ec5f35efe01a133b203fbd255fc3508b8a986b9ac70a17e14782f5",
+            "ovl4": "8434b280d2479ba275a5a482475695a436534ca74cec4738272446bc8c2275ba",
+            "aux": "44ec370421fa788a1ec0cd6cd8e1f5a1005478ddcb2b9812c0223e5708191733",
+            "ovl5": "3c65ee86a1a8ff5e08e055e555901ceebc6871c5348dad8c85eeee464154b1af",
+        })
+        self.check_layout(selected_report("eur"), {
+            "main": "81d7b1868f087966ac2fab2b8bd9e6827137c33ca7f984f1bbf88dd18a8c672d",
+            "ace3": "003a2a342bb7d037db626240f23faa48e66f161be62375c219b9754d5c6aa675",
+            "ovl1": "46c09fdf9bf6be990af56068b074781cbce8423f4c307e8511f4075165d9d5d6",
+            "ovl2": "17791982f98b036d9bdc1078ee07a192fa50b22c7a164b84aafeaa17665bf0a8",
+            "ovl3": "134e4c5ae03431e0e7eac0669a877ec02a758ee4c4989a02a345e9bb67c7ef5e",
+            "ovl4": "dc58c9cc3155a14cc723f7382032189516dca9f2b46f43e7a8d35b10ab3d319b",
+            "aux": "d1429c5eb4ad008c1eea85ea22e7d6d24761f790dd91349bc53b42fd9ce56f75",
+            "ovl5": "070a6d160c68c8b933f751648aa4ed345428b3ed0275e727e99ca9d5243c0c1c",
         })
 
     def check_layout(self, report, expected):
