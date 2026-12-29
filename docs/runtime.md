@@ -9003,6 +9003,23 @@ the language selector, whose rows map to stored IDs 0, 2, 1, 4 and 3.
 Cancel restores the ID of the initial row. Confirmation flashes the
 selection using the twelve-item gameplay reset routine.
 
+The controller editor uses four layouts with 15, 10, 13 and 13 cells.
+The low five bits of a neighbor select the binding. Values 21, 22 and
+23 mean stay, jump to the last tab and jump to the first tab. The high
+bits drive the horizontal and vertical cursor slides. Confirming a new
+binding clears any other copy of the same action. For actions below 8
+it also clears the corresponding pair on an axis. The editor represents
+an empty button with 20 and an empty axis with 12.
+
+Left or right on the first options row enters the binding editor.
+Profile 2 skips axis editing and the two analog settings. The US build
+uses a separate label for device bit 16 on the calibration row and the
+editor exit tab. Both builds save profile 0 into device slots 1 and 2.
+The three sensitivity steps increment by 38 for slot 2 and 16 elsewhere.
+Slots 0 and 2 retain their calibration. Slot 4 saves axis 1 alone.
+Other slots save all four ranges. Each range stores the low endpoint,
+the low byte of the current pad sample and the high endpoint in that order.
+
 Screen adjustment clamps x to -12 through 12. The US version permits
 diagonal movement and uses y from 0 to 8 with a reset value of 0.
 Europe processes one axis per tick and uses y from 8 to 24 with a reset
