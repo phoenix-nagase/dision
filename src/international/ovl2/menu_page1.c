@@ -21,7 +21,7 @@ extern void fadeMenuTrailVoices(int, int);
 extern void startMenuPathSprites(void);
 extern void retractMenuPathSprites(void);
 extern u_long *getMenuDrawTable(void);
-extern int func_800EE18C(int, u_long *);
+extern int drawMenuMapInset(int, u_long *);
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #define PAGE menuPage1
 
@@ -102,7 +102,7 @@ int stepMenuPage1(void)
         for (i = 0; i < 8; i++)
             drawMenuMapLine(&PAGE->objects[i]);
     menuFrame->packet = drawMenuMap(menuFrame->packet, menuFrame->ot);
-    menuFrame->packet = func_800EE18C(menuFrame->packet, PAGE->ot + 5);
+    menuFrame->packet = drawMenuMapInset(menuFrame->packet, PAGE->ot + 5);
     return 0;
 }
 

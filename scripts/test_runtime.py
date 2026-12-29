@@ -2204,6 +2204,95 @@ int main(void) {
 }
 """, flags=("-DREGION_USA",), display=False)
 
+    def test_international_motion_sampling(self):
+        src = (ROOT / "src/ace3/object_steps_runtime.c").read_text()
+        signature = "MotionUpdateResult updateObjectLinksAndRangesAfterMotion(void)"
+        # The International declaration has no usable result. Test side effects only.
+        run_c("""
+StageScene scene, *stageScene = &scene;
+u8 activeMissionId;
+static int order;
+static void applyMissionObjectLinks(void) { assert(order++ == 0); }
+static void refreshObjectTargetRanges(void) { assert(order++ == 1); }
+static void sampleDebriefPath(void) { assert(order++ == 2); }
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type"
+""", definition(src, signature), """
+#pragma clang diagnostic pop
+int main(void) {
+    for (int state = 0; state < 16; state++)
+        for (int mission = 8; mission <= 10; mission++)
+            for (int arg = -1; arg <= 1; arg++) {
+                gameDisplayState->missionSlot = mission == 9 ? 8 : 9;
+                activeMissionId = mission;
+                scene.sceneState = state;
+                scene.sceneArgument = arg;
+                order = 0;
+                updateObjectLinksAndRangesAfterMotion();
+                assert(order == 2 + ((state & 4) && !(mission == 9 && arg > 0)));
+            }
+}
+""", flags=("-DREGION_INTERNATIONAL",))
+
+    def test_international_map_inset(self):
+        src = (ROOT / "src/international/ovl2/menu_map_inset.c").read_text()
+        # Keep PSX packet words at 32 bits and use a host-sized packet cursor.
+        draw = definition(src, "int drawMenuMapInset(").replace(
+            "int drawMenuMapInset(int packet", "uintptr_t drawMenuMapInset(uintptr_t packet"
+        ).replace("(u_long)quad", "(uintptr_t)quad")
+        run_c("""
+#include <stdint.h>
+#define u_long u32
+#include "psyq/libgpu.h"
+#include "ovl2/international_menu_page1.h"
+#undef setaddr
+#define setaddr(p, a) (((P_TAG *)(p))->addr = (u32)(uintptr_t)(a))
+#define PAGE menuPage1
+static MenuPage1 page;
+MenuPage1 *menuPage1 = &page;
+static const RECT menuMapFullArea = {0, 0, 320, 480};
+static int calls;
+static RECT areas[2];
+void SetDrawArea(DR_AREA *p, RECT *r) {
+    assert(calls < 2);
+    areas[calls++] = *r;
+    p->tag = 2u << 24;
+}
+static u32 link(void *p) { return (uintptr_t)p & 0xffffff; }
+""", draw, """
+int main(void) {
+    u32 buf[256] = {0}, ot = 0xABFFFFFF;
+    page.x = -385;
+    page.z = 256;
+    page.bottomOffset = 6;
+    for (int i = 0; i < 12; i++) {
+        page.items[i].flags = 1;
+        page.items[i].icon = i;
+        page.items[i].x = -256;
+        page.items[i].z = -384;
+    }
+    uintptr_t end = drawMenuMapInset((uintptr_t)buf, &ot);
+    DR_AREA *first = (DR_AREA *)buf;
+    TILE *tiles = (TILE *)(first + 1);
+    POLY_FT4 *map = (POLY_FT4 *)(tiles + 10);
+    DR_AREA *last = (DR_AREA *)(map + 1);
+    assert(end == (uintptr_t)(last + 1) && calls == 2);
+    assert(areas[0].w == 320 && areas[0].h == 480);
+    assert(areas[1].x == 243 && areas[1].y == 106 && areas[1].w == 64 && areas[1].h == 128);
+    assert(getaddr(first) == 0xffffff && getaddr(tiles) == link(first));
+    assert(getaddr(map) == link(&tiles[9]) && getaddr(last) == link(map));
+    assert(ot == (0xAB000000 | link(last)));
+    assert(map->x0 == 213 && map->y0 == 44 && map->x3 == 341 && map->y3 == 300);
+    assert(map->tpage == 5 && map->clut == 0x5714);
+    const int red[] = {56,56,255,255,232,232,240,240,144,56};
+    for (int i = 0; i < 10; i++) {
+        assert(tiles[i].r0 == red[i] && tiles[i].w == 3 && tiles[i].h == 6);
+        assert(tiles[i].x0 == 275 && tiles[i].y0 == 175);
+        if (i) assert(getaddr(&tiles[i]) == link(&tiles[i-1]));
+    }
+}
+""", display=False)
+
     def test_international_map_motion(self):
         src = (ROOT / "src/international/ovl2/menu_map.c").read_text()
         run_c("""

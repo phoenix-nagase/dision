@@ -802,10 +802,10 @@ int clearObjectSlotLinks(int a0)
     return 0xFF;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/object_steps_runtime", updateObjectLinksAndRangesAfterMotion);
-#else
-void updateObjectLinksAndRangesAfterMotion(void)
+/* International callers discard the result. An int function falling off
+ * the end keeps GCC 2.8.1 from moving the mission constant into the first
+ * branch delay slot. The original declaration is unknown. */
+MotionUpdateResult updateObjectLinksAndRangesAfterMotion(void)
 {
     StageScene *scene;
 
@@ -813,12 +813,11 @@ void updateObjectLinksAndRangesAfterMotion(void)
     refreshObjectTargetRanges();
     scene = stageScene;
     if (scene->sceneState & 4) {
-        if (gameDisplayState->missionSlot != 9 || scene->sceneArgument <= 0) {
+        if (CURRENT_MISSION != 9 || scene->sceneArgument <= 0) {
             sampleDebriefPath();
         }
     }
 }
-#endif
 
 void handlePrimaryObjectHpDepletion(void)
 {
