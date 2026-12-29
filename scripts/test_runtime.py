@@ -36,6 +36,40 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_aux_image_scroll(self):
+        src = (ROOT / "src/international/aux/display.c").read_text()
+        types = src[src.index("typedef struct {"):src.index("extern u_long auxTim")]
+        draw = definition(src, "AuxTile *drawAuxImage(u_long *ot,")
+        run_c("""
+/* PSX packet tags occupy one 32-bit word. */
+#define u_long u32
+#include "psyq/libgpu.h"
+#undef addPrim
+static void *links[12];
+static u_long head;
+static int count;
+#define addPrim(ot, p) do { assert(ot == &head && count < 12); links[count++] = (p); } while (0)
+""", types, draw, """
+int main(void) {
+    AuxTile tiles[6] = {0};
+    assert(auxY == 550 && auxClear.w == 1024 && auxClear.h == 512);
+    for (int frame = 1; frame <= 257; frame++) {
+        count = 0;
+        assert(drawAuxImage(&head, tiles) == tiles + 6);
+        assert(count == 12 && auxY == (frame < 255 ? 550 - frame * 2 : 40));
+        for (int i = 0; i < 6; i++) {
+            SPRT *s = &tiles[i].sprite;
+            assert(links[2 * i] == s && links[2 * i + 1] == &tiles[i].page);
+            assert(s->x0 == (i % 3) * 256 && s->y0 == (i / 3) * 256 + auxY);
+            assert(s->w == (i % 3 == 2 ? 128 : 256));
+            assert(s->h == (i == 3 || i == 4 ? 224 : 256));
+            assert(s->clut == 0x7868 && s->code == 0x64);
+            assert(tiles[i].page.code[0] == 0xE100000Au + 16 * (i / 3) + i % 3);
+        }
+    }
+}
+""", display=False)
+
     def test_international_prompts_and_alignment(self):
         src = (ROOT / "src/ace3/game_80032518.c").read_text()
         start = src.index("typedef struct {\n    s16 clut;")

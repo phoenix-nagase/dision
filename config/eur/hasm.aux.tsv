@@ -1,0 +1,18 @@
+address	name	size	evidence
+0x80011438	write	12	vector B0 selector 35 in delay slot
+0x800143B8	GPU_cw	12	vector A0 selector 49 in delay slot
+0x80015FC8	ChangeClearPAD	12	vector B0 selector 5B in delay slot
+0x80015FD8	ChangeClearRCnt	12	vector C0 selector 0A in delay slot
+0x80016708	func_8016ED30	8	Ps API library record, version 4.5
+0x80016710	_96_remove	12	vector A0 selector 72 in delay slot
+0x80016728	ReturnFromException	12	vector B0 selector 17 in delay slot
+0x80016738	ResetEntryInt	12	vector B0 selector 18 in delay slot
+0x80016748	HookEntryInt	12	vector B0 selector 19 in delay slot
+0x80016758	EnterCriticalSection	16	critical section trap
+0x80016768	ExitCriticalSection	16	critical section trap
+0x80016778	setjmp	60	Save caller registers into jump buffer
+0x800167B4	longjmp	60	Restore caller registers and return through saved address
+0x80016BE8	auxStartup	168	crt0 clears BSS, sets sp and gp, calls InitHeap and main, breaks on return
+0x80016C90	__main	112	crt0 one-time hook walker, linker count zero, jalr t0 inside private stack frame
+0x80016D00	auxGuardedHooks	104	paired crt0 hook walker, linker count zero, same private call frame
+0x80016D68	InitHeap	12	vector A0 selector 39 in delay slot

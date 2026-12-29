@@ -9,7 +9,8 @@ options:
   target_path: disc/usa/aux.text
   asm_path: asm/usa/aux
   asset_path: asm/usa/aux/assets
-  src_path: src/aux
+  src_path: src
+  symbol_addrs_path: config/usa/symbol_addrs.aux.txt
   build_path: build/usa
   ld_script_path: config/usa/aux.ld
   elf_path: build/usa/aux.elf
@@ -19,6 +20,7 @@ options:
   disasm_unknown: true
   asm_inc_header: ""
   subalign: 4
+  ld_bss_is_noload: true
   section_order: [".rodata", ".text", ".data", ".bss"]
   ld_align_section_vram_end: false
   gp_value: 0x8003D9F4
@@ -28,8 +30,76 @@ segments:
     type: code
     start: 0x0
     vram: 0x80010000
+    # crt0 clears 0x8003DA00 up to 0x8003F398.
+    bss_size: 0x1398
     subsegments:
-      - [0x0, rodata]
-      - [0x670, asm, aux]
+      - [0x0, .rodata, international/aux/display]
+      - [0x30, .rodata, libc2_prnt]
+      - [0x250, .rodata, ace3/libgpu_sys]
+      - [0x470, .rodata, ace3/libgpu_tmd]
+      - [0x5B0, .rodata, libetc_vsync]
+      - [0x5C0, .rodata, libc2_puts]
+      - [0x5D0, .rodata, libetc_intr]
+      - [0x640, .rodata, libetc_intr_dma]
+      - [0x670, c, international/aux/display]
+      - [0xA2C, c, libc2_printf]
+      - [0xA6C, c, libc2_prnt]
+      - [0x110C, c, libc2_ctype]
+      - [0x117C, c, libc2_memchr]
+      - [0x11CC, c, libc2_putchar]
+      - [0x142C, asm, after_libc2_putchar]
+      - [0x143C, c, libc2_strlen]
+      - [0x147C, c, ace3/libgpu_sys]
+      - [0x43AC, asm, after_libgpu_sys]
+      - [0x43BC, c, libc2_memcpy]
+      - [0x43FC, c, ace3/libgpu_tmd]
+      - [0x5C7C, c, ace3/libc2_memset]
+      - [0x5CAC, c, ace3/libgpu_e03]
+      - [0x5D6C, c, ace3/libgpu_e04]
+      - [0x5DAC, c, libetc_vsync]
+      - [0x5FBC, asm, after_libetc_vsync]
+      - [0x5FDC, c, libc2_puts]
+      - [0x603C, c, libetc_intr]
+      - [0x66FC, asm, after_libetc_intr]
+      - [0x67EC, c, libetc_intr_vb]
+      - [0x690C, c, libetc_intr_dma]
+      - [0x6BAC, c, obj_8012D4A8]
+      - [0x6BDC, asm, aux_startup]
       - [0x6D6C, data]
+      - [0x2C5AC, .data, international/aux/display]
+      - [0x2C5E8, .data, libc2_ctype]
+      - [0x2C678, .data, libc2_putchar]
+      - [0x2C680, data]
+      - [0x2C690, .data, ace3/libgpu_sys]
+      - [0x2C6D0, data]
+      - [0x2C770, .data, gpu_order_packets]
+      - [0x2C7AC, .data, gpu_display_ranges]
+      - [0x2C7DC, .data, gpu_ports]
+      - [0x2C81C, data]
+      - [0x2C830, .data, libetc_vsync]
+      - [0x2C840, data]
+      - [0x2C8B0, .data, interrupt_state]
+      - [0x2D918, .data, libetc_intr]
+      - [0x2D948, .data, intr_counter]
+      - [0x2D94C, data]
+      - [0x2D958, .data, intr_vblank]
+      - [0x2D97C, .data, intr_vblank_mode]
+      - [0x2D980, data]
+      - [0x2D988, .data, intr_dicr]
+      - [0x2D98C, .data, libetc_intr_dma]
+      - [0x2D9AC, .data, intr_madr]
+      - [0x2D9B0, data]
+      - [0x2D9B8, .data, obj_8012D4A8]
+      - [0x2D9C8, data]
+      - {start: 0x2D9F4, type: .sdata, name: international/aux/display, linker_section_order: .data}
+      - {start: 0x2DA00, type: bss, vram: 0x8003DA00, name: aux_state}
+      - {start: 0x2DA00, type: .bss, vram: 0x8003DA08, name: console_buffer}
+      - {start: 0x2DA00, type: .bss, vram: 0x8003DA28, name: gpu_clear}
+      - {start: 0x2DA00, type: bss, vram: 0x8003DA4C, name: after_gpu_clear}
+      - {start: 0x2DA00, type: .bss, vram: 0x8003DA50, name: gpu_restore}
+      - {start: 0x2DA00, type: bss, vram: 0x8003DA60, name: after_gpu_restore}
+      - {start: 0x2DA00, type: .bss, vram: 0x8003DA70, name: gpu_control}
+      - {start: 0x2DA00, type: bss, vram: 0x8003DB70, name: after_gpu_control}
+      - {start: 0x2DA00, type: .bss, vram: 0x8003DB78, name: gpu_queue}
+      - {start: 0x2DA00, type: bss, vram: 0x8003F378, name: after_gpu_queue}
   - [0x2E000]

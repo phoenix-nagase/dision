@@ -160,6 +160,8 @@ split: $(CONFIG)
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
+# ACE.EXE addresses the clear rectangle and scroll offset through $gp.
+$(BUILD)/src/international/aux/display.c.o: SDATA_G := 8
 # Include the two bytes of SUBALIGN(4) after the stripe seed in the input section.
 $(BUILD)/src/game_801233E8.c.o: SDATA_ALIGN := 4
 # Finish the small-data fallback string at the next word boundary.
@@ -416,6 +418,7 @@ ace3_GP     := 0
 # The game program's image is stored in whole sectors, as the boot file's;
 # an overlay's is its exact size.
 ace3_PAD    := 1
+aux_PAD     := 1
 $(foreach p,$(filter ovl%,$(PROGRAMS)),$(eval $(p)_ADDR := $(OVL_ADDR))$(eval $(p)_ENTRY := 0)\
     $(eval $(p)_GP := $(OVL_GP))$(eval $(p)_PAD :=))
 
