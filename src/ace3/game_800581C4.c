@@ -1330,13 +1330,10 @@ void prepareMissionGuidanceActors(void);
 s32 enableGuidanceSecondaryModels(void);
 void resetHudWarningColors(void);
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", initMissionGuidance);
-#else
 void initMissionGuidance(void)
 {
     ObjectPose pose;
-    s32 mission = gameDisplayState->missionSlot;
+    s32 mission = CURRENT_MISSION;
     s32 variant = stageScene->sceneArgument;
     s32 flags = 0;
     s32 special = 0;
@@ -1463,7 +1460,7 @@ void initMissionGuidance(void)
         pose.rotation.vy = entry->rotation.vy;
         pose.rotation.vz = 0;
         radius = 0x6000;
-        if (gameDisplayState->missionSlot == 33)
+        if (CURRENT_MISSION == 33)
             radius = 0x9000;
         if (gameDisplayState->difficulty == 0) {
             angle = entry->rotation.vy + 0x2000;
@@ -1474,6 +1471,10 @@ void initMissionGuidance(void)
             offset = (rand() & 0xFFF) + 0x1800;
             angle = entry->rotation.vy + offset;
             pose.rotation.vy = angle - 0x2000;
+#ifdef REGION_INTERNATIONAL
+        } else {
+            angle = entry->rotation.vy + 0x2000;
+#endif
         }
         x = radius * angleSinTable[angle & 0x3FFF];
         z = radius * angleSinTable[(angle & 0x3FFF) + 0x1000];
@@ -1512,7 +1513,6 @@ void initMissionGuidance(void)
     enableGuidanceSecondaryModels();
     resetHudWarningColors();
 }
-#endif
 
 void tickMissionGuidanceIntro(void)
 {
@@ -1673,6 +1673,8 @@ void tickMissionGuidanceExit(void)
 
 
 #ifdef REGION_INTERNATIONAL
+extern u8 *autopilotStartText[5], *autopilotModeText[5];
+extern u8 autopilotStartX[], autopilotModeX[];
 INCLUDE_RODATA(RESIDENT_ASM "/game_800581C4", autopilotPrompts);
 #else
 extern char autopilotStartPrompt[];
@@ -1682,9 +1684,6 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", autopilotStartPrompt)
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", autopilotModePrompt);
 #endif
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", tickMissionGuidance);
-#else
 void tickMissionGuidance(void)
 {
     MissionActorGroup *entry = &missionActorGroups[missionActorGroupIndex];
@@ -1716,10 +1715,21 @@ void tickMissionGuidance(void)
                     missionPhaseState->timerMode = 0xFF;
                 }
                 if (stageScene->sceneTicks & 0x10) {
+#ifdef REGION_INTERNATIONAL
+                    u8 *start = autopilotStartText[gameDisplayState->languageId];
+                    u8 *modeText = autopilotModeText[gameDisplayState->languageId];
+
+                    setCaptionColor(0, 0x83, 0);
+                    setCaptionPosition(autopilotStartX[gameDisplayState->languageId], RENDER_HEIGHT - 42);
+                    stageScene->packetCursor = emitCaptionText(stageScene->activeOrderingTable, stageScene->packetCursor, start);
+                    setCaptionPosition(autopilotModeX[gameDisplayState->languageId], RENDER_HEIGHT - 28);
+                    stageScene->packetCursor = emitCaptionText(stageScene->activeOrderingTable, stageScene->packetCursor, modeText);
+#else
                     stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor,
                                                     0x50, 0xD0, 0x8300, autopilotStartPrompt);
                     stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor,
                                                     0x60, 0xD8, 0x8300, autopilotModePrompt);
+#endif
                 }
             }
         }
@@ -1756,7 +1766,6 @@ void tickMissionGuidance(void)
         }
     }
 }
-#endif
 
 #ifdef REGION_INTERNATIONAL
 typedef struct {
@@ -1793,7 +1802,61 @@ void setCaptionColor(int r, int g, int b)
     captionStyle.b = b;
 }
 
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", emitCaptionText);
+extern u8 captionGlyphs[][4];
+
+u_long *emitCaptionText(u_long *ot, u_long *p, u8 *text)
+{
+    SPRT *sprite = (SPRT *)p;
+    DR_TPAGE *page;
+    int count = 0;
+    CaptionStyle *style = &captionStyle;
+    u8 (*table)[4] = captionGlyphs;
+    s16 x = style->x;
+    s16 y = style->y;
+    u8 c;
+    u8 *rect;
+
+    while ((c = *text) != 0) {
+        if (c == '\n') {
+            x = style->x;
+            y += (s8)table[0][3];
+        } else if (c == '\t') {
+            int tab = table[0][2] * 4;
+            x = (x / tab + 1) * tab;
+        } else if (c == ' ') {
+            x += table[0][2];
+        } else if (c > ' ') {
+            c -= ' ';
+            /* PSX GCC adds the byte index to the table address in this order. */
+            rect = (u8 *)(c * sizeof(*table) + (u_long)table);
+            setSprt(sprite);
+            sprite->r0 = style->r;
+            sprite->g0 = style->g;
+            sprite->b0 = style->b;
+            sprite->x0 = x;
+            sprite->y0 = y + (s8)rect[3];
+            sprite->u0 = rect[0];
+            sprite->v0 = rect[1];
+            sprite->w = rect[2];
+            sprite->h = (s8)table[0][3];
+            sprite->clut = style->f6;
+            setSemiTrans(sprite, 1);
+            addPrim(ot, sprite);
+            sprite++;
+            x += rect[2];
+            count++;
+        }
+        text++;
+    }
+    if (count > 0) {
+        page = (DR_TPAGE *)sprite;
+        setlen(page, 1);
+        page->code[0] = 0xE1000200 | (style->f4 & 0x9FF);
+        addPrim(ot, page);
+        p = (u_long *)(page + 1);
+    }
+    return p;
+}
 #endif
 
 void initHudPackets(HudPackets *p)

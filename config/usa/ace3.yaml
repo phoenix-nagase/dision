@@ -38,8 +38,7 @@ segments:
       - [0x0, .rodata, game_80026694]
       - [0x32C, .rodata, game_80028848]
       - [0x378, .rodata, game_8002A2C0]
-      - [0x134E4, rodata]
-      - [0x134FC, .rodata, game_80032518]
+      - [0x134E4, .rodata, game_80032518]
       - [0x1398C, .rodata, game_80039230]
       - [0x13A0C, .rodata, game_800399D4]
       - [0x13A24, .rodata, game_80044C28]
@@ -47,7 +46,7 @@ segments:
       - [0x13BEC, .rodata, object_steering]
       - [0x13C30, rodata]
       - [0x13DB0, .rodata, game_8004DC38]
-      - [0x13E30, rodata]
+      - [0x13E30, .rodata, mission_runtime]
       - [0x13F70, .rodata, game_80056AC8]
       - [0x13FCC, .rodata, game_800581C4]
       - [0x141D8, .rodata, game_8005F124]
@@ -299,8 +298,10 @@ segments:
       - {start: 0xAB454, type: .sdata, name: game_pad, linker_section_order: .data}
       - {start: 0xAB468, type: .sdata, name: game_80026694, linker_section_order: .data}
       - [0xAB47C, data]
-      - {start: 0xAB5A4, type: .sdata, name: game_80032518, linker_section_order: .data}
+      - {start: 0xAB5A0, type: .sdata, name: game_80032518, linker_section_order: .data}
       - [0xAB5A8, data]
+      - {start: 0xAB5E0, type: .sdata, name: movie_transition, linker_section_order: .data}
+      - [0xAB5EC, data]
       - {start: 0xAB5F4, type: .sdata, name: game_800399D4, linker_section_order: .data}
       - [0xAB658, data]
       - {start: 0xAB76C, type: .sdata, name: game_800581C4, linker_section_order: .data}
@@ -324,12 +325,16 @@ segments:
       - {start: 0xAB808, type: .sbss, vram: 0x800BB838, name: game_8002A2C0, linker_section_order: .bss}
       - {start: 0xAB808, type: .bss, vram: 0x800BB848, name: deferred_sector}
       - {start: 0xAB808, type: bss, vram: 0x800BB84C, name: after_deferred_sector}
+      - {start: 0xAB808, type: .sbss, vram: 0x800BB898, name: game_80032518, linker_section_order: .bss}
+      - {start: 0xAB808, type: bss, vram: 0x800BB8A4, name: after_mission_ticks}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB950, name: game_80039230, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BB958, name: after_movie_chunks}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9A8, name: game_800399D4, linker_section_order: .bss}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9B0, name: game_800469EC, linker_section_order: .bss}
       - {start: 0xAB808, type: .sbss, vram: 0x800BB9B8, name: object_steering, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BB9C0, name: after_game_800469EC}
+      - {start: 0xAB808, type: .sbss, vram: 0x800BB9E0, name: mission_runtime, linker_section_order: .bss}
+      - {start: 0xAB808, type: bss, vram: 0x800BB9E4, name: after_mission_events}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA20, name: game_80056AC8, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BBA24, name: after_movie_input_wait}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA38, name: game_800581C4, linker_section_order: .bss}
@@ -338,6 +343,8 @@ segments:
       - {start: 0xAB808, type: bss, vram: 0x800BBA5C, name: after_avi_packets}
       - {start: 0xAB808, type: .sbss, vram: 0x800BBA68, name: game_8006CCE0, linker_section_order: .bss}
       - {start: 0xAB808, type: bss, vram: 0x800BBA70, name: after_flight_axes}
+      - {start: 0xAB808, type: .sbss, vram: 0x800BBA88, name: game_80073928, linker_section_order: .bss}
+      - {start: 0xAB808, type: bss, vram: 0x800BBA8C, name: after_replay_mode}
       - {start: 0xAB808, type: .bss, vram: 0x800BBAB0, name: game_800257E8}
       - {start: 0xAB808, type: .bss, vram: 0x800BED38, name: game_pad}
       - {start: 0xAB808, type: .bss, vram: 0x800BEE08, name: game_80026694}

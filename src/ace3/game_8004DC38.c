@@ -661,9 +661,6 @@ extern s32 actorPitchShift[];
 /* The per-object indices at +8 correspond to ParticlePools.slots[64]. */
 typedef struct { char pad0[8]; u8 projectileSlotByTarget[0x40]; } Unk800BD080_8;
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", stepThreatResponseAction);
-#else
 s32 stepThreatResponseAction(s32 arg0)
 {
     PrimaryBehaviorProfile *w = primaryObjectBindings[arg0].behaviorParams;
@@ -764,7 +761,7 @@ s32 stepThreatResponseAction(s32 arg0)
                 }
                 return 0;
             }
-            if (gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
+            if (CURRENT_MISSION == 0x20 || CURRENT_MISSION == 0x2F || CURRENT_MISSION == 0x35) {
                 if (stageScene->sceneTicks & 1) {
                     ang = -0x1000 - o->rotation.vz;
                 } else {
@@ -810,8 +807,10 @@ s32 stepThreatResponseAction(s32 arg0)
             }
         }
     }
-}
+#ifdef REGION_INTERNATIONAL
+    return 0;
 #endif
+}
 
 s32 stepVerticalLimitAction(s32 arg0)
 {
@@ -1796,15 +1795,16 @@ void checkInactiveSecondaryRemoval(s32 arg0)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_8004DC38", handleSecondaryObjectHpDepletion);
-#else
-s32 handleSecondaryObjectHpDepletion(s32 arg0)
+SecondaryUpdateResult handleSecondaryObjectHpDepletion(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     s32 i = arg0 + 0x20;
     if (~objectSlotFlags[i] & 1) {
+#ifdef REGION_INTERNATIONAL
+        return;
+#else
         return 0;
+#endif
     }
     if (o->hitPoints <= 0) {
         o->flags &= ~0x200;
@@ -1818,7 +1818,11 @@ s32 handleSecondaryObjectHpDepletion(s32 arg0)
             if (gameDisplayState->f39D & 1) {
                 tryStartTargetTrackingCamera(o->flags);
             }
-            if (gameDisplayState->missionSlot == 0x16 && o->objectTypeId == 0x46) {
+#ifdef REGION_INTERNATIONAL
+            if (CURRENT_MISSION == 0x16 && (o->objectTypeId == 0x56 || o->objectTypeId == 0x57)) {
+#else
+            if (CURRENT_MISSION == 0x16 && o->objectTypeId == 0x46) {
+#endif
                 selectDisplayMessage(0x2E);
             } else if (o->flags & 0x80) {
                 selectDisplayMessage(7);
@@ -1832,7 +1836,6 @@ s32 handleSecondaryObjectHpDepletion(s32 arg0)
         }
     }
 }
-#endif
 
 s32 formationBlendStrength;
 s32 computeWaypointDirectionAndDistance(VECTOR *, VECTOR *, VECTOR *);

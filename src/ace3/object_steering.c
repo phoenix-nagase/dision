@@ -1771,10 +1771,6 @@ void selectDisplayMessage(s32 id)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-void appendMessageLine(MessageLine *line);
-INCLUDE_ASM(RESIDENT_ASM "/object_steering", appendMessageLine);
-#else
 void appendMessageLine(MessageLine *line)
 {
     Unk800BCFEC_8 *q;
@@ -1782,23 +1778,45 @@ void appendMessageLine(MessageLine *line)
     s32 y = line->y;
     s32 i = 0;
     s32 g;
+#ifdef REGION_INTERNATIONAL
+    enum { SPACE = 0x80 };
+#else
+    enum { SPACE = 0x50 };
     s32 n;
+#endif
 
     while (1) {
         if (line->text[i] == 0) {
             break;
         }
         g = messageGlyphIndex(line->text[i++]);
-        if (g == 0x50) {
+        if (g == SPACE) {
             x += 10;
             continue;
         }
         if (g == -1) {
             break;
         }
+#ifdef REGION_INTERNATIONAL
+        /* A composite code emits the accent first, centered over the base glyph. */
+        if (g & 0xFF00) {
+            int accent;
+
+            q = &displayMessageState->glyphs[displayMessageState->glyphCount++];
+            accent = g >> 8;
+            q->glyphIndex = accent;
+            g &= 255;
+            q->phase = 0;
+            q->phaseTick = 0;
+            q->x = x + ((messageGlyphRects[g][2] - messageGlyphRects[(u8)accent][2]) >> 1);
+            q->y = y - messageGlyphRects[(u8)accent][3] + 4;
+        }
+        q = &displayMessageState->glyphs[displayMessageState->glyphCount++];
+#else
         n = displayMessageState->glyphCount;
         displayMessageState->glyphCount = n + 1;
         q = &displayMessageState->glyphs[n];
+#endif
         q->phase = 0;
         q->glyphIndex = g;
         q->phaseTick = 0;
@@ -1807,7 +1825,6 @@ void appendMessageLine(MessageLine *line)
         x = messageGlyphRects[g][2] + x - 1;
     }
 }
-#endif
 
 s32 messageGlyphIndex(u8 c)
 {

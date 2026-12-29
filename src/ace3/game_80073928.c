@@ -3407,15 +3407,10 @@ extern CamMode replayModes[6];
 extern CamMode replayTargetModes[2];
 extern CamMode replayAltModes[3];
 CamMode pairedReplayMode = {stepReplayOffset, 390, 1};
-#ifndef REGION_INTERNATIONAL
 static CamMode *selectedReplayMode;
-#endif
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80073928", updateReplayCameraPose);
-#else
 void updateReplayCameraPose(Unk800BCE54_28 *arg0)
 {
     CamInput input;
@@ -3427,6 +3422,37 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
     s16 rx, ry, rz;
     CamMode *mode;
 
+#ifdef REGION_INTERNATIONAL
+    s32 held;
+
+    in = &input;
+    pressed = gameDisplayState->input.pressed;
+    held = gameDisplayState->input.held;
+    if (gameDisplayState->replayCycleMode == 3)
+        pressed = held = 0;
+    input.p0 = &arg0->f10C;
+    input.p2 = &arg0->f124;
+    input.p1 = &arg0->f134;
+    input.p3 = &arg0->f14C;
+    input.pressed = (pressed & 0x209B80) != 0;
+    input.time = 0x2EE;
+    input.pick = -1;
+    if (held & 0x209B00)
+        input.time = 0;
+    if (held & 0x100)
+        input.pick = 0;
+    if (held & 0x200)
+        input.pick = 3;
+    if (held & 0x800)
+        input.pick = 1;
+    if (held & 0x1000)
+        input.pick = 2;
+    if (held & 0x8000)
+        input.pick = 4;
+    if (held & 0x200000)
+        input.pick = 5;
+    if (arg0->f15C != 0 && (gameDisplayState->presentationCount & 0x200))
+#else
     input.p0 = &arg0->f10C;
     input.p2 = &arg0->f124;
     input.p1 = &arg0->f134;
@@ -3451,6 +3477,7 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
     if (gameDisplayState->input.held & 0x200000)
         input.pick = 5;
     if (arg0->f15C != 0 && (gameDisplayState->presentationCount & 0x100))
+#endif
         input.swap = 1;
     else
         input.swap = 0;
@@ -3519,15 +3546,11 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
     }
     *(CamPose *)&arg0->positionX = *(CamPose *)arg0->sourcePose;
 }
-#endif
 
 
 /* The pad word at 0x5E of the game state, still padding in GameDisplayState. */
 #define PAD_WORD() (*(u16 *)((char *)gameDisplayState + 0x5E))
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80073928", updateCameraPose);
-#else
 void updateCameraPose(Unk800BCE54_28 *arg0)
 {
     CamPose old;
@@ -3589,7 +3612,12 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         break;
     case 0x200:
         updateReplayCameraPose(arg0);
+#ifdef REGION_INTERNATIONAL
+        if (gameDisplayState->replayCycleMode != 3)
+            applyCameraInput(arg0);
+#else
         applyCameraInput(arg0);
+#endif
         if (gameDisplayState->replayCycleMode == 0)
             arg0->flagsAndSlot |= 0x800;
         break;
@@ -3702,7 +3730,6 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     if (gameDisplayState->flags & 1)
         queueCameraDebugValues((char *)arg0);
 }
-#endif
 
 int appendWideChannelMessage(int ch, WideTrailSample *m)
 {
