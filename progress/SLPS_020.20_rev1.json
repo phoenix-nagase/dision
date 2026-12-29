@@ -6,16 +6,16 @@
 "matched_data": 474169,
 "total_functions": 3049,
 "matched_functions": 3049,
-"complete_code": 683104,
-"complete_data": 250507,
-"total_units": 760,
-"complete_units": 564,
+"complete_code": 743040,
+"complete_data": 250827,
+"total_units": 772,
+"complete_units": 572,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
 "matched_data_percent": 38.548538807551196,
 "matched_functions_percent": 100.0,
-"complete_code_percent": 69.85274869109948,
-"complete_data_percent": 20.365478998127728
+"complete_code_percent": 75.98167539267016,
+"complete_data_percent": 20.39149405271463
 },
 "units": [
 {
@@ -43195,6 +43195,543 @@
 }
 },
 {
+"name": "ovl2/account_records",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 10204,
+"matched_code": 10204,
+"matched_code_percent": 100.0,
+"total_data": 1236,
+"matched_data": 200,
+"matched_data_percent": 16.181229773462782,
+"total_functions": 55,
+"matched_functions": 55,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 0.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 200,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".rodata (assembly)",
+"size": 1036,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [
+{
+"name": "resetMenuCardPorts",
+"size": 120,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148410836
+}
+},
+{
+"name": "stopMenuCardPollingAndCheckIdle",
+"size": 48,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148410956
+}
+},
+{
+"name": "getMenuCardPortStatus",
+"size": 280,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148411004
+}
+},
+{
+"name": "pollMenuCardEvent",
+"size": 224,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148411284
+}
+},
+{
+"name": "drainMenuCardEvents",
+"size": 108,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148411508
+}
+},
+{
+"name": "drainMenuCardClearEvents",
+"size": 108,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148411616
+}
+},
+{
+"name": "pollMenuCardClearEvent",
+"size": 224,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148411724
+}
+},
+{
+"name": "getMenuVSyncTick",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148411948
+}
+},
+{
+"name": "copyMenuWorkingAccountNameToPlayer",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148411972
+}
+},
+{
+"name": "copyPlayerNameToMenuWorkingAccount",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148412028
+}
+},
+{
+"name": "packAccountRecord",
+"size": 1168,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148412084
+}
+},
+{
+"name": "packSaveRecord",
+"size": 352,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148413252
+}
+},
+{
+"name": "copyAccountToWorkingAccount",
+"size": 80,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148413604
+}
+},
+{
+"name": "unpackAccountRecord",
+"size": 1356,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148413684
+}
+},
+{
+"name": "clearMenuOccupiedAccountMask",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148415040
+}
+},
+{
+"name": "setAccountNameAndClearSaveMask",
+"size": 136,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148415064
+}
+},
+{
+"name": "unpackSaveRecord",
+"size": 280,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148415200
+}
+},
+{
+"name": "allocateMenuCardBuffers",
+"size": 228,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148415480
+}
+},
+{
+"name": "buildCardHeader",
+"size": 524,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148415708
+}
+},
+{
+"name": "initializeMenuAccountIndex",
+"size": 116,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148416232
+}
+},
+{
+"name": "resetMenuAccountIndex",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148416348
+}
+},
+{
+"name": "initializeMenuAccountRecords",
+"size": 664,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148416380
+}
+},
+{
+"name": "resetMenuAccountRecords",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148417044
+}
+},
+{
+"name": "menuCardResetNoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148417076
+}
+},
+{
+"name": "resetMenuCardState",
+"size": 400,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148417084
+}
+},
+{
+"name": "openMenuCardEvents",
+"size": 400,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148417484
+}
+},
+{
+"name": "requestMenuCardPollingStop",
+"size": 16,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148417884
+}
+},
+{
+"name": "initializeMenuCardState",
+"size": 48,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148417900
+}
+},
+{
+"name": "closeMenuCardEventHandles",
+"size": 184,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148417948
+}
+},
+{
+"name": "func_800E4254",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418132
+}
+},
+{
+"name": "saveSlotName",
+"size": 80,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418140
+}
+},
+{
+"name": "isAccountSaveSlotOccupied",
+"size": 96,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418220
+}
+},
+{
+"name": "func_800E430C",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418316
+}
+},
+{
+"name": "isMenuAccountOccupied",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418340
+}
+},
+{
+"name": "saveDifficultyLabel",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418396
+}
+},
+{
+"name": "workingSaveDifficulty",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418452
+}
+},
+{
+"name": "formatMenuSaveTime",
+"size": 300,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418484
+}
+},
+{
+"name": "saveMissionLabel",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418784
+}
+},
+{
+"name": "saveFactionLabel",
+"size": 72,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418840
+}
+},
+{
+"name": "emptyMenuText",
+"size": 12,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418912
+}
+},
+{
+"name": "menuOccupiedAccountMask",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418924
+}
+},
+{
+"name": "workingAccountSaveMask",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418956
+}
+},
+{
+"name": "shortDifficultyLabel",
+"size": 52,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148418988
+}
+},
+{
+"name": "workingAccountAudioFlagsAddress",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419040
+}
+},
+{
+"name": "workingAccountVoiceVolumeAddress",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419064
+}
+},
+{
+"name": "workingAccountCdVolumeAddress",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419088
+}
+},
+{
+"name": "workingAccountScreenXAddress",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419112
+}
+},
+{
+"name": "setWorkingSaveDifficulty",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419136
+}
+},
+{
+"name": "setWorkingAccountAudioFlags",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419160
+}
+},
+{
+"name": "setWorkingAccountVoiceVolume",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419184
+}
+},
+{
+"name": "setWorkingAccountCdVolume",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419208
+}
+},
+{
+"name": "findCurrentPlayerAccount",
+"size": 192,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419232
+}
+},
+{
+"name": "stepCardFormat",
+"size": 80,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419424
+}
+},
+{
+"name": "stepSaveFileCreation",
+"size": 168,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419504
+}
+},
+{
+"name": "updateMenuCardPortPolling",
+"size": 1368,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148419672
+}
+}
+],
+"metadata": {
+"complete": false,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/account_records.c"
+}
+},
+{
+"name": "ovl2/audio_meter",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 4504,
+"matched_code": 4504,
+"matched_code_percent": 100.0,
+"total_data": 80,
+"matched_data": 80,
+"matched_data_percent": 100.0,
+"total_functions": 2,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 4504,
+"complete_code_percent": 100.0,
+"complete_data": 80,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 80,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
+{
+"name": "initAudioMeter",
+"size": 964,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148388364
+}
+},
+{
+"name": "stepAudioMeter",
+"size": 3540,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148389328
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/audio_meter.c"
+}
+},
+{
 "name": "ovl2/audio_meter_steps",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -43269,6 +43806,282 @@
 }
 },
 {
+"name": "ovl2/card_io",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 4384,
+"matched_code": 4384,
+"matched_code_percent": 100.0,
+"total_data": 12,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 9,
+"matched_functions": 9,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 0.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".rodata (assembly)",
+"size": 12,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [
+{
+"name": "scanMenuCardDirectory",
+"size": 320,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148421040
+}
+},
+{
+"name": "stepAccountIndexRead",
+"size": 528,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148421360
+}
+},
+{
+"name": "stepAccountReads",
+"size": 672,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148421888
+}
+},
+{
+"name": "stepSaveRecordReads",
+"size": 708,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148422560
+}
+},
+{
+"name": "stepSaveHeaderWrite",
+"size": 396,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148423268
+}
+},
+{
+"name": "stepAccountIndexWrite",
+"size": 568,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148423664
+}
+},
+{
+"name": "stepAccountWrite",
+"size": 636,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148424232
+}
+},
+{
+"name": "stepSaveRecordWrite",
+"size": 508,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148424868
+}
+},
+{
+"name": "setActiveAccountName",
+"size": 48,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148425376
+}
+}
+],
+"metadata": {
+"complete": false,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/card_io.c"
+}
+},
+{
+"name": "ovl2/control_bindings",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 13240,
+"matched_code": 13240,
+"matched_code_percent": 100.0,
+"total_data": 0,
+"matched_data": 0,
+"matched_data_percent": 100.0,
+"total_functions": 8,
+"matched_functions": 8,
+"matched_functions_percent": 100.0,
+"complete_code": 13240,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [],
+"functions": [
+{
+"name": "handleButtonTapHoldChoice",
+"size": 920,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148359524
+}
+},
+{
+"name": "handleControlButtonAssignment",
+"size": 1216,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148360444
+}
+},
+{
+"name": "handleControlButtonRowInput",
+"size": 1408,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148361660
+}
+},
+{
+"name": "handleControlAxisReversal",
+"size": 1624,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148363068
+}
+},
+{
+"name": "handleControlAxisAssignment",
+"size": 1468,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148364692
+}
+},
+{
+"name": "handleControlAxisRowInput",
+"size": 1632,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148366160
+}
+},
+{
+"name": "stepControlBindingEditor",
+"size": 3832,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148367792
+}
+},
+{
+"name": "stepControlMenu",
+"size": 1140,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148371624
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/control_bindings.c"
+}
+},
+{
+"name": "ovl2/control_calibration",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 5080,
+"matched_code": 5080,
+"matched_code_percent": 100.0,
+"total_data": 20,
+"matched_data": 20,
+"matched_data_percent": 100.0,
+"total_functions": 4,
+"matched_functions": 4,
+"matched_functions_percent": 100.0,
+"complete_code": 5080,
+"complete_code_percent": 100.0,
+"complete_data": 20,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 20,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
+{
+"name": "initControlCalibration",
+"size": 224,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148372764
+}
+},
+{
+"name": "updateAxisCalibration",
+"size": 1944,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148372988
+}
+},
+{
+"name": "updateFourAxisCalibration",
+"size": 2736,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148374932
+}
+},
+{
+"name": "stepControlCalibration",
+"size": 176,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148377668
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/control_calibration.c"
+}
+},
+{
 "name": "ovl2/control_maps",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -43303,6 +44116,198 @@
 "ovl2"
 ],
 "source_path": "src/ovl2/control_maps.c"
+}
+},
+{
+"name": "ovl2/control_pages",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 11484,
+"matched_code": 11484,
+"matched_code_percent": 100.0,
+"total_data": 0,
+"matched_data": 0,
+"matched_data_percent": 100.0,
+"total_functions": 20,
+"matched_functions": 20,
+"matched_functions_percent": 100.0,
+"complete_code": 11484,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [],
+"functions": [
+{
+"name": "initControlMenu",
+"size": 288,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348040
+}
+},
+{
+"name": "controlPage0TextNoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348328
+}
+},
+{
+"name": "setControlPage1TextStyle",
+"size": 48,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348336
+}
+},
+{
+"name": "setControlPage2TextStyle",
+"size": 48,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348384
+}
+},
+{
+"name": "setControlPage3TextStyle",
+"size": 48,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348432
+}
+},
+{
+"name": "setControlPageTextStyle",
+"size": 156,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348480
+}
+},
+{
+"name": "enableOverlayTextHighlight",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348636
+}
+},
+{
+"name": "resolveControlButtonLabel",
+"size": 140,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348668
+}
+},
+{
+"name": "drawControlPage0ButtonLabels",
+"size": 1380,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148348808
+}
+},
+{
+"name": "drawControlPage1ButtonLabels",
+"size": 756,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148350188
+}
+},
+{
+"name": "drawControlPage2ButtonLabels",
+"size": 960,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148350944
+}
+},
+{
+"name": "drawControlPage3ButtonLabels",
+"size": 1012,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148351904
+}
+},
+{
+"name": "drawControlButtonLabels",
+"size": 156,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148352916
+}
+},
+{
+"name": "drawControlPage0AxisLabels",
+"size": 940,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148353072
+}
+},
+{
+"name": "drawControlPage1AxisLabels",
+"size": 284,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148354012
+}
+},
+{
+"name": "drawControlPage3AxisLabels",
+"size": 940,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148354296
+}
+},
+{
+"name": "drawControlAxisLabels",
+"size": 124,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148355236
+}
+},
+{
+"name": "openControlBindingEditor",
+"size": 600,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148355360
+}
+},
+{
+"name": "handleControlOptionsInput",
+"size": 3164,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148355960
+}
+},
+{
+"name": "switchControlBindingView",
+"size": 400,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148359124
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/control_pages.c"
 }
 },
 {
@@ -43488,6 +44493,356 @@
 "ovl2"
 ],
 "source_path": "src/ovl2/draw_completions.c"
+}
+},
+{
+"name": "ovl2/draw_scripts",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 10352,
+"matched_code": 10352,
+"matched_code_percent": 100.0,
+"total_data": 144,
+"matched_data": 144,
+"matched_data_percent": 100.0,
+"total_functions": 39,
+"matched_functions": 39,
+"matched_functions_percent": 100.0,
+"complete_code": 10352,
+"complete_code_percent": 100.0,
+"complete_data": 144,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 144,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
+{
+"name": "initMenuBank5",
+"size": 36,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148394776
+}
+},
+{
+"name": "handleMenuBank5Cancel",
+"size": 96,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148394812
+}
+},
+{
+"name": "initMenuGrid",
+"size": 340,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148394908
+}
+},
+{
+"name": "getCurrentMenuOrderingTable",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148395248
+}
+},
+{
+"name": "setDrawScriptBank",
+"size": 28,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148395272
+}
+},
+{
+"name": "allocateMenuGrid",
+"size": 568,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148395300
+}
+},
+{
+"name": "setDrawSlotMotion",
+"size": 92,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148395868
+}
+},
+{
+"name": "initDrawSlotMotion",
+"size": 240,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148395960
+}
+},
+{
+"name": "resetDrawSlotOffset",
+"size": 44,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396200
+}
+},
+{
+"name": "reverseDrawSlotMotion",
+"size": 100,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396244
+}
+},
+{
+"name": "getDrawSlotPhase",
+"size": 48,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396344
+}
+},
+{
+"name": "setDrawSlotOffset",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396392
+}
+},
+{
+"name": "getDrawSlotOffset",
+"size": 80,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396448
+}
+},
+{
+"name": "setActiveDrawSlotMask",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396528
+}
+},
+{
+"name": "setMenuRamp",
+"size": 88,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396552
+}
+},
+{
+"name": "getDrawSelectionByte",
+"size": 36,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396640
+}
+},
+{
+"name": "getMenuRampState",
+"size": 36,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396676
+}
+},
+{
+"name": "getMenuRampValue",
+"size": 36,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396712
+}
+},
+{
+"name": "stepMenuRamps",
+"size": 200,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396748
+}
+},
+{
+"name": "setDrawSelectionByte",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396948
+}
+},
+{
+"name": "clearDrawSelectionBytes",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148396980
+}
+},
+{
+"name": "passSegmentUnchanged",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148397036
+}
+},
+{
+"name": "expandSegmentWidthThenHeight",
+"size": 700,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148397044
+}
+},
+{
+"name": "isSegmentRampComplete",
+"size": 56,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148397744
+}
+},
+{
+"name": "expandSegmentWidth",
+"size": 372,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148397800
+}
+},
+{
+"name": "offsetSegmentLinear",
+"size": 380,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148398172
+}
+},
+{
+"name": "offsetSegmentQuadratic",
+"size": 392,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148398552
+}
+},
+{
+"name": "emitDrawScriptTile",
+"size": 480,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148398944
+}
+},
+{
+"name": "emitDrawScriptSprite",
+"size": 616,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148399424
+}
+},
+{
+"name": "emitDrawModeCommand",
+"size": 288,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148400040
+}
+},
+{
+"name": "emitDrawScriptScaledQuad",
+"size": 1236,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148400328
+}
+},
+{
+"name": "skipDrawScriptOperand16",
+"size": 16,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148401564
+}
+},
+{
+"name": "selectDrawScriptSegment",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148401580
+}
+},
+{
+"name": "emitDrawScriptLine",
+"size": 520,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148401604
+}
+},
+{
+"name": "drawBank0Slot0MotionNoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148402124
+}
+},
+{
+"name": "stepDrawSlot1HorizontalMotion",
+"size": 408,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148402132
+}
+},
+{
+"name": "stepMenuRecord5",
+"size": 556,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148402540
+}
+},
+{
+"name": "stepDrawSlot7VerticalMotion",
+"size": 316,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148403096
+}
+},
+{
+"name": "stepBank0DrawSlotMotion",
+"size": 1716,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148403412
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/draw_scripts.c"
 }
 },
 {
@@ -44125,2278 +45480,6 @@
 "ovl2"
 ],
 "source_path": "src/ovl2/game_800CD7C0.c"
-}
-},
-{
-"name": "ovl2/game_800D2568",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 104416,
-"matched_code": 104416,
-"matched_code_percent": 100.0,
-"total_data": 1720,
-"matched_data": 556,
-"matched_data_percent": 32.325581395348834,
-"total_functions": 278,
-"matched_functions": 278,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 28,
-"fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata",
-"size": 528,
-"fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata (assembly)",
-"size": 1164,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [
-{
-"name": "handlePanelMenuInput",
-"size": 1636,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148345192
-}
-},
-{
-"name": "finishPanelMenuSelection",
-"size": 424,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148346828
-}
-},
-{
-"name": "stepThreeWayChoiceOpening",
-"size": 124,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148347252
-}
-},
-{
-"name": "stepThreeWayChoice",
-"size": 440,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148347376
-}
-},
-{
-"name": "finishThreeWayChoice",
-"size": 224,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148347816
-}
-},
-{
-"name": "initControlMenu",
-"size": 288,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348040
-}
-},
-{
-"name": "controlPage0TextNoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348328
-}
-},
-{
-"name": "setControlPage1TextStyle",
-"size": 48,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348336
-}
-},
-{
-"name": "setControlPage2TextStyle",
-"size": 48,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348384
-}
-},
-{
-"name": "setControlPage3TextStyle",
-"size": 48,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348432
-}
-},
-{
-"name": "setControlPageTextStyle",
-"size": 156,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348480
-}
-},
-{
-"name": "enableOverlayTextHighlight",
-"size": 32,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348636
-}
-},
-{
-"name": "resolveControlButtonLabel",
-"size": 140,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348668
-}
-},
-{
-"name": "drawControlPage0ButtonLabels",
-"size": 1380,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148348808
-}
-},
-{
-"name": "drawControlPage1ButtonLabels",
-"size": 756,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148350188
-}
-},
-{
-"name": "drawControlPage2ButtonLabels",
-"size": 960,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148350944
-}
-},
-{
-"name": "drawControlPage3ButtonLabels",
-"size": 1012,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148351904
-}
-},
-{
-"name": "drawControlButtonLabels",
-"size": 156,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148352916
-}
-},
-{
-"name": "drawControlPage0AxisLabels",
-"size": 940,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148353072
-}
-},
-{
-"name": "drawControlPage1AxisLabels",
-"size": 284,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148354012
-}
-},
-{
-"name": "drawControlPage3AxisLabels",
-"size": 940,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148354296
-}
-},
-{
-"name": "drawControlAxisLabels",
-"size": 124,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148355236
-}
-},
-{
-"name": "openControlBindingEditor",
-"size": 600,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148355360
-}
-},
-{
-"name": "handleControlOptionsInput",
-"size": 3164,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148355960
-}
-},
-{
-"name": "switchControlBindingView",
-"size": 400,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148359124
-}
-},
-{
-"name": "handleButtonTapHoldChoice",
-"size": 920,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148359524
-}
-},
-{
-"name": "handleControlButtonAssignment",
-"size": 1216,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148360444
-}
-},
-{
-"name": "handleControlButtonRowInput",
-"size": 1408,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148361660
-}
-},
-{
-"name": "handleControlAxisReversal",
-"size": 1624,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148363068
-}
-},
-{
-"name": "handleControlAxisAssignment",
-"size": 1468,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148364692
-}
-},
-{
-"name": "handleControlAxisRowInput",
-"size": 1632,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148366160
-}
-},
-{
-"name": "stepControlBindingEditor",
-"size": 3832,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148367792
-}
-},
-{
-"name": "stepControlMenu",
-"size": 1140,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148371624
-}
-},
-{
-"name": "initControlCalibration",
-"size": 224,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148372764
-}
-},
-{
-"name": "updateAxisCalibration",
-"size": 1944,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148372988
-}
-},
-{
-"name": "updateFourAxisCalibration",
-"size": 2736,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148374932
-}
-},
-{
-"name": "stepControlCalibration",
-"size": 176,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148377668
-}
-},
-{
-"name": "initSettingsMenu",
-"size": 248,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148377844
-}
-},
-{
-"name": "stepSettingsMenuOpening",
-"size": 128,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148378092
-}
-},
-{
-"name": "handleSettingsMenuInput",
-"size": 516,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148378220
-}
-},
-{
-"name": "finishSettingsMenuSelection",
-"size": 508,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148378736
-}
-},
-{
-"name": "updatePanelSoundOptions",
-"size": 2444,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148379244
-}
-},
-{
-"name": "drawColorRamps",
-"size": 796,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148381688
-}
-},
-{
-"name": "updatePanelScreenPosition",
-"size": 984,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148382484
-}
-},
-{
-"name": "initOptionMenu",
-"size": 424,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148383468
-}
-},
-{
-"name": "handleOptionMenuInput",
-"size": 816,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148383892
-}
-},
-{
-"name": "applyOptionMenuValues",
-"size": 220,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148384708
-}
-},
-{
-"name": "stepOptionMenu",
-"size": 164,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148384928
-}
-},
-{
-"name": "initResultsList",
-"size": 760,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148385092
-}
-},
-{
-"name": "stepResultsList",
-"size": 1824,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148385852
-}
-},
-{
-"name": "beginPanelSaveMenu",
-"size": 132,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148387676
-}
-},
-{
-"name": "stepPanelSaveMenu",
-"size": 160,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148387808
-}
-},
-{
-"name": "fadePanelBackFromSaveMenu",
-"size": 324,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148387968
-}
-},
-{
-"name": "finishPanelSaveReturn",
-"size": 72,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148388292
-}
-},
-{
-"name": "initAudioMeter",
-"size": 964,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148388364
-}
-},
-{
-"name": "stepAudioMeter",
-"size": 3540,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148389328
-}
-},
-{
-"name": "finishRecordConfirmSetup",
-"size": 212,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148392868
-}
-},
-{
-"name": "handleRecordConfirmInput",
-"size": 272,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148393080
-}
-},
-{
-"name": "initPanelMenu",
-"size": 580,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148393352
-}
-},
-{
-"name": "updatePanelMenu",
-"size": 240,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148393932
-}
-},
-{
-"name": "startPanelMenuReload",
-"size": 132,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148394172
-}
-},
-{
-"name": "reloadPanelMenuForRecordConfirm",
-"size": 472,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148394304
-}
-},
-{
-"name": "initMenuBank5",
-"size": 36,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148394776
-}
-},
-{
-"name": "handleMenuBank5Cancel",
-"size": 96,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148394812
-}
-},
-{
-"name": "initMenuGrid",
-"size": 340,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148394908
-}
-},
-{
-"name": "getCurrentMenuOrderingTable",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148395248
-}
-},
-{
-"name": "setDrawScriptBank",
-"size": 28,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148395272
-}
-},
-{
-"name": "allocateMenuGrid",
-"size": 568,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148395300
-}
-},
-{
-"name": "setDrawSlotMotion",
-"size": 92,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148395868
-}
-},
-{
-"name": "initDrawSlotMotion",
-"size": 240,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148395960
-}
-},
-{
-"name": "resetDrawSlotOffset",
-"size": 44,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396200
-}
-},
-{
-"name": "reverseDrawSlotMotion",
-"size": 100,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396244
-}
-},
-{
-"name": "getDrawSlotPhase",
-"size": 48,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396344
-}
-},
-{
-"name": "setDrawSlotOffset",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396392
-}
-},
-{
-"name": "getDrawSlotOffset",
-"size": 80,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396448
-}
-},
-{
-"name": "setActiveDrawSlotMask",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396528
-}
-},
-{
-"name": "setMenuRamp",
-"size": 88,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396552
-}
-},
-{
-"name": "getDrawSelectionByte",
-"size": 36,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396640
-}
-},
-{
-"name": "getMenuRampState",
-"size": 36,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396676
-}
-},
-{
-"name": "getMenuRampValue",
-"size": 36,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396712
-}
-},
-{
-"name": "stepMenuRamps",
-"size": 200,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396748
-}
-},
-{
-"name": "setDrawSelectionByte",
-"size": 32,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396948
-}
-},
-{
-"name": "clearDrawSelectionBytes",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148396980
-}
-},
-{
-"name": "passSegmentUnchanged",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148397036
-}
-},
-{
-"name": "expandSegmentWidthThenHeight",
-"size": 700,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148397044
-}
-},
-{
-"name": "isSegmentRampComplete",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148397744
-}
-},
-{
-"name": "expandSegmentWidth",
-"size": 372,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148397800
-}
-},
-{
-"name": "offsetSegmentLinear",
-"size": 380,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148398172
-}
-},
-{
-"name": "offsetSegmentQuadratic",
-"size": 392,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148398552
-}
-},
-{
-"name": "emitDrawScriptTile",
-"size": 480,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148398944
-}
-},
-{
-"name": "emitDrawScriptSprite",
-"size": 616,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148399424
-}
-},
-{
-"name": "emitDrawModeCommand",
-"size": 288,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148400040
-}
-},
-{
-"name": "emitDrawScriptScaledQuad",
-"size": 1236,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148400328
-}
-},
-{
-"name": "skipDrawScriptOperand16",
-"size": 16,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148401564
-}
-},
-{
-"name": "selectDrawScriptSegment",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148401580
-}
-},
-{
-"name": "emitDrawScriptLine",
-"size": 520,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148401604
-}
-},
-{
-"name": "drawBank0Slot0MotionNoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148402124
-}
-},
-{
-"name": "stepDrawSlot1HorizontalMotion",
-"size": 408,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148402132
-}
-},
-{
-"name": "stepMenuRecord5",
-"size": 556,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148402540
-}
-},
-{
-"name": "stepDrawSlot7VerticalMotion",
-"size": 316,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148403096
-}
-},
-{
-"name": "stepBank0DrawSlotMotion",
-"size": 1716,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148403412
-}
-},
-{
-"name": "drawMenuLine",
-"size": 184,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148405128
-}
-},
-{
-"name": "drawMenuTile",
-"size": 216,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148405312
-}
-},
-{
-"name": "emitMenuGridBlendMode",
-"size": 204,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148405528
-}
-},
-{
-"name": "drawScriptNoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148405732
-}
-},
-{
-"name": "func_800E11EC",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148405740
-}
-},
-{
-"name": "seedMenuGrid",
-"size": 100,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148405748
-}
-},
-{
-"name": "updateMenuGridTimer",
-"size": 220,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148405848
-}
-},
-{
-"name": "expandMenuGrid",
-"size": 412,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148406068
-}
-},
-{
-"name": "drawMenuGrid",
-"size": 1000,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148406480
-}
-},
-{
-"name": "drawMenuChoiceFrame",
-"size": 656,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148407480
-}
-},
-{
-"name": "drawMenuChoicePointers",
-"size": 956,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148408136
-}
-},
-{
-"name": "func_800E1F04",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409092
-}
-},
-{
-"name": "func_800E1F0C",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409100
-}
-},
-{
-"name": "func_800E1F14",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409108
-}
-},
-{
-"name": "func_800E1F1C",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409116
-}
-},
-{
-"name": "func_800E1F24",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409124
-}
-},
-{
-"name": "func_800E1F2C",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409132
-}
-},
-{
-"name": "func_800E1F34",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409140
-}
-},
-{
-"name": "func_800E1F3C",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409148
-}
-},
-{
-"name": "func_800E1F44",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409156
-}
-},
-{
-"name": "func_800E1F4C",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409164
-}
-},
-{
-"name": "drawBank0Slot12NoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409172
-}
-},
-{
-"name": "func_800E1F5C",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409180
-}
-},
-{
-"name": "func_800E1F64",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409188
-}
-},
-{
-"name": "drawBank0Slot15NoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409196
-}
-},
-{
-"name": "func_800E1F74",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409204
-}
-},
-{
-"name": "func_800E1F7C",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409212
-}
-},
-{
-"name": "drawBank1Slot0NoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409220
-}
-},
-{
-"name": "drawBank1Slot4NoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409228
-}
-},
-{
-"name": "drawAccountSaveSlotDetails",
-"size": 400,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409236
-}
-},
-{
-"name": "drawMenuGridScanEffect",
-"size": 448,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148409636
-}
-},
-{
-"name": "runDrawScript",
-"size": 280,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148410084
-}
-},
-{
-"name": "runActiveDrawScripts",
-"size": 152,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148410364
-}
-},
-{
-"name": "emitMenuDrawScripts",
-"size": 320,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148410516
-}
-},
-{
-"name": "resetMenuCardPorts",
-"size": 120,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148410836
-}
-},
-{
-"name": "stopMenuCardPollingAndCheckIdle",
-"size": 48,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148410956
-}
-},
-{
-"name": "getMenuCardPortStatus",
-"size": 280,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148411004
-}
-},
-{
-"name": "pollMenuCardEvent",
-"size": 224,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148411284
-}
-},
-{
-"name": "drainMenuCardEvents",
-"size": 108,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148411508
-}
-},
-{
-"name": "drainMenuCardClearEvents",
-"size": 108,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148411616
-}
-},
-{
-"name": "pollMenuCardClearEvent",
-"size": 224,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148411724
-}
-},
-{
-"name": "getMenuVSyncTick",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148411948
-}
-},
-{
-"name": "copyMenuWorkingAccountNameToPlayer",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148411972
-}
-},
-{
-"name": "copyPlayerNameToMenuWorkingAccount",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148412028
-}
-},
-{
-"name": "packAccountRecord",
-"size": 1168,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148412084
-}
-},
-{
-"name": "packSaveRecord",
-"size": 352,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148413252
-}
-},
-{
-"name": "copyAccountToWorkingAccount",
-"size": 80,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148413604
-}
-},
-{
-"name": "unpackAccountRecord",
-"size": 1356,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148413684
-}
-},
-{
-"name": "clearMenuOccupiedAccountMask",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148415040
-}
-},
-{
-"name": "setAccountNameAndClearSaveMask",
-"size": 136,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148415064
-}
-},
-{
-"name": "unpackSaveRecord",
-"size": 280,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148415200
-}
-},
-{
-"name": "allocateMenuCardBuffers",
-"size": 228,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148415480
-}
-},
-{
-"name": "buildCardHeader",
-"size": 524,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148415708
-}
-},
-{
-"name": "initializeMenuAccountIndex",
-"size": 116,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148416232
-}
-},
-{
-"name": "resetMenuAccountIndex",
-"size": 32,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148416348
-}
-},
-{
-"name": "initializeMenuAccountRecords",
-"size": 664,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148416380
-}
-},
-{
-"name": "resetMenuAccountRecords",
-"size": 32,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148417044
-}
-},
-{
-"name": "menuCardResetNoOp",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148417076
-}
-},
-{
-"name": "resetMenuCardState",
-"size": 400,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148417084
-}
-},
-{
-"name": "openMenuCardEvents",
-"size": 400,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148417484
-}
-},
-{
-"name": "requestMenuCardPollingStop",
-"size": 16,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148417884
-}
-},
-{
-"name": "initializeMenuCardState",
-"size": 48,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148417900
-}
-},
-{
-"name": "closeMenuCardEventHandles",
-"size": 184,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148417948
-}
-},
-{
-"name": "func_800E4254",
-"size": 8,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418132
-}
-},
-{
-"name": "saveSlotName",
-"size": 80,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418140
-}
-},
-{
-"name": "isAccountSaveSlotOccupied",
-"size": 96,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418220
-}
-},
-{
-"name": "func_800E430C",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418316
-}
-},
-{
-"name": "isMenuAccountOccupied",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418340
-}
-},
-{
-"name": "saveDifficultyLabel",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418396
-}
-},
-{
-"name": "workingSaveDifficulty",
-"size": 32,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418452
-}
-},
-{
-"name": "formatMenuSaveTime",
-"size": 300,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418484
-}
-},
-{
-"name": "saveMissionLabel",
-"size": 56,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418784
-}
-},
-{
-"name": "saveFactionLabel",
-"size": 72,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418840
-}
-},
-{
-"name": "emptyMenuText",
-"size": 12,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418912
-}
-},
-{
-"name": "menuOccupiedAccountMask",
-"size": 32,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418924
-}
-},
-{
-"name": "workingAccountSaveMask",
-"size": 32,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418956
-}
-},
-{
-"name": "shortDifficultyLabel",
-"size": 52,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148418988
-}
-},
-{
-"name": "workingAccountAudioFlagsAddress",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419040
-}
-},
-{
-"name": "workingAccountVoiceVolumeAddress",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419064
-}
-},
-{
-"name": "workingAccountCdVolumeAddress",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419088
-}
-},
-{
-"name": "workingAccountScreenXAddress",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419112
-}
-},
-{
-"name": "setWorkingSaveDifficulty",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419136
-}
-},
-{
-"name": "setWorkingAccountAudioFlags",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419160
-}
-},
-{
-"name": "setWorkingAccountVoiceVolume",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419184
-}
-},
-{
-"name": "setWorkingAccountCdVolume",
-"size": 24,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419208
-}
-},
-{
-"name": "findCurrentPlayerAccount",
-"size": 192,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419232
-}
-},
-{
-"name": "stepCardFormat",
-"size": 80,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419424
-}
-},
-{
-"name": "stepSaveFileCreation",
-"size": 168,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419504
-}
-},
-{
-"name": "updateMenuCardPortPolling",
-"size": 1368,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148419672
-}
-},
-{
-"name": "scanMenuCardDirectory",
-"size": 320,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148421040
-}
-},
-{
-"name": "stepAccountIndexRead",
-"size": 528,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148421360
-}
-},
-{
-"name": "stepAccountReads",
-"size": 672,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148421888
-}
-},
-{
-"name": "stepSaveRecordReads",
-"size": 708,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148422560
-}
-},
-{
-"name": "stepSaveHeaderWrite",
-"size": 396,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148423268
-}
-},
-{
-"name": "stepAccountIndexWrite",
-"size": 568,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148423664
-}
-},
-{
-"name": "stepAccountWrite",
-"size": 636,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148424232
-}
-},
-{
-"name": "stepSaveRecordWrite",
-"size": 508,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148424868
-}
-},
-{
-"name": "setActiveAccountName",
-"size": 48,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148425376
-}
-},
-{
-"name": "writeViewerTimCapture",
-"size": 184,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148425424
-}
-},
-{
-"name": "drawTwinOrbitTrails",
-"size": 768,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148425608
-}
-},
-{
-"name": "beginStageHandoff",
-"size": 172,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148426376
-}
-},
-{
-"name": "waitForStageHandoffTrail",
-"size": 192,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148426548
-}
-},
-{
-"name": "updateStageHandoffFade",
-"size": 432,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148426740
-}
-},
-{
-"name": "requestSceneTwoOnConfirm",
-"size": 84,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148427172
-}
-},
-{
-"name": "armPictureListConfirm",
-"size": 20,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148427256
-}
-},
-{
-"name": "enterPictureListOnConfirm",
-"size": 76,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148427276
-}
-},
-{
-"name": "selectInitialViewerBank",
-"size": 340,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148427352
-}
-},
-{
-"name": "drawOverlayScene",
-"size": 424,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148427692
-}
-},
-{
-"name": "dispatchMenuViewerStep",
-"size": 84,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148428116
-}
-},
-{
-"name": "selectSaveMenuReturnPage",
-"size": 196,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148428200
-}
-},
-{
-"name": "drawAccountSlotNames",
-"size": 480,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148428396
-}
-},
-{
-"name": "drawSaveSlotDetails",
-"size": 432,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148428876
-}
-},
-{
-"name": "queueCounterRotatingMenuQuads",
-"size": 1692,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148429308
-}
-},
-{
-"name": "beginSaveMenuPrompt",
-"size": 188,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148431000
-}
-},
-{
-"name": "updateSaveMenuPrompt",
-"size": 516,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148431188
-}
-},
-{
-"name": "beginSaveCardScanWait",
-"size": 148,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148431704
-}
-},
-{
-"name": "waitForSaveCardStatuses",
-"size": 180,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148431852
-}
-},
-{
-"name": "beginSaveNoCardPrompt",
-"size": 168,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148432032
-}
-},
-{
-"name": "updateSaveNoCardPrompt",
-"size": 580,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148432200
-}
-},
-{
-"name": "beginSavePortSelection",
-"size": 336,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148432780
-}
-},
-{
-"name": "updateMenuPage3",
-"size": 988,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148433116
-}
-},
-{
-"name": "checkSelectedCardAvailability",
-"size": 188,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148434104
-}
-},
-{
-"name": "updateSelectedCardUnavailablePrompt",
-"size": 568,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148434292
-}
-},
-{
-"name": "beginSelectedCardWait",
-"size": 88,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148434860
-}
-},
-{
-"name": "waitForSelectedCardStatus",
-"size": 80,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148434948
-}
-},
-{
-"name": "checkSelectedCardError",
-"size": 148,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148435028
-}
-},
-{
-"name": "handleSelectedCardErrorInput",
-"size": 280,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148435176
-}
-},
-{
-"name": "checkCardFormatRequired",
-"size": 140,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148435456
-}
-},
-{
-"name": "transitionToCardFormatPrompt",
-"size": 124,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148435596
-}
-},
-{
-"name": "updateCardFormatPrompt",
-"size": 520,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148435720
-}
-},
-{
-"name": "formatSelectedCard",
-"size": 232,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148436240
-}
-},
-{
-"name": "handleCardFormatSetupErrorInput",
-"size": 308,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148436472
-}
-},
-{
-"name": "checkSaveFileBeforeAccountRead",
-"size": 108,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148436780
-}
-},
-{
-"name": "readMenuAccountIndex",
-"size": 184,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148436888
-}
-},
-{
-"name": "readOccupiedMenuAccounts",
-"size": 184,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148437072
-}
-},
-{
-"name": "selectMatchingMenuAccount",
-"size": 112,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148437256
-}
-},
-{
-"name": "prepareMatchingMenuAccount",
-"size": 176,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148437368
-}
-},
-{
-"name": "readMenuAccountSaveSlots",
-"size": 200,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148437544
-}
-},
-{
-"name": "handleSaveReadErrorInput",
-"size": 212,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148437744
-}
-},
-{
-"name": "showNewAccountPrompt",
-"size": 164,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148437956
-}
-},
-{
-"name": "updateNewAccountPrompt",
-"size": 532,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148438120
-}
-},
-{
-"name": "checkSaveFileBeforeAccountSelection",
-"size": 148,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148438652
-}
-},
-{
-"name": "checkSaveFileSpace",
-"size": 168,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148438800
-}
-},
-{
-"name": "handleInsufficientSpaceInput",
-"size": 296,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148438968
-}
-},
-{
-"name": "createSaveFileBeforeAccountSelection",
-"size": 124,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148439264
-}
-},
-{
-"name": "writeSaveHeaderBeforeAccountSelection",
-"size": 128,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148439388
-}
-},
-{
-"name": "writeEmptyAccountIndex",
-"size": 128,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148439516
-}
-},
-{
-"name": "handleSaveFileSetupErrorInput",
-"size": 328,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148439644
-}
-},
-{
-"name": "showAccountSlotMenu",
-"size": 128,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148439972
-}
-},
-{
-"name": "updateAccountSlotMenu",
-"size": 656,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148440100
-}
-},
-{
-"name": "checkAccountSlotForOverwrite",
-"size": 396,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148440756
-}
-},
-{
-"name": "handleAccountOverwriteInput",
-"size": 480,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148441152
-}
-},
-{
-"name": "checkSaveFileBeforeAccountWrite",
-"size": 164,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148441632
-}
-},
-{
-"name": "createSaveFileForAccountWrite",
-"size": 160,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148441796
-}
-},
-{
-"name": "writeSaveHeaderForAccountWrite",
-"size": 160,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148441956
-}
-},
-{
-"name": "writeSelectedAccountIndex",
-"size": 196,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148442116
-}
-},
-{
-"name": "writeMenuAccountRecord",
-"size": 252,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148442312
-}
-},
-{
-"name": "handleAccountWriteErrorInput",
-"size": 292,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148442564
-}
-},
-{
-"name": "showSaveSlotMenu",
-"size": 268,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148442856
-}
-},
-{
-"name": "updateSaveSlotMenu",
-"size": 848,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148443124
-}
-},
-{
-"name": "checkSaveSlotForOverwrite",
-"size": 360,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148443972
-}
-},
-{
-"name": "handleEmptySaveSlotInput",
-"size": 856,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148444332
-}
-},
-{
-"name": "updateMenuPage14",
-"size": 832,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148445188
-}
-},
-{
-"name": "prepareSaveSlotWrite",
-"size": 288,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148446020
-}
-},
-{
-"name": "writeSaveSlotAccount",
-"size": 272,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148446308
-}
-},
-{
-"name": "writeSaveSlotRecord",
-"size": 268,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148446580
-}
-},
-{
-"name": "handleSaveSlotWriteErrorInput",
-"size": 264,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148446848
-}
-},
-{
-"name": "showSaveCompletion",
-"size": 164,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148447112
-}
-},
-{
-"name": "updateSaveCompletion",
-"size": 200,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148447276
-}
-},
-{
-"name": "showSaveMenuDiscCheckPrompt",
-"size": 136,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148447476
-}
-},
-{
-"name": "updateSaveMenuDiscCheckPrompt",
-"size": 448,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148447612
-}
-},
-{
-"name": "checkStageDisc",
-"size": 520,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148448060
-}
-},
-{
-"name": "waitForSaveMenuDiscLidOpen",
-"size": 72,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148448580
-}
-},
-{
-"name": "retrySaveMenuDiscCheck",
-"size": 96,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148448652
-}
-},
-{
-"name": "initSaveMenu",
-"size": 484,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148448748
-}
-},
-{
-"name": "waitForSaveMenuFadeStart",
-"size": 108,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148449232
-}
-},
-{
-"name": "fadeSaveMenuToBlack",
-"size": 268,
-"fuzzy_match_percent": 100.0,
-"metadata": {
-"virtual_address": 2148449340
-}
-}
-],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"source_path": "src/ovl2/game_800D2568.c"
 }
 },
 {
@@ -49252,6 +48335,321 @@
 }
 },
 {
+"name": "ovl2/menu_grid",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 5708,
+"matched_code": 5708,
+"matched_code_percent": 100.0,
+"total_data": 68,
+"matched_data": 28,
+"matched_data_percent": 41.1764705882353,
+"total_functions": 34,
+"matched_functions": 34,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 0.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 28,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".rodata (assembly)",
+"size": 40,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [
+{
+"name": "drawMenuLine",
+"size": 184,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148405128
+}
+},
+{
+"name": "drawMenuTile",
+"size": 216,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148405312
+}
+},
+{
+"name": "emitMenuGridBlendMode",
+"size": 204,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148405528
+}
+},
+{
+"name": "drawScriptNoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148405732
+}
+},
+{
+"name": "func_800E11EC",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148405740
+}
+},
+{
+"name": "seedMenuGrid",
+"size": 100,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148405748
+}
+},
+{
+"name": "updateMenuGridTimer",
+"size": 220,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148405848
+}
+},
+{
+"name": "expandMenuGrid",
+"size": 412,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148406068
+}
+},
+{
+"name": "drawMenuGrid",
+"size": 1000,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148406480
+}
+},
+{
+"name": "drawMenuChoiceFrame",
+"size": 656,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148407480
+}
+},
+{
+"name": "drawMenuChoicePointers",
+"size": 956,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148408136
+}
+},
+{
+"name": "func_800E1F04",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409092
+}
+},
+{
+"name": "func_800E1F0C",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409100
+}
+},
+{
+"name": "func_800E1F14",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409108
+}
+},
+{
+"name": "func_800E1F1C",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409116
+}
+},
+{
+"name": "func_800E1F24",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409124
+}
+},
+{
+"name": "func_800E1F2C",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409132
+}
+},
+{
+"name": "func_800E1F34",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409140
+}
+},
+{
+"name": "func_800E1F3C",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409148
+}
+},
+{
+"name": "func_800E1F44",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409156
+}
+},
+{
+"name": "func_800E1F4C",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409164
+}
+},
+{
+"name": "drawBank0Slot12NoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409172
+}
+},
+{
+"name": "func_800E1F5C",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409180
+}
+},
+{
+"name": "func_800E1F64",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409188
+}
+},
+{
+"name": "drawBank0Slot15NoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409196
+}
+},
+{
+"name": "func_800E1F74",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409204
+}
+},
+{
+"name": "func_800E1F7C",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409212
+}
+},
+{
+"name": "drawBank1Slot0NoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409220
+}
+},
+{
+"name": "drawBank1Slot4NoOp",
+"size": 8,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409228
+}
+},
+{
+"name": "drawAccountSaveSlotDetails",
+"size": 400,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409236
+}
+},
+{
+"name": "drawMenuGridScanEffect",
+"size": 448,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148409636
+}
+},
+{
+"name": "runDrawScript",
+"size": 280,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148410084
+}
+},
+{
+"name": "runActiveDrawScripts",
+"size": 152,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148410364
+}
+},
+{
+"name": "emitMenuDrawScripts",
+"size": 320,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148410516
+}
+}
+],
+"metadata": {
+"complete": false,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_grid.c"
+}
+},
+{
 "name": "ovl2/menu_grid_masks",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -49997,6 +49395,137 @@
 }
 },
 {
+"name": "ovl2/menu_viewer",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 2776,
+"matched_code": 2776,
+"matched_code_percent": 100.0,
+"total_data": 36,
+"matched_data": 8,
+"matched_data_percent": 22.22222222222222,
+"total_functions": 11,
+"matched_functions": 11,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 0.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 8,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".rodata (assembly)",
+"size": 28,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [
+{
+"name": "writeViewerTimCapture",
+"size": 184,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148425424
+}
+},
+{
+"name": "drawTwinOrbitTrails",
+"size": 768,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148425608
+}
+},
+{
+"name": "beginStageHandoff",
+"size": 172,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148426376
+}
+},
+{
+"name": "waitForStageHandoffTrail",
+"size": 192,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148426548
+}
+},
+{
+"name": "updateStageHandoffFade",
+"size": 432,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148426740
+}
+},
+{
+"name": "requestSceneTwoOnConfirm",
+"size": 84,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148427172
+}
+},
+{
+"name": "armPictureListConfirm",
+"size": 20,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148427256
+}
+},
+{
+"name": "enterPictureListOnConfirm",
+"size": 76,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148427276
+}
+},
+{
+"name": "selectInitialViewerBank",
+"size": 340,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148427352
+}
+},
+{
+"name": "drawOverlayScene",
+"size": 424,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148427692
+}
+},
+{
+"name": "dispatchMenuViewerStep",
+"size": 84,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148428116
+}
+}
+],
+"metadata": {
+"complete": false,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_viewer.c"
+}
+},
+{
 "name": "ovl2/meter_sounds",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -50108,6 +49637,164 @@
 }
 },
 {
+"name": "ovl2/panel_choices",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 2848,
+"matched_code": 2848,
+"matched_code_percent": 100.0,
+"total_data": 24,
+"matched_data": 24,
+"matched_data_percent": 100.0,
+"total_functions": 5,
+"matched_functions": 5,
+"matched_functions_percent": 100.0,
+"complete_code": 2848,
+"complete_code_percent": 100.0,
+"complete_data": 24,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 24,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
+{
+"name": "handlePanelMenuInput",
+"size": 1636,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148345192
+}
+},
+{
+"name": "finishPanelMenuSelection",
+"size": 424,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148346828
+}
+},
+{
+"name": "stepThreeWayChoiceOpening",
+"size": 124,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148347252
+}
+},
+{
+"name": "stepThreeWayChoice",
+"size": 440,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148347376
+}
+},
+{
+"name": "finishThreeWayChoice",
+"size": 224,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148347816
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/panel_choices.c"
+}
+},
+{
+"name": "ovl2/panel_flow",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 1908,
+"matched_code": 1908,
+"matched_code_percent": 100.0,
+"total_data": 0,
+"matched_data": 0,
+"matched_data_percent": 100.0,
+"total_functions": 6,
+"matched_functions": 6,
+"matched_functions_percent": 100.0,
+"complete_code": 1908,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [],
+"functions": [
+{
+"name": "finishRecordConfirmSetup",
+"size": 212,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148392868
+}
+},
+{
+"name": "handleRecordConfirmInput",
+"size": 272,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148393080
+}
+},
+{
+"name": "initPanelMenu",
+"size": 580,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148393352
+}
+},
+{
+"name": "updatePanelMenu",
+"size": 240,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148393932
+}
+},
+{
+"name": "startPanelMenuReload",
+"size": 132,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148394172
+}
+},
+{
+"name": "reloadPanelMenuForRecordConfirm",
+"size": 472,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148394304
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/panel_flow.c"
+}
+},
+{
 "name": "ovl2/panel_layouts",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -50142,6 +49829,180 @@
 "ovl2"
 ],
 "source_path": "src/ovl2/panel_layouts.c"
+}
+},
+{
+"name": "ovl2/panel_options",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 10520,
+"matched_code": 10520,
+"matched_code_percent": 100.0,
+"total_data": 52,
+"matched_data": 52,
+"matched_data_percent": 100.0,
+"total_functions": 17,
+"matched_functions": 17,
+"matched_functions_percent": 100.0,
+"complete_code": 10520,
+"complete_code_percent": 100.0,
+"complete_data": 52,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 52,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
+{
+"name": "initSettingsMenu",
+"size": 248,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148377844
+}
+},
+{
+"name": "stepSettingsMenuOpening",
+"size": 128,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148378092
+}
+},
+{
+"name": "handleSettingsMenuInput",
+"size": 516,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148378220
+}
+},
+{
+"name": "finishSettingsMenuSelection",
+"size": 508,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148378736
+}
+},
+{
+"name": "updatePanelSoundOptions",
+"size": 2444,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148379244
+}
+},
+{
+"name": "drawColorRamps",
+"size": 796,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148381688
+}
+},
+{
+"name": "updatePanelScreenPosition",
+"size": 984,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148382484
+}
+},
+{
+"name": "initOptionMenu",
+"size": 424,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148383468
+}
+},
+{
+"name": "handleOptionMenuInput",
+"size": 816,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148383892
+}
+},
+{
+"name": "applyOptionMenuValues",
+"size": 220,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148384708
+}
+},
+{
+"name": "stepOptionMenu",
+"size": 164,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148384928
+}
+},
+{
+"name": "initResultsList",
+"size": 760,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148385092
+}
+},
+{
+"name": "stepResultsList",
+"size": 1824,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148385852
+}
+},
+{
+"name": "beginPanelSaveMenu",
+"size": 132,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148387676
+}
+},
+{
+"name": "stepPanelSaveMenu",
+"size": 160,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148387808
+}
+},
+{
+"name": "fadePanelBackFromSaveMenu",
+"size": 324,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148387968
+}
+},
+{
+"name": "finishPanelSaveReturn",
+"size": 72,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148388292
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/panel_options.c"
 }
 },
 {
@@ -50438,6 +50299,588 @@
 "ovl2"
 ],
 "source_path": "src/ovl2/save_labels.c"
+}
+},
+{
+"name": "ovl2/save_menu",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 21408,
+"matched_code": 21408,
+"matched_code_percent": 100.0,
+"total_data": 48,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 68,
+"matched_functions": 68,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 0.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".rodata (assembly)",
+"size": 48,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [
+{
+"name": "selectSaveMenuReturnPage",
+"size": 196,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148428200
+}
+},
+{
+"name": "drawAccountSlotNames",
+"size": 480,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148428396
+}
+},
+{
+"name": "drawSaveSlotDetails",
+"size": 432,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148428876
+}
+},
+{
+"name": "queueCounterRotatingMenuQuads",
+"size": 1692,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148429308
+}
+},
+{
+"name": "beginSaveMenuPrompt",
+"size": 188,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148431000
+}
+},
+{
+"name": "updateSaveMenuPrompt",
+"size": 516,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148431188
+}
+},
+{
+"name": "beginSaveCardScanWait",
+"size": 148,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148431704
+}
+},
+{
+"name": "waitForSaveCardStatuses",
+"size": 180,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148431852
+}
+},
+{
+"name": "beginSaveNoCardPrompt",
+"size": 168,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148432032
+}
+},
+{
+"name": "updateSaveNoCardPrompt",
+"size": 580,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148432200
+}
+},
+{
+"name": "beginSavePortSelection",
+"size": 336,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148432780
+}
+},
+{
+"name": "updateMenuPage3",
+"size": 988,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148433116
+}
+},
+{
+"name": "checkSelectedCardAvailability",
+"size": 188,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148434104
+}
+},
+{
+"name": "updateSelectedCardUnavailablePrompt",
+"size": 568,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148434292
+}
+},
+{
+"name": "beginSelectedCardWait",
+"size": 88,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148434860
+}
+},
+{
+"name": "waitForSelectedCardStatus",
+"size": 80,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148434948
+}
+},
+{
+"name": "checkSelectedCardError",
+"size": 148,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148435028
+}
+},
+{
+"name": "handleSelectedCardErrorInput",
+"size": 280,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148435176
+}
+},
+{
+"name": "checkCardFormatRequired",
+"size": 140,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148435456
+}
+},
+{
+"name": "transitionToCardFormatPrompt",
+"size": 124,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148435596
+}
+},
+{
+"name": "updateCardFormatPrompt",
+"size": 520,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148435720
+}
+},
+{
+"name": "formatSelectedCard",
+"size": 232,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148436240
+}
+},
+{
+"name": "handleCardFormatSetupErrorInput",
+"size": 308,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148436472
+}
+},
+{
+"name": "checkSaveFileBeforeAccountRead",
+"size": 108,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148436780
+}
+},
+{
+"name": "readMenuAccountIndex",
+"size": 184,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148436888
+}
+},
+{
+"name": "readOccupiedMenuAccounts",
+"size": 184,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148437072
+}
+},
+{
+"name": "selectMatchingMenuAccount",
+"size": 112,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148437256
+}
+},
+{
+"name": "prepareMatchingMenuAccount",
+"size": 176,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148437368
+}
+},
+{
+"name": "readMenuAccountSaveSlots",
+"size": 200,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148437544
+}
+},
+{
+"name": "handleSaveReadErrorInput",
+"size": 212,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148437744
+}
+},
+{
+"name": "showNewAccountPrompt",
+"size": 164,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148437956
+}
+},
+{
+"name": "updateNewAccountPrompt",
+"size": 532,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148438120
+}
+},
+{
+"name": "checkSaveFileBeforeAccountSelection",
+"size": 148,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148438652
+}
+},
+{
+"name": "checkSaveFileSpace",
+"size": 168,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148438800
+}
+},
+{
+"name": "handleInsufficientSpaceInput",
+"size": 296,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148438968
+}
+},
+{
+"name": "createSaveFileBeforeAccountSelection",
+"size": 124,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148439264
+}
+},
+{
+"name": "writeSaveHeaderBeforeAccountSelection",
+"size": 128,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148439388
+}
+},
+{
+"name": "writeEmptyAccountIndex",
+"size": 128,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148439516
+}
+},
+{
+"name": "handleSaveFileSetupErrorInput",
+"size": 328,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148439644
+}
+},
+{
+"name": "showAccountSlotMenu",
+"size": 128,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148439972
+}
+},
+{
+"name": "updateAccountSlotMenu",
+"size": 656,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148440100
+}
+},
+{
+"name": "checkAccountSlotForOverwrite",
+"size": 396,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148440756
+}
+},
+{
+"name": "handleAccountOverwriteInput",
+"size": 480,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148441152
+}
+},
+{
+"name": "checkSaveFileBeforeAccountWrite",
+"size": 164,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148441632
+}
+},
+{
+"name": "createSaveFileForAccountWrite",
+"size": 160,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148441796
+}
+},
+{
+"name": "writeSaveHeaderForAccountWrite",
+"size": 160,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148441956
+}
+},
+{
+"name": "writeSelectedAccountIndex",
+"size": 196,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148442116
+}
+},
+{
+"name": "writeMenuAccountRecord",
+"size": 252,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148442312
+}
+},
+{
+"name": "handleAccountWriteErrorInput",
+"size": 292,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148442564
+}
+},
+{
+"name": "showSaveSlotMenu",
+"size": 268,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148442856
+}
+},
+{
+"name": "updateSaveSlotMenu",
+"size": 848,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148443124
+}
+},
+{
+"name": "checkSaveSlotForOverwrite",
+"size": 360,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148443972
+}
+},
+{
+"name": "handleEmptySaveSlotInput",
+"size": 856,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148444332
+}
+},
+{
+"name": "updateMenuPage14",
+"size": 832,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148445188
+}
+},
+{
+"name": "prepareSaveSlotWrite",
+"size": 288,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148446020
+}
+},
+{
+"name": "writeSaveSlotAccount",
+"size": 272,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148446308
+}
+},
+{
+"name": "writeSaveSlotRecord",
+"size": 268,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148446580
+}
+},
+{
+"name": "handleSaveSlotWriteErrorInput",
+"size": 264,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148446848
+}
+},
+{
+"name": "showSaveCompletion",
+"size": 164,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148447112
+}
+},
+{
+"name": "updateSaveCompletion",
+"size": 200,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148447276
+}
+},
+{
+"name": "showSaveMenuDiscCheckPrompt",
+"size": 136,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148447476
+}
+},
+{
+"name": "updateSaveMenuDiscCheckPrompt",
+"size": 448,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148447612
+}
+},
+{
+"name": "checkStageDisc",
+"size": 520,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148448060
+}
+},
+{
+"name": "waitForSaveMenuDiscLidOpen",
+"size": 72,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148448580
+}
+},
+{
+"name": "retrySaveMenuDiscCheck",
+"size": 96,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148448652
+}
+},
+{
+"name": "initSaveMenu",
+"size": 484,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148448748
+}
+},
+{
+"name": "waitForSaveMenuFadeStart",
+"size": 108,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148449232
+}
+},
+{
+"name": "fadeSaveMenuToBlack",
+"size": 268,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148449340
+}
+}
+],
+"metadata": {
+"complete": false,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/save_menu.c"
 }
 },
 {
@@ -52359,16 +52802,16 @@
 "matched_data": 19349,
 "total_functions": 645,
 "matched_functions": 645,
-"complete_code": 70952,
-"complete_data": 17925,
-"total_units": 70,
-"complete_units": 60,
+"complete_code": 130888,
+"complete_data": 18245,
+"total_units": 82,
+"complete_units": 68,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
 "matched_data_percent": 43.343563092224635,
 "matched_functions_percent": 100.0,
-"complete_code_percent": 28.873262362860956,
-"complete_data_percent": 40.15367039268833
+"complete_code_percent": 53.2636650714588,
+"complete_data_percent": 40.87050021280885
 }
 },
 {

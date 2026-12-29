@@ -262,6 +262,30 @@ class TrackerTest(unittest.TestCase):
                          (m['matched_functions'], m['matched_code']))
         self.assertEqual((m['total_functions'], m['total_code']), (3049, c_bytes + 10304))
 
+    def test_japanese_panel_layout(self):
+        # The two pressings share function order but have different text extents.
+        order = ("panel_choices", "control_pages", "control_bindings", "control_calibration",
+                 "panel_options", "audio_meter", "panel_flow", "draw_scripts", "menu_grid",
+                 "account_records", "card_io", "menu_viewer", "save_menu")
+        names = []
+        for raw, start, end in ((self.raw, 0x800D2568, 0x800EBD48),
+                                (selected_report("jpn"), 0x800D257C, 0x800EBD90)):
+            units = {u["name"]: u for u in raw["units"]}
+            functions = []
+            addr = start
+            for name in order:
+                unit = units["ovl2/" + name]
+                self.assertEqual(unit["metadata"]["source_path"], f"src/ovl2/{name}.c")
+                self.assertTrue(unit["functions"])
+                for f in unit["functions"]:
+                    self.assertEqual(f["metadata"]["virtual_address"], addr, f["name"])
+                    addr += f["size"]
+                    functions.append(f["name"])
+            self.assertEqual(addr, end)
+            self.assertEqual(len(functions), 278)
+            names.append(functions)
+        self.assertEqual(names[0], names[1])
+
     def test_voice_cleanup_storage(self):
         unit, = (u for u in self.raw["units"] if u["name"] == "main/voice_cleanup")
         sizes = {s["name"]: s["size"] for s in unit["sections"]}
@@ -381,7 +405,8 @@ class TrackerTest(unittest.TestCase):
             asset = units[f"ovl2/assets/{start}"]["measures"]
             self.assertEqual((asset["total_data"], asset["matched_data"]), (size, 0))
         self.assertEqual(sections("ovl2/game_800F5CA4")[".rodata (assembly)"], 321 + 3 + 1)
-        self.assertEqual(sections("ovl2/game_800D2568")[".rodata (assembly)"], 12 + 28)
+        self.assertEqual(sections("ovl2/card_io")[".rodata (assembly)"], 12)
+        self.assertEqual(sections("ovl2/menu_viewer")[".rodata (assembly)"], 28)
         # C directories retain their own credit, including aliases and nulls.
         for unit in ("ace3/mission_tables", "ovl2/debrief_labels", "ovl2/menu_bg_names",
                      "ovl4/console_lines", "ovl4/purge_names"):

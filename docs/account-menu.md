@@ -31,6 +31,27 @@ other completed result it clears the active ID to `-1`. Then
 `dispatchStreamCommand` calls the completion function before the
 queue advances. A cleared word alone proves no particular result code.
 
+## Finding the Japanese panel code
+
+Both Japanese builds use these [overlay 2 sources](../src/ovl2). The table
+follows the linked order from `handlePanelMenuInput` to the end of the save
+menu. These boundaries group related behavior for maintenance. The original
+object boundaries are uncertain because the game code has no padding.
+
+| Files | Responsibility |
+| --- | --- |
+| `panel_choices.c` | Panel navigation and three-way prompts |
+| `control_pages.c`, `control_bindings.c`, `control_calibration.c` | Controller pages, button and axis assignment, calibration |
+| `panel_options.c`, `audio_meter.c`, `panel_flow.c` | Settings, results, sound meter, panel entry and reload |
+| `draw_scripts.c`, `menu_grid.c` | Draw slots, ramps, command handlers, grid and dispatch table |
+| `account_records.c`, `card_io.c` | Card events, packed records, port polling, directory scans and transfers |
+| `menu_viewer.c` | TIM capture, stage handoff and picture viewer |
+| `save_menu.c` | Save prompts, card and account selection, read and write screens |
+
+The [shared panel header](../include/ovl2/panel.h) checks the grid layout.
+The two pressings have different code addresses and read-only data sizes.
+Use each release's own overlay map when looking up a function or caption.
+
 ## Account resources and logout
 
 Overlay 1 starts with the four handlers at 0x800DCB00.
