@@ -329,3 +329,21 @@ on retraction.
 The palette read uses the second of two adjacent VRAM rectangles.
 It copies 16 colors to +0xBC, then waits for the GPU. The code that
 sets up the ring geometry remains in assembly on both releases.
+
+### Overlay 2 memory cards
+
+Both ports share the layout below. The start of polling state moves
+by 0x100 bytes between the US and European save menus.
+
+| Field | US offset | European offset |
+| --- | ---: | ---: |
+| Polling enabled | 0x131C | 0x121C |
+| Free blocks per port | 0x1330 | 0x1230 |
+| First 26-byte path | 0x1590 | 0x1490 |
+| Polling port | 0x15D4 | 0x14D4 |
+
+The directory scan starts with 15 free blocks and subtracts each
+entry's size rounded up to 8 KiB blocks. Both operations stop polling
+and wait for both ports to become idle. File creation requests one
+block on International (0x10200) and two on Japan (0x20200). The
+original failure path closes descriptor -1 before it restarts polling.

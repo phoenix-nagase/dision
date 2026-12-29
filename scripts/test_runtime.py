@@ -906,6 +906,66 @@ int main(void) {
 }
 """)
 
+    def test_international_card_ports(self):
+        folder = ROOT / "src/international/ovl2"
+        ports = (folder / "card_ports.c").read_text()
+        directory = (folder / "card_directory.c").read_text()
+        for tag, offset in (("USA", 0x131C), ("EUR", 0x121C)):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_card.h"
+#include "psyq/kernel.h"
+#include <string.h>
+#include <stdio.h>
+MenuSaveState state, *menuSaveState = &state;
+static char menuCardDirectoryPattern[] = "bu%1d0:*.*";
+static int result, opened, closed, port;
+static int card_open(char *path, unsigned mode) {
+    assert(path == state.saveFilePaths[port] && mode == 0x10200);
+    ++opened;
+    return result;
+}
+static int card_close(int fd) {
+    assert(fd == result && state.fileDescriptor == result);
+    ++closed;
+    return 0;
+}
+static struct DIRENTRY *firstfile(char *path, struct DIRENTRY *entry) {
+    assert(!strcmp(path, port ? "bu10:*.*" : "bu00:*.*"));
+    strcpy(entry->name, "test");
+    entry->size = 8193;
+    return entry;
+}
+static struct DIRENTRY *nextfile(struct DIRENTRY *entry) { return 0; }
+#define open card_open
+#define close card_close
+""", definition(ports, "int resetMenuCardPorts(void)"),
+                      definition(ports, "int stopMenuCardPollingAndCheckIdle(void)"),
+                      definition(directory, "int scanMenuCardDirectory(int port)"),
+                      definition(directory, "int stepSaveFileCreation(int port)"), """
+int main(void) {
+    assert(__builtin_offsetof(MenuSaveState, pollingEnabled) == EXPECTED);
+    assert(__builtin_offsetof(MenuSaveState, pollingPort) == EXPECTED + 0x2B8);
+    for (port = 0; port < 2; ++port) {
+        assert(resetMenuCardPorts() == 1 && state.pollingEnabled);
+        assert(!stepSaveFileCreation(port) && !state.pollingEnabled);
+        assert(opened == port && closed == port);
+        state.pollStep[0] = 0;
+        assert(scanMenuCardDirectory(port) == -1);
+        state.pollStep[1] = 0;
+        assert(scanMenuCardDirectory(port) == 13);
+        assert(state.directoryEntryCount[port] == 1);
+        assert(!strcmp(state.directoryNames[port][0], "test"));
+        state.pollStep[0] = state.pollStep[1] = 0;
+        result = port ? -1 : 7;
+        assert(stepSaveFileCreation(port) == (port ? -1 : 1));
+        assert(state.pollingEnabled && state.pollStep[0] && state.pollStep[1]);
+        assert(opened == port + 1 && closed == opened);
+    }
+    return 0;
+}
+""", flags=("-DREGION_" + tag, f"-DEXPECTED={offset}"), display=False)
+
     def test_international_menu_trail_voices(self):
         src = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
         fade = src[src.index("#define FADE_TRAIL"):src.index("#endif", src.index("#define FADE_TRAIL"))]
