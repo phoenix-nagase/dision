@@ -1735,6 +1735,74 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,), display=False)
 
+    def test_international_equipment(self):
+        src = (ROOT / "src/international/ovl2/menu_equipment.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_card.h"
+#include "ovl2/international_equipment.h"
+static MenuRecords records;
+#undef MENU_RECORDS
+#define MENU_RECORDS (&records)
+static MenuPage2 state;
+MenuPage2 *menuPage2 = &state;
+static MenuWeapon menuGuns[7], menuMissiles[8];
+static int cues;
+static int menuMissionIndex(int slot) { return slot; }
+static int playGameSample(int cue) { assert(cue == 61); return ++cues; }
+static void updateMenuWeaponArrows(int gun, int missile) {}
+""", src[src.index("#define PAGE"):src.index("void stepMenuWeaponLabels")],
+                      definition(src, "void scaleMenuWeaponBars("),
+                      definition(src, "int chooseMenuWeapons("),
+                      definition(src, "int acceptMenuWeapons("), """
+int main(void) {
+    context.missionSlot = 19;
+    buildMenuAircraftList();
+    assert(context.stageEntryId == 17 && state.available[17]);
+    context.missionSlot = 16;
+    buildMenuAircraftList();
+    assert(context.stageEntryId == 18 && state.available[18]);
+    context.missionSlot = 1;
+    records.slotEntryFlags[17] = records.slotEntryFlags[18] = 1;
+    records.slotEntryFlags[6] = records.stageEntryFlags[2] = 1;
+    buildMenuAircraftList();
+    assert(!state.available[17] && !state.available[18] && context.stageEntryId == 6);
+    context.menuModeFlags = 16;
+    buildMenuAircraftList();
+    assert(!state.available[6] && context.stageEntryId == 2);
+    state.frame = 25;
+    state.flags = 1;
+    state.from.stats[0] = 50;
+    state.target.stats[0] = 19;
+    stepMenuAircraftStats();
+    assert(state.current.stats[0] == 35 && state.frame == 26);
+    state.frame = 50;
+    stepMenuAircraftStats();
+    assert(state.current.stats[0] == 19 && !state.frame && !(state.flags & 1));
+    state.enabled[0][0] = state.enabled[0][2] = state.enabled[0][4] = 1;
+    menuGuns[2].id = 2;
+    menuGuns[2].bars[0] = 12;
+    context.input.pressed = 8;
+    assert(!chooseMenuWeapons() && state.selection[0] == 2 && cues == 2);
+    assert(state.motion[0] == 5 && state.next[0].bars[0] == 192);
+    state.blend[0] = 5;
+    stepMenuWeaponStats();
+    assert(state.weapon[0].id == 2 && state.weapon[0].bars[0] == 96);
+    state.scroll[0] = 3;
+    context.input.pressed = 4;
+    assert(!chooseMenuWeapons() && !state.selection[0] && cues == 3);
+    assert(state.motion[0] == 3 && state.scroll[0] == 7);
+    state.selection[0] = 6;
+    state.selection[1] = 2;
+    assert(acceptMenuWeapons() == 4 && !context.gunId);
+    assert(context.primaryWeaponId == 1 && context.alternateWeaponId == 3);
+    state.selection[1] = 6;
+    assert(acceptMenuWeapons() == 4 && context.alternateWeaponId == 5);
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_menu_exits(self):
         pages = ROOT / "src/international/ovl2"
         two = (pages / "menu_page2.c").read_text()
@@ -1742,7 +1810,7 @@ int main(void) {
         for tag in ("USA", "EUR"):
             with self.subTest(tag=tag):
                 run_c('#include "ovl2/international_menu.h"',
-                      two[two.index("typedef struct"):two.index("int initMenuPage2(")],
+                      two[two.index('#include "ovl2/international_equipment.h"'):two.index("int initMenuPage2(")],
                       five[five.index("typedef struct"):five.index("typedef int")],
                       five[five.index("extern MenuPage5"):five.index("int initMenuPage5(")],
                       definition(two, "int stepMenuPage2("),
@@ -1761,11 +1829,11 @@ MenuPageStep *menuPage5Handlers[] = {handlers};
 void startMenuPathSprites(void) { started++; }
 void retractMenuPathSprites(void) { retracted++; }
 void resetMenuTrack(void) { stopped++; }
-void func_800D80E0(void) { visits++; }
-int func_800D9444(int p, u_long *ot) { return p + 1; }
-void func_800D94C4(void) {}
-void func_800D83E4(void) {}
-void func_800D8558(void) {}
+void stepMenuAircraftStats(void) { visits++; }
+int drawMenuEquipment(int p, u_long *ot) { return p + 1; }
+void stepMenuAircraftImage(void) {}
+void stepMenuWeaponStats(void) {}
+void stepMenuWeaponLabels(void) {}
 int drawMenuPanel(int p, int row, int active) { assert(row == 0 && active); return p + 2; }
 int main(void) {
     result = 5;

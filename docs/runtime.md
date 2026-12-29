@@ -8977,6 +8977,20 @@ Page 7 counts stage and option flags that equal one. With mode bit 0x10
 it allows indices 1 through 36 and difficulty 0 through 2. Otherwise the
 current mission sets the last index and the difficulty is fixed.
 
+Page 2 selects aircraft and weapons. Mission indices 12 and 19 force
+aircraft 17, and index 16 forces aircraft 18. Otherwise both aircraft
+are excluded. Mode bit 0x10 selects the account unlocks, with slot
+unlocks used when that bit is clear. Mission index 18 forces gun row 6
+and missile row 7. The final switch maps gun row 6 to ID zero and
+missile rows 2 and 6 to different primary and alternate weapon IDs.
+
+Aircraft statistics interpolate over 50 ticks and weapon statistics over
+10. The displayed ID changes at the start of the blend. Reversing a
+weapon scroll complements its position against 10. The scan can play
+sample 61 twice for one press when another enabled choice lies farther
+in the same direction. The motion check stops the second change after
+the cue has already played.
+
 Page 9 polls port zero before dispatch and applies opposite scroll values
 derived from the vertical sync tick. Handler bit 0x40 skips two steps,
 0x100 backs up one phase, and 0x20 closes the card events before returning
