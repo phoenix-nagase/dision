@@ -380,6 +380,19 @@ Both releases select stream 1 for ID 46 and stream 2 for IDs 54 and
 through 10 respectively. All other IDs select 0. Neither release
 uses the second argument to index Japan's stream table.
 
+### Overlay 2 mission list
+
+The [mission list](../src/international/ovl2/menu_mission_list.c) scans
+mission numbers 1 through 36. It translates each number to a slot before
+checking the three difficulty rows in `bestRank`. Any nonzero rank adds
+the mission once. The list stores the mission number, while the selection
+compares the translated slot with `missionSlot`. If none of the listed
+missions matches, the index stays at zero after reset.
+
+The single-pass C blocks reproduce GCC 2.8.1's register allocation on
+both discs. Their grouping is inferred. Flattening them changes the
+registers used for the counter, list and global addresses.
+
 ### Overlay 2 menu effects
 
 The shared menu effects code begins at 0x800E8380 in the US and

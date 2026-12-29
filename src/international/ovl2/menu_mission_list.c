@@ -55,8 +55,46 @@ int resetMenuMissionList(void)
     return 1;
 }
 
-extern int buildMenuMissionList(void);
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_mission_list", buildMenuMissionList);
+/* FAKE(block): GCC 2.8.1 weights the page and list references differently
+ * when these single-pass blocks are flattened. Keep the selection update
+ * inside the append so the six saved registers match both releases. */
+#define FINISH_MISSION_ROW(display, slot) do { \
+    if (((GameDisplayState *)*(display))->missionSlot == (u8)(slot)) \
+        PAGE->index = PAGE->count; \
+    PAGE->count++; \
+} while (0)
+
+#define APPEND_MISSION_ROW(list, mission, slot) do { \
+    int row = PAGE->count; \
+    char **display = &gameDisplayState; \
+    (list)[row] = (mission); \
+    FINISH_MISSION_ROW(display, slot); \
+} while (0)
+
+int buildMenuMissionList(void)
+{
+    MenuRecords *records = MENU_RECORDS;
+    u8 *missions = PAGE->missions;
+    int i;
+
+    for (i = 0; i < 36; i++) {
+        int mission = i + 1;
+        u8 slot = menuMissionSlot(mission);
+
+        /* FAKE(block): keep the rank check inside the single-pass scan. */
+        do {
+            if (!(records->bestRank[0][(u8)mission] ||
+                  records->bestRank[1][(u8)mission] ||
+                  records->bestRank[2][(u8)mission]))
+                break;
+            APPEND_MISSION_ROW(missions, mission, slot);
+        } while (0);
+    }
+    return 2;
+}
+
+#undef APPEND_MISSION_ROW
+#undef FINISH_MISSION_ROW
 
 int showMenuMissionList(void)
 {
