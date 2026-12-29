@@ -1,0 +1,41 @@
+#ifndef OVL2_INTERNATIONAL_MENU_H
+#define OVL2_INTERNATIONAL_MENU_H
+
+#include "types.h"
+#include "../structs.h"
+
+typedef struct {
+    short page, step, previous, selection, f8;
+    u8 padA[6];
+    u_long tables[2][16];
+    u_long *ot;
+    u8 buffers[2][0x10000];
+    int packet;
+    /* Menu resource pointers start at 0x20098. */
+    s32 *f20098, *f2009C;
+    s32 **f200A0, **f200A4;
+    int f200A8;
+    s32 **f200AC, **f200B0;
+    s32 *f200B4, *f200B8;
+    s32 **f200BC;
+    s32 *f200C0, *f200C4;
+    u_long *images[3], *palettes[3];
+    void *arenaMark;
+    int f200E4;
+} MenuFrame;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuFrame) == 0x200E8, "International menu allocation");
+_Static_assert(__builtin_offsetof(MenuFrame, packet) == 0x20094, "menu packet cursor");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuReopenFlags) == 0x964, "page requests");
+#endif
+
+extern MenuFrame *menuFrame;
+
+void bindMenuDrawList(void *);
+void selectMenuDrawList(int);
+void setMenuEntryValue(int, int);
+void initMenuTimBatch(s32 *, int, int);
+int stepMenuTimBatch(void);
+
+#endif

@@ -1,29 +1,10 @@
 #include "common.h"
 #include "ovl2/variables.h"
 #include "ace3/resident.h"
-
-typedef struct {
-    short page, step, previous, selection, f8;
-    u8 padA[6];
-    u_long tables[2][16];
-    u_long *ot;
-    u8 buffers[2][0x10000];
-    int packet;
-    u8 pad20098[0x4C];
-    int f200E4;
-} MenuFrame;
-
-#if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(MenuFrame) == 0x200E8, "International menu allocation");
-_Static_assert(__builtin_offsetof(MenuFrame, packet) == 0x20094, "menu packet cursor");
-_Static_assert(__builtin_offsetof(GameDisplayState, menuReopenFlags) == 0x964, "page requests");
-#endif
+#include "ovl2/international_menu.h"
 
 extern void stopAllGameVoices(void);
-extern MenuFrame *menuFrame;
-
 extern void initMenuDrawState(void);
-extern void bindMenuDrawList(void *);
 extern void setMenuDrawValue(int, int);
 extern void linkMenuDrawTable(u_long *);
 extern void func_800D11C0(void);
