@@ -8,10 +8,7 @@
 
 extern void doubleMenuMatrixY(MATRIX *);
 extern int sprintf(char *, const char *, ...);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 
-extern void setMenuDrawOffset(int, int, int);
-extern void getMenuDrawOffset(int, short *, short *);
 #define PAGE menuPage1
 
 int stepMenuMapItems(void)

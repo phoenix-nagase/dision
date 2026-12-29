@@ -6,13 +6,8 @@
 #define PAGE menuControls
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
 extern int playGameSample(int);
-
-extern char *menuLanguageText(int, s32 *);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 
 void labelMenuButton(int action)
 {
@@ -388,9 +383,9 @@ int chooseMenuButtonVariant(void)
             font1 = 14;
             font2 = 12;
         }
-        text = menuLanguageText(42, menuFrame->f200B4);
+        text = menuLanguageText(42, menuFrame->labelText);
         menuFrame->packet = drawMenuText(font1, text, menuFrame->ot, menuFrame->packet, x1, 294, 0x808080);
-        text = menuLanguageText(43, menuFrame->f200B4);
+        text = menuLanguageText(43, menuFrame->labelText);
         menuFrame->packet = drawMenuText(font2, text, menuFrame->ot, menuFrame->packet, x2, 323, 0x808080);
     }
     if (!PAGE->alternate) {

@@ -4,13 +4,11 @@
 #include "ovl2/international_card.h"
 #include "psyq/string.h"
 
-extern int menuMissionIndex(int);
 extern int playGameSample(int);
 extern char *menuResultAircraft[], *menuResultObjects[];
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern char *strcpy(char *, const char *);
 extern int sprintf(char *, const char *, ...);
-extern int func_800ADD48(void);
+extern int func_800ADD48(void); /* Resident rand on both releases. */
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #define PAGE menuResultPage

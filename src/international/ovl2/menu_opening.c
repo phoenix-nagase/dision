@@ -2,10 +2,7 @@
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 
-extern void setMenuDrawOffset(int, int, int);
-extern void setMenuDrawValue(int, int);
 extern int playGameSample(int);
-extern void setMenuClearColor(int, int, int);
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #ifdef REGION_USA
 #define SLIDE_FRAMES 30

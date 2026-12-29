@@ -41,7 +41,8 @@ extern int setGameVoiceNote(int, u16);
 extern short getGameSampleDefaultNote(int);
 extern int setGameVoiceLevelTarget(unsigned, int, int);
 extern void func_800A6748(MATRIX *, MATRIX *, MATRIX *);
-extern void func_800A6ED8(MATRIX *, VECTOR *);
+/* Resident TransMatrix. The overlay imports it under the Japanese address. */
+extern MATRIX *func_800A6ED8(MATRIX *, VECTOR *);
 extern void buildYxzRotationQ12(SVECTOR *, MATRIX *);
 extern int func_800ADD48(void);
 extern void uploadDetailListLabels(int);
@@ -60,7 +61,9 @@ extern int uploadViewerGlyphs(int);
 extern void queueViewerQuads(u_long *);
 extern int copyOffsetListPointers(int **, int **);
 extern void beginOverlayTextFrame(u_long *);
+#ifndef REGION_INTERNATIONAL
 extern void uploadMenuTimAt(int a0, int a1, int a2, int a3, short arg4);
+#endif
 extern int queuePictureRequest(void);
 extern void drawMenuTimer(void);
 extern void enqueueStreamTrackList(void *, int, void (*)(s32));
@@ -242,7 +245,9 @@ extern int getDiscCheckResult(void);
 extern int pollMenuCardEvent(int, int);
 extern int func_800AF3E8(int, int, int);
 extern void retractMenuPathSprites(void);
+#ifndef REGION_INTERNATIONAL
 extern void uploadMenuTim(int);
+#endif
 extern void resetControlMenuPage0(void);
 extern void resetControlMenuPage1(void);
 extern void resetControlMenuPage2(void);

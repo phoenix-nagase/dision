@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from tracker import inventory, project
+from tracker import check_text, code_counts, inventory, project
 
 
 def mixed_report():
@@ -39,6 +39,30 @@ def ranges(*pairs):
 
 
 class TrackerSplit(unittest.TestCase):
+    def test_linked_text_gaps(self):
+        bounds = (0x8000, 0x8010)
+        spans = [(0x8008, 4), (0x8000, 4)]
+        check_text("boot", bounds, spans, bytes(16))
+        for index in (4, 15):
+            image = bytearray(16)
+            image[index] = 1
+            with self.assertRaisesRegex(ValueError, "unreported code"):
+                check_text("boot", bounds, spans, image)
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            check_text("boot", bounds, spans + [(0x8000, 8)])
+        with self.assertRaisesRegex(ValueError, "truncated"):
+            check_text("boot", bounds, spans, bytes(12))
+
+    def test_code_ownership(self):
+        report = mixed_report()
+        unit = report["units"][0]
+        unit["metadata"]["source_path"] = "src/international/ovl2/menu_mission_list.c"
+        self.assertEqual(code_counts(report)["ovl1"], [8, 0, 0])
+        del unit["metadata"]["source_path"]
+        self.assertEqual(code_counts(report)["ovl1"], [0, 8, 0])
+        unit["functions"][0]["fuzzy_match_percent"] = 0
+        self.assertEqual(code_counts(report)["ovl1"], [0, 0, 8])
+
     def test_adjacent_ranges_complete_original_unit(self):
         # Reverse inventory order. The shared endpoint belongs to the second range.
         spans = ranges((0x1009, 0x1010), (0x1004, 0x1009))

@@ -4,16 +4,10 @@
 #include "ovl2/international_card.h"
 #include "ovl2/international_equipment.h"
 
-extern int menuMissionIndex(int);
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
 
 extern DVECTOR menuRadarPoints[6];
 extern int sprintf(char *, const char *, ...);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
-extern void uploadMenuTim(s32 **, int, int, RECT *, int);
 
 extern MenuLoadout menuLoadouts[21];
 extern MenuWeapon menuGuns[7], menuMissiles[8];
@@ -422,8 +416,8 @@ void stepMenuAircraftImage(void)
         else {
             MenuAircraft *plane = &PAGE->current;
 
-            uploadMenuTim(menuFrame->f200AC, PAGE->index, 14368, &PAGE->area, 1);
-            uploadMenuTim(menuFrame->f200B0, PAGE->index, 2088, 0, 1);
+            uploadMenuTim(menuFrame->aircraftLargeTims, PAGE->index, 14368, &PAGE->area, 1);
+            uploadMenuTim(menuFrame->aircraftSmallTims, PAGE->index, 2088, 0, 1);
             setMenuDrawValue(31, plane->labelB);
             setMenuDrawValue(32, plane->labelA);
             PAGE->flags &= ~0x10000;
@@ -506,8 +500,8 @@ int beginMenuAircraftList(void)
             PAGE->current = menuAircraftTable[i];
             scaleMenuAircraftBars(&PAGE->current);
             plane = &PAGE->current;
-            uploadMenuTim(menuFrame->f200AC, PAGE->index, 14368, &PAGE->area, 1);
-            uploadMenuTim(menuFrame->f200B0, PAGE->index, 2088, 0, 1);
+            uploadMenuTim(menuFrame->aircraftLargeTims, PAGE->index, 14368, &PAGE->area, 1);
+            uploadMenuTim(menuFrame->aircraftSmallTims, PAGE->index, 2088, 0, 1);
             setMenuDrawValue(31, plane->labelB);
             setMenuDrawValue(32, plane->labelA);
             updateMenuAircraftArrows(PAGE->current.id);

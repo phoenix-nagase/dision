@@ -5,11 +5,7 @@
 #include "ovl2/international_pages.h"
 
 extern MenuPage10 *menuPage10;
-extern void setMenuDrawOffset(int, int, int);
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
-extern void setMenuClearColor(int, int, int);
 extern void setMenuTrailState(int);
 extern void setMenuPathSpriteState(int);
 extern void retractMenuPathSprites(void);

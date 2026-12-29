@@ -479,14 +479,9 @@ ifeq ($(REGION),jpn1)
 	@$(PYTHON) scripts/check_ascii_flags.py
 endif
 
-## progress: report how much is real C rather than included assembly
+## progress: show matching C, retained assembly and tracker totals for the linked release
 progress:
-ifneq ($(filter jpn1 jpn,$(REGION)),)
-	@$(PYTHON) tools/progress.py $(REGION)
-	@$(PYTHON) scripts/tracker.py --region $(REGION) --live
-else
-	@echo "No verified report layout for $(REGION)." >&2; exit 1
-endif
+	@$(PYTHON) scripts/tracker.py --region $(REGION) --live --by-program
 
 ## diff: show where the rebuilt images diverge
 diff: $(IMAGE) $(PROGRAM_EXES)

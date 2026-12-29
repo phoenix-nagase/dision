@@ -1754,7 +1754,7 @@ int main(void) {
         src = (ROOT / "src/international/ovl2/menu_opening.c").read_text()
         for tag in ("USA", "EUR"):
             with self.subTest(tag=tag):
-                run_c('#include "ovl2/international_menu.h"', src[src.index("extern void setMenuDrawOffset"):], """
+                run_c('#include "ovl2/international_menu.h"', src[src.index("extern int playGameSample"):], """
 MenuPage0 menuPage0State;
 static MenuFrame frame;
 MenuFrame *menuFrame = &frame;
@@ -1810,7 +1810,7 @@ int main(void) {
 #undef MENU_RECORDS
 static MenuRecords history;
 #define MENU_RECORDS (&history)
-""", src[src.index("extern int menuMissionIndex"):src.index("int setMenuResultClip(")], """
+""", src[src.index("extern int playGameSample"):src.index("int setMenuResultClip(")], """
 static MenuResultPage page;
 MenuResultPage *menuResultPage = &page;
 ReplayData *menuResultReplay = &context.replay;
@@ -1918,7 +1918,7 @@ static MenuRecords history;
 #define MENU_RECORDS (&history)
 static char menuNoTime[] = "no time";
 """, src[src.index("static const char menuCountFormat"):src.index("extern char menuNoTime")],
-     src[src.index("extern int menuMissionSlot"):], """
+     src[src.index("extern void enableMenuLabel"):], """
 static MenuPage7 page;
 static MenuFrame frame;
 MenuFrame *menuFrame = &frame;
@@ -2105,7 +2105,7 @@ MenuFrame *menuFrame = &state;
 static int command, stops;
 static int step(void) { return command; }
 void stopAllGameVoices(void) { stops++; }
-""" + "".join(f"MenuStep menuPage{i}Steps[] = {{step, step}};\n"
+""" + "".join(f"MenuPageStep menuPage{i}Steps[] = {{step, step}};\n"
               for i in range(16) if i not in (4, 8)), """
 int main(void) {
     for (int i = 31; i <= 38; i++) {
@@ -2161,8 +2161,9 @@ MATRIX *RotMatrix(SVECTOR *v, MATRIX *m) {
     m->m[1][2] = 3;
     return m;
 }
-void func_800A6ED8(MATRIX *m, VECTOR *v) {
+MATRIX *func_800A6ED8(MATRIX *m, VECTOR *v) {
     assert(v->vx == 10 && v->vy == 20 && v->vz == 0);
+    return m;
 }
 void SetRotMatrix(MATRIX *m) {
     assert(m->m[1][0] == 2 && m->m[1][1] == -4 && m->m[1][2] == 6);
@@ -2363,7 +2364,7 @@ static char *menuResultLine(int group, int i, s32 *data) {
     assert(group == 2 && i == lines++);
     return "text";
 }
-static int drawMenuText(int font, char *s, u_long *ot, int p, int x, int y, int rgb) {
+int drawMenuText(int font, char *s, u_long *ot, int p, int x, int y, int rgb) {
     assert(x == 25 && y == 320 + (lines - 1) * 20);
     return p + 1;
 }
@@ -3142,6 +3143,50 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,), display=False)
 
+    def test_common_menu_resource_slots(self):
+        src = (ROOT / "src/international/ovl2/menu_load.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_menu.h"
+#include "ovl2/international_storage.h"
+static MenuFrame frame;
+MenuFrame *menuFrame = &frame;
+static MenuLoad load, *menuLoad = &load;
+static s32 bank[13], *resources[13], *images[13][1];
+#define SLOT resources
+static int icons, labels, batches;
+static s32 **relocateOffsetList(void *list) {
+    if (list == resources)
+        return resources;
+    return images[(s32 *)list - bank];
+}
+static void copyMenuCardIcons(s32 *a, s32 *b) {
+    assert(a == resources[12] && b == resources[11]);
+    icons++;
+}
+static void bindMenuLabels(s32 *rows, s32 *text) {
+    assert(rows == resources[8] && text == resources[7]);
+    labels++;
+}
+void initMenuTimBatch(s32 *list, int bytes, int perFrame) {
+    assert(list == resources[10] && bytes == 0x10000 && perFrame == 10);
+    batches++;
+}
+""", definition(src, "int initCommonMenuAssets("), """
+int main(void) {
+    for (int i = 0; i < 13; i++)
+        resources[i] = bank + i;
+    assert(initCommonMenuAssets() == 1);
+    assert(icons == 1 && labels == 1 && batches == 1);
+    assert(load.common == resources && frame.labelText == resources[7]);
+    assert(frame.controlProfileTims == images[6] && frame.missionTims == images[0]);
+    assert(frame.aircraftLargeTims == images[1] && frame.aircraftSmallTims == images[2]);
+    assert(frame.controlTimBatch == resources[4] && frame.optionTimBatch == resources[5]);
+    return 0;
+}
+""", flags=("-DREGION_" + tag,), display=False)
+
     def test_international_mission_list_input(self):
         src = (ROOT / "src/international/ovl2/menu_mission_list.c").read_text()
         for tag in ("USA", "EUR"):
@@ -3153,10 +3198,10 @@ static MenuFrame frame;
 MenuFrame *menuFrame = &frame;
 static MenuPage5 state, *menuPage5 = &state;
 static int image, cue, labels[11];
-static int menuMissionSlot(int mission) { return mission + 3; }
+int menuMissionSlot(int mission) { return mission + 3; }
 static int playGameSample(int id) { return cue = id; }
-static void uploadMenuTim(s32 **src, int id, int x, RECT *area, int mode) { image = id; }
-static void setMenuDrawValue(int id, int value) { labels[id] = value; }
+void uploadMenuTim(s32 **src, int id, int x, RECT *area, int mode) { image = id; }
+void setMenuDrawValue(int id, int value) { labels[id] = value; }
 static int drawMenuMissionList(int p, u_long *ot, u8 *missions, int count, int i) { return p; }
 """, src[src.index("#define PAGE"):src.index("int drawMenuMissionList(")],
                       definition(src, "int chooseMenuMission("),
@@ -3361,10 +3406,10 @@ static MenuSaveSlot save;
 static int ranks[47], labels[22], sound;
 static char clockText[80];
 static MenuSaveSlot *getOccupiedMenuSlot(int slot) { return slot == 2 ? &save : 0; }
-static void setMenuDrawValue(int i, int value) { ranks[i] = value; }
+void setMenuDrawValue(int i, int value) { ranks[i] = value; }
 static void enableMenuLabel(int i, int value) { labels[i] = value; }
 static void playGameSample(int i) { sound = i; }
-static int drawMenuText(int font, char *text, u_long *ot, int packet, int x, int y, int color) {
+int drawMenuText(int font, char *text, u_long *ot, int packet, int x, int y, int color) {
     assert(font == 5 && color == 0x808080);
     if (!packet) {
         assert(x == 100 && y == 274 && text == menuMissions.data.rows[5].name);

@@ -4,7 +4,6 @@
 
 #include "ovl2/international_menu_page1.h"
 
-typedef int (*MenuPageStep)(void);
 extern MenuPageStep *menuPage1Handlers[];
 extern void (*menuPageCommands[])(MenuPageCommand *);
 extern int menuResultLineCount(int, s32 *);
@@ -12,8 +11,6 @@ extern void resetMenuPageItems(void);
 extern void resetMenuPageObjects(void);
 extern void resetMenuPageCounters(void);
 extern void setMenuDrawColor(int, int, int, int);
-extern void clearMenuLabels(void);
-extern void setMenuDrawValue(int, int);
 extern void setMenuTrack(int);
 extern void enableMenuTrack(void);
 extern void resetMenuTrack(void);

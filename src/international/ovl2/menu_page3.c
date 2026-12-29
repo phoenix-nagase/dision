@@ -4,11 +4,8 @@
 #include "ovl2/international_menu.h"
 
 extern MenuPage3 *menuPage3;
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern void setMenuTrailState(int);
 extern void retractMenuPathSprites(void);
-extern void setMenuClearColor(int, int, int);
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 
 int initMenuPage3(void)

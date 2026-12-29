@@ -6,11 +6,7 @@
 #include "psyq/string.h"
 #include "ovl2/international_card_page.h"
 
-extern void setMenuClearColor(int, int, int);
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern void setMenuLabelFont(int, int);
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
 extern void resetMenuSaveAccount(void);
 extern int scanMenuCardDirectory(int);
@@ -18,8 +14,6 @@ extern int stepMenuCardRead(int, int);
 extern MenuSaveSlot *getOccupiedMenuSlot(int);
 extern int getMenuSaveSlot(void);
 extern void setMenuLabelValue(int);
-extern char *menuLanguageText(int, s32 *);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern int sprintf(char *, const char *, ...);
 extern int stepMenuCardWrite(int, int);
 extern void mergeMenuSaveRecords(void);
@@ -836,9 +830,9 @@ int confirmMenuSaveSlot(void)
             font1 = 10;
             font2 = 7;
         }
-        text = menuLanguageText(42, menuFrame->f200B4);
+        text = menuLanguageText(42, menuFrame->labelText);
         menuFrame->packet = drawMenuText(font1, text, menuFrame->ot, menuFrame->packet, x1, 154, 0x808080);
-        text = menuLanguageText(43, menuFrame->f200B4);
+        text = menuLanguageText(43, menuFrame->labelText);
         menuFrame->packet = drawMenuText(font2, text, menuFrame->ot, menuFrame->packet, x2, 183, 0x808080);
     }
     if (!CARD->choice) {

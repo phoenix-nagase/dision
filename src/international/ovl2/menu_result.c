@@ -5,15 +5,10 @@
 typedef int (*MenuLoadStep)(void);
 extern MenuLoadStep *menuLoadSteps[];
 extern void setMenuLoadList(int);
-extern void setMenuDrawValue(int, int);
-extern int menuMissionIndex(int);
-extern int menuMissionSlot(int);
 extern void saveMenuResult(void);
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
 extern int menuResultLineCount(int, s32 *);
 extern char *menuResultLine(int, int, s32 *);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #define PAGE menuResultPage

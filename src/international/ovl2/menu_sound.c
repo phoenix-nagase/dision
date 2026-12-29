@@ -3,8 +3,6 @@
 #include "ovl2/international_menu.h"
 
 extern int menuOptionOffset, menuOptionSlides[6];
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)

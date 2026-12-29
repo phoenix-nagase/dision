@@ -6,12 +6,10 @@
 #define PAGE menuControls
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 
-extern void setMenuDrawValue(int, int);
 extern int playGameSample(int);
 extern MenuControlStep *menuAxisHandlers[], *menuButtonHandlers[];
 extern void (*menuControlDefaults[])(void);
 extern void updateMenuControlTabs(void);
-extern void setMenuDrawOffset(int, int, int);
 extern int drawMenuControlIcon(int, int, int, int);
 extern void moveMenuButtonCursor(int);
 

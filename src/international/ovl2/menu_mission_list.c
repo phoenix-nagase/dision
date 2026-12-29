@@ -6,10 +6,6 @@
 
 extern MenuPage5 *menuPage5;
 extern int playGameSample(int);
-extern int menuMissionSlot(int);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
-extern void uploadMenuTim(s32 **, int, int, RECT *, int);
-extern void setMenuDrawValue(int, int);
 
 #define PAGE menuPage5
 #ifdef REGION_USA
@@ -100,7 +96,7 @@ int showMenuMissionList(void)
 {
     int i;
 
-    uploadMenuTim(menuFrame->f200A4, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
+    uploadMenuTim(menuFrame->missionTims, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
     menuFrame->packet = drawMenuMissionList(menuFrame->packet, menuFrame->ot, PAGE->missions,
                                            PAGE->count, PAGE->index);
     selectMenuDrawList(10);
@@ -136,7 +132,7 @@ int chooseMenuMission(void)
         if (PAGE->index < PAGE->count - 1) {
             playGameSample(61);
             PAGE->index++;
-            uploadMenuTim(menuFrame->f200A4, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
+            uploadMenuTim(menuFrame->missionTims, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
             PAGE->flash = MISSION_FLASH_TICKS;
             PAGE->flags &= ~6;
             PAGE->flags |= 4;
@@ -145,7 +141,7 @@ int chooseMenuMission(void)
         if (PAGE->index > 0) {
             playGameSample(61);
             PAGE->index--;
-            uploadMenuTim(menuFrame->f200A4, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
+            uploadMenuTim(menuFrame->missionTims, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
             PAGE->flash = MISSION_FLASH_TICKS;
             PAGE->flags &= ~6;
             PAGE->flags |= 2;
@@ -156,7 +152,7 @@ int chooseMenuMission(void)
         PAGE->index += 4;
         if (PAGE->index >= PAGE->count)
             PAGE->index = PAGE->count - 1;
-        uploadMenuTim(menuFrame->f200A4, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
+        uploadMenuTim(menuFrame->missionTims, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
         PAGE->flash = MISSION_FLASH_TICKS;
         PAGE->flags &= ~6;
         PAGE->flags |= 4;
@@ -166,7 +162,7 @@ int chooseMenuMission(void)
         PAGE->index -= 4;
         if (PAGE->index < 0)
             PAGE->index = 0;
-        uploadMenuTim(menuFrame->f200A4, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
+        uploadMenuTim(menuFrame->missionTims, PAGE->missions[PAGE->index] - 1, 0x1480, 0, 0);
         PAGE->flash = MISSION_FLASH_TICKS;
         PAGE->flags &= ~6;
         PAGE->flags |= 2;
@@ -213,7 +209,6 @@ int acceptMenuMission(void)
 
 extern MenuPage5 menuMissionListState;
 MenuPage5 *menuPage5 = &menuMissionListState;
-typedef int (*MenuPageStep)(void);
 MenuPageStep menuMissionListInit[] = {resetMenuMissionList, buildMenuMissionList};
 MenuPageStep menuMissionListBrowse[] = {showMenuMissionList, chooseMenuMission};
 MenuPageStep menuMissionListFinish[] = {acceptMenuMission};

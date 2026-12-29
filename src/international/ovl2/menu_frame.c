@@ -5,7 +5,6 @@
 
 extern void stopAllGameVoices(void);
 extern void initMenuDrawState(void);
-extern void setMenuDrawValue(int, int);
 extern void linkMenuDrawTable(u_long *);
 extern void initMenuAudio(void);
 extern void initMenuLabels(void);
@@ -17,25 +16,23 @@ extern int drawMenuEffects(int);
 extern int drawMenuList(int);
 extern void updateMenuTrack(void);
 
-typedef int (*MenuStep)(void);
-
-extern MenuStep menuPage0Steps[];
-extern MenuStep menuPage1Steps[];
-extern MenuStep menuPage2Steps[];
-extern MenuStep menuPage3Steps[];
-extern MenuStep menuPage5Steps[];
-extern MenuStep menuPage6Steps[];
-extern MenuStep menuPage7Steps[];
-extern MenuStep menuPage9Steps[];
-extern MenuStep menuPage10Steps[];
-extern MenuStep menuPage11Steps[];
-extern MenuStep menuPage12Steps[];
-extern MenuStep menuPage13Steps[];
-extern MenuStep menuPage14Steps[];
-extern MenuStep menuPage15Steps[];
+extern MenuPageStep menuPage0Steps[];
+extern MenuPageStep menuPage1Steps[];
+extern MenuPageStep menuPage2Steps[];
+extern MenuPageStep menuPage3Steps[];
+extern MenuPageStep menuPage5Steps[];
+extern MenuPageStep menuPage6Steps[];
+extern MenuPageStep menuPage7Steps[];
+extern MenuPageStep menuPage9Steps[];
+extern MenuPageStep menuPage10Steps[];
+extern MenuPageStep menuPage11Steps[];
+extern MenuPageStep menuPage12Steps[];
+extern MenuPageStep menuPage13Steps[];
+extern MenuPageStep menuPage14Steps[];
+extern MenuPageStep menuPage15Steps[];
 
 /* Pages 0 and 4 share a step list, as do 7 and 8. */
-MenuStep *menuPageSteps[16] = {
+MenuPageStep *menuPageSteps[16] = {
     menuPage0Steps, menuPage1Steps, menuPage2Steps, menuPage3Steps,
     menuPage0Steps, menuPage5Steps, menuPage6Steps, menuPage7Steps,
     menuPage7Steps, menuPage9Steps, menuPage10Steps, menuPage11Steps,
@@ -175,7 +172,7 @@ int initInternationalMenu(void)
     menuFrame->step = 0;
     menuFrame->selection = 0;
     menuFrame->f8 = 0;
-    menuFrame->f200E4 = 0;
+    menuFrame->difficultySlideFlags = 0;
     DISPLAY->menuModeFlags |= 0x42;
     if (DISPLAY->menuModeFlags & 8) {
         DISPLAY->menuModeFlags &= ~2;
@@ -260,6 +257,6 @@ int readMenuPageButton(void)
     return 0;
 }
 
-MenuStep menuEntryPoints[4] = {
+MenuPageStep menuEntryPoints[4] = {
     initInternationalMenu, runMenuFrame, advanceMenuStep, readMenuPageButton
 };

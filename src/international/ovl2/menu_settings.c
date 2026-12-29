@@ -5,10 +5,7 @@
 extern int menuOptionOffset, menuOptionSlides[6];
 extern int menuLanguageFlash, menuLanguageOriginal, menuLanguageRow, menuLanguagePhase;
 extern int menuLanguageItems[5], menuLanguageIds[5];
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern void setMenuDrawValue(int, int);
-extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)

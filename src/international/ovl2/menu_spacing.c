@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl2/international_menu.h"
 #include "ovl2/international_fonts.h"
 #include "psyq/libgpu.h"
 #include "psyq/string.h"

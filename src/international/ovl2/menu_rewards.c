@@ -9,11 +9,7 @@ extern MenuPage12 *menuPage12;
 extern MenuAircraft menuAircraftTable[21];
 extern MenuLoadout menuLoadouts[21];
 extern int menuMissionIndexAt(int);
-extern void setMenuDrawOffset(int, int, int);
-extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
-extern int drawMenuText(int, char *, u_long *, int, int, int, int);
-extern void uploadMenuTim(s32 **, int, int, RECT *, int);
 
 #define PAGE menuPage12
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
@@ -281,8 +277,8 @@ void stepMenuRewardImage(void)
         else {
             PAGE->mode &= ~2;
             PAGE->mode |= 4;
-            uploadMenuTim(menuFrame->f200AC, aircraft[PAGE->index], 14368, &PAGE->area, 1);
-            uploadMenuTim(menuFrame->f200B0, aircraft[PAGE->index], 2088, 0, 1);
+            uploadMenuTim(menuFrame->aircraftLargeTims, aircraft[PAGE->index], 14368, &PAGE->area, 1);
+            uploadMenuTim(menuFrame->aircraftSmallTims, aircraft[PAGE->index], 2088, 0, 1);
             PAGE->name = menuAircraftTable[aircraft[PAGE->index]].name;
             PAGE->detail = menuAircraftTable[aircraft[PAGE->index]].detail;
         }
@@ -308,8 +304,8 @@ int openMenuRewards(void)
         PAGE->area.y = 256;
         PAGE->area.w = 32;
         PAGE->area.h = 144;
-        uploadMenuTim(menuFrame->f200AC, PAGE->aircraft[0], 14368, &PAGE->area, 1);
-        uploadMenuTim(menuFrame->f200B0, PAGE->aircraft[0], 2088, 0, 1);
+        uploadMenuTim(menuFrame->aircraftLargeTims, PAGE->aircraft[0], 14368, &PAGE->area, 1);
+        uploadMenuTim(menuFrame->aircraftSmallTims, PAGE->aircraft[0], 2088, 0, 1);
         selectMenuDrawList(6);
         PAGE->name = menuAircraftTable[PAGE->aircraft[0]].name;
         PAGE->detail = menuAircraftTable[PAGE->aircraft[0]].detail;

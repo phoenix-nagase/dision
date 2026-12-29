@@ -161,13 +161,13 @@ int initCommonMenuAssets(void)
 
     menuLoad->common = data;
     copyMenuCardIcons(data[12], data[11]);
-    menuFrame->f200A0 = relocateOffsetList(data[6]);
-    menuFrame->f200A4 = relocateOffsetList(data[0]);
-    menuFrame->f200AC = relocateOffsetList(data[1]);
-    menuFrame->f200B0 = relocateOffsetList(data[2]);
-    menuFrame->f200C0 = data[4];
-    menuFrame->f200C4 = data[5];
-    menuFrame->f200B4 = data[7];
+    menuFrame->controlProfileTims = relocateOffsetList(data[6]);
+    menuFrame->missionTims = relocateOffsetList(data[0]);
+    menuFrame->aircraftLargeTims = relocateOffsetList(data[1]);
+    menuFrame->aircraftSmallTims = relocateOffsetList(data[2]);
+    menuFrame->controlTimBatch = data[4];
+    menuFrame->optionTimBatch = data[5];
+    menuFrame->labelText = data[7];
     bindMenuLabels(data[8], data[7]);
     initMenuTimBatch(data[10], 0x10000, 10);
     return 1;
