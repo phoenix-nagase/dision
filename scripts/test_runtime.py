@@ -1129,6 +1129,78 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,))
 
+    def test_international_menu_commands(self):
+        src = (ROOT / "src/international/ovl2/menu_commands.c").read_text()
+        for tag, height in (("USA", 480), ("EUR", 511)):
+            with self.subTest(tag=tag):
+                run_c("""
+#include "ovl2/international_draw.h"
+static MenuDrawState state;
+static MenuDrawScript script;
+MenuDrawScript *menuDrawScript = &script;
+MenuDrawState *menuDrawState = &state;
+static RECT area;
+static int links;
+/* The PSX links only three address bytes. Count links on the host. */
+#define linkPacketChainBlock_l(ot, first, last, old) do { \\
+    (void)(ot); (void)(first); (void)(last); (void)sizeof(old); links++; \\
+} while (0)
+void SetDrawArea(DR_AREA *packet, RECT *r) { area = *r; }
+void SetDrawMode(DR_MODE *p, int a, int b, int c, RECT *r) { assert(0); }
+int placeMenuQuad(POLY_FT4 *p, MenuDrawRect *r, MenuEntry8 *e, int i) { assert(0); }
+int clipMenuRectangle(MenuDrawRect *r, MenuEntry16 *entry) { return 1; }
+""", src[src.index("#define SCRIPT"):], """
+#define PAIR(a, b) ((s32)((u16)(a) | ((u32)(u16)(b) << 16)))
+int main(void) {
+    u_long packets[128] = {0};
+    s32 parent[] = {6, PAIR(3, 5), 2, 9, 11, PAIR(1, 6), PAIR(4, 0), 0};
+    s32 child[] = {10, PAIR(2, 3), 0};
+    s32 skip[] = {27, PAIR(1, 12), 0, 0, 0, 26, PAIR(1, 12), 0, 0, 0, 0, 0, 0, 2, 7, 0};
+    s32 clip[] = {23, PAIR(-1, 0), 0, 0};
+    s32 *list[] = {parent, child, skip, clip};
+    state.list = list;
+    state.packet = packets;
+    for (int i = 0; i < 28; i++) {
+        script.lengths[i] = menuCommandLengths[i];
+        script.conditional[i] = menuCommandConditions[i];
+    }
+    runMenuDrawCommands(0);
+    assert(!script.color && !script.x);
+    state.flags = 1;
+    runMenuDrawCommands(0);
+    assert(!script.color && !script.x && !script.y);
+    state.values[3] = 5;
+    runMenuDrawCommands(0);
+    assert(script.color == 9 && script.x == 2 && script.y == 3);
+    assert(!script.savedX && !script.savedY);
+    state.activeEntry = 1;
+    parent[6] = PAIR(4, 2);
+    runMenuDrawCommands(0);
+#ifdef REGION_USA
+    assert(script.x == 2 && script.y == 3);
+#else
+    assert(script.x == 4 && script.y == 6);
+#endif
+    runMenuDrawCommands(2);
+    assert(script.color == 7 && script.extra == 0 && !links);
+    script.x = script.y = 0;
+    runMenuDrawCommands(3);
+    assert(links == 1 && area.x == 0 && area.y == 0 && area.w == 320 && area.h == HEIGHT);
+    clip[1] = PAIR(8, HEIGHT - 10);
+    clip[2] = PAIR(15, 3);
+    runMenuDrawCommands(3);
+    assert(links == 2 && area.w == 15 && area.h == 10);
+    clip[1] = PAIR(-3, -2);
+    clip[2] = PAIR(8, 12);
+    runMenuDrawCommands(3);
+    assert(links == 3 && !area.x && !area.y && area.w == 5 && area.h == 10);
+    clip[1] = PAIR(320, 0);
+    runMenuDrawCommands(3);
+    assert(links == 3);
+    return 0;
+}
+""", flags=("-DREGION_" + tag, "-DHEIGHT=" + str(height)), display=False)
+
     def test_international_menu_draw(self):
         draw = (ROOT / "src/international/ovl2/menu_draw.c").read_text()
         for tag, period in (("USA", 60), ("EUR", 50)):
@@ -1146,7 +1218,7 @@ u_long *ClearOTagR(u_long *p, int n) {
     for (int i = n - 1; i > 0; i--) p[i] = (u_long)&p[i-1];
     return p;
 }
-""", draw[draw.index("typedef struct"):], """
+""", draw[draw.index('#include "ovl2/international_draw.h"'):draw.index("extern int menuCommandLengths")], """
 static MenuDrawState state;
 MenuDrawState *menuDrawState;
 static void *allocResidentBytes(unsigned long bytes) {
