@@ -9,7 +9,8 @@ options:
   target_path: disc/usa/ovl5.text
   asm_path: asm/usa/ovl5
   asset_path: asm/usa/ovl5/assets
-  src_path: src/ovl5
+  src_path: src
+  symbol_addrs_path: config/usa/symbol_addrs.ovl5.txt
   build_path: build/usa
   ld_script_path: config/usa/ovl5.ld
   elf_path: build/usa/ovl5.elf
@@ -30,6 +31,9 @@ segments:
     vram: 0x800CA908
     subsegments:
       - [0x0, rodata]
-      - [0x220, asm, ovl5]
+      - [0x220, c, international/ovl5/music_player]
+      - [0x960, asm, ovl5_draw]
       - [0x1090, data]
+      - [0x19F8, .data, international/ovl5/music_player]
+      - [0x1C6C, data]
   - [0x1C74]

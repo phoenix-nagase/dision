@@ -36,6 +36,54 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_international_music_player(self):
+        src = (ROOT / "src/international/ovl5/music_player.c").read_text()
+        run_c(src[src.index("typedef struct"):src.index("} PlayerState;") + len("} PlayerState;")], """
+static PlayerState state, *player = &state;
+static int playerSceneStep, result, status, ticks, stream, queued, resets, paused;
+static int playerRequests[39][3];
+static int handler(void) { return result; }
+static int (*stageSceneHandlers[18])(void) = {handler, handler};
+static int syncStreamQueue(int check) { return status; }
+static int getActiveStreamId(void) { return stream; }
+static int getCdStreamTicks(void) { return ticks; }
+static int getCdRequestFlags(void) { return paused ? 0x40000000 : 0; }
+static int getDiscStatus(void) { return 1; }
+static void requestStreamReset(int a, int b) { resets++; }
+static void requestStreamMode(int mode) { paused = mode; }
+static void enqueueStreamTrackList(int *list, int count, int cb) {
+    assert(count == 1 && cb == 0 && list == playerRequests[state.selected]);
+    queued++;
+}
+static u_long *drawMusicPlayer(u_long *ot, u_long *packet) { return packet; }
+""", definition(src, "int stepPlayerStage("), definition(src, "int stepMusicPlayer(void)\n{"), """
+int main(void) {
+    result = 0x04000000;
+    assert(!stepPlayerStage() && playerSceneStep == 1);
+    result = 0x50000009;
+    assert(stepPlayerStage() && playerSceneStep == 9 && (context.flags & 8));
+    context.input.pressedOrRepeat = 4;
+    assert(!stepMusicPlayer() && state.playing == 38 && queued == 1);
+    status = 1;
+    ticks = 30;
+    assert(!stepMusicPlayer() && state.playing == 38 && resets == 1);
+    ticks = 29;
+    assert(!stepMusicPlayer() && state.playing == 37 && resets == 2);
+    context.input.pressedOrRepeat = 0;
+    context.input.pressed = 16;
+    assert(!stepMusicPlayer() && paused);
+    assert(!stepMusicPlayer() && !paused);
+    context.input.pressed = 32;
+    assert(!stepMusicPlayer() && !state.exitTicks && resets == 3);
+    assert(!stepMusicPlayer() && state.exitTicks == 19);
+    context.input.pressed = 0;
+    for (int i = 0; i < 18; i++)
+        assert(!stepMusicPlayer());
+    assert(stepMusicPlayer() && state.exitTicks == 0);
+    return 0;
+}
+""")
+
     def test_international_console_messages(self):
         source = (ROOT / "src/international/ovl4/console_messages.c").read_text()
         run_c("""

@@ -1,0 +1,12 @@
+uploadTim = 0x80026D00;
+allocResidentBytes = 0x80026F70;
+getDiscStatus = 0x8002B0DC;
+getCdRequestFlags = 0x8002B160;
+getCdStreamTicks = 0x8002B174;
+syncStreamQueue = 0x8002C158;
+requestStreamReset = 0x8002C280;
+requestStreamMode = 0x8002C2CC;
+enqueueStreamTrackList = 0x8002C4B0;
+getActiveStreamId = 0x8002C6A8;
+stageSceneHandlers = 0x800AEE40;
+gameDisplayState = 0x800BACD0;

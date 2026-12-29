@@ -1563,6 +1563,7 @@ audioPitchCurve = 0x800AE920;
 trackedVoicePresets = 0x800AED20;
 trackedVoiceByType = 0x800AED84;
 stateSceneResults = 0x800AEE04;
+stageSceneHandlers = 0x800AEE40; // size:0x48
 groupOffsets = 0x800AFF4C;
 groupOffsetIndices = 0x800AFFDC;
 groupRolls = 0x800B001C;

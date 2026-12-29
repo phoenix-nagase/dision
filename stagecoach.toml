@@ -653,7 +653,7 @@ ovl4 = [
     "src/international/ovl2/menu_spacing.c",
     "src/international/ovl2/menu_text.c",
 ]
-ovl5 = []
+ovl5 = ["src/international/ovl5/music_player.c"]
 
 [[releases]]
 tag = "eur"
@@ -1148,4 +1148,4 @@ ovl4 = [
     "src/international/ovl2/menu_spacing.c",
     "src/international/ovl2/menu_text.c",
 ]
-ovl5 = []
+ovl5 = ["src/international/ovl5/music_player.c"]
