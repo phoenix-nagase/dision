@@ -9,11 +9,11 @@ void resetMenuPageItems(void)
     for (i = 0; i < 32; i++) {
         MenuPageItem *item = &menuPage1->items[i];
         item->flags = 0;
-        item->f8 = 0;
-        item->fA = 0;
-        item->f6 = -1;
-        item->f1E = -1;
-        item->f20 = -1;
+        item->remaining = 0;
+        item->duration = 0;
+        item->command = -1;
+        item->screenX = -1;
+        item->screenY = -1;
     }
 }
 
@@ -27,9 +27,9 @@ void resetMenuPageObjects(void)
         obj->flags = 0;
         obj->itemIndex = 0;
         obj->value = 0;
-        obj->fA = 0;
-        obj->f8 = 0;
-        obj->f6 = 0;
+        obj->y = 0;
+        obj->x = 0;
+        obj->frame = 0;
         setMenuEntryValue(i + 1, 0);
     }
 }

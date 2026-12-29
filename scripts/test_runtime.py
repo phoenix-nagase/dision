@@ -1187,6 +1187,54 @@ int main(void) {
 }
 """, flags=("-DREGION_USA",), display=False)
 
+    def test_international_map_motion(self):
+        src = (ROOT / "src/international/ovl2/menu_map.c").read_text()
+        run_c("""
+#include "ovl2/international_menu_page1.h"
+static MenuPage1 page;
+MenuPage1 *menuPage1 = &page;
+#define PAGE menuPage1
+int rsin(int a) { assert(a == 3); return -3072; }
+int rcos(int a) { assert(a == 3); return 2048; }
+static int value = -1, offset, samples;
+static void setMenuEntryValue(int i, int v) { assert(i == 1); value = v; }
+static void getMenuDrawOffset(int i, short *x, short *y) { assert(i == 2); *x = 5; *y = 7; }
+static void setMenuDrawOffset(int i, int x, int y) { assert(i == 4 && x == 8); offset = y; }
+static void playGameSample(int id) { assert(id == 100); samples++; }
+""", definition(src, "int stepMenuMapItems("), definition(src, "int stepMenuMapOrigin("),
+              definition(src, "void stepMenuMapObjects("), """
+int main(void) {
+    MenuPageItem *item = &page.items[31];
+    MenuPageObject *obj = &page.objects[0];
+    item->command = 2;
+    item->yaw = page.heading = 3;
+    item->speed = page.moveSpeed = 7;
+    item->remaining = page.moveFrames = 1;
+    assert(stepMenuMapItems() && stepMenuMapOrigin());
+    assert(item->x == -5 && item->z == 3 && !item->remaining);
+    assert(page.x == -5 && page.z == 3 && !page.moveFrames);
+    assert(stepMenuMapItems() && !stepMenuMapOrigin());
+    assert(item->x == -5 && page.z == 3);
+    obj->flags = 0x43;
+    obj->frame = 25;
+    obj->x = 3;
+    stepMenuMapObjects();
+    assert(obj->flags == 7 && !obj->frame && samples == 1 && value == -1);
+    stepMenuMapObjects();
+    assert(obj->frame == 1 && value == 0 && offset == 7);
+    obj->flags = 0x0B;
+    obj->frame = 24;
+    stepMenuMapObjects();
+    assert(obj->frame == 25 && value == 25 && offset == 127);
+    obj->flags = 0x13;
+    stepMenuMapObjects();
+    assert(obj->flags == 1 && obj->frame == 0 && value == 25);
+    stepMenuMapObjects();
+    assert(value == 0 && offset == 7);
+    return 0;
+}
+""", flags=("-DREGION_USA",), display=False)
+
     def test_international_page_timeline(self):
         folder = ROOT / "src/international/ovl2"
         steps = (folder / "menu_page1_steps.c").read_text()
@@ -1201,9 +1249,9 @@ MenuPage1 *menuPage1 = &page;
 static MenuFrame frame;
 MenuFrame *menuFrame = &frame;
 static int ticks, lines;
-static void func_800EBF30(void) { ticks++; }
-static void func_800EC2C4(void) { ticks++; }
-static void func_800EC4F0(void) { ticks++; }
+int stepMenuMapItems(void) { ticks++; return 1; }
+void stepMenuMapObjects(void) { ticks++; }
+int stepMenuMapOrigin(void) { ticks++; return 1; }
 static void playGameSample(int id) { assert(id == 60 || id == 101); }
 static char *menuResultLine(int group, int i, s32 *data) {
     assert(group == 2 && i == lines++);

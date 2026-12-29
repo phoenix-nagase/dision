@@ -17,10 +17,10 @@ void createMenuPageItem(MenuPageCommand *cmd)
     MenuPageItem *item = &PAGE->items[cmd->index];
 
     item->flags |= 1;
-    item->f6 = cmd->opcode;
-    item->f8 = cmd->time + 15;
-    item->fA = cmd->time + 15;
-    item->f4 = cmd->param.value;
+    item->command = cmd->opcode;
+    item->remaining = cmd->time + 15;
+    item->duration = cmd->time + 15;
+    item->icon = cmd->param.value;
     item->x = (cmd->x - 128) * 128;
     item->y = -cmd->y / 10;
     item->z = (cmd->z - 128) * 128;
@@ -34,9 +34,9 @@ void moveMenuPageItem(MenuPageCommand *cmd)
     MenuPageItem *item = &PAGE->items[cmd->index];
     short x, z, dx, dz;
 
-    item->f6 = cmd->opcode;
-    item->f8 = cmd->param.value;
-    item->fA = cmd->param.value;
+    item->command = cmd->opcode;
+    item->remaining = cmd->param.value;
+    item->duration = cmd->param.value;
     x = (cmd->x - 128) * 128;
     z = (cmd->z - 128) * 128;
     dx = x - item->x;
@@ -85,7 +85,7 @@ void setMenuPageTarget(MenuPageCommand *cmd)
     PAGE->targetX = (cmd->x - 128) * 128;
     PAGE->targetY = -300;
     PAGE->targetZ = (cmd->z - 128) * 128;
-    PAGE->f514 = cmd->param.value;
+    PAGE->targetTime = cmd->param.value;
 }
 
 void (*menuPageCommands[8])(MenuPageCommand *) = {

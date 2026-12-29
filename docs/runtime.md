@@ -9047,6 +9047,23 @@ Movement computes a heading from the X and Z differences. A focus change
 spreads the distance over 50 ticks. Simultaneous direction presses give
 the forward direction priority.
 
+### International briefing map
+
+The map reads two height samples per byte from the first menu resource.
+Each row has 258 samples. Even X uses the low nibble. Each sample selects
+one of 16 colors and gives a height in multiples of 128. The renderer
+projects a 15 by 15 grid around the moving origin. Negative positions
+decrement the cell and add 128 to the remainder, including at exact
+multiples of 128. Preserve that boundary when reproducing an edge.
+
+The GTE projects the first corner once per row. Each following cell uses
+the previous right edge and the projection FIFO. Terrain packets go to
+the next ordering-table slot. The timer and markers use the current
+slot. Markers more than 896 units from the origin on either horizontal
+axis set bit 1 and keep both screen coordinates at -1. Visible markers
+store the midpoint of the first and last projected corners for the
+two-line connectors. The timer uses the same distance cutoff.
+
 ### International menu geometry
 
 Rectangle mode 1 opens horizontally first, mode 2 vertically first.
