@@ -15,8 +15,19 @@ from C reconstruction.
 | Scene table used by dispatch | `800AE918` | `800AE544` |
 | Overlay slot | `800CA908` | `800C9DC0` |
 
-The three boot routines share [one C file](../src/international/psy.c).
-The boot loader's nine direct jump and call fields relocate between discs.
+The [shared boot code](../src/game_801233E8.c) builds with `-G0` on both
+International discs. Each display buffer holds 4,800 packet words compared
+with 24,000 in Japan. Two buffers move the task array by 153,600 bytes
+relative to the start of the boot state. The European boot sets PAL mode
+and places the main display 24 lines lower.
+
+The first read finds the packed destination in header word 2. The next
+read starts at the same sector, rounds the file length up and transfers
+the whole file, including its header. Updates run every frame while display
+submission skips frames 4, 9, 14 and so on. A final 256-line display
+precedes device shutdown and the [PS-Y launch](../src/international/psy.inc).
+If control returns, the fallback calls BIOS A0 selectors 71 and 51 (hex)
+with the executable path passed to the second call.
 
 The Japanese `drawHudTimer` also reproduces the US instructions in isolation.
 The European timer switches display formats at 1,500 ticks instead of 1,800.

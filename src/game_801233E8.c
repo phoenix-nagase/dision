@@ -22,13 +22,17 @@ typedef struct {
     unsigned short tpage, clut;
 } Spr;
 
-/* main alternates buffers at offsets 0 and 0x17790. ClearOTagR
+/* main alternates buffers at offsets 0 and 0x17790 in Japan, 0 and 0x4B90 elsewhere. ClearOTagR
    clears the eight links just before the packet area. */
 typedef struct {
     DRAWENV draw;
     DISPENV display;
     u32 ot[8];
+#ifdef REGION_INTERNATIONAL
+    u32 packets[4800];
+#else
     u32 packets[24000];
+#endif
 } BootBuffer;
 
 typedef struct {
@@ -78,23 +82,34 @@ typedef struct {
     BootAudio audio;
     int phase;
     int phaseChanged;
-    u8 f2F6EC[4]; /* Extent to the callback array. */
+    u8 padding[4]; /* Extent to the callback array. */
 } BootState;
 
 /* Check target offsets even when a field is only accessed from assembly.
    This storage is cleared at startup, outside the verified image. */
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(BootState, audio.voices) == 0x2F684, "voice handles");
 _Static_assert(sizeof(BootItem) == 0xFC, "boot item stride");
 _Static_assert(__builtin_offsetof(BootItem, rows) == 0x18, "row offsets");
+_Static_assert(__builtin_offsetof(BootPalette, count) == 0x28, "palette count");
+#ifdef REGION_INTERNATIONAL
+_Static_assert(__builtin_offsetof(BootState, audio.voices) == 0x9E84, "voice handles");
+_Static_assert(__builtin_offsetof(BootState, banners) == 0x9C2C, "banner task argument");
+_Static_assert(__builtin_offsetof(BootState, palette) == 0x9E24, "palette state");
+_Static_assert(sizeof(BootBuffer) == 0x4B90, "boot buffer stride");
+_Static_assert(__builtin_offsetof(BootState, nextPacket) == 0x972C, "packet cursor");
+_Static_assert(__builtin_offsetof(BootState, bar) == 0x9E50, "bar position");
+_Static_assert(__builtin_offsetof(BootState, phaseChanged) == 0x9EE8, "phase flag");
+_Static_assert(sizeof(BootState) == 0x9EF0, "boot state extent");
+#else
+_Static_assert(__builtin_offsetof(BootState, audio.voices) == 0x2F684, "voice handles");
 _Static_assert(__builtin_offsetof(BootState, banners) == 0x2F42C, "banner task argument");
 _Static_assert(__builtin_offsetof(BootState, palette) == 0x2F624, "palette state");
-_Static_assert(__builtin_offsetof(BootPalette, count) == 0x28, "palette count");
 _Static_assert(sizeof(BootBuffer) == 0x17790, "boot buffer stride");
 _Static_assert(__builtin_offsetof(BootState, nextPacket) == 0x2EF2C, "packet cursor");
 _Static_assert(__builtin_offsetof(BootState, bar) == 0x2F650, "bar position");
 _Static_assert(__builtin_offsetof(BootState, phaseChanged) == 0x2F6E8, "phase flag");
 _Static_assert(sizeof(BootState) == 0x2F6F0, "boot state extent");
+#endif
 #endif
 
 /* PROTO: The dispatcher handles zero to three arguments. Registered tasks
@@ -118,7 +133,15 @@ static BootState bootState;
 static BootTask bootTasks[1000];
 
 extern CdlFILE bootFile;
+#ifdef REGION_INTERNATIONAL
+extern void finishBootDisplay(void);
+extern char bootFallbackPath[];
+extern int runBootFallback(char *);
+extern int startPsyExecutable(u32 *);
+extern int exchangeVideoMode(int);
+#else
 extern struct EXEC bootExec;
+#endif
 unsigned int bootReadState = 0;
 u_long *bootHeaderBuffer = bootHeaderSector;
 u16 bootStripeState = 0x7FFF;
@@ -144,19 +167,32 @@ int main(void)
 {
     BootState *s = &bootState;
     int i, result, j;
+#ifdef REGION_INTERNATIONAL
+    /* The loader copies eleven bytes into a 24-byte stack slot. */
+    union { BootPath file; char name[24]; } path;
+#else
     BootPath path;
+#endif
     u8 mode[8];
 
     ResetCallback();
     while (!CdInit()) {}
     VSync(3);
+#ifdef REGION_INTERNATIONAL
+    path.file = bootExecutablePath;
+#else
     path = bootExecutablePath;
+#endif
     mode[0] = 0x80;
     CdControlB(14, mode, 0);
     VSync(3);
+#ifdef REGION_INTERNATIONAL
+    CdSearchFile(&bootFile, path.name);
+    while (bootReadState != 4) {
+#else
     CdSearchFile(&bootFile, path.path);
-    /* Retry the header before starting the executable body transfer. */
     do {
+#endif
         switch (bootReadState) {
         case 0:
             while (!CdControlB(2, (u8 *)&bootFile.pos, 0)) {}
@@ -172,21 +208,34 @@ int main(void)
             else if (result == 0) bootReadState = 3;
             break;
         case 3:
+#ifndef REGION_INTERNATIONAL
             bootExec = ((struct XF_HDR *)bootHeaderBuffer)->exec;
+#endif
             bootReadState = 4;
             break;
         }
+#ifdef REGION_INTERNATIONAL
+    }
+#else
     } while (bootReadState != 4);
+#endif
+    /* International rereads the whole packed file. Japan skips the header sector. */
     bootReadState = 0;
     do {
         switch (bootReadState) {
         case 0:
+#ifndef REGION_INTERNATIONAL
             bootFile.pos.sector++;
+#endif
             while (!CdControlB(2, (u8 *)&bootFile.pos, 0)) {}
             bootReadState = 1;
             break;
         case 1:
+#ifdef REGION_INTERNATIONAL
+            while (!CdRead((bootFile.size + 2047) >> 11, (u_long *)bootHeaderBuffer[2], 0x80)) {}
+#else
             while (!CdRead((bootFile.size - 2048) / 2048, (u_long *)bootExec.t_addr, 0x80)) {}
+#endif
             bootReadState = 2;
             break;
         }
@@ -227,12 +276,18 @@ int main(void)
     for (;;) {
         switch (bootReadState) {
         case 0:
+#ifndef REGION_INTERNATIONAL
             bootFile.pos.sector++;
+#endif
             while (!CdControlB(2, (u8 *)&bootFile.pos, 0)) {}
             bootReadState = 1;
             break;
         case 1:
+#ifdef REGION_INTERNATIONAL
+            while (!CdRead((bootFile.size + 2047) >> 11, (u_long *)bootHeaderBuffer[2], 0x80)) {}
+#else
             while (!CdRead((bootFile.size - 2048) / 2048, (u_long *)bootExec.t_addr, 0x80)) {}
+#endif
             bootReadState = 2;
             break;
         case 2:
@@ -274,19 +329,31 @@ int main(void)
         ClearOTagR((u_long *)s->ot, 8);
         runBootUpdates();
         runBootDraws();
-        DrawSync(0);
-        VSync(0);
-        PutDispEnv(&s->current->display);
-        PutDrawEnv(&s->current->draw);
-        DrawOTag((u_long *)&s->ot[7]);
+#ifdef REGION_INTERNATIONAL
+        if (s->frame % 5 != 4)
+#endif
+        {
+            DrawSync(0);
+            VSync(0);
+            PutDispEnv(&s->current->display);
+            PutDrawEnv(&s->current->draw);
+            DrawOTag((u_long *)&s->ot[7]);
+        }
         s->frame++;
     }
+#ifdef REGION_INTERNATIONAL
+    finishBootDisplay();
+    shutdownBootDevices(s);
+    startPsyExecutable((u32 *)bootHeaderBuffer[2]);
+    return runBootFallback(bootFallbackPath);
+#else
     shutdownBootDevices(s);
     bootExec.s_addr = 0x801FFFF0;
     bootExec.s_size = 0;
     FlushCache();
     EnterCriticalSection();
     return Exec(&bootExec, 1, 0);
+#endif
 }
 
 void removeBootTask(BootCallback, BootCallback, void *, BootState *, int);
@@ -347,6 +414,9 @@ void initBootDisplayAndAudio(BootBuffer *buffers, BootState *state)
     RECT rect;
     BootAudio *audio;
 
+#ifdef REGION_EUR
+    exchangeVideoMode(1);
+#endif
     ResetGraph(0);
     rect.x = 0;
     rect.y = 0;
@@ -361,10 +431,18 @@ void initBootDisplayAndAudio(BootBuffer *buffers, BootState *state)
     buffers[1].draw.dfe = 0;
     buffers[0].display.isinter = 1;
     buffers[1].display.isinter = 1;
+#ifdef REGION_EUR
+    buffers[0].display.screen.y = 24;
+    buffers[1].display.screen.y = 24;
+#endif
     buffers[0].display.screen.x = 0;
+#ifndef REGION_INTERNATIONAL
     buffers[0].display.screen.y = 0;
+#endif
     buffers[1].display.screen.x = 0;
+#ifndef REGION_INTERNATIONAL
     buffers[1].display.screen.y = 0;
+#endif
     rect.x = 0;
     rect.y = 0;
     rect.w = 640;
@@ -425,6 +503,11 @@ void shutdownBootDevices(BootState *state)
     PadStopCom();
     StopCallback();
 }
+
+#ifdef REGION_INTERNATIONAL
+#include "international/psy.inc"
+#include "international/boot_end.inc"
+#endif
 
 void clearBootTasks(void)
 {
@@ -661,7 +744,9 @@ void updateBootItem(BootItem *item, BootState *state)
         item->sprite.y = 200;
 }
 
+#ifndef REGION_INTERNATIONAL
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootItemImages);
+#endif
 
 void drawBootItem(BootItem *item, BootState *state)
 {
@@ -735,7 +820,11 @@ void drawBootItem(BootItem *item, BootState *state)
 extern u_long *bootItemPixels[];
 extern int bootItemX[], bootItemY[], bootItemWordWidths[], bootItemHeights[];
 extern int bootItemPixelWidths[], bootItemPixelHeights[];
+#ifdef REGION_INTERNATIONAL
+extern int bootInitialDrawHeight, bootInitialCurve;
+#else
 int bootInitialDrawHeight, bootInitialCurve;
+#endif
 
 void initBootItem(BootItem *item, int index)
 {
@@ -768,10 +857,16 @@ void initBootItem(BootItem *item, int index)
         item->rows[i] = 0;
 }
 
+#ifndef REGION_INTERNATIONAL
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootPalettePixels);
+#endif
 
 extern u_long bootPalettePixels[];
+#ifdef REGION_INTERNATIONAL
+extern int bootPaletteX, bootPaletteY;
+#else
 int bootPaletteX, bootPaletteY;
+#endif
 
 void initBootPalette(BootPalette *palette)
 {
@@ -821,13 +916,20 @@ void drawBootBanner(BootItem *item, BootState *state)
     state->nextPacket = p + 10;
 }
 
+#ifndef REGION_INTERNATIONAL
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootBannerPalette);
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootBannerPixels);
+#endif
 
 extern u_long bootBannerPixels[], bootBannerPalette[];
+#ifdef REGION_INTERNATIONAL
+extern int bootBannerWidth, bootBannerHeight, bootBannerWordWidth, bootBannerRows;
+extern int bootBannerX, bootBannerY, bootBannerClutX, bootBannerClutY;
+#else
 int bootBannerWidth, bootBannerHeight, bootBannerWordWidth, bootBannerRows;
 int bootBannerX, bootBannerY, bootBannerClutX, bootBannerClutY;
+#endif
 
 void initBootBanner(BootItem *item)
 {

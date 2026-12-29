@@ -1,8 +1,8 @@
 address	name	size	evidence
 0x80165B70	Exec	12	vector A0 selector 43 in delay slot
 0x80165B80	FlushCache	12	vector A0 selector 44 in delay slot
-0x80165B90	func_80165B90	12	vector A0 selector 51 in delay slot
-0x80165BA0	func_80165BA0	12	vector A0 selector 71 in delay slot
+0x80165B90	bootLoadExec	12	vector A0 selector 51 in delay slot
+0x80165BA0	bootBios71	12	vector A0 selector 71 in delay slot
 0x80165BB0	EnterCriticalSection	16	critical section trap
 0x801665C0	write	12	vector B0 selector 35 in delay slot
 0x80169540	GPU_cw	12	vector A0 selector 49 in delay slot
@@ -24,7 +24,7 @@ address	name	size	evidence
 0x80175040	WaitEvent	12	vector B0 selector 0A in delay slot
 0x80175620	TestEvent	12	vector B0 selector 0B in delay slot
 0x80176210	bootStartup	168	crt0 clears BSS, loads sp and gp, saves ra in BSS, calls InitHeap and main
-0x801762B8	bootInitHooks	112	crt0 one-time hook walker, linker count zero, jalr t0 inside private stack frame
+0x801762B8	__main	112	crt0 one-time hook walker, linker count zero, jalr t0 inside private stack frame
 0x80176328	bootGuardedHooks	104	paired crt0 hook walker, linker count zero, same private call frame
 0x80176390	InitHeap	12	vector A0 selector 39 in delay slot
 0x80177630	SysEnqIntRP	12	vector C0 selector 02 in delay slot

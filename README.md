@@ -121,7 +121,8 @@ an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 ### Ace Combat 3 International
 
 The US (`usa`, SLUS-00972) and European (`eur`, SCES-02066) releases share
-the boot program's [PS-Y decoder, word sum and launch routine](src/international/psy.c).
+the [boot program](src/game_801233E8.c), including the International
+[PS-Y decoder, word sum and launch routine](src/international/psy.inc).
 All four releases share [resident startup and scene dispatch](src/ace3/game_800257E8.c),
 [controller input and text formatting](src/ace3/game_80026694.c),
 [pad effects and CD streaming](src/ace3/game_80028848.c),
