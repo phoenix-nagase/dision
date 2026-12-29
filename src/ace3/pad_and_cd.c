@@ -772,7 +772,7 @@ void cdSectorReady(u_char com, u_char *response)
     }
     if (status != 0) {
         cdReadRequestPtr->state = 0xFF;
-        cdReadRequestPtr->f34 = status;
+        cdReadRequestPtr->callbackStatus = status;
         cdReadRequestPtr->flags = (cdReadRequestPtr->flags | 0x20) & ~0x10;
         if (cdReadRequestPtr->lastSector != 0) {
             cdReadRequestPtr->startSector = cdReadRequestPtr->lastSector + 1;
@@ -844,7 +844,7 @@ void cdStreamSectorReady(u_char a0, u_char *response)
         }
         readStreamSector();
     } else {
-        cdReadRequestPtr->f34 = 5;
+        cdReadRequestPtr->callbackStatus = 5;
     }
 }
 
@@ -999,7 +999,7 @@ void handleCdRequestSync(unsigned char a0, u_char *response)
         if (~p->flags & 0x80)
         {
             p->state = 0xFF;
-            p->f34 = 1;
+            p->callbackStatus = 1;
             p->flags = (p->flags | 0x20) & ~0x10;
             if (p->lastSector)
             {

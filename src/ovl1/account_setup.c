@@ -279,11 +279,11 @@ void updateAccountNameConfirmation(void)
             resetPadProfiles(gameDisplayState->profiles);
             {
                 GameDisplayState *state = gameDisplayState;
-                state->f39C = 1;
+                state->inputPanelEnabled = 1;
                 state->input.flags |= 1;
                 state->input.flags &= ~4;
             }
-            gameDisplayState->f95A = 0;
+            gameDisplayState->radarMapDisabled = 0;
 #endif
             gameDisplayState->menuRecordBlock.reopenFlags &= ~1;
             playGameSample(0x59);

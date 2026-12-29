@@ -16,7 +16,7 @@ int selectSaveMenuReturnPage(int a)
         return 0x11;
     case 2:
         OVL2_CX->reopenFlags &= ~1;
-        OVL2_GS->f94 = 0x60000004;
+        OVL2_GS->sceneResult = 0x60000004;
         saveMenuState[2] = 1;
         return 0;
     case 3:
@@ -222,7 +222,7 @@ void updateSaveMenuPrompt(void)
             if (saveMenuState[3] == 2) {
                 MENU_SELECTION_BYTES[1] = 0;
                 setMenuRamp(1, 0, 0, 0);
-                saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
+                saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->saveMenuReturnMode);
                 saveMenuState[1] = 0;
             }
         }
@@ -306,7 +306,7 @@ void updateSaveNoCardPrompt(void)
         } else {
             if (saveMenuState[3] == 1) {
                 setMenuRamp(4, 0, 0, 0);
-                saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
+                saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->saveMenuReturnMode);
                 saveMenuState[1] = 0;
                 return;
             }
@@ -478,7 +478,7 @@ void updateSelectedCardUnavailablePrompt(void)
         } else {
             if (saveMenuState[3] == 1) {
                 setMenuRamp(4, 0, 0, 0);
-                saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
+                saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->saveMenuReturnMode);
                 saveMenuState[1] = 0;
             }
         }
@@ -781,7 +781,7 @@ int handleSaveReadErrorInput(void)
 {
     setActiveDrawSlotMask(1, 0xC01);
     if ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0) {
-        saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
+        saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->saveMenuReturnMode);
         saveMenuState[1] = 0;
         playGameSample(0x3C);
     }

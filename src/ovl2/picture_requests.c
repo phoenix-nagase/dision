@@ -132,7 +132,7 @@ void initStagePictureList(void)
     OVL2_CX->menuModeFlags = (OVL2_CX->menuModeFlags | 0x80) & ~0x40;
     switch (stagePictureModes[OVL2_CX->missionSlot]) {
     case 0:
-        OVL2_GS->f94 = 0x60000002;
+        OVL2_GS->sceneResult = 0x60000002;
         OVL2_CX->menuEntryMode = 1;
         break;
     case 1:
@@ -144,9 +144,9 @@ void initStagePictureList(void)
             OVL2_CX->menuStreamIndex = 26;
             OVL2_CX->missionSlot = 57;
         }
-        OVL2_CX->f3A0 = 2;
+        OVL2_CX->returnSceneIndex = 2;
         OVL2_CX->menuEntryMode = 1;
-        OVL2_GS->f94 = 0x60000005;
+        OVL2_GS->sceneResult = 0x60000005;
         break;
     }
     pictureViewer = (PictureViewer *)allocResidentBytes(0x18A0);
@@ -182,8 +182,8 @@ void initStagePictureList(void)
     *(int *)(PICTURE_BASE + 0x28) = usesRectangularPictureFrame(pictureRecords[*SINGLE_PIC->current].category);
     SINGLE_PIC->action = pictureDrawSlotForCategory(pictureRecords[*SINGLE_PIC->current].category);
     if (pictureRecords[*SINGLE_PIC->current].category == 10 && SINGLE_PIC->remaining) {
-        OVL2_GS->f94 = 0x60000005;
-        OVL2_CX->f3A0 = 3;
+        OVL2_GS->sceneResult = 0x60000005;
+        OVL2_CX->returnSceneIndex = 3;
         OVL2_CX->pictureListIndex++;
         OVL2_CX->menuEntryMode = 2;
         OVL2_CX->menuStreamIndex = pictureSelectionIds[*SINGLE_PIC->current - 8];
@@ -207,8 +207,8 @@ void initSinglePicture(void)
     q->frameCounter = 0;
     n = (Ovl2Gs *)menuGraphics;
     q->remaining = 1;
-    q->first = &n->f124;
-    q->current = &n->f124;
+    q->first = &n->singlePictureId;
+    q->current = &n->singlePictureId;
     queueCurrentPictureRead();
     SINGLE_PIC->fF2E = 0;
     SINGLE_PIC->textState = 0;
@@ -510,7 +510,7 @@ void waitForPictureRamp(void)
     if (getMenuRampState(1) == 2) {
         p = OVL2_GS;
         p->menuStep = 9;
-        p->f1A4 = 0;
+        p->transitionTick = 0;
         pictureViewer->frameCounter = -1;
         setGameVoiceLevelTarget(p->menuVoiceIndices[0], 0x32, 0x1E);
         setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[1], 0x32, 0x1E);
@@ -518,7 +518,7 @@ void waitForPictureRamp(void)
         setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[3], 0x32, 0x1E);
         setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[4], 0x32, 0x1E);
     } else {
-        OVL2_GS->f1A4 += 1;
+        OVL2_GS->transitionTick += 1;
         buf = pictureRampRect;
         ClearImage(&buf, 0, 0, 0);
     }
@@ -639,8 +639,8 @@ void updatePictureDisplay(void *arg)
         if (pictureRecords[*F1D_CUR].fileId == 0x153) {
             Ovl2Ctx *x = F1D_CX;
             if (x->menuModeFlags & 0x20) {
-                OVL2_GS->f94 = 0x60000005;
-                x->f3A0 = 3;
+                OVL2_GS->sceneResult = 0x60000005;
+                x->returnSceneIndex = 3;
                 x->menuStreamIndex = 0x1D;
                 x->menuEntryMode = 1;
                 F1D_CX->pictureListIndex = 0;
@@ -659,7 +659,7 @@ void updatePictureDisplay(void *arg)
             ((PictureState *)w)->frameCounter = 0;
             reverseDrawSlotMotion(0, ((PictureState *)w)->action);
         }
-        OVL2_GS->f1A4 = 0x3C;
+        OVL2_GS->transitionTick = 0x3C;
         setMenuRamp(1, 3, -1, -1);
         if (*(int *)(F1D_VW + 0x16AC) != 0)
             setMenuRamp(*(int *)(F1D_VW + 0x16AC), 3, -1, -1);
@@ -823,12 +823,12 @@ int finishPictureList(void)
     p->menuChoice = 0;
     p->viewerBank = 6;
     p->menuStep = 0;
-    p->fE0 = 0;
+    p->saveMenuReturnMode = 0;
 
     if (SINGLE_PIC->remaining != 0 && pictureRecords[*SINGLE_PIC->current].category == 0xA) {
         Ovl2Ctx *c;
 
-        OVL2_GS->f11C = 1;
+        OVL2_GS->pictureListFinished = 1;
         c = OVL2_CX;
         c->pictureListIndex++;
         c->menuEntryMode = 2;
@@ -862,7 +862,7 @@ int finishStagePictureList(void)
         startMenuPathSprites();
         if (((PictureState *)pictureViewer)->remaining != 0 &&
             pictureRecords[*((PictureState *)pictureViewer)->current].category == 0xA) {
-            OVL2_GS->f11C = 1;
+            OVL2_GS->pictureListFinished = 1;
             c = (Ovl2Ctx *)gameDisplayState;
             c->pictureListIndex++;
             c->menuEntryMode = 2;
@@ -916,7 +916,7 @@ void startPictureDiscChange(void)
 {
     int v;
 
-    v = getResourceDiscMask(pictureRecords[OVL2_GS->f124].resourceId);
+    v = getResourceDiscMask(pictureRecords[OVL2_GS->singlePictureId].resourceId);
     if (v == 1 || v == 3) {
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
@@ -975,10 +975,10 @@ void pollPictureDiscChange(void) {
 
 void recheckPictureResourceDisc(void)
 {
-    if (isDiscResourceAvailable(pictureRecords[OVL2_GS->f124].resourceId) == 1)
+    if (isDiscResourceAvailable(pictureRecords[OVL2_GS->singlePictureId].resourceId) == 1)
     {
         setActiveDrawSlotMask(0, 0);
-        setResidentArenaCursor(OVL2_GS->f28);
+        setResidentArenaCursor(OVL2_GS->listBundleBase);
         playGameSample(0x3C);
         OVL2_GS->menuPhase = 2;
         OVL2_GS->menuStep = 0;

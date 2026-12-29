@@ -47,7 +47,7 @@ void beginStageStream(void)
     screen.h = 0x1F0;
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
-    if (gameDisplayState->f39C & gameDisplayState->f3A7) {
+    if (gameDisplayState->inputPanelEnabled & gameDisplayState->streamInputEnabled) {
         movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].inputMode == 1;
     } else {
         movieInputState->showInput = 0;
@@ -152,7 +152,7 @@ int beginMenuStream(void)
     screen.h = 0x1E0;
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
-    if (gameDisplayState->f39C & gameDisplayState->f3A7) {
+    if (gameDisplayState->inputPanelEnabled & gameDisplayState->streamInputEnabled) {
         movieInputState->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].inputMode == 1;
     } else {
         movieInputState->showInput = 0;
@@ -175,7 +175,7 @@ int tickMenuStream(void)
     ClearOTagR(p->curOt, 5);
     if (stepPictureStream() != 0) {
         restoreMenuStreamStrip();
-        return gameDisplayState->f3A0 | 0x60000000;
+        return gameDisplayState->returnSceneIndex | 0x60000000;
     }
     if (movieInputState->showInput != 0)
         streamDisplay->cursor = updateAndDrawInputSprites(streamDisplay->curOt, streamDisplay->cursor);

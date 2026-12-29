@@ -54,8 +54,8 @@ int stepStatPanelPreviewLoad(int a)
         return 0;
     }
 
-    s = getStageEntryResourceIndex(OVL2_CX->missionSlot, OVL2_GS->fC0, OVL2_GS->f80);
-    e = (int *)relocateOffsetList(((s32 **)OVL2_GS->fF4)[s]);
+    s = getStageEntryResourceIndex(OVL2_CX->missionSlot, OVL2_GS->stageEntryIndex, OVL2_GS->stageGroup);
+    e = (int *)relocateOffsetList(((s32 **)OVL2_GS->previewResources)[s]);
     uploadMenuTimsAndPreparePaletteFade(e[0], OVL2_GS->paletteTo, OVL2_GS->paletteFrom);
     func_800AFD08(e[1], OVL2_MN->previewBuffer);
     stageScene->nearModels[8] = OVL2_MN->previewBuffer;
@@ -69,7 +69,7 @@ int stepStatPanelPreviewLoad(int a)
         OVL2_MN->statsCopyPendingUse = 0;
     } else
         OVL2_MN->previousStats = OVL2_MN->shownStats;
-    OVL2_MN->shownStats = OVL2_GS->fB8 + (s * 3 << 3);
+    OVL2_MN->shownStats = OVL2_GS->statRecords + (s * 3 << 3);
     return 1;
 }
 
@@ -708,7 +708,7 @@ void drawStatPanelLines(void)
     setaddr(p, getaddr(OVL2_GS->activeOrderingTable));
     setaddr(OVL2_GS->activeOrderingTable, p);
     OVL2_GS->packetCursor = (int)(p + 1);
-    i = OVL2_GS->pageIds[OVL2_GS->fC0];
+    i = OVL2_GS->pageIds[OVL2_GS->stageEntryIndex];
     if (i <= 0) i = 1;
     if (i >= 0x25) i = 0x24;
     selectOverlayFont(7);
@@ -761,13 +761,13 @@ void handleStatPanelBrowseInput(void)
                 setDrawSelectionByte(3, 0);
         }
     } else {
-        if (OVL2_GS->fC0 == 0)
+        if (OVL2_GS->stageEntryIndex == 0)
             setDrawSelectionByte(2, 2);
         else if (OVL2_CX->held & 4)
             setDrawSelectionByte(2, 1);
         else
             setDrawSelectionByte(2, 0);
-        if (OVL2_GS->fC0 == GSW(0xE4) - 1)
+        if (OVL2_GS->stageEntryIndex == GSW(0xE4) - 1)
             setDrawSelectionByte(3, 2);
         else if (OVL2_CX->held & 8)
             setDrawSelectionByte(3, 1);
@@ -781,28 +781,28 @@ void handleStatPanelBrowseInput(void)
     if (OVL2_CX->missionSlot != 0x2A) {
         if (OVL2_CX->pressedOrRepeat & 8) {
             if (OVL2_CX->menuModeFlags & 0x10) {
-                getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
-                if (OVL2_GS->fC0 < OVL2_GS->pageCount - 1)
-                    OVL2_GS->fC0++;
+                getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->stageEntryIndex]);
+                if (OVL2_GS->stageEntryIndex < OVL2_GS->pageCount - 1)
+                    OVL2_GS->stageEntryIndex++;
                 else
-                    OVL2_GS->fC0 = 0;
+                    OVL2_GS->stageEntryIndex = 0;
                 GSW(0xC4) = 0;
                 SND_F9EC8();
-            } else if (OVL2_GS->fC0 < GSW(0xE4) - 1) {
-                OVL2_GS->fC0++;
+            } else if (OVL2_GS->stageEntryIndex < GSW(0xE4) - 1) {
+                OVL2_GS->stageEntryIndex++;
                 SND_F9EC8();
             }
         } else if (OVL2_CX->pressedOrRepeat & 4) {
             if (OVL2_CX->menuModeFlags & 0x10) {
-                getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
-                if (OVL2_GS->fC0 > 0)
-                    OVL2_GS->fC0--;
+                getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->stageEntryIndex]);
+                if (OVL2_GS->stageEntryIndex > 0)
+                    OVL2_GS->stageEntryIndex--;
                 else
-                    OVL2_GS->fC0 = OVL2_GS->pageCount - 1;
+                    OVL2_GS->stageEntryIndex = OVL2_GS->pageCount - 1;
                 GSW(0xC4) = 0;
                 SND_F9EC8();
-            } else if (OVL2_GS->fC0 > 0) {
-                OVL2_GS->fC0--;
+            } else if (OVL2_GS->stageEntryIndex > 0) {
+                OVL2_GS->stageEntryIndex--;
                 SND_F9EC8();
             }
         }
@@ -875,7 +875,7 @@ void finishStatPanelBrowseTransition(void)
             playGameSample(0x5A);
             OVL2_MN->panelStep = 3;
             OVL2_MN->chartFlags &= ~2;
-            OVL2_CX->stageEntryId = getStageEntryId(OVL2_CX->missionSlot, OVL2_GS->fC0);
+            OVL2_CX->stageEntryId = getStageEntryId(OVL2_CX->missionSlot, OVL2_GS->stageEntryIndex);
             PICK->shownA = PICK->wantA = defaultStageOption(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0);
             PICK->shownB = PICK->wantB = defaultStageOption(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 1);
             PICK->countA = countStageOptions(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0);
@@ -1034,7 +1034,7 @@ void initStatPanel(void)
     OVL2_MN->panelStep = 0;
     OVL2_MN->transitionChoice = 0;
     OVL2_MN->statsCopyPendingUse = 0;
-    OVL2_GS->fC0 = 0;
+    OVL2_GS->stageEntryIndex = 0;
     if (OVL2_CX->menuModeFlags & 0x10) {
         if (mask & 4)
             OVL2_CX->pageOpen[25] = 1;
@@ -1067,17 +1067,17 @@ void initStatPanel(void)
                 }
             }
         }
-        OVL2_GS->fC0 = OVL2_GS->initialPage;
-        if (OVL2_GS->pageIds[OVL2_GS->fC0] != OVL2_CX->stageEntryId) {
-            OVL2_GS->fC0 = 0;
+        OVL2_GS->stageEntryIndex = OVL2_GS->initialPage;
+        if (OVL2_GS->pageIds[OVL2_GS->stageEntryIndex] != OVL2_CX->stageEntryId) {
+            OVL2_GS->stageEntryIndex = 0;
             OVL2_GS->initialPage = 0;
         }
-        OVL2_GS->fC4 = 0;
+        OVL2_GS->stageEntryGroup = 0;
     }
     allocateOverlaySceneBuffers();
     initOverlaySceneCamera();
     OVL2_MN->previousStats = (int)&initialPanelStats;
-    OVL2_MN->shownStats = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
+    OVL2_MN->shownStats = OVL2_GS->statRecords + OVL2_GS->stageEntryIndex * 0x18;
     *((u8 *)menuPicker + 0x118) = 0;
     if (~OVL2_CX->menuModeFlags & 0x10)
         setMenuStreamRequestTable(statPanelRequest);
@@ -1150,7 +1150,7 @@ int selectMenuStageGroup(int stage)
     int result;
 
     if (stage == 0) {
-        OVL2_GS->f80 = 1;
+        OVL2_GS->stageGroup = 1;
         goto returnOne; /* FAKE(goto): share the return with stages 20 to 34 and 54 so the store uses the result register */
     }
     if (stage < 0x14)

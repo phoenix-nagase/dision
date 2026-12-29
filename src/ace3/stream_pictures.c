@@ -47,7 +47,7 @@ int tickRgb24Movie(void)
             }
         }
 #endif
-        return gameDisplayState->f3A0 | 0x60000000;
+        return gameDisplayState->returnSceneIndex | 0x60000000;
     }
     if (streamRequestPtr->showInput != 0) {
         movieRequest->cursor = updateAndDrawInputSprites(movieRequest->activeOt, movieRequest->cursor);
@@ -180,15 +180,15 @@ int initPictureStreamArena(int a0, int a1, int cursor, int size, int p5, int p6,
     setup.ringBytes = (((unsigned)size + 3) >> 2) << 2;
     cursor += setup.ringBytes;
     setup.streamId = a0;
-    setup.f0.word = a1;
-    setup.f10[0] = p5;
-    setup.f10[1] = p6;
-    setup.f10[2] = p7;
-    setup.f10[3] = p8;
-    setup.f10[4] = p9;
-    setup.f10[5] = p10;
-    setup.f10[6] = p11;
-    setup.f10[7] = p12;
+    setup.modeWord.word = a1;
+    setup.displayParams[0] = p5;
+    setup.displayParams[1] = p6;
+    setup.displayParams[2] = p7;
+    setup.displayParams[3] = p8;
+    setup.displayParams[4] = p9;
+    setup.displayParams[5] = p10;
+    setup.displayParams[6] = p11;
+    setup.displayParams[7] = p12;
     initPictureStreamState(&setup);
     requestStreamReset(0, 0);
     return cursor;
@@ -200,7 +200,7 @@ void initPictureStreamState(PictureStreamSetup *a)
     movieStreamState->streamId = a->streamId;
     movieStreamState->ringBytes = a->ringBytes;
     movieStreamState->ringAddress = a->ringAddress;
-    movieStreamState->fA1 = a->f0.mode;
+    movieStreamState->streamMode = a->modeWord.mode;
     movieStreamState->writeBank = 0;
     movieStreamState->displayBank = 0;
     movieStreamState->stopRequested = 0;
@@ -290,11 +290,11 @@ s32 processStreamPictureChunk(MovieStreamState *p)
         return 0;
     if (!h->chunkKey)
         p->stopRequested = 1;
-    type = h->fC & 15;
-    state = h->fC >> 4;
-    frame = h->fD;
+    type = h->pictureStateAndType & 15;
+    state = h->pictureStateAndType >> 4;
+    frame = h->frameMode;
     index = h->imageBlockIndex;
-    last = h->f13 & 15;
+    last = h->tileClutAndEndOffset & 15;
     if (index < 2) {
         palette = (s16 *)data;
         palette += 10;
@@ -321,61 +321,61 @@ s32 processStreamPictureChunk(MovieStreamState *p)
     /* The final four image blocks each supply two tile flags. */
     switch (index) {
     case 17:
-        p->tileClutFlags[p->writeBank][0] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][0] = h->tileClutAndEndOffset >> 4;
         break;
     case 16:
-        p->tileClutFlags[p->writeBank][1] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][1] = h->tileClutAndEndOffset >> 4;
         break;
     case 15:
-        p->tileClutFlags[p->writeBank][2] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][2] = h->tileClutAndEndOffset >> 4;
         break;
     case 14:
-        p->tileClutFlags[p->writeBank][3] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][3] = h->tileClutAndEndOffset >> 4;
         break;
     case 13:
-        p->tileClutFlags[p->writeBank][4] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][4] = h->tileClutAndEndOffset >> 4;
         break;
     case 12:
-        p->tileClutFlags[p->writeBank][5] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][5] = h->tileClutAndEndOffset >> 4;
         break;
     case 11:
-        p->tileClutFlags[p->writeBank][6] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][6] = h->tileClutAndEndOffset >> 4;
         break;
     case 10:
-        p->tileClutFlags[p->writeBank][7] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][7] = h->tileClutAndEndOffset >> 4;
         break;
     case 9:
-        p->tileClutFlags[p->writeBank][8] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][8] = h->tileClutAndEndOffset >> 4;
         break;
     case 8:
-        p->tileClutFlags[p->writeBank][9] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][9] = h->tileClutAndEndOffset >> 4;
         break;
     case 7:
-        p->tileClutFlags[p->writeBank][10] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][10] = h->tileClutAndEndOffset >> 4;
         break;
     case 6:
-        p->tileClutFlags[p->writeBank][11] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][11] = h->tileClutAndEndOffset >> 4;
         break;
     case 5:
-        p->tileClutFlags[p->writeBank][12] = h->f13 >> 4;
-        p->tileClutFlags[p->writeBank][16] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][12] = h->tileClutAndEndOffset >> 4;
+        p->tileClutFlags[p->writeBank][16] = h->tileClutAndEndOffset >> 4;
         break;
     case 4:
-        p->tileClutFlags[p->writeBank][13] = h->f13 >> 4;
-        p->tileClutFlags[p->writeBank][17] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][13] = h->tileClutAndEndOffset >> 4;
+        p->tileClutFlags[p->writeBank][17] = h->tileClutAndEndOffset >> 4;
         break;
     case 3:
-        p->tileClutFlags[p->writeBank][14] = h->f13 >> 4;
-        p->tileClutFlags[p->writeBank][18] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][14] = h->tileClutAndEndOffset >> 4;
+        p->tileClutFlags[p->writeBank][18] = h->tileClutAndEndOffset >> 4;
         break;
     case 2:
-        p->tileClutFlags[p->writeBank][15] = h->f13 >> 4;
-        p->tileClutFlags[p->writeBank][19] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][15] = h->tileClutAndEndOffset >> 4;
+        p->tileClutFlags[p->writeBank][19] = h->tileClutAndEndOffset >> 4;
         break;
     }
-    if ((h->f10 & 15) == 1) {
-        slot = h->f10 >> 4;
-        p->entries[p->writeBank][slot].kind = h->f11 & 15;
+    if ((h->entrySlotAndCommand & 15) == 1) {
+        slot = h->entrySlotAndCommand >> 4;
+        p->entries[p->writeBank][slot].kind = h->entryKindFlags & 15;
         p->entries[p->writeBank][slot].startTick = h->entryStartTick;
         p->entries[p->writeBank][slot].endTick = h->entryEndTick;
         for (i = 0; i < 4; i++)

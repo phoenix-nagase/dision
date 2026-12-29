@@ -506,7 +506,7 @@ int initOptionMenu(unsigned char *p)
     int flags;
     int t;
 
-    if (((GameDisplayState *)gameDisplayState)->f39C == 1) {
+    if (((GameDisplayState *)gameDisplayState)->inputPanelEnabled == 1) {
         p[0] = 0;
     } else {
         p[0] = 1;
@@ -523,7 +523,7 @@ int initOptionMenu(unsigned char *p)
     }
 
     /* Other stored values leave the previous choice in place. */
-    t = ((GameDisplayState *)gameDisplayState)->f95A;
+    t = ((GameDisplayState *)gameDisplayState)->radarMapDisabled;
     if (t == 0) {
         p[2] = 0;
     } else if (t == 1) {
@@ -624,9 +624,9 @@ int applyOptionMenuValues(unsigned char *a)
     int c;
 
     if (a[0] == 0) {
-        ((GameDisplayState *)gameDisplayState)->f39C = 1;
+        ((GameDisplayState *)gameDisplayState)->inputPanelEnabled = 1;
     } else {
-        ((GameDisplayState *)gameDisplayState)->f39C = 0;
+        ((GameDisplayState *)gameDisplayState)->inputPanelEnabled = 0;
     }
 
     if (a[1] == 2) {
@@ -642,9 +642,9 @@ int applyOptionMenuValues(unsigned char *a)
 
     c = a[2];
     if (c == 0) {
-        ((GameDisplayState *)gameDisplayState)->f95A = 0;
+        ((GameDisplayState *)gameDisplayState)->radarMapDisabled = 0;
     } else if (c == 1) {
-        ((GameDisplayState *)gameDisplayState)->f95A = c;
+        ((GameDisplayState *)gameDisplayState)->radarMapDisabled = c;
     }
 
     return 2;
@@ -826,9 +826,9 @@ void beginPanelSaveMenu(void)
     g->viewerBank = 6;
     g->menuStep = 0;
     if (OVL2_CX->menuModeFlags & 0x10) {
-        g->fE0 = 3;
+        g->saveMenuReturnMode = 3;
     } else {
-        g->fE0 = 1;
+        g->saveMenuReturnMode = 1;
     }
     setActiveDrawSlotMask(0, 0x8000);
 }

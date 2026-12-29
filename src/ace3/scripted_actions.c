@@ -178,16 +178,16 @@ void activatePrimaryObject(s32 arg0)
         o->flags |= 0x1000;
     }
     if (c->weaponHitRadiusBase != -1) {
-        o->f4A = c->weaponHitRadiusBase;
+        o->weaponHitRadius = c->weaponHitRadiusBase;
         o->flags |= 0x200;
     } else {
-        o->f4A = 0;
+        o->weaponHitRadius = 0;
     }
     if (c->playerContactRadiusBase != -1) {
-        o->f4C = c->playerContactRadiusBase;
+        o->playerContactRadius = c->playerContactRadiusBase;
         o->flags |= 0x400;
     } else {
-        o->f4C = 0;
+        o->playerContactRadius = 0;
     }
 }
 
@@ -244,14 +244,14 @@ void initSecondaryObjectSlots(void)
         o->velocity.vz = 0;
         o->motionAndHitFlags = 0x80000000;
         objectSlotState[i + 0x20]->playerDistance = worldDistance(&o->position, &sceneObjectSlots[0]->position);
-        o->f58 = 0;
-        o->f59 = 0;
-        o->f5A = 0;
-        o->f5B = 0xFF;
-        o->f5C = 0;
-        o->f60 = 0;
-        o->f64 = 0;
-        o->f68 = 1;
+        o->movementPhase = 0;
+        o->sequenceFrame = 0;
+        o->attackPhase = 0;
+        o->attackTargetSlot = 0xFF;
+        o->movementTicks = 0;
+        o->frameTicks = 0;
+        o->attackTicks = 0;
+        o->frameStep = 1;
     }
 }
 
@@ -364,16 +364,16 @@ void activateSecondaryObject(s32 arg0)
         o->flags |= 0x1000;
     }
     if (c->weaponHitRadiusBase != -1) {
-        o->f4A = c->weaponHitRadiusBase;
+        o->weaponHitRadius = c->weaponHitRadiusBase;
         o->flags |= 0x200;
     } else {
-        o->f4A = 0;
+        o->weaponHitRadius = 0;
     }
     if (c->playerContactRadiusBase != -1) {
-        o->f4C = c->playerContactRadiusBase;
+        o->playerContactRadius = c->playerContactRadiusBase;
         o->flags |= 0x400;
     } else {
-        o->f4C = 0;
+        o->playerContactRadius = 0;
     }
 }
 

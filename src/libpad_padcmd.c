@@ -18,14 +18,14 @@ void preparePadCombinationContinuation(PadPort *);
 void _padSetAct(PadPort *p, u8 *data, int length)
 {
     p->actData = data;
-    p->field34.boot.actLength = length;
+    p->commandState.boot.actLength = length;
 }
 
 void _padSetCmd(PadPort *p, int command, u8 *data, int length)
 {
-    p->field34.boot.command = command;
+    p->commandState.boot.command = command;
     p->commandData = data;
-    p->field34.boot.length = length;
+    p->commandState.boot.length = length;
 }
 
 void _padSendAtLoadInfo(PadPort *p)
@@ -71,7 +71,7 @@ int _padRecvAtLoadInfo(PadPort *p)
             return 0;
         if (_padGetActSize(p) > 0x80) {
             p->phase = 0xFE;
-            p->field49 = 2;
+            p->state = 2;
         } else {
             p->phase = 0xFF;
             _padLoadActInfo(p, p->actInfo);
@@ -110,7 +110,7 @@ int _padLoadActInfo(PadPort *p, u8 *buf)
     __asm__ volatile("" : "=r"(ok) : "0"(ok), "r"(command));
     aligned = ((int)buf + 3) >> 2;
     aligned = (unsigned)aligned << 2;
-    p->field49 = command;
+    p->state = command;
     p->phase = 1;
     p->send = sendPadActInfoQuery;
     p->receive = receivePadActInfo;
@@ -204,7 +204,7 @@ int receivePadActInfo(PadPort *arg)
             return 0;
         }
         if (++p->index >= p->combinationCount) {
-            p->field49 = 6;
+            p->state = 6;
             p->phase = 0xFE;
             return 0;
         }
@@ -228,8 +228,8 @@ int _padSetActAlign(PadPort *p, u8 *align)
 void sendPadActAlignCommand(PadPort *p)
 {
     p->commandData = p->alignment;
-    p->field34.boot.command = 0x4D;
-    p->field34.boot.length = 6;
+    p->commandState.boot.command = 0x4D;
+    p->commandState.boot.length = 6;
 }
 
 int applyPadActAlignment(PadPort *p)
@@ -286,14 +286,14 @@ void sendPadModeCommand(PadPort *p)
     int phase = p->phase;
     switch (phase) {
     case 2:
-        p->field34.boot.command = 0x44;
+        p->commandState.boot.command = 0x44;
         p->commandData = p->mode;
-        p->field34.boot.length = phase;
+        p->commandState.boot.length = phase;
         break;
     case 3:
-        p->field34.boot.command = 0x4D;
+        p->commandState.boot.command = 0x4D;
         p->commandData = p->mapping;
-        p->field34.boot.length = 6;
+        p->commandState.boot.length = 6;
         break;
     }
 }
@@ -312,46 +312,46 @@ int advancePadModeSequence(PadPort *p)
 
 void _padCmdParaMode(PadPort *p, u8 value)
 {
-    p->field34.boot.command = 0x43;
+    p->commandState.boot.command = 0x43;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.boot.length = 1;
+    p->commandState.boot.length = 1;
 }
 
 void preparePadCapabilityQuery(PadPort *p)
 {
-    p->field34.boot.command = 0x45;
+    p->commandState.boot.command = 0x45;
     p->commandData = 0;
-    p->field34.boot.length = 0;
+    p->commandState.boot.length = 0;
 }
 
 void preparePadModeQuery(PadPort *p, u8 value)
 {
-    p->field34.boot.command = 0x4C;
+    p->commandState.boot.command = 0x4C;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.boot.length = 1;
+    p->commandState.boot.length = 1;
 }
 
 void preparePadActuatorQuery(PadPort *p, u8 value)
 {
-    p->field34.boot.command = 0x46;
+    p->commandState.boot.command = 0x46;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.boot.length = 1;
+    p->commandState.boot.length = 1;
 }
 
 void preparePadCombinationQuery(PadPort *p, u8 value)
 {
-    p->field34.boot.command = 0x47;
+    p->commandState.boot.command = 0x47;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.boot.length = 1;
+    p->commandState.boot.length = 1;
 }
 
 void preparePadCombinationContinuation(PadPort *p)
 {
-    p->field34.boot.command = 0x4B;
+    p->commandState.boot.command = 0x4B;
     p->commandData = 0;
-    p->field34.boot.length = 0;
+    p->commandState.boot.length = 0;
 }

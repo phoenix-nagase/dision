@@ -190,7 +190,7 @@ int _padInitSioMode(PadPort *port)
         }
         *padInterruptRegs = -0x81;
     }
-    if (p->field50 && p->field34.game.command)
+    if (p->field50 && p->commandState.game.command)
         return 0;
     return 1;
 }

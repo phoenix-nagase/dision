@@ -212,11 +212,11 @@ int initOverlay2Scene(void)
         CXB(0x3BD) = 0x2A;
     if (CXB(0x3BD) == 0x39)
         CXB(0x3BD) = 0x25;
-    if (OVL2_CX->f957 == 1) {
+    if (OVL2_CX->transitionFlag == 1) {
         OVL2_CX->missionSlot = menuStageRemap[OVL2_CX->missionSlot];
         OVL2_CX->menuEntryMode = 0;
     }
-    OVL2_GS->f80 = selectMenuStageGroup(OVL2_CX->missionSlot);
+    OVL2_GS->stageGroup = selectMenuStageGroup(OVL2_CX->missionSlot);
     for (k = 0; k < 3; k++) {
         OVL2_GS->records[k] = (MenuDrawMotion *)allocResidentBytes(0x180);
         for (i = 0; i < 0x20; i++) {
@@ -232,7 +232,7 @@ int initOverlay2Scene(void)
         OVL2_GS->sub[i] = (int)allocResidentBytes(0x400);
     }
     for (i = 0; i < 2; i++)
-        OVL2_GS->f38[i] = (int)allocResidentBytes(0x129C);
+        OVL2_GS->graphicsBuffers[i] = (int)allocResidentBytes(0x129C);
     allocateMenuGrid();
     setDrawScriptBank(relocateOffsetList(drawBundleA), 1, 2);
     setActiveDrawSlotMask(0, 0);
@@ -246,7 +246,7 @@ int initOverlay2Scene(void)
     OVL2_GS->loadStep = 0;
     enableGameVoiceReverb();
     if (OVL2_CX->menuModeFlags & 0x10) {
-        OVL2_GS->fC4 = 0;
+        OVL2_GS->stageEntryGroup = 0;
         if (OVL2_CX->menuEntryMode == 1)
             OVL2_CX->menuEntryMode = 3;
         if (OVL2_CX->menuModeFlags & 0x10)
@@ -260,11 +260,11 @@ int initOverlay2Scene(void)
         case 0x30:
         case 0x35:
             OVL2_CX->menuModeFlags |= 8;
-            OVL2_GS->fE0 = 2;
+            OVL2_GS->saveMenuReturnMode = 2;
             if (checkFiveMissionRanks(CXB(0x3BC))) {
                 if (OVL2_CX->menuModeFlags & 0x20) {
                     OVL2_CX->menuModeFlags &= ~0x20;
-                    OVL2_GS->fE0 = 3;
+                    OVL2_GS->saveMenuReturnMode = 3;
                 } else {
                     OVL2_CX->menuModeFlags |= 0x20;
                 }
@@ -283,7 +283,7 @@ int initOverlay2Scene(void)
         return 0x4000000;
     if (OVL2_CX->menuModeFlags & 1)
         return 0x4000000;
-    if (OVL2_CX->f957 == 1)
+    if (OVL2_CX->transitionFlag == 1)
         return 0x4000000;
     switch (OVL2_CX->menuEntryMode) {
     case 0:
@@ -307,7 +307,7 @@ int initOverlay2Scene(void)
     BGH->nextEvent = 0;
     BGH->mode = 0;
     BGH->modeTicks = 0;
-    OVL2_GS->f268 = 0;
+    OVL2_GS->debriefStreamPhase = 0;
     for (i = 0; i < 2; i++)
         BGH->f4[i] = (int)allocResidentBytes(0x1000);
     initDebriefMarkers();
@@ -373,7 +373,8 @@ int runDebriefFrame(void)
 
     OVL2_GS->activeOrderingTable = OVL2_GS->ot[OVL2_CX->displayBufferIndex];
     ClearOTagR(OVL2_GS->activeOrderingTable, 0x10);
-    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->activeOrderingTable + 15);
+    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->sceneOrderingTableSlot)),
+    setaddr(OVL2_CX->sceneOrderingTableSlot, OVL2_GS->activeOrderingTable + 15);
     OVL2_GS->packetCursor = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
     if (OVL2_CX->menuModeFlags & 1)
         return 0x4000000;
@@ -383,7 +384,7 @@ int runDebriefFrame(void)
         return 0x4000000;
     if (OVL2_CX->menuEntryMode != 1 && OVL2_CX->menuEntryMode != 3)
         return 0x4000000;
-    if (OVL2_CX->f957 == 1)
+    if (OVL2_CX->transitionFlag == 1)
         return 0x4000000;
     setOverlayTextColor(5, 0x32, 0x35);
     beginOverlayTextFrame(OVL2_GS->activeOrderingTable);
@@ -393,7 +394,7 @@ int runDebriefFrame(void)
         OVL2_GS->loadStep++;
         if (OVL2_GS->loadStep == 7 && c != 0) {
             updateMenuStream(1, menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->debriefMediaVariant][0]);
-            OVL2_GS->f268 = 1;
+            OVL2_GS->debriefStreamPhase = 1;
             if (menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->debriefMediaVariant][1] == 0) {
                 uploadMenuTimsIndividually((int *)OVL2_GS->groundBundle[4]);
             }
@@ -402,12 +403,12 @@ int runDebriefFrame(void)
             }
         }
     }
-    if (OVL2_GS->f268 == 1) {
+    if (OVL2_GS->debriefStreamPhase == 1) {
         if (getCdStreamTicks() != 0) {
             setInputSpriteLayout(3, 0, 0);
-            OVL2_GS->f268 = 2;
+            OVL2_GS->debriefStreamPhase = 2;
         }
-    } else if (OVL2_GS->f268 == 2) {
+    } else if (OVL2_GS->debriefStreamPhase == 2) {
         OVL2_GS->packetCursor = (int)updateAndDrawInputSprites(OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
     }
     OVL2_GS->packetCursor = emitMenuDrawScripts(OVL2_GS->packetCursor);

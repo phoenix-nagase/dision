@@ -279,8 +279,8 @@ SceneDrawEntry *collectSceneObjectsAndEffects(SceneDrawEntry *out)
     SceneObject *p;
     WeaponProjectile *e;
 
-    skip = stageScene->activeCamera->fC4;
-    selected = stageScene->activeCamera->fC8;
+    skip = stageScene->activeCamera->hiddenObjectSlot;
+    selected = stageScene->activeCamera->sourceObjectSlot;
     for (i = 0; i < 0x20; i++) {
         p = sceneObjectSlots[i];
         if ((p->flags & 0x14000) != 0x14000) continue;
@@ -349,8 +349,8 @@ SceneDrawEntry *collectSceneObjectsAndEffects(SceneDrawEntry *out)
 SceneDrawEntry *appendExtendedSceneObjects(SceneDrawEntry *arg0)
 {
     s32 i;
-    s32 skip = stageScene->activeCamera->fC4 - 0x20;
-    s32 sel = stageScene->activeCamera->fC8;
+    s32 skip = stageScene->activeCamera->hiddenObjectSlot - 0x20;
+    s32 sel = stageScene->activeCamera->sourceObjectSlot;
 
     for (i = 0; i < 0x20; i++) {
         SceneObject *obj = extendedSceneObjects[i];
@@ -628,9 +628,9 @@ void buildSceneDrawLists(s32 arg0, SceneDrawEntry *arg1, void *arg2, void *arg3,
                 arg2 = O1 + 1;
             } else if (arg1->drawListMask & 2) {
                 if (arg1->cameraSelected != 0) {
-                    int ax = cam->fB4;
-                    int ay = cam->fB6;
-                    u16 bx = cam->fB4;
+                    int ax = cam->lookAngleX;
+                    int ay = cam->lookAngleY;
+                    u16 bx = cam->lookAngleX;
                     int sway = (abs(ax) + abs(ay)) * 4;
                     int az;
 
@@ -642,12 +642,12 @@ void buildSceneDrawLists(s32 arg0, SceneDrawEntry *arg1, void *arg2, void *arg3,
                     ay = ((s16)*(u16 *)&filter->y >> 6) * sway / 4096;
                     az = ((s16)*(u16 *)&filter->z >> 3) * sway / 4096;
                     ang.vx = bx - ax;
-                    ang.vy = cam->fB6 - ay;
-                    ang.vz = cam->fB8 - az;
+                    ang.vy = cam->lookAngleY - ay;
+                    ang.vz = cam->lookAngleZ - az;
                     buildTransposedYxzRotationQ12(&ang, &O2->m);
-                    O2->m.t[0] = -cam->f2C >> (-lod + 6);
-                    O2->m.t[1] = -cam->f2E >> (-lod + 6);
-                    O2->m.t[2] = -cam->f30 >> (-lod + 6);
+                    O2->m.t[0] = -cam->boomX >> (-lod + 6);
+                    O2->m.t[1] = -cam->boomY >> (-lod + 6);
+                    O2->m.t[2] = -cam->boomZ >> (-lod + 6);
                 } else {
                     gte_ldclmv(&m);
                     gte_rtir();

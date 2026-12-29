@@ -43,14 +43,14 @@ int PadGetState(int port)
     struct PadStateInternal *p;
 
     p = padPortLookupHook(port);
-    if (p->field34.bytes[3] == 0 && p->field38 == 0) {
+    if (p->commandState.bytes[3] == 0 && p->latchedCommand == 0) {
         if (p == p->field10 || p->field39 == 0) {
-            if (*(p->field30) == 0) {
-                return p->field49;
+            if (*(p->directBuffer) == 0) {
+                return p->state;
             }
         }
     }
-    switch (p->field49) {
+    switch (p->state) {
     case 2:
         return 1;
     case 3:
@@ -58,7 +58,7 @@ int PadGetState(int port)
     case 6:
         return 4;
     }
-    return p->field49;
+    return p->state;
 }
 
 int PadInfoMode(int port, int mode, int param)

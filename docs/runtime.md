@@ -6091,7 +6091,7 @@ Draw scripts select a segment transform and an ordering table bucket. For tiles,
 
 `projectTargetMarkers` accepts screen coordinates from (0, 0) through (320, 240), including both edges. During active tracking, a visible object normally qualifies for its first script after 90 counted updates. A second script can qualify on the same update when `stageScene->f8` is positive. Each has its own one-shot flag. Losing visibility resets the counter and leaves those flags intact.
 
-`drawRadarHud` links the small radar first. Holding button mask `0x8000` with `gameDisplayState->f95A` clear adds the larger map using the same packet page.
+`drawRadarHud` links the small radar first. Holding button mask `0x8000` with `gameDisplayState->radarMapDisabled` clear adds the larger map using the same packet page.
 
 ## Player flight controls and weapon launches
 

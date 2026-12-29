@@ -106,60 +106,60 @@ void adjustCameraOrbitFromPad(StageCamera *p, int flags)
     MATRIX m;
     SVECTOR in;
     VECTOR o;
-    s32 q; /* FAKE(var): the object pointer and the speed term share one variable; a pointer local set once is loaded after the angles, and apart the subtractions move ahead of the fE4 load */
+    s32 q; /* FAKE(var): the object pointer and the speed term share one variable; a pointer local set once is loaded after the angles, and apart the subtractions move ahead of the orbitDistance load */
     s32 tx, ty, tz;
     u16 t;
     s32 dx, dy, dz;
 
     if (flags & 0x40) {
-        if (p->fD4 < 0x1000) {
-            p->fD4 += 0x80;
+        if (p->orbitAngleX < 0x1000) {
+            p->orbitAngleX += 0x80;
         }
     }
     if (flags & 0x10) {
-        if (p->fD4 >= -0xFFF) {
-            p->fD4 -= 0x80;
+        if (p->orbitAngleX >= -0xFFF) {
+            p->orbitAngleX -= 0x80;
         }
     }
     if (flags & 0x80) {
-        t = p->fD6;
-        p->fD6 = t - 0x80;
-        if (p->fD6 < -0x2000) {
-            p->fD6 = t + 0x3F80;
+        t = p->orbitAngleY;
+        p->orbitAngleY = t - 0x80;
+        if (p->orbitAngleY < -0x2000) {
+            p->orbitAngleY = t + 0x3F80;
         }
     }
     if (flags & 0x20) {
-        t = p->fD6;
-        p->fD6 = t + 0x80;
-        if (p->fD6 > 0x2000) {
-            p->fD6 = t - 0x3F80;
+        t = p->orbitAngleY;
+        p->orbitAngleY = t + 0x80;
+        if (p->orbitAngleY > 0x2000) {
+            p->orbitAngleY = t - 0x3F80;
         }
     }
     if (flags & 0x400) {
-        if (p->fE4 <= 0x31FFFF) {
-            p->fE4 += 0xA000;
+        if (p->orbitDistance <= 0x31FFFF) {
+            p->orbitDistance += 0xA000;
         }
     }
     if (flags & 0x800) {
-        if (p->fE4 > 0) {
-            p->fE4 -= 0xA000;
+        if (p->orbitDistance > 0) {
+            p->orbitDistance -= 0xA000;
         }
     }
     q = (s32)p->sourcePose;
-    dx = p->fD4;
-    dy = p->fD6;
-    dz = p->fD8;
+    dx = p->orbitAngleX;
+    dy = p->orbitAngleY;
+    dz = p->orbitAngleZ;
     tx = ((TargetSite *)q)->rotation.vx;
     ty = ((TargetSite *)q)->rotation.vy;
     tz = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
-    q = -p->fE4 >> 7;
+    q = -p->orbitDistance >> 7;
     dx -= tx;
     dy -= ty;
     dz -= tz;
     in.vz = q;
-    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->orbitAngleX, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -215,56 +215,56 @@ void initCamera(StageCamera *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
 {
     arg0->flagsAndSlot = 0;
     arg0->projectionScale = arg1;
-    arg0->fC4 = 0;
-    arg0->fC8 = 0;
-    arg0->f1C = -0xA0;
-    arg0->f1E = -RENDER_CENTER_Y;
+    arg0->hiddenObjectSlot = 0;
+    arg0->sourceObjectSlot = 0;
+    arg0->viewportLeft = -0xA0;
+    arg0->viewportTop = -RENDER_CENTER_Y;
     arg0->screenWidth = 0x140;
     arg0->screenHeight = RENDER_HEIGHT;
     arg0->depthCueNear = arg2;
     arg0->depthCueFar = arg3;
-    arg0->f2C = arg4->vx << 6;
-    arg0->f2E = arg4->vy << 6;
-    arg0->f30 = arg4->vz << 6;
+    arg0->boomX = arg4->vx << 6;
+    arg0->boomY = arg4->vy << 6;
+    arg0->boomZ = arg4->vz << 6;
     arg0->positionX = 0;
     arg0->positionY = 0xFFB50000;
     arg0->positionZ = 0;
     arg0->angleX = 0;
     arg0->angleY = 0;
     arg0->angleZ = 0;
-    arg0->fB4 = 0;
-    arg0->fB6 = 0;
-    arg0->fB8 = 0;
+    arg0->lookAngleX = 0;
+    arg0->lookAngleY = 0;
+    arg0->lookAngleZ = 0;
     arg0->cameraTargetSlot = -1;
-    arg0->fC0 = -1;
-    arg0->fEC = 0;
-    arg0->fF0 = 0;
-    arg0->f11C = 0;
-    arg0->f11E = 0;
-    arg0->f120 = 0;
-    arg0->f10C = 0;
-    arg0->f110 = 0;
-    arg0->f114 = 0;
-    arg0->f144 = 0;
-    arg0->f146 = 0;
-    arg0->f148 = 0;
-    arg0->f134 = 0;
-    arg0->f138 = 0;
-    arg0->f13C = 0;
-    arg0->f124 = 0;
-    arg0->f128 = 0;
-    arg0->f12C = 0;
-    arg0->f14C = 0;
-    arg0->f150 = 0;
-    arg0->f154 = 0;
-    arg0->f15C = 0;
-    arg0->f15E = 0;
+    arg0->trackingSlot = -1;
+    arg0->replayModeIndex = 0;
+    arg0->replayOrderCursor = 0;
+    arg0->replayPlayerAngleX = 0;
+    arg0->replayPlayerAngleY = 0;
+    arg0->replayPlayerAngleZ = 0;
+    arg0->replayPlayerX = 0;
+    arg0->replayPlayerY = 0;
+    arg0->replayPlayerZ = 0;
+    arg0->replayTargetAngleX = 0;
+    arg0->replayTargetAngleY = 0;
+    arg0->replayTargetAngleZ = 0;
+    arg0->replayTargetX = 0;
+    arg0->replayTargetY = 0;
+    arg0->replayTargetZ = 0;
+    arg0->replayPlayerDeltaX = 0;
+    arg0->replayPlayerDeltaY = 0;
+    arg0->replayPlayerDeltaZ = 0;
+    arg0->replayTargetDeltaX = 0;
+    arg0->replayTargetDeltaY = 0;
+    arg0->replayTargetDeltaZ = 0;
+    arg0->replayTargetMode = 0;
+    arg0->restartReplayShot = 0;
     if (gameDisplayState->playerCameraChoice != 0) {
         arg0->mode = 2;
     } else {
         arg0->mode = 1;
     }
-    setCameraMode(arg0, arg0->mode, sceneObjectSlots[arg0->fC8]);
+    setCameraMode(arg0, arg0->mode, sceneObjectSlots[arg0->sourceObjectSlot]);
 }
 
 void getCameraTargetAngles(s32 *a0, s32 n, short *out)
@@ -326,50 +326,50 @@ void updateCameraLookRotation(StageCamera *arg0)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->fB6 - dy < -0x2000) {
-        arg0->fB6 += 0x4000;
+    if (arg0->lookAngleY - dy < -0x2000) {
+        arg0->lookAngleY += 0x4000;
     }
-    if (arg0->fB6 - dy > 0x2000) {
-        arg0->fB6 -= 0x4000;
+    if (arg0->lookAngleY - dy > 0x2000) {
+        arg0->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->fB4 = dx;
-        arg0->fB6 = dy;
-        arg0->fB8 = dz;
+        arg0->lookAngleX = dx;
+        arg0->lookAngleY = dy;
+        arg0->lookAngleZ = dz;
         requestCameraDeltaReset(arg0);
     } else {
-        sx = (ADIFF(arg0->fB4, dx) >> 2) + 2;
-        sy = (ADIFF(arg0->fB6, dy) >> 2) + 2;
-        sz = (ADIFF(arg0->fB8, dz) >> 2) + 2;
-        if (arg0->fB4 < dx) {
-            arg0->fB4 += sx;
+        sx = (ADIFF(arg0->lookAngleX, dx) >> 2) + 2;
+        sy = (ADIFF(arg0->lookAngleY, dy) >> 2) + 2;
+        sz = (ADIFF(arg0->lookAngleZ, dz) >> 2) + 2;
+        if (arg0->lookAngleX < dx) {
+            arg0->lookAngleX += sx;
         }
-        if (dx < arg0->fB4) {
-            arg0->fB4 -= sx;
+        if (dx < arg0->lookAngleX) {
+            arg0->lookAngleX -= sx;
         }
-        if (arg0->fB6 < dy) {
-            arg0->fB6 += sy;
+        if (arg0->lookAngleY < dy) {
+            arg0->lookAngleY += sy;
         }
-        if (dy < arg0->fB6) {
-            arg0->fB6 -= sy;
+        if (dy < arg0->lookAngleY) {
+            arg0->lookAngleY -= sy;
         }
-        if (arg0->fB8 < dz) {
-            arg0->fB8 += sz;
+        if (arg0->lookAngleZ < dz) {
+            arg0->lookAngleZ += sz;
         }
-        if (dz < arg0->fB8) {
-            arg0->fB8 -= sz;
+        if (dz < arg0->lookAngleZ) {
+            arg0->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->fB4, dx) < sx) {
-            arg0->fB4 = dx;
+        if (ADIFF(arg0->lookAngleX, dx) < sx) {
+            arg0->lookAngleX = dx;
         }
-        if (ADIFF(arg0->fB6, dy) < sy) {
-            arg0->fB6 = dy;
+        if (ADIFF(arg0->lookAngleY, dy) < sy) {
+            arg0->lookAngleY = dy;
         }
-        if (ADIFF(arg0->fB8, dz) < sz) {
-            arg0->fB8 = dz;
+        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
+            arg0->lookAngleZ = dz;
         }
     }
-    rot = (SVECTOR *)&arg0->fB4;
+    rot = (SVECTOR *)&arg0->lookAngleX;
     if (arg0->flagsAndSlot & 0x100) {
         composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
         dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
@@ -433,57 +433,57 @@ void updateCameraBoomAndRotation(StageCamera *arg0)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->fB6 - dy < -0x2000) {
-        arg0->fB6 += 0x4000;
+    if (arg0->lookAngleY - dy < -0x2000) {
+        arg0->lookAngleY += 0x4000;
     }
-    if (arg0->fB6 - dy > 0x2000) {
-        arg0->fB6 -= 0x4000;
+    if (arg0->lookAngleY - dy > 0x2000) {
+        arg0->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->fB4 = dx;
-        arg0->fB6 = dy;
-        arg0->fB8 = dz;
+        arg0->lookAngleX = dx;
+        arg0->lookAngleY = dy;
+        arg0->lookAngleZ = dz;
         requestCameraDeltaReset(arg0);
     } else {
-        sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
-        sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
-        sz = (ADIFF(arg0->fB8, dz) + 2) >> 2;
-        if (arg0->fB4 < dx) {
-            arg0->fB4 += sx;
+        sx = (ADIFF(arg0->lookAngleX, dx) + 2) >> 2;
+        sy = (ADIFF(arg0->lookAngleY, dy) + 2) >> 2;
+        sz = (ADIFF(arg0->lookAngleZ, dz) + 2) >> 2;
+        if (arg0->lookAngleX < dx) {
+            arg0->lookAngleX += sx;
         }
-        if (dx < arg0->fB4) {
-            arg0->fB4 -= sx;
+        if (dx < arg0->lookAngleX) {
+            arg0->lookAngleX -= sx;
         }
-        if (arg0->fB6 < dy) {
-            arg0->fB6 += sy;
+        if (arg0->lookAngleY < dy) {
+            arg0->lookAngleY += sy;
         }
-        if (dy < arg0->fB6) {
-            arg0->fB6 -= sy;
+        if (dy < arg0->lookAngleY) {
+            arg0->lookAngleY -= sy;
         }
-        if (arg0->fB8 < dz) {
-            arg0->fB8 += sz;
+        if (arg0->lookAngleZ < dz) {
+            arg0->lookAngleZ += sz;
         }
-        if (dz < arg0->fB8) {
-            arg0->fB8 -= sz;
+        if (dz < arg0->lookAngleZ) {
+            arg0->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->fB4, dx) < sx) {
-            arg0->fB4 = dx;
+        if (ADIFF(arg0->lookAngleX, dx) < sx) {
+            arg0->lookAngleX = dx;
         }
-        if (ADIFF(arg0->fB6, dy) < sy) {
-            arg0->fB6 = dy;
+        if (ADIFF(arg0->lookAngleY, dy) < sy) {
+            arg0->lookAngleY = dy;
         }
-        if (ADIFF(arg0->fB8, dz) < sz) {
-            arg0->fB8 = dz;
+        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
+            arg0->lookAngleZ = dz;
         }
     }
     pm1 = &m1;
     buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
-    rot = (SVECTOR *)&arg0->fB4;
+    rot = (SVECTOR *)&arg0->lookAngleX;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
     gte_SetRotMatrix(pm1);
-    gte_ldv0(&arg0->f2C);
+    gte_ldv0(&arg0->boomX);
     gte_rtv0();
     gte_stlvnl(&out);
     arg0->positionOffsetX = out.vx << 6;
@@ -546,57 +546,57 @@ void updateTargetTrackingCamera(StageCamera *arg0, s32 arg1)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->fB6 - dy < -0x2000) {
-        arg0->fB6 += 0x4000;
+    if (arg0->lookAngleY - dy < -0x2000) {
+        arg0->lookAngleY += 0x4000;
     }
-    if (arg0->fB6 - dy > 0x2000) {
-        arg0->fB6 -= 0x4000;
+    if (arg0->lookAngleY - dy > 0x2000) {
+        arg0->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->fB4 = dx;
-        arg0->fB6 = dy;
-        arg0->fB8 = dz;
+        arg0->lookAngleX = dx;
+        arg0->lookAngleY = dy;
+        arg0->lookAngleZ = dz;
         requestCameraDeltaReset(arg0);
     } else {
-        sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
-        sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
-        sz = (ADIFF(arg0->fB8, dz) + 2) >> 2;
-        if (arg0->fB4 < dx) {
-            arg0->fB4 += sx;
+        sx = (ADIFF(arg0->lookAngleX, dx) + 2) >> 2;
+        sy = (ADIFF(arg0->lookAngleY, dy) + 2) >> 2;
+        sz = (ADIFF(arg0->lookAngleZ, dz) + 2) >> 2;
+        if (arg0->lookAngleX < dx) {
+            arg0->lookAngleX += sx;
         }
-        if (dx < arg0->fB4) {
-            arg0->fB4 -= sx;
+        if (dx < arg0->lookAngleX) {
+            arg0->lookAngleX -= sx;
         }
-        if (arg0->fB6 < dy) {
-            arg0->fB6 += sy;
+        if (arg0->lookAngleY < dy) {
+            arg0->lookAngleY += sy;
         }
-        if (dy < arg0->fB6) {
-            arg0->fB6 -= sy;
+        if (dy < arg0->lookAngleY) {
+            arg0->lookAngleY -= sy;
         }
-        if (arg0->fB8 < dz) {
-            arg0->fB8 += sz;
+        if (arg0->lookAngleZ < dz) {
+            arg0->lookAngleZ += sz;
         }
-        if (dz < arg0->fB8) {
-            arg0->fB8 -= sz;
+        if (dz < arg0->lookAngleZ) {
+            arg0->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->fB4, dx) < sx) {
-            arg0->fB4 = dx;
+        if (ADIFF(arg0->lookAngleX, dx) < sx) {
+            arg0->lookAngleX = dx;
         }
-        if (ADIFF(arg0->fB6, dy) < sy) {
-            arg0->fB6 = dy;
+        if (ADIFF(arg0->lookAngleY, dy) < sy) {
+            arg0->lookAngleY = dy;
         }
-        if (ADIFF(arg0->fB8, dz) < sz) {
-            arg0->fB8 = dz;
+        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
+            arg0->lookAngleZ = dz;
         }
     }
     pm1 = &m1;
     buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
-    rot = (SVECTOR *)&arg0->fB4;
+    rot = (SVECTOR *)&arg0->lookAngleX;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
     gte_SetRotMatrix(pm1);
-    gte_ldv0(&arg0->f2C);
+    gte_ldv0(&arg0->boomX);
     gte_rtv0();
     gte_stlvnl(&out);
     arg0->positionOffsetX = out.vx << 6;
@@ -646,50 +646,50 @@ void applyCameraInput(StageCamera *arg0)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->fB6 - dy < -0x2000) {
-        arg0->fB6 += 0x4000;
+    if (arg0->lookAngleY - dy < -0x2000) {
+        arg0->lookAngleY += 0x4000;
     }
-    if (arg0->fB6 - dy > 0x2000) {
-        arg0->fB6 -= 0x4000;
+    if (arg0->lookAngleY - dy > 0x2000) {
+        arg0->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->fB4 = dx;
-        arg0->fB6 = dy;
-        arg0->fB8 = dz;
+        arg0->lookAngleX = dx;
+        arg0->lookAngleY = dy;
+        arg0->lookAngleZ = dz;
         requestCameraDeltaReset(arg0);
     } else {
-        sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
-        sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
-        sz = (ADIFF(arg0->fB8, dz) + 2) >> 2;
-        if (arg0->fB4 < dx) {
-            arg0->fB4 += sx;
+        sx = (ADIFF(arg0->lookAngleX, dx) + 2) >> 2;
+        sy = (ADIFF(arg0->lookAngleY, dy) + 2) >> 2;
+        sz = (ADIFF(arg0->lookAngleZ, dz) + 2) >> 2;
+        if (arg0->lookAngleX < dx) {
+            arg0->lookAngleX += sx;
         }
-        if (dx < arg0->fB4) {
-            arg0->fB4 -= sx;
+        if (dx < arg0->lookAngleX) {
+            arg0->lookAngleX -= sx;
         }
-        if (arg0->fB6 < dy) {
-            arg0->fB6 += sy;
+        if (arg0->lookAngleY < dy) {
+            arg0->lookAngleY += sy;
         }
-        if (dy < arg0->fB6) {
-            arg0->fB6 -= sy;
+        if (dy < arg0->lookAngleY) {
+            arg0->lookAngleY -= sy;
         }
-        if (arg0->fB8 < dz) {
-            arg0->fB8 += sz;
+        if (arg0->lookAngleZ < dz) {
+            arg0->lookAngleZ += sz;
         }
-        if (dz < arg0->fB8) {
-            arg0->fB8 -= sz;
+        if (dz < arg0->lookAngleZ) {
+            arg0->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->fB4, dx) < sx) {
-            arg0->fB4 = dx;
+        if (ADIFF(arg0->lookAngleX, dx) < sx) {
+            arg0->lookAngleX = dx;
         }
-        if (ADIFF(arg0->fB6, dy) < sy) {
-            arg0->fB6 = dy;
+        if (ADIFF(arg0->lookAngleY, dy) < sy) {
+            arg0->lookAngleY = dy;
         }
-        if (ADIFF(arg0->fB8, dz) < sz) {
-            arg0->fB8 = dz;
+        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
+            arg0->lookAngleZ = dz;
         }
     }
-    composeOrientationDelta((SVECTOR *)&arg0->angleX, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->angleX);
+    composeOrientationDelta((SVECTOR *)&arg0->angleX, (SVECTOR *)&arg0->lookAngleX, (SVECTOR *)&arg0->angleX);
 }
 
 void updateOscillatingCameraBoom(StageCamera *arg0)
@@ -707,22 +707,22 @@ void updateOscillatingCameraBoom(StageCamera *arg0)
     s32 sx, sy, sz;
 
     x = stageScene->sceneTicks << 6;
-    arg0->fB8 = 0;
+    arg0->lookAngleZ = 0;
     x = ((u16 *)angleSinTable)[x & 0xFC0];
     dy = 0x1000 - ((s16)x >> 2);
     dx = -dy;
     dy *= 2;
-    arg0->fB4 = dx;
-    arg0->fB6 = dy;
+    arg0->lookAngleX = dx;
+    arg0->lookAngleY = dy;
     pm1 = &m1;
     buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
-    rot = (SVECTOR *)&arg0->fB4;
+    rot = (SVECTOR *)&arg0->lookAngleX;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
-    sx = arg0->f2C;
-    sy = arg0->f2E;
-    sz = arg0->f30;
+    sx = arg0->boomX;
+    sy = arg0->boomY;
+    sz = arg0->boomZ;
     v.vx = sx;
     v.vy = sy;
     v.vz = sz;
@@ -756,7 +756,7 @@ void stepReverseYawCrashOrbit(StageCamera *p)
     VECTOR o;
     s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
     s32 tx, ty;
-    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the orbitDistance load */
     s32 a;
     u16 t;
     s32 dx, dy, dz;
@@ -764,48 +764,48 @@ void stepReverseYawCrashOrbit(StageCamera *p)
     if (gameDisplayState->flags & 0x20000000) {
         return;
     }
-    a = p->fD0 << 7;
+    a = p->modeFrame << 7;
     if (a > 0x1000) {
         a = 0x1000;
     }
-    if (p->fD0 == 0) {
-        p->fE4 = -p->f30 << 6;
+    if (p->modeFrame == 0) {
+        p->orbitDistance = -p->boomZ << 6;
         t = p->angleY;
-        p->fD6 = t + 0x2000;
-        if (p->fD6 < -0x2000) {
-            p->fD6 = t + 0x6000;
+        p->orbitAngleY = t + 0x2000;
+        if (p->orbitAngleY < -0x2000) {
+            p->orbitAngleY = t + 0x6000;
         }
-        if (p->fD6 > 0x2000) {
-            p->fD6 -= 0x4000;
+        if (p->orbitAngleY > 0x2000) {
+            p->orbitAngleY -= 0x4000;
         }
     }
-    if (p->fE4 <= 0xAEFFFF) {
-        p->fE4 += a * 10 / 4096 * 4096;
+    if (p->orbitDistance <= 0xAEFFFF) {
+        p->orbitDistance += a * 10 / 4096 * 4096;
     }
-    if (p->fD4 >= -0x7FF) {
-        p->fD4 -= a / 128;
+    if (p->orbitAngleX >= -0x7FF) {
+        p->orbitAngleX -= a / 128;
     }
-    p->fD6 += a / 128;
-    if (p->fD6 > 0x2000) {
-        p->fD6 -= 0x4000;
+    p->orbitAngleY += a / 128;
+    if (p->orbitAngleY > 0x2000) {
+        p->orbitAngleY -= 0x4000;
     }
-    n = p->fD0;
+    n = p->modeFrame;
     q = (s32)p->sourcePose;
-    dx = p->fD4;
-    dy = p->fD6;
-    dz = p->fD8;
-    p->fD0 = n + 1;
+    dx = p->orbitAngleX;
+    dy = p->orbitAngleY;
+    dz = p->orbitAngleZ;
+    p->modeFrame = n + 1;
     tx = ((TargetSite *)q)->rotation.vx;
     ty = ((TargetSite *)q)->rotation.vy;
     q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
-    n = -p->fE4 >> 9;
+    n = -p->orbitDistance >> 9;
     dx -= tx;
     dy -= ty;
     dz -= q;
     in.vz = n;
-    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->orbitAngleX, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -825,58 +825,58 @@ void stepRollDampedCrashOrbit(StageCamera *p)
     VECTOR o;
     s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
     s32 tx, ty;
-    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the orbitDistance load */
     s32 a;
     s32 dx, dy, dz;
 
     if (gameDisplayState->flags & 0x20000000) {
         return;
     }
-    a = p->fD0 << 7;
+    a = p->modeFrame << 7;
     if (a > 0x1000) {
         a = 0x1000;
     }
-    if (p->fD0 == 0) {
-        p->fE4 = 0x190000 - (p->f30 << 6);
-        p->fD6 = p->angleY;
-        p->fD8 = p->angleZ;
+    if (p->modeFrame == 0) {
+        p->orbitDistance = 0x190000 - (p->boomZ << 6);
+        p->orbitAngleY = p->angleY;
+        p->orbitAngleZ = p->angleZ;
     }
-    if (p->fE4 <= 0xAEFFFF) {
-        p->fE4 += a * 20 / 4096 * 4096;
+    if (p->orbitDistance <= 0xAEFFFF) {
+        p->orbitDistance += a * 20 / 4096 * 4096;
     }
-    if (p->fD4 >= -0x7FF) {
-        p->fD4 -= a / 128;
+    if (p->orbitAngleX >= -0x7FF) {
+        p->orbitAngleX -= a / 128;
     }
-    if (p->fD8 > 0x10) {
-        p->fD8 -= 0x10;
+    if (p->orbitAngleZ > 0x10) {
+        p->orbitAngleZ -= 0x10;
     }
-    if (p->fD8 < -0x10) {
-        p->fD8 += 0x10;
+    if (p->orbitAngleZ < -0x10) {
+        p->orbitAngleZ += 0x10;
     }
-    if (abs(p->fD8) < 0x10) {
-        p->fD8 = 0;
+    if (abs(p->orbitAngleZ) < 0x10) {
+        p->orbitAngleZ = 0;
     }
-    p->fD6 += a / 128;
-    if (p->fD6 > 0x2000) {
-        p->fD6 -= 0x4000;
+    p->orbitAngleY += a / 128;
+    if (p->orbitAngleY > 0x2000) {
+        p->orbitAngleY -= 0x4000;
     }
-    n = p->fD0;
+    n = p->modeFrame;
     q = (s32)p->sourcePose;
-    dx = p->fD4;
-    dy = p->fD6;
-    dz = p->fD8;
-    p->fD0 = n + 1;
+    dx = p->orbitAngleX;
+    dy = p->orbitAngleY;
+    dz = p->orbitAngleZ;
+    p->modeFrame = n + 1;
     tx = ((TargetSite *)q)->rotation.vx;
     ty = ((TargetSite *)q)->rotation.vy;
     q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
-    n = -p->fE4 >> 9;
+    n = -p->orbitDistance >> 9;
     dx -= tx;
     dy -= ty;
     dz -= q;
     in.vz = n;
-    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->orbitAngleX, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -896,51 +896,51 @@ void stepCrashPullback(StageCamera *p)
     VECTOR o;
     s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
     s32 tx, ty;
-    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the orbitDistance load */
     s32 a;
     s32 dx, dy, dz;
 
     if (gameDisplayState->flags & 0x20000000) {
         return;
     }
-    a = p->fD0 << 7;
+    a = p->modeFrame << 7;
     if (a > 0x1000) {
         a = 0x1000;
     }
-    if (p->fD0 == 0) {
-        p->fE4 = 0x190000 - (p->f30 << 6);
-        p->fD6 = p->angleY;
-        p->fD8 = p->angleZ;
+    if (p->modeFrame == 0) {
+        p->orbitDistance = 0x190000 - (p->boomZ << 6);
+        p->orbitAngleY = p->angleY;
+        p->orbitAngleZ = p->angleZ;
     }
-    if (p->fE4 <= 0x3E7FFF) {
-        p->fE4 += a * 10 / 4096 * 4096;
+    if (p->orbitDistance <= 0x3E7FFF) {
+        p->orbitDistance += a * 10 / 4096 * 4096;
     }
-    if (p->fD8 > 0x10) {
-        p->fD8 -= 0x10;
+    if (p->orbitAngleZ > 0x10) {
+        p->orbitAngleZ -= 0x10;
     }
-    if (p->fD8 < -0x10) {
-        p->fD8 += 0x10;
+    if (p->orbitAngleZ < -0x10) {
+        p->orbitAngleZ += 0x10;
     }
-    if (abs(p->fD8) < 0x10) {
-        p->fD8 = 0;
+    if (abs(p->orbitAngleZ) < 0x10) {
+        p->orbitAngleZ = 0;
     }
-    n = p->fD0;
+    n = p->modeFrame;
     q = (s32)p->sourcePose;
-    dx = p->fD4;
-    dy = p->fD6;
-    dz = p->fD8;
-    p->fD0 = n + 1;
+    dx = p->orbitAngleX;
+    dy = p->orbitAngleY;
+    dz = p->orbitAngleZ;
+    p->modeFrame = n + 1;
     tx = ((TargetSite *)q)->rotation.vx;
     ty = ((TargetSite *)q)->rotation.vy;
     q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
-    n = -p->fE4 >> 9;
+    n = -p->orbitDistance >> 9;
     dx -= tx;
     dy -= ty;
     dz -= q;
     in.vz = n;
-    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->orbitAngleX, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -960,7 +960,7 @@ void stepSiteCameraSweep(StageCamera *p)
     VECTOR o;
     s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
     s32 tx, ty;
-    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the orbitDistance load */
     s32 a;
     s32 b;
     s32 v;
@@ -970,7 +970,7 @@ void stepSiteCameraSweep(StageCamera *p)
     if (gameDisplayState->flags & 0x20000000) {
         return;
     }
-    a = p->fD0 << 5;
+    a = p->modeFrame << 5;
     if (a > 0x1000) {
         a = 0x1000;
     }
@@ -979,35 +979,35 @@ void stepSiteCameraSweep(StageCamera *p)
     a = v / 4096;
     a -= 0xE00;
     b = 0x2000 - (rsin(b) << 1);
-    p->fD4 = a;
+    p->orbitAngleX = a;
     h = ((TargetSite *)p->sourcePose)->rotation.vy + b;
-    p->fD6 = h;
+    p->orbitAngleY = h;
     if (h < -0x2000) {
-        p->fD6 = h + 0x4000;
+        p->orbitAngleY = h + 0x4000;
     }
-    if (p->fD6 > 0x2000) {
-        p->fD6 -= 0x4000;
+    if (p->orbitAngleY > 0x2000) {
+        p->orbitAngleY -= 0x4000;
     }
-    n = p->f30;
-    dx = p->fD4;
-    dy = p->fD6;
-    dz = p->fD8;
+    n = p->boomZ;
+    dx = p->orbitAngleX;
+    dy = p->orbitAngleY;
+    dz = p->orbitAngleZ;
     n = (-n << 10) - (b << 9);
-    p->fE4 = n;
-    n = p->fD0;
+    p->orbitDistance = n;
+    n = p->modeFrame;
     q = (s32)p->sourcePose;
-    p->fD0 = n + 1;
+    p->modeFrame = n + 1;
     tx = ((TargetSite *)q)->rotation.vx;
     ty = ((TargetSite *)q)->rotation.vy;
     q = ((TargetSite *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
-    n = -p->fE4 >> 9;
+    n = -p->orbitDistance >> 9;
     dx -= tx;
     dy -= ty;
     dz -= q;
     in.vz = n;
-    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->orbitAngleX, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -1032,7 +1032,7 @@ void setCameraMode(StageCamera *arg0, s32 arg1, SceneObject *arg2)
     if (arg1 & 0xDFF) {
         arg0->flagsAndSlot &= ~0x3F;
         arg0->flagsAndSlot |= (arg2->flags & 0x3F) | 0x100;
-        arg0->fC8 = arg2->flags & 0x3F;
+        arg0->sourceObjectSlot = arg2->flags & 0x3F;
         arg0->sourcePose = &arg2->position;
         arg0->positionOffsetX = 0;
         arg0->positionOffsetY = 0;
@@ -1041,21 +1041,21 @@ void setCameraMode(StageCamera *arg0, s32 arg1, SceneObject *arg2)
         arg0->angleOffsetY = 0;
         arg0->angleOffsetZ = 0;
         idx = arg2->flags & 0x3F;
-        arg0->fC8 = idx;
-        arg0->fC4 = sel;
+        arg0->sourceObjectSlot = idx;
+        arg0->hiddenObjectSlot = sel;
     } else {
-        arg0->fC4 = idx;
+        arg0->hiddenObjectSlot = idx;
         arg0->flagsAndSlot &= ~0x100;
     }
     arg0->mode = arg1;
-    arg0->fD0 = 0;
-    arg0->fCC = 0;
-    arg0->fD4 = 0;
-    arg0->fD6 = 0;
-    arg0->fD8 = 0;
+    arg0->modeFrame = 0;
+    arg0->replayPhase = 0;
+    arg0->orbitAngleX = 0;
+    arg0->orbitAngleY = 0;
+    arg0->orbitAngleZ = 0;
     arg0->fDC = 0;
     arg0->fE0 = 0;
-    arg0->fE4 = 0;
+    arg0->orbitDistance = 0;
 }
 
 void setPlayerCameraMode(int arg0)

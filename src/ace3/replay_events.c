@@ -400,8 +400,8 @@ struct BF_8007E530 {
     unsigned int f7 : 7;
     unsigned int previousModelIndex : 9;
     unsigned int newModelIndex : 9;
-    unsigned char b4;
-    unsigned char b5;
+    unsigned char cellX;
+    unsigned char cellY;
 };
 
 void queueReplayTerrainCellChange(int a0, int a1, int a2, int a3)
@@ -409,8 +409,8 @@ void queueReplayTerrainCellChange(int a0, int a1, int a2, int a3)
     struct BF_8007E530 *p;
 
     p = (struct BF_8007E530 *)reserveObjectMessage(2);
-    p->b4 = a0;
-    p->b5 = a1;
+    p->cellX = a0;
+    p->cellY = a1;
     p->size = 2;
     p->group = 4;
     p->previousModelIndex = a3;

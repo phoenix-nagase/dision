@@ -281,7 +281,7 @@ void beginStageMovie(void)
         requestSceneChange(0x20000, stageScene->sceneArgument);
         return;
     }
-    if (gameDisplayState->f39C & gameDisplayState->f3A7) {
+    if (gameDisplayState->inputPanelEnabled & gameDisplayState->streamInputEnabled) {
         streamRequestPtr->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].inputMode == 1;
     } else {
         streamRequestPtr->showInput = 0;
@@ -507,8 +507,8 @@ s32 beginMovieInputRead(void)
     displayControl->clearB = 0;
     displayControl->requestFlags |= 8;
     if (gameDisplayState->menuStreamIndex == 0) {
-        gameDisplayState->f3A4++;
-        if ((gameDisplayState->f3A4 & 3) != 1) {
+        gameDisplayState->movieInputReadCount++;
+        if ((gameDisplayState->movieInputReadCount & 3) != 1) {
             if ((gameDisplayState->input.held & 0x300) == 0x300) {
                 gameDisplayState->replayCycleMode = 2;
             } else {
@@ -520,7 +520,7 @@ s32 beginMovieInputRead(void)
             return 0x60000002;
         }
     }
-    streamRequestPtr->showInput = gameDisplayState->f39C & gameDisplayState->f3A7;
+    streamRequestPtr->showInput = gameDisplayState->inputPanelEnabled & gameDisplayState->streamInputEnabled;
     n = menuStreamTable[gameDisplayState->menuStreamIndex].inputSpriteStreamId;
     if (streamRequestPtr->showInput != 0 && n != 0) {
         streamRequestPtr->inputSpriteData = allocResidentBytes(streamReadSize(n));

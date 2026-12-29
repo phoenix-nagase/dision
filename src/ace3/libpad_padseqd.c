@@ -31,7 +31,7 @@ int prepareDirectPadCommand(PadPort *p)
             _padCmdParaMode(p, 0);
             return 0;
         }
-        if (p->field49 == 2)
+        if (p->state == 2)
             padPortResetHook(p);
     }
     switch (p->phase) {
@@ -62,10 +62,10 @@ void processDirectPadReply(PadPort *p)
 
     c = *p->status;
     if ((c & 0xF0) == 0) {
-        p->field30[0] = 0xFF;
-        p->field30[1] = 0;
+        p->directBuffer[0] = 0xFF;
+        p->directBuffer[1] = 0;
         p->id = 0;
-        p->field34.game.field35 = 0;
+        p->commandState.game.receivedLength = 0;
         padPortResetHook(p);
         return;
     }
@@ -75,18 +75,18 @@ void processDirectPadReply(PadPort *p)
     if (c == 0xF) {
         p->id = prev;
     } else {
-        p->field30[0] = 0;
-        p->field30[1] = *p->status;
-        p->field34.game.field35 = p->rxIndex;
+        p->directBuffer[0] = 0;
+        p->directBuffer[1] = *p->status;
+        p->commandState.game.receivedLength = p->rxIndex;
         for (i = 2; i < p->rxIndex; i++)
-            p->field30[i] = p->status[i];
+            p->directBuffer[i] = p->status[i];
     }
     if ((!p->status[1] && (p->phase != 1 || p->send) && !p->field50) || p->id != prev)
         padPortResetHook(p);
-    p->field4A = 0;
+    p->failureCount = 0;
     if (p->phase == 0xFF)
         return;
-    if (p->phase != 0 && p->field34.game.command == 0)
+    if (p->phase != 0 && p->commandState.game.command == 0)
         return;
     if ((unsigned char)(p->phase - 2) < 0xFC && *p->status != 0xF3) {
         padPortResetHook(p);
@@ -94,7 +94,7 @@ void processDirectPadReply(PadPort *p)
     }
     switch (p->phase) {
     case 0:
-        p->field49 = 1;
+        p->state = 1;
         p->phase++;
         break;
     case 1:
@@ -117,27 +117,27 @@ void _dirFailAuto(PadPort *p)
     p->field4C++;
     if (p->phase == 0) goto L870; /* FAKE(goto): share the response check. */
     if (p->phase == 1) {
-        if (p->field4A < 0xB) {
-            p->field4A++;
+        if (p->failureCount < 0xB) {
+            p->failureCount++;
             return;
         }
-        p->field49 = 2;
+        p->state = 2;
         p->phase = 0xFF;
         return;
     }
-    if (p->field4A < 0xB) {
-        p->field4A++;
+    if (p->failureCount < 0xB) {
+        p->failureCount++;
         return;
     }
-    if (p->field49 != 0) {
+    if (p->state != 0) {
         padPortResetHook(p);
     }
 L870:
     if (*p->status != 0xF3) {
-        p->field30[0] = 0xFF;
-        p->field30[1] = 0;
+        p->directBuffer[0] = 0xFF;
+        p->directBuffer[1] = 0;
         p->id = 0;
-        p->field34.game.field35 = 0;
+        p->commandState.game.receivedLength = 0;
     }
 }
 

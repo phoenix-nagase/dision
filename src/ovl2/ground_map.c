@@ -207,7 +207,7 @@ typedef struct {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(MapQuadBuffer, quad) == 0x126C, "map quad");
-_Static_assert(__builtin_offsetof(GroundView, f84) == 0x84, "map rows");
+_Static_assert(__builtin_offsetof(GroundView, rowCount) == 0x84, "map rows");
 #endif
 
 void setGroundQuadRows(void)
@@ -216,26 +216,26 @@ void setGroundQuadRows(void)
     MapQuadBuffer *e;
 
     MAP_VIEW->f8C = (s16)MAP_VIEW->groundCommand->opcodeArgument;
-    MAP_VIEW->f84 = MAP_VIEW->groundCommand->yawDegreesOrRows;
+    MAP_VIEW->rowCount = MAP_VIEW->groundCommand->yawDegreesOrRows;
     MAP_VIEW->f88 = 0;
     for (i = 0; i < 2; i++) {
-        e = (MapQuadBuffer *)OVL2_GS->f38[i];
+        e = (MapQuadBuffer *)OVL2_GS->graphicsBuffers[i];
         e->quad.x0 = 0x20;
         e->quad.y0 = 0x12C;
         e->quad.x1 = 0x120;
         e->quad.y1 = 0x12C;
         e->quad.x2 = 0x20;
-        e->quad.y2 = MAP_VIEW->f84 * 0x18 + 0x12C;
+        e->quad.y2 = MAP_VIEW->rowCount * 0x18 + 0x12C;
         e->quad.x3 = 0x120;
-        e->quad.y3 = MAP_VIEW->f84 * 0x18 + 0x12C;
+        e->quad.y3 = MAP_VIEW->rowCount * 0x18 + 0x12C;
         e->quad.u0 = 0;
-        e->quad.v0 = MAP_VIEW->f86 * 0xC;
+        e->quad.v0 = MAP_VIEW->firstRow * 0xC;
         e->quad.u1 = 0xFF;
-        e->quad.v1 = MAP_VIEW->f86 * 0xC;
+        e->quad.v1 = MAP_VIEW->firstRow * 0xC;
         e->quad.u2 = 0;
-        e->quad.v2 = MAP_VIEW->f86 * 0xC + (MAP_VIEW->f84 * 0xC - 2);
+        e->quad.v2 = MAP_VIEW->firstRow * 0xC + (MAP_VIEW->rowCount * 0xC - 2);
         e->quad.u3 = 0xFF;
-        e->quad.v3 = MAP_VIEW->f86 * 0xC + (MAP_VIEW->f84 * 0xC - 2);
+        e->quad.v3 = MAP_VIEW->firstRow * 0xC + (MAP_VIEW->rowCount * 0xC - 2);
     }
 }
 
@@ -1333,18 +1333,18 @@ void updateMapScreen(void)
             setMenuRamp(1, 3, -1, -1);
             if (MAP_VIEW->phase == 0) {
                 if (OVL2_GS->records[0][5].phase == 0) {
-                    OVL2_GS->f1A4 = 0;
+                    OVL2_GS->transitionTick = 0;
                 } else if (OVL2_GS->records[0][5].phase == 1) {
-                    OVL2_GS->f1A4 = (OVL2_GS->f1A4 - 0x102) * 0x1D / 64;
-                    if (OVL2_GS->f1A4 < 0)
-                        OVL2_GS->f1A4 = 0;
-                    if (OVL2_GS->f1A4 > 0x1D)
-                        OVL2_GS->f1A4 = 0x1D;
+                    OVL2_GS->transitionTick = (OVL2_GS->transitionTick - 0x102) * 0x1D / 64;
+                    if (OVL2_GS->transitionTick < 0)
+                        OVL2_GS->transitionTick = 0;
+                    if (OVL2_GS->transitionTick > 0x1D)
+                        OVL2_GS->transitionTick = 0x1D;
                 } else {
-                    OVL2_GS->f1A4 = 0x1D;
+                    OVL2_GS->transitionTick = 0x1D;
                 }
             } else {
-                OVL2_GS->f1A4 = 0x1D;
+                OVL2_GS->transitionTick = 0x1D;
             }
             reverseDrawSlotMotion(0, 5);
             reverseDrawSlotMotion(0, 7);

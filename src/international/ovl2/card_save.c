@@ -95,7 +95,7 @@ void initMenuSaveAccount(MenuSaveAccount *m)
     m->optionBits = 0;
     if (DISPLAY->input.flags & 4)
         m->optionBits = 0x10;
-    if (DISPLAY->f39C & 1)
+    if (DISPLAY->inputPanelEnabled & 1)
         m->optionBits |= 1;
     if (DISPLAY->input.flags & 1)
         m->optionBits |= 2;
@@ -227,9 +227,9 @@ void unpackMenuSaveAccount(void)
         setStreamMono(0);
     applyStreamMix();
     if (m->optionBits & 1)
-        DISPLAY->f39C |= 1;
+        DISPLAY->inputPanelEnabled |= 1;
     else
-        DISPLAY->f39C &= ~1;
+        DISPLAY->inputPanelEnabled &= ~1;
     if (m->optionBits & 2)
         DISPLAY->input.flags |= 1;
     else
@@ -329,7 +329,7 @@ void packMenuSaveAccount(int slot)
     m->totalDebriefEvents = r->totalDebriefEvents;
     m->menuCrashTotal = r->menuCrashTotal;
     m->selectedSaveSlot = slot;
-    if (DISPLAY->f39C & 1)
+    if (DISPLAY->inputPanelEnabled & 1)
         m->optionBits |= 1;
     if (DISPLAY->input.flags & 1)
         m->optionBits |= 2;

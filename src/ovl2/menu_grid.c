@@ -477,15 +477,15 @@ void drawMenuGridScanEffect(void)
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(GameDisplayState, input.flags) == 0x120, "pad effect flags");
-_Static_assert(__builtin_offsetof(GameDisplayState, f39C) == 0x39C, "input panel setting");
-_Static_assert(__builtin_offsetof(GameDisplayState, f95A) == 0x95A, "radar map setting");
+_Static_assert(__builtin_offsetof(GameDisplayState, inputPanelEnabled) == 0x39C, "input panel setting");
+_Static_assert(__builtin_offsetof(GameDisplayState, radarMapDisabled) == 0x95A, "radar map setting");
 _Static_assert(__builtin_offsetof(MenuDrawSelection, view.options.highlight) == 0x32, "option highlight");
 _Static_assert(__builtin_offsetof(MenuDrawSelection, view.options.row) == 0x37, "option row");
 _Static_assert(sizeof(MenuDrawSelection) == 0x40, "draw selection bytes");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pointerOrigins) == 0x184, "choice pointer positions");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pointerAngles) == 0x194, "choice pointer angles");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pointerAngularSpeeds) == 0x19C, "choice pointer speeds");
-_Static_assert(__builtin_offsetof(Ovl2Gs, f1A4) == 0x1A4, "shared motion counter");
+_Static_assert(__builtin_offsetof(Ovl2Gs, transitionTick) == 0x1A4, "shared motion counter");
 _Static_assert(__builtin_offsetof(Ovl2Gs, scripts) == 0x160, "script banks");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "slot records");
 _Static_assert(__builtin_offsetof(Ovl2Gs, activeSlots) == 0x178, "active masks");

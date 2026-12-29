@@ -13,25 +13,25 @@ s32 requestCardPollingStop(void)
 
 s32 getCardPortStatus(s32 i)
 {
-    if (cardState->f348[i] == 0) {
-        if (cardState->f2C[i] != 2) {
+    if (cardState->statusReady[i] == 0) {
+        if (cardState->cardEvent[i] != 2) {
             return 0;
         }
         return 6;
     }
-    switch (cardState->f2C[i]) {
+    switch (cardState->cardEvent[i]) {
     case 1:
         return 1;
     case 2:
         return 2;
     case 0:
     case 3:
-        switch (cardState->f30[i]) {
+        switch (cardState->loadEvent[i]) {
         case 0:
-            if (cardState->f34A[i] == 1) {
+            if (cardState->saveFileFound[i] == 1) {
                 return 5;
             }
-            if (cardState->f34A[i] == 0) {
+            if (cardState->saveFileFound[i] == 0) {
                 return 4;
             }
             /* fallthrough */
@@ -170,7 +170,7 @@ void packWorkingAccount(void)
 
     slot->saveId = gameDisplayState->menuRecordBlock.saveId;
     for (j = 0; j < 6; j++) {
-        TitleSlotControls *dst = &slot->f2C4[j];
+        TitleSlotControls *dst = &slot->controls[j];
 
         for (i = 0xB; i < 0x1F; i++) {
             dst->savedButtons[i - 0xB] = CTX->profiles[j].buttons[i];
@@ -196,16 +196,16 @@ void packWorkingAccount(void)
         }
     }
     for (i = 0; i < 0x3C; i++) {
-        slot->f22[i] = q->bestFrames[0][i];
-        slot->f9A[i] = q->bestFrames[1][i];
-        slot->f112[i] = q->bestFrames[2][i];
-        slot->f18A[i] = q->bestFrames[3][i];
+        slot->bestFrames0[i] = q->bestFrames[0][i];
+        slot->bestFrames1[i] = q->bestFrames[1][i];
+        slot->bestFrames2[i] = q->bestFrames[2][i];
+        slot->bestFrames3[i] = q->bestFrames[3][i];
     }
     for (i = 0; i < 0x1E; i++) {
-        slot->f202[i] = (q->bestRank[0][i * 2] & 0xF) | ((q->bestRank[0][i * 2 + 1] & 0xF) << 4);
-        slot->f220[i] = (q->bestRank[1][i * 2] & 0xF) | ((q->bestRank[1][i * 2 + 1] & 0xF) << 4);
-        slot->f23E[i] = (q->bestRank[2][i * 2] & 0xF) | ((q->bestRank[2][i * 2 + 1] & 0xF) << 4);
-        slot->f25C[i] = (q->bestRank[3][i * 2] & 0xF) | ((q->bestRank[3][i * 2 + 1] & 0xF) << 4);
+        slot->packedBestRank0[i] = (q->bestRank[0][i * 2] & 0xF) | ((q->bestRank[0][i * 2 + 1] & 0xF) << 4);
+        slot->packedBestRank1[i] = (q->bestRank[1][i * 2] & 0xF) | ((q->bestRank[1][i * 2 + 1] & 0xF) << 4);
+        slot->packedBestRank2[i] = (q->bestRank[2][i * 2] & 0xF) | ((q->bestRank[2][i * 2 + 1] & 0xF) << 4);
+        slot->packedBestRank3[i] = (q->bestRank[3][i * 2] & 0xF) | ((q->bestRank[3][i * 2 + 1] & 0xF) << 4);
     }
     for (i = 0; i < 0x14; i++) {
         BITS(slot)->packedDetailStatus[i] = 0;
@@ -219,26 +219,26 @@ void packWorkingAccount(void)
             BITS(slot)->packedPictureStatus[i] |= (q->pictureStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
-    slot->f460 = ((s32 *)displayControl)[2];
-    slot->f462 = ((s32 *)displayControl)[3];
-    slot->f45D = gameDisplayState->voiceVolume;
-    slot->f45E = gameDisplayState->cdVolume;
-    slot->f45C = gameDisplayState->audioFlags;
-    slot->f2C0 = q->totalDebriefEvents;
-    slot->f2C2 = q->totalCrashes;
+    slot->screenX = ((s32 *)displayControl)[2];
+    slot->screenY = ((s32 *)displayControl)[3];
+    slot->voiceVolume = gameDisplayState->voiceVolume;
+    slot->cdVolume = gameDisplayState->cdVolume;
+    slot->audioFlags = gameDisplayState->audioFlags;
+    slot->totalDebriefEvents = q->totalDebriefEvents;
+    slot->totalCrashes = q->totalCrashes;
     slot->fileCursor = q->selectedSaveSlot;
-    slot->f468 = 0;
-    if (gameDisplayState->f39C & 1) {
-        slot->f468 = 1;
+    slot->optionFlags = 0;
+    if (gameDisplayState->inputPanelEnabled & 1) {
+        slot->optionFlags = 1;
     }
     if (gameDisplayState->input.flags & 1) {
-        slot->f468 |= 2;
+        slot->optionFlags |= 2;
     }
     if (gameDisplayState->input.flags & 2) {
-        slot->f468 |= 4;
+        slot->optionFlags |= 4;
     }
-    if (gameDisplayState->f95A == 1) {
-        slot->f468 |= 8;
+    if (gameDisplayState->radarMapDisabled == 1) {
+        slot->optionFlags |= 8;
     }
     {
         u8 *p; /* walks back from the slot's byte 0x10; f46C is at 0x46C of it */
@@ -264,7 +264,7 @@ void packWorkingSaveRecord(void)
     for (i = 0; i < 0x3C; i++) {
         dst->lastFrames[i] = q->lastFrames[i];
         dst->lastDebriefEventCount[i] = q->lastDebriefEventCount[i];
-        dst->fD6[i] = q->missionCrashes[i];
+        dst->missionCrashes[i] = q->missionCrashes[i];
         dst->stageEntryId = gameDisplayState->stageEntryId;
         dst->gunId = gameDisplayState->gunId;
         dst->primaryWeaponId = gameDisplayState->primaryWeaponId;
@@ -296,24 +296,24 @@ void unpackWorkingAccount(u8 *arg0)
     strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
     gameDisplayState->menuRecordBlock.saveId = ((TitleSaveSlot *)cardState->workingAccount)->saveId;
     for (i = 0; i < 0x3C; i++) {
-        q->bestFrames[0][i] = slot->f22[i];
-        q->bestFrames[1][i] = slot->f9A[i];
-        q->bestFrames[2][i] = slot->f112[i];
-        q->bestFrames[3][i] = slot->f18A[i];
+        q->bestFrames[0][i] = slot->bestFrames0[i];
+        q->bestFrames[1][i] = slot->bestFrames1[i];
+        q->bestFrames[2][i] = slot->bestFrames2[i];
+        q->bestFrames[3][i] = slot->bestFrames3[i];
     }
     for (i = 0; i < 0x1E; i++) {
         for (j = 0; j < 2; j++) {
-            q->bestRank[0][i * 2 + j] = (slot->f202[i] >> (j * 4)) & 0xF;
-            q->bestRank[1][i * 2 + j] = (slot->f220[i] >> (j * 4)) & 0xF;
-            q->bestRank[2][i * 2 + j] = (slot->f23E[i] >> (j * 4)) & 0xF;
-            q->bestRank[3][i * 2 + j] = (slot->f25C[i] >> (j * 4)) & 0xF;
+            q->bestRank[0][i * 2 + j] = (slot->packedBestRank0[i] >> (j * 4)) & 0xF;
+            q->bestRank[1][i * 2 + j] = (slot->packedBestRank1[i] >> (j * 4)) & 0xF;
+            q->bestRank[2][i * 2 + j] = (slot->packedBestRank2[i] >> (j * 4)) & 0xF;
+            q->bestRank[3][i * 2 + j] = (slot->packedBestRank3[i] >> (j * 4)) & 0xF;
         }
     }
-    q->totalDebriefEvents = slot->f2C0;
-    q->totalCrashes = slot->f2C2;
+    q->totalDebriefEvents = slot->totalDebriefEvents;
+    q->totalCrashes = slot->totalCrashes;
     q->selectedSaveSlot = slot->fileCursor;
     for (j = 0; j < 6; j++) {
-        TitleSlotControls *src = &slot->f2C4[j];
+        TitleSlotControls *src = &slot->controls[j];
 
         for (i = 0xB; i < 0x1F; i++) {
             CTX->profiles[j].buttons[i] = src->savedButtons[i - 0xB];
@@ -326,11 +326,11 @@ void unpackWorkingAccount(u8 *arg0)
     } else {
         gameDisplayState->input.flags &= ~4;
     }
-    ((s32 *)displayControl)[2] = (s16)((TitleSaveSlot *)cardState->workingAccount)->f460;
-    ((s32 *)displayControl)[3] = (s16)((TitleSaveSlot *)cardState->workingAccount)->f462;
-    gameDisplayState->voiceVolume = slot->f45D;
-    gameDisplayState->cdVolume = slot->f45E;
-    gameDisplayState->audioFlags = slot->f45C;
+    ((s32 *)displayControl)[2] = (s16)((TitleSaveSlot *)cardState->workingAccount)->screenX;
+    ((s32 *)displayControl)[3] = (s16)((TitleSaveSlot *)cardState->workingAccount)->screenY;
+    gameDisplayState->voiceVolume = slot->voiceVolume;
+    gameDisplayState->cdVolume = slot->cdVolume;
+    gameDisplayState->audioFlags = slot->audioFlags;
     if (gameDisplayState->audioFlags & 1) {
         setStreamMono(1);
     } else {
@@ -357,25 +357,25 @@ void unpackWorkingAccount(u8 *arg0)
             q->pictureStatus[i * 4 + j] = (BITS(slot)->packedPictureStatus[i] >> (j * 2)) & 3;
         }
     }
-    if (slot->f468 & 1) {
-        gameDisplayState->f39C |= 1;
+    if (slot->optionFlags & 1) {
+        gameDisplayState->inputPanelEnabled |= 1;
     } else {
-        gameDisplayState->f39C &= ~1;
+        gameDisplayState->inputPanelEnabled &= ~1;
     }
-    if (slot->f468 & 2) {
+    if (slot->optionFlags & 2) {
         gameDisplayState->input.flags |= 1;
     } else {
         gameDisplayState->input.flags &= ~1;
     }
-    if (slot->f468 & 4) {
+    if (slot->optionFlags & 4) {
         gameDisplayState->input.flags |= 2;
     } else {
         gameDisplayState->input.flags &= ~2;
     }
-    if (slot->f468 & 8) {
-        gameDisplayState->f95A = 1;
+    if (slot->optionFlags & 8) {
+        gameDisplayState->radarMapDisabled = 1;
     } else {
-        gameDisplayState->f95A = 0;
+        gameDisplayState->radarMapDisabled = 0;
     }
     displayControl->requestFlags |= 2;
 }
@@ -406,7 +406,7 @@ void setTitleAccountNameAndClearSaveMask(int idx)
 void unpackTitleSaveRecord(u8 arg0)
 {
     s32 i;
-    McSaveRecord *src = cardState->f2FC[arg0];
+    McSaveRecord *src = cardState->saveRecords[arg0];
     MenuRecordBlock *q = &gameDisplayState->menuRecordBlock;
 
     q->selectedSaveSlot = arg0;
@@ -418,7 +418,7 @@ void unpackTitleSaveRecord(u8 arg0)
         /* This first pass spans f7C and part of f9A. The next loop unpacks f7C. */
         q->lastRank[i] = ((u8 *)src + i)[0x7C];
         q->lastDebriefEventCount[i] = src->lastDebriefEventCount[i];
-        q->missionCrashes[i] = src->fD6[i];
+        q->missionCrashes[i] = src->missionCrashes[i];
         gameDisplayState->stageEntryId = src->stageEntryId;
         gameDisplayState->gunId = src->gunId;
         gameDisplayState->primaryWeaponId = src->primaryWeaponId;
@@ -447,7 +447,7 @@ void allocateCardBuffers(void)
     for (i = 0; i < 7; i++) {
         p = allocResidentBytes(sizeof(McSaveRecord));
         if (i < 6) {
-            cardState->f2FC[i] = p;
+            cardState->saveRecords[i] = p;
         } else {
             cardState->workingSave = p;
         }
@@ -462,7 +462,7 @@ _Static_assert(__builtin_offsetof(CardHeader, palette) == 0x60, "icon palette");
 _Static_assert(__builtin_offsetof(CardHeader, frames) == 0x80, "icon frames");
 _Static_assert(__builtin_offsetof(CardHeader, extra) == 0x200, "trailing record");
 _Static_assert(sizeof(TitleSaveSlot) == 0x480, "slot extent");
-_Static_assert(__builtin_offsetof(TitleSaveSlot, f2C4) == 0x2C4, "pilot records");
+_Static_assert(__builtin_offsetof(TitleSaveSlot, controls) == 0x2C4, "pilot records");
 #endif
 
 void buildCardHeader(s32 **icons, s32 *extra)
@@ -543,19 +543,19 @@ void initializeCardSlots(void)
         p->saveMask = 0;
         /* Four overlapping 60-byte clears also reach the packed fields at 0x27A. */
         for (i = 0; i < 0x3C; i++) {
-            p->f18A[i] = 0;
-            p->f112[i] = 0;
-            p->f9A[i] = 0;
-            p->f22[i] = 0;
+            p->bestFrames3[i] = 0;
+            p->bestFrames2[i] = 0;
+            p->bestFrames1[i] = 0;
+            p->bestFrames0[i] = 0;
             ((u8 *)p + i)[0x202] = 0;
             ((u8 *)p + i)[0x220] = 0;
             ((u8 *)p + i)[0x23E] = 0;
             ((u8 *)p + i)[0x25C] = 0;
         }
-        p->f2C0 = 0;
-        p->f2C2 = 0;
+        p->totalDebriefEvents = 0;
+        p->totalCrashes = 0;
         for (i = 0; i < 6; i++) {
-            TitleSlotControls *dst = &p->f2C4[i];
+            TitleSlotControls *dst = &p->controls[i];
 
             for (j = 0; j < 20; j++) {
                 dst->savedButtons[j] = CTX->profiles[i].buttons[j + 11];
@@ -563,29 +563,29 @@ void initializeCardSlots(void)
             dst->options = CTX->profiles[i].options;
             dst->flags = CTX->profiles[i].flags;
         }
-        p->f45C = 0;
-        p->f45D = 0xCC;
-        p->f45E = 0xCC;
-        p->f462 = 0;
-        p->f460 = 0;
+        p->audioFlags = 0;
+        p->voiceVolume = 0xCC;
+        p->cdVolume = 0xCC;
+        p->screenY = 0;
+        p->screenX = 0;
         p->saveMask = 0;
         if (gameDisplayState->input.flags & 4) {
             p->f464 = 0;
         } else {
             p->f464 = 1;
         }
-        p->f468 = 0;
-        if (gameDisplayState->f39C & 1) {
-            p->f468 = 1;
+        p->optionFlags = 0;
+        if (gameDisplayState->inputPanelEnabled & 1) {
+            p->optionFlags = 1;
         }
         if (gameDisplayState->input.flags & 1) {
-            p->f468 |= 2;
+            p->optionFlags |= 2;
         }
         if (gameDisplayState->input.flags & 2) {
-            p->f468 |= 4;
+            p->optionFlags |= 4;
         }
-        if (gameDisplayState->f95A == 1) {
-            p->f468 |= 8;
+        if (gameDisplayState->radarMapDisabled == 1) {
+            p->optionFlags |= 8;
         }
         {
             unsigned long cursor;
@@ -627,13 +627,13 @@ void resetCardState(void)
     cardState->f52 = 0;
     cardState->transferPending = 0;
     cardState->f334 = 0;
-    strcpy(cardState->f338, "empty account");
+    strcpy(cardState->emptyAccountName, "empty account");
     strcpy(cardState->saveFilePaths[0], "bu00:BISLPSP02020AC3ES");
     strcpy(cardState->saveFilePaths[1], "bu10:BISLPSP02020AC3ES");
     p = cardState;
     for (i = 0; i < 2; i++) {
-        p->f2C[i] = 2;
-        p->f30[i] = 2;
+        p->cardEvent[i] = 2;
+        p->loadEvent[i] = 2;
     }
 }
 
@@ -737,7 +737,7 @@ int getAccountSlotBit(int a0)
 
 char *saveDifficultyName(unsigned char idx)
 {
-    return (char *)saveDifficultyNames[cardState->f2FC[idx]->difficulty];
+    return (char *)saveDifficultyNames[cardState->saveRecords[idx]->difficulty];
 }
 
 int workingTitleSaveDifficulty(void)
@@ -749,7 +749,7 @@ int workingTitleSaveDifficulty(void)
    hours, minutes and seconds and held below 1000 hours. */
 char *formatSaveTime(u8 arg0)
 {
-    s32 t = cardState->f2FC[arg0]->frames;
+    s32 t = cardState->saveRecords[arg0]->frames;
     s32 i;
 
     if (t > 30 * 60 * 60 * 1000 - 1) {
@@ -769,7 +769,7 @@ char *formatSaveTime(u8 arg0)
 
 char *saveMissionName(unsigned char arg)
 {
-    return (char *)saveMissionNames[cardState->f2FC[arg]->missionSlot];
+    return (char *)saveMissionNames[cardState->saveRecords[arg]->missionSlot];
 }
 
 extern u8 missionUnits[];
@@ -777,7 +777,7 @@ extern const char *saveUnitNames[];
 
 char *saveUnitName(u8 a0)
 {
-    int i = cardState->f2FC[a0]->missionSlot;
+    int i = cardState->saveRecords[a0]->missionSlot;
     return (char *)saveUnitNames[missionUnits[i]];
 }
 

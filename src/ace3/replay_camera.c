@@ -6,18 +6,18 @@ void setReplayPlayerPoseAndDelta(T_796B8 *p, T2_796B8 *q)
     D_796B8 *v;
     T2_796B8 *r;
 
-    d->f10C = p->w0;
-    v = (D_796B8 *)&d->f10C;
-    v->w4 = p->w4;
-    v->w8 = p->w8;
-    v->h10 = p->h10;
-    v->h12 = p->h12;
-    v->h14 = p->h14;
+    d->replayPlayerX = p->positionX;
+    v = (D_796B8 *)&d->replayPlayerX;
+    v->positionY = p->positionY;
+    v->positionZ = p->positionZ;
+    v->angleX = p->angleX;
+    v->angleY = p->angleY;
+    v->angleZ = p->angleZ;
 
-    d->f124 = q->w0;
-    r = (T2_796B8 *)&d->f124;
-    r->w4 = q->w4;
-    r->w8 = q->w8;
+    d->replayPlayerDeltaX = q->deltaX;
+    r = (T2_796B8 *)&d->replayPlayerDeltaX;
+    r->deltaY = q->deltaY;
+    r->deltaZ = q->deltaZ;
 }
 
 void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
@@ -28,23 +28,23 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
 
     if (p && mode) {
         d = stageScene->activeCamera;
-        d->f134 = p->w0;
-        v = (D_796B8 *)&d->f134;
-        v->w4 = p->w4;
-        v->w8 = p->w8;
-        v->h10 = p->h10;
-        v->h12 = p->h12;
-        v->h14 = p->h14;
+        d->replayTargetX = p->positionX;
+        v = (D_796B8 *)&d->replayTargetX;
+        v->positionY = p->positionY;
+        v->positionZ = p->positionZ;
+        v->angleX = p->angleX;
+        v->angleY = p->angleY;
+        v->angleZ = p->angleZ;
 
-        d->f14C = q->w0;
-        r = (T2_796B8 *)&d->f14C;
-        r->w4 = q->w4;
-        r->w8 = q->w8;
-        if (!stageScene->activeCamera->f15C)
-            stageScene->activeCamera->f15E = 1;
-        stageScene->activeCamera->f15C = mode;
+        d->replayTargetDeltaX = q->deltaX;
+        r = (T2_796B8 *)&d->replayTargetDeltaX;
+        r->deltaY = q->deltaY;
+        r->deltaZ = q->deltaZ;
+        if (!stageScene->activeCamera->replayTargetMode)
+            stageScene->activeCamera->restartReplayShot = 1;
+        stageScene->activeCamera->replayTargetMode = mode;
     } else {
-        stageScene->activeCamera->f15C = 0;
+        stageScene->activeCamera->replayTargetMode = 0;
     }
 }
 
@@ -59,13 +59,13 @@ void tryStartTargetTrackingCamera(s32 arg0)
     if (arg0 < 0)
         return;
     idx = arg0 & 0x3F;
-    if (gameDisplayState->f39D == 0)
+    if (gameDisplayState->targetTrackingEnabled == 0)
         return;
     tbl = sceneObjectSlots;
     if (~tbl[idx]->flags & 0x4000)
         return;
     p = stageScene->activeCamera;
-    p->fC0 = idx;
+    p->trackingSlot = idx;
     setCameraMode(p, 0x800, tbl[0]);
     setStageHudVisible(0);
 }
@@ -794,10 +794,10 @@ void updateReplayCameraPose(StageCamera *arg0)
     held = gameDisplayState->input.held;
     if (gameDisplayState->replayCycleMode == 3)
         pressed = held = 0;
-    input.p0 = &arg0->f10C;
-    input.p2 = &arg0->f124;
-    input.p1 = &arg0->f134;
-    input.p3 = &arg0->f14C;
+    input.p0 = &arg0->replayPlayerX;
+    input.p2 = &arg0->replayPlayerDeltaX;
+    input.p1 = &arg0->replayTargetX;
+    input.p3 = &arg0->replayTargetDeltaX;
     input.pressed = (pressed & 0x209B80) != 0;
     input.time = 0x2EE;
     input.pick = -1;
@@ -815,12 +815,12 @@ void updateReplayCameraPose(StageCamera *arg0)
         input.pick = 4;
     if (held & 0x200000)
         input.pick = 5;
-    if (arg0->f15C != 0 && (gameDisplayState->presentationCount & 0x200))
+    if (arg0->replayTargetMode != 0 && (gameDisplayState->presentationCount & 0x200))
 #else
-    input.p0 = &arg0->f10C;
-    input.p2 = &arg0->f124;
-    input.p1 = &arg0->f134;
-    input.p3 = &arg0->f14C;
+    input.p0 = &arg0->replayPlayerX;
+    input.p2 = &arg0->replayPlayerDeltaX;
+    input.p1 = &arg0->replayTargetX;
+    input.p3 = &arg0->replayTargetDeltaX;
     pressed = gameDisplayState->input.pressed;
     input.time = 0x1C2;
     input.pick = -1;
@@ -840,14 +840,14 @@ void updateReplayCameraPose(StageCamera *arg0)
         input.pick = 4;
     if (gameDisplayState->input.held & 0x200000)
         input.pick = 5;
-    if (arg0->f15C != 0 && (gameDisplayState->presentationCount & 0x100))
+    if (arg0->replayTargetMode != 0 && (gameDisplayState->presentationCount & 0x100))
 #endif
         input.swap = 1;
     else
         input.swap = 0;
-    if (arg0->f15C == 2)
+    if (arg0->replayTargetMode == 2)
         input.swap = 0;
-    args.cameraOffset = &arg0->f2C;
+    args.cameraOffset = &arg0->boomX;
     switch (in->swap) {
     case 0:
         args.subjectPose = (ReplaySubjectPose *)in->p0;
@@ -860,7 +860,7 @@ void updateReplayCameraPose(StageCamera *arg0)
         args.otherPosition = in->p0;
         break;
     }
-    switch (arg0->fCC) {
+    switch (arg0->replayPhase) {
     case 0:
         requestCameraDeltaReset(arg0);
         x = arg0->positionX;
@@ -870,41 +870,41 @@ void updateReplayCameraPose(StageCamera *arg0)
         ry = arg0->angleY;
         rz = arg0->angleZ;
         arg0->f160 = 0;
-        arg0->fF4.pos.vx = x;
-        arg0->fF4.pos.vy = y;
-        arg0->fF4.pos.vz = z;
-        arg0->fF4.rot.vx = rx;
-        arg0->fF4.rot.vy = ry;
-        arg0->fF4.rot.vz = rz;
+        arg0->replayPose.pos.vx = x;
+        arg0->replayPose.pos.vy = y;
+        arg0->replayPose.pos.vz = z;
+        arg0->replayPose.rot.vx = rx;
+        arg0->replayPose.rot.vy = ry;
+        arg0->replayPose.rot.vz = rz;
         if (in->pick < 0)
-            arg0->fEC = replayModeOrder[arg0->fF0++ & 0x1F];
+            arg0->replayModeIndex = replayModeOrder[arg0->replayOrderCursor++ & 0x1F];
         else
-            arg0->fEC = in->pick;
+            arg0->replayModeIndex = in->pick;
         if (~stageScene->flags & 0x10) {
-            if (arg0->f15C == 0)
-                selectedReplayMode = &replayModes[arg0->fEC % 6];
+            if (arg0->replayTargetMode == 0)
+                selectedReplayMode = &replayModes[arg0->replayModeIndex % 6];
             else
-                selectedReplayMode = &replayTargetModes[arg0->fEC % 2];
+                selectedReplayMode = &replayTargetModes[arg0->replayModeIndex % 2];
         } else {
-            if (arg0->f15C == 0)
-                selectedReplayMode = &replayAltModes[arg0->fEC % 3];
+            if (arg0->replayTargetMode == 0)
+                selectedReplayMode = &replayAltModes[arg0->replayModeIndex % 3];
             else
                 selectedReplayMode = &pairedReplayMode;
         }
-        arg0->fCC = 1;
+        arg0->replayPhase = 1;
     case 1:
         mode = selectedReplayMode;
         done = mode->step(&args, (ReplayCameraStepState *)&arg0->f160, lesser(mode->limit, in->time));
         if (selectedReplayMode->kind == 1) {
-            smoothReplayPose(&arg0->f164, &arg0->fF4);
-            arg0->sourcePose = &arg0->fF4;
+            smoothReplayPose(&arg0->smoothedReplayPose, &arg0->replayPose);
+            arg0->sourcePose = &arg0->replayPose;
         } else {
-            arg0->sourcePose = &arg0->f164;
+            arg0->sourcePose = &arg0->smoothedReplayPose;
         }
-        if (done || in->pressed || arg0->f15E) {
-            arg0->f15E = 0;
+        if (done || in->pressed || arg0->restartReplayShot) {
+            arg0->restartReplayShot = 0;
             in->pressed = 0;
-            arg0->fCC = 0;
+            arg0->replayPhase = 0;
         }
         break;
     }
@@ -930,7 +930,7 @@ void updateCameraPose(StageCamera *arg0)
     old.rot.vx = arg0->angleX;
     old.rot.vy = arg0->angleY;
     old.rot.vz = arg0->angleZ;
-    if (AXIS_ABS(arg0->fB4) >= 0x31 || AXIS_ABS(arg0->fB6) >= 0x31 || AXIS_ABS(arg0->fB8) >= 0x31)
+    if (AXIS_ABS(arg0->lookAngleX) >= 0x31 || AXIS_ABS(arg0->lookAngleY) >= 0x31 || AXIS_ABS(arg0->lookAngleZ) >= 0x31)
         arg0->flagsAndSlot |= 0x200;
     else
         arg0->flagsAndSlot &= ~0x200;
@@ -960,11 +960,11 @@ void updateCameraPose(StageCamera *arg0)
         updateCameraLookRotation(arg0);
         break;
     case 0x800:
-        updateTargetTrackingCamera(arg0, arg0->fC0);
+        updateTargetTrackingCamera(arg0, arg0->trackingSlot);
         pressed = gameDisplayState->input.pressed & 0x60F800;
         if (~gameDisplayState->flags & 0x20000000) {
-            arg0->fD0++;
-            if (arg0->fD0 >= 0xB5 || pressed) {
+            arg0->modeFrame++;
+            if (arg0->modeFrame >= 0xB5 || pressed) {
                 n = 1;
                 if (gameDisplayState->playerCameraChoice != 0)
                     n = 2;

@@ -58,7 +58,7 @@ void dispatchNextMissionScene(void)
             argument = p->guidanceVariant;
             next = 0x400;
         } else if (route == 4) {
-            gameDisplayState->f3A0 = 3;
+            gameDisplayState->returnSceneIndex = 3;
             next = 0x1000000;
             selectStageStream(CURRENT_MISSION, p->streamSlot);
             argument = 0;

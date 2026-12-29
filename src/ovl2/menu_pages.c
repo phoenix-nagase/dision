@@ -13,7 +13,7 @@ extern POLY_FT4 *queueCounterRotatingMenuQuads(short x, short y, u_long *ot, int
 
 void runMenuPageFrame(void)
 {
-    switch (OVL2_GS->fE0) {
+    switch (OVL2_GS->saveMenuReturnMode) {
     case 0:
     case 2:
     case 3:
@@ -45,7 +45,7 @@ void runMenuPageFrame(void)
     ((MenuAction const *)menuPageBanks[SAVE_MENU->page])[SAVE_MENU->step]();
     if (SAVE_MENU->hideRotatingQuads != 1)
         SAVE_MENU->packetCursor = (int)queueCounterRotatingMenuQuads(0xE3, 0x157, OVL2_GS->activeOrderingTable, (OVL2_CX->vsyncTick % 64) << 6, (POLY_FT4 *)SAVE_MENU->packetCursor);
-    switch (OVL2_GS->fE0) {
+    switch (OVL2_GS->saveMenuReturnMode) {
     case 0:
     case 2:
     case 3:
@@ -62,7 +62,7 @@ void runMenuPageFrame(void)
         OVL2_GS->viewerBank = 7;
         OVL2_GS->menuStep = 0;
         setResidentArenaCursor((int)saveMenuState);
-        if (OVL2_GS->fE0 == 0) {
+        if (OVL2_GS->saveMenuReturnMode == 0) {
             switch (OVL2_CX->missionSlot) {
             case 0x14:
             case 0x23:
@@ -70,7 +70,7 @@ void runMenuPageFrame(void)
             case 0x2D:
                 OVL2_CX->menuEntryMode = 2;
                 OVL2_CX->menuModeFlags |= 1;
-                OVL2_GS->f94 = 0x60000003;
+                OVL2_GS->sceneResult = 0x60000003;
                 break;
             default:
                 OVL2_CX->menuModeFlags &= ~1;
@@ -80,7 +80,7 @@ void runMenuPageFrame(void)
         OVL2_CX->menuModeFlags &= ~8;
     } else if (SAVE_MENU->exitRequest == 2) {
         closeMenuCardEventHandles();
-        OVL2_GS->f94 = 0x60000004;
+        OVL2_GS->sceneResult = 0x60000004;
     }
 }
 

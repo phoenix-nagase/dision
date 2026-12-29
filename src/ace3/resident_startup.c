@@ -165,24 +165,24 @@ void initResidentDisplayState(void)
     gameDisplayState->voiceVolume = 0xD0;
     gameDisplayState->cdVolume = 0xD0;
     gameDisplayState->audioFlags = 0;
-    gameDisplayState->f39C = 1;
-    gameDisplayState->f39D = 0;
-    gameDisplayState->f39E = 0;
+    gameDisplayState->inputPanelEnabled = 1;
+    gameDisplayState->targetTrackingEnabled = 0;
+    gameDisplayState->hideHud = 0;
     gameDisplayState->playerCameraChoice = 0;
-    gameDisplayState->f3A0 = 0;
-    gameDisplayState->f3A4 = 0;
+    gameDisplayState->returnSceneIndex = 0;
+    gameDisplayState->movieInputReadCount = 0;
     gameDisplayState->replayCycleMode = 0;
     gameDisplayState->stageCycleIndex = 0;
     gameDisplayState->screenEffectFlags = 0;
-    gameDisplayState->f3A7 = 1;
+    gameDisplayState->streamInputEnabled = 1;
     gameDisplayState->menuStreamIndex = 0;
     gameDisplayState->gunId = 1;
     gameDisplayState->primaryWeaponId = 1;
     gameDisplayState->alternateWeaponId = 1;
 
     gameDisplayState->f3AC = 0;
-    gameDisplayState->f3B0 = 0;
-    gameDisplayState->f3B4 = 0;
+    gameDisplayState->pendingState = 0;
+    gameDisplayState->pendingArgument = 0;
     gameDisplayState->menuEntryMode = 0;
 #ifdef REGION_INTERNATIONAL
     gameDisplayState->pictureListIndex = 0;

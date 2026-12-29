@@ -36,6 +36,40 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_replay_pose_slots(self):
+        src = (ROOT / "src/ace3/replay_camera.c").read_text()
+        run_c("""
+#include "ace3/structs.h"
+static StageScene scene, *stageScene = &scene;
+""", definition(src, "void setReplayPlayerPoseAndDelta("),
+              definition(src, "void setReplayTarget("), """
+int main(void) {
+    StageCamera camera = {0};
+    T_796B8 player = {.positionX = 1, .positionY = 2, .positionZ = 3,
+                      .angleX = 0xffff, .angleY = 4, .angleZ = 5};
+    T_796B8 target = {.positionX = -1, .positionY = -2, .positionZ = -3,
+                      .angleX = 6, .angleY = 0x8000, .angleZ = 7};
+    T2_796B8 motion = {8, 9, 10};
+    T2_796B8 other = {11, 12, 13};
+    scene.activeCamera = &camera;
+    setReplayPlayerPoseAndDelta(&player, &motion);
+    setReplayTarget(&target, &other, 2);
+    assert(camera.replayPlayerX == 1 && camera.replayPlayerY == 2 && camera.replayPlayerZ == 3);
+    assert(camera.replayPlayerAngleX == -1 && camera.replayPlayerAngleY == 4 && camera.replayPlayerAngleZ == 5);
+    assert(camera.replayPlayerDeltaX == 8 && camera.replayPlayerDeltaY == 9 && camera.replayPlayerDeltaZ == 10);
+    assert(camera.replayTargetX == -1 && camera.replayTargetY == -2 && camera.replayTargetZ == -3);
+    assert(camera.replayTargetAngleX == 6 && camera.replayTargetAngleY == -32768 && camera.replayTargetAngleZ == 7);
+    assert(camera.replayTargetDeltaX == 11 && camera.replayTargetDeltaY == 12 && camera.replayTargetDeltaZ == 13);
+    assert(camera.replayTargetMode == 2 && camera.restartReplayShot == 1);
+    camera.restartReplayShot = 0;
+    setReplayTarget(&player, &motion, 1);
+    assert(camera.replayTargetMode == 1 && !camera.restartReplayShot);
+    setReplayTarget(0, 0, 0);
+    assert(!camera.replayTargetMode && camera.replayTargetDeltaY == 9);
+    return 0;
+}
+""", display=False)
+
     def test_target_range_selection(self):
         src = (ROOT / "src/ace3/target_selection.c").read_text()
         # Supply explicit limits. The PSX guidance and radio callers leave
@@ -921,7 +955,7 @@ int main(void) {
     assert(!isRadioCaptionActive() && !captionIndex && !captionStep);
     assert(drawRadioCaption(buf, buf) == buf);
 
-    context.f39C = 1;
+    context.inputPanelEnabled = 1;
     scene.sceneState = 4;
     queue.activeCue = queue.queuedCue[1] = queue.queuedCue[2] = queue.queuedCue[3] = 0xFF;
     queue.delay[0] = 1;
@@ -1307,7 +1341,7 @@ static void playGameSample(int id) { sample = id; }
 int main(void) {
     context.input.flags = 0x14;
     context.input.held = 0x10;
-    context.f39C = context.f95A = 9;
+    context.inputPanelEnabled = context.radarMapDisabled = 9;
     context.menuRecordBlock.reopenFlags = 3;
     updateAccountNameConfirmation();
     assert(!resets && !profiles && !sample);
@@ -1317,10 +1351,10 @@ int main(void) {
     assert(resets == 1 && sample == 0x59 && context.menuRecordBlock.reopenFlags == 2);
 #ifdef REGION_JPN
     assert(profiles == 1 && context.input.flags == 0x11);
-    assert(context.f39C == 1 && context.f95A == 0);
+    assert(context.inputPanelEnabled == 1 && context.radarMapDisabled == 0);
 #else
     assert(!profiles && context.input.flags == 0x14);
-    assert(context.f39C == 9 && context.f95A == 9);
+    assert(context.inputPanelEnabled == 9 && context.radarMapDisabled == 9);
 #endif
 }
 """
@@ -2185,7 +2219,7 @@ int main(void) {
     state.page = 9;
     assert(stepMenuPage() == 0 && state.page == 4 && context.menuModeFlags == 0x10);
     command = 0x10;
-    assert(stepMenuPage() == 0x60000009 && context.f3A0 == 3 && (context.menuReopenFlags & 0x20));
+    assert(stepMenuPage() == 0x60000009 && context.returnSceneIndex == 3 && (context.menuReopenFlags & 0x20));
 }
 """, flags=("-DREGION_" + tag,))
 
@@ -3680,7 +3714,7 @@ static void check(int flags, int route, int replay) {
     mission.pendingFlags = flags;
     context.missionSlot = 9;
     context.replay.nextMissionSlot = replay;
-    context.stageEntryId = context.f3A0 = 0;
+    context.stageEntryId = context.returnSceneIndex = 0;
     context.gunId = context.primaryWeaponId = context.alternateWeaponId = 0;
     dispatchNextMissionScene();
 
@@ -3690,7 +3724,7 @@ static void check(int flags, int route, int replay) {
     assert(mission.dispatchCount == (flags + 1) % 256 && mission.pendingFlags == (flags ^ bit));
     assert(mission.route == (change_route ? 0 : route));
     assert(mission.currentPhase == (!bit && route == 0 ? 2 : 99));
-    assert(context.f3A0 == (!bit && route == 4 ? 3 : 0));
+    assert(context.returnSceneIndex == (!bit && route == 4 ? 3 : 0));
     assert(context.missionSlot == (restore ? replay : 9));
     assert(context.stageEntryId == (special ? 25 : 0));
     assert(context.gunId == (special ? 5 : 0));

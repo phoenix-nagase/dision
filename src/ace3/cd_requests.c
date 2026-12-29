@@ -128,7 +128,7 @@ s32 pollCdStream(s32 status)
 
     if (REQ->flags & 0x1000000) {
         if (~REQ->flags & 0x40000000) {
-            REQ->f28 = REQ->lastSector + TICK_SECTORS(*CDS->tick - REQ->lastSectorTick);
+            REQ->estimatedSector = REQ->lastSector + TICK_SECTORS(*CDS->tick - REQ->lastSectorTick);
         }
         if (REQ->flags & 0x10) {
             REQ->flags &= ~0x10;
@@ -225,7 +225,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
     REQ->flags = 0;
     REQ->startSector = entry[1];
     REQ->streamTicks = 0;
-    REQ->f34 = 0;
+    REQ->callbackStatus = 0;
     REQ->complete = done;
     kind = (entry[0] >> 27) & 3;
     tick = *CDS->tick;

@@ -203,7 +203,7 @@ int beginMenuGameOptions(void)
 
     menuGamePhase = 0;
     menuGameRow = 0;
-    if (DISPLAY->f39C == 1) {
+    if (DISPLAY->inputPanelEnabled == 1) {
         menuOldFirst = 0;
         menuGameFirst = 0;
     } else {
@@ -281,9 +281,9 @@ int chooseMenuGameOptions(void)
         if (pressed & 16) {
             playGameSample(60);
             if (menuGameFirst == 0)
-                DISPLAY->f39C = 1;
+                DISPLAY->inputPanelEnabled = 1;
             else
-                DISPLAY->f39C = 0;
+                DISPLAY->inputPanelEnabled = 0;
             switch (menuGameInput) {
             case 0:
                 DISPLAY->input.flags |= 3;
@@ -304,9 +304,9 @@ int chooseMenuGameOptions(void)
         if (pressed & 32) {
             playGameSample(59);
             if (menuOldFirst == 0)
-                DISPLAY->f39C = 1;
+                DISPLAY->inputPanelEnabled = 1;
             else
-                DISPLAY->f39C = 0;
+                DISPLAY->inputPanelEnabled = 0;
             switch (menuOldInput) {
             case 0:
                 DISPLAY->input.flags |= 3;

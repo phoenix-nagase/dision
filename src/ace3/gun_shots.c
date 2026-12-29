@@ -282,7 +282,7 @@ void updateGunShots(void)
             x = t->position.vx;
             y = t->position.vy;
             z = t->position.vz;
-            r = t->f4A;
+            r = t->weaponHitRadius;
             x >>= 12;
             y >>= 12;
             z >>= 12;
