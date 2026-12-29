@@ -15,6 +15,20 @@ typedef struct {
     u8 column, row, cursorMode, cursorFrame;
 } Ovl4Text;
 
+#ifdef REGION_INTERNATIONAL
+typedef struct {
+    Ovl4Text base;
+    u_long *prims[2];
+    u_long *prim;
+    s16 wait;
+    s16 pc;
+} Ovl4State;
+
+typedef struct {
+    s16 x, y;
+} ConsolePosition;
+#endif
+
 /* State of the sample music player. */
 typedef struct {
     int flags;
@@ -39,7 +53,11 @@ typedef struct {
     int pressedOrRepeat;
     char pad134[0x258];
     int languageId; /* The console wraps a negative selection back to the last language. */
+#ifdef REGION_INTERNATIONAL
+    char pad390[0x14];
+#else
     char pad390[0x10];
+#endif
     int returnSceneIndex;
 } Ovl4Context;
 

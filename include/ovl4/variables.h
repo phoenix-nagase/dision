@@ -12,4 +12,11 @@ extern int consoleFade;
 extern int transitionStep;
 extern Ovl4Text *consoleTextState;
 
+#ifdef REGION_INTERNATIONAL
+extern ConsolePosition consolePositions[10];
+extern int consoleScroll[2];
+extern char consoleMessages[32768];
+extern char consoleOpenError[];
+#endif
+
 #endif /* OVL4_VARIABLES_H */

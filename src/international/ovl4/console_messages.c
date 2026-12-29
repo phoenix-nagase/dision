@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl4/variables.h"
+#include "ovl4/functions.h"
 #include "psyq/libapi.h"
 #include "psyq/stdio.h"
 

@@ -31,8 +31,8 @@ segments:
     vram: 0x800CA908
     subsegments:
       - [0x0, rodata]
+      - [0x20C, .rodata, international/ovl5/music_player]
       - [0x220, c, international/ovl5/music_player]
-      - [0x960, asm, ovl5_draw]
       - [0x1090, data]
       - [0x19F8, .data, international/ovl5/music_player]
       - [0x1C6C, data]

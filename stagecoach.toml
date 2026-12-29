@@ -693,8 +693,10 @@ ovl3 = [
 ]
 ovl4 = [
     "src/ovl4/console_audio.c",
+    "src/international/ovl4/console_pages.c",
     "src/international/ovl4/console_messages.c",
     "src/international/ovl4/console_init.c",
+    "src/international/ovl4/console_scene.c",
     "src/international/ovl2/menu_spacing.c",
     "src/international/ovl2/menu_text.c",
 ]
@@ -1234,8 +1236,10 @@ ovl3 = [
 ]
 ovl4 = [
     "src/ovl4/console_audio.c",
+    "src/international/ovl4/console_pages.c",
     "src/international/ovl4/console_messages.c",
     "src/international/ovl4/console_init.c",
+    "src/international/ovl4/console_scene.c",
     "src/international/ovl2/menu_spacing.c",
     "src/international/ovl2/menu_text.c",
 ]

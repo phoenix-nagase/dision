@@ -235,6 +235,100 @@ int main(void) {
 }
 """)
 
+    def test_international_music_display(self):
+        src = (ROOT / "src/international/ovl5/music_player.c").read_text()
+        for region, fps, y in (("USA", 60, 213), ("EUR", 50, 237)):
+            with self.subTest(region=region):
+                run_c("""
+#include <string.h>
+#define u_long u32
+#include "ace3/structs.h"
+static GameDisplayState context, *gameDisplayState = &context;
+""", src[src.index("typedef struct"):src.index("} PlayerState;") + len("} PlayerState;")], """
+static PlayerState state, *player = &state;
+static char *playerStatus[4], playerNoNumber[1], playerNoTime[1], playerSeparator[1];
+static u8 title[1];
+static const u8 *playerNames[40] = {[39] = title};
+static int digits[3], count;
+static int playGameSample(int id) { assert(0); return 0; }
+static int queueText(int x, int y, char *label) { assert(y == ROW); return x + 6; }
+static int queueDecimal(int x, int y, int value, int fmt) {
+    assert(y == ROW && fmt == 0x102 && count < 3);
+    digits[count++] = value;
+    return x + 12;
+}
+static u32 *drawLocalizedGlyphs(u32 *ot, u32 *p, int x, int y, int color, const u8 *label) {
+    assert(label == title);
+    return p;
+}
+static int measureLocalizedPrompt(const u8 *label) { assert(label == title); return 17; }
+""", src[src.index("u_long *setPlayerPage("):], """
+int main(void) {
+    u32 ot = 0, packets[64] = {0};
+    state.mode = 2;
+    state.selected = 38;
+    state.ticks = 3600 * FPS - 1;
+    drawMusicPlayer(&ot, packets);
+    assert(count == 3 && digits[0] == 39 && digits[1] == 59 && digits[2] == 59);
+    state.ticks++;
+    count = 0;
+    drawMusicPlayer(&ot, packets);
+    assert(count == 3 && digits[1] == 0 && digits[2] == 0);
+    return 0;
+}
+""", flags=("-DREGION_" + region, f"-DFPS={fps}", f"-DROW={y}",
+            "-Wno-pointer-to-int-cast", "-fno-strict-aliasing"), display=False)
+
+    def test_international_console_pages(self):
+        src = (ROOT / "src/international/ovl4/console_pages.c").read_text()
+        run_c("""
+#include "ovl4/structs.h"
+#include <string.h>
+static ConsolePosition consolePositions[10];
+static int page, errors, reads, closes, uploads;
+static char consolePagePath[1], consoleOpenError[1];
+#define sprintf testPath
+#define printf testError
+static void testPath(char *file, char *fmt, int bg, int i) {
+    assert(fmt == consolePagePath && bg == 24 && i == page + 1 && i <= 9);
+    file[0] = page = i;
+}
+static int open(char *file, int flags) {
+    assert(file[0] == page && flags == 1);
+    return page == 3 ? -1 : page;
+}
+static void testError(char *fmt, char *file) {
+    assert(fmt == consoleOpenError && file[0] == 3);
+    errors++;
+}
+static void read(int fd, u32 *img, int size) {
+    assert(fd == (page == 3 ? -1 : page) && size == 19744);
+    reads++;
+    memset(img, 0, size);
+    img[2] = 12 + page * 4;
+}
+static void close(int fd) {
+    assert(fd == (page == 3 ? -1 : page) && reads == page);
+    closes++;
+}
+static void uploadTim(u32 *img) {
+    assert(closes == page && img[3] == (511u << 16 | 704));
+    assert(img[6 + page] == (u32)((page * 17 << 16) | page * 64));
+    uploads++;
+}
+""", src[src.index("typedef struct"):src.index("extern char consolePagePath")],
+              definition(src, "void loadConsolePages("), """
+int main(void) {
+    for (int i = 1; i <= 9; i++) {
+        consolePositions[i].x = i * 64;
+        consolePositions[i].y = i * 17;
+    }
+    loadConsolePages(24);
+    assert(uploads == 9 && errors == 1);
+    return 0;
+}
+""", flags=("-DREGION_USA",), display=False)
+
     def test_international_console_messages(self):
         source = (ROOT / "src/international/ovl4/console_messages.c").read_text()
         run_c("""

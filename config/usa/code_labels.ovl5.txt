@@ -1,5 +1,7 @@
 uploadTim = 0x80026E54;
 allocResidentBytes = 0x800270C4;
+queueText = 0x800272BC;
+queueDecimal = 0x8002737C;
 getDiscStatus = 0x8002B29C;
 getCdRequestFlags = 0x8002B320;
 getCdStreamTicks = 0x8002B334;
@@ -8,5 +10,8 @@ requestStreamReset = 0x8002C440;
 requestStreamMode = 0x8002C48C;
 enqueueStreamTrackList = 0x8002C670;
 getActiveStreamId = 0x8002C868;
+playGameSample = 0x8002D8E4;
+drawLocalizedGlyphs = 0x80035484;
+measureLocalizedPrompt = 0x8003554C;
 stageSceneHandlers = 0x800AF214;
 gameDisplayState = 0x800BB828;
