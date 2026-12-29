@@ -9184,6 +9184,13 @@ matrix row before transforming all four corners.
 
 ### International menu drawing commands
 
+The title and main menus link the same command interpreter into
+overlays 1 and 2. They also share the card routines, TIM uploads,
+primitives, spacing, audio, label handling and geometry. Their
+pointers resolve to separate addresses. All four overlays link the
+three language and line lookups. Credits in overlay 3 only share the
+spacing routine on the US disc.
+
 The interpreter uses a 0x7C-byte scratchpad block at 0x1F800000. It copies
 28 lengths and 28 condition flags there, then follows the selected draw
 list. Lengths include the opcode and count 32-bit words. A zero opcode
@@ -9212,7 +9219,8 @@ the selection lies outside the range.
 A draw-area x of -1 restores the full 320-pixel width with a height of
 480 in the US and 511 in Europe. Both releases test the rectangle width
 when checking whether its bottom edge exceeds the limit. The two border
-tiles start at y = -1 and 511 in the US, or -2 and 511 in Europe.
+tiles start at y = -1 and 511 on both title screens and in the US main
+menu. The European main menu alone moves the upper tile to y = -2.
 
 ### International menu textures and draw state
 

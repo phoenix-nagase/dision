@@ -1549,7 +1549,7 @@ int main(void) {
 """, flags=("-DREGION_" + tag, "-DHEIGHT=" + str(height)), display=False)
 
     def test_international_menu_draw(self):
-        draw = (ROOT / "src/international/ovl2/menu_draw.c").read_text()
+        draw = (ROOT / "src/international/menu_draw.inc").read_text()
         for tag, period in (("USA", 60), ("EUR", 50)):
             with self.subTest(tag=tag):
                 run_c("""
@@ -1605,6 +1605,49 @@ int main(void) {
     }
 }
 """, flags=("-DREGION_" + tag, f"-DPERIOD={period}"))
+
+    def test_international_menu_borders(self):
+        root = ROOT / "src/international"
+        draw = (root / "menu_draw.inc").read_text()
+        body = draw[draw.index("extern int menuCommandLengths"):]
+        # Use host pointers for the packet cursor and supply a local scratchpad.
+        body = body.replace("int drawMenuList(int packet)", "long drawMenuList(long packet)")
+        body = body.replace("(int)menuDrawState->packet", "(long)menuDrawState->packet")
+        body = body.replace("(MenuDrawScript *)0x1F800000", "&scratch")
+        for overlay in ("ovl1", "ovl2"):
+            spec = (root / overlay / "menu_draw.c").read_text().split('#include "../menu_draw.inc"')[0]
+            for tag in ("USA", "EUR"):
+                top = -2 if overlay == "ovl2" and tag == "EUR" else -1
+                with self.subTest(overlay=overlay, tag=tag):
+                    run_c(spec, """
+#include "ovl2/international_draw.h"
+static MenuDrawState state;
+static MenuDrawScript scratch;
+MenuDrawState *menuDrawState = &state;
+MenuDrawScript *menuDrawScript;
+static struct { int clearR, clearG, clearB; } clear = {10, 20, 30}, *displayControl = &clear;
+int menuCommandLengths[28];
+u8 menuCommandConditions[28];
+static int links;
+#undef addPrim
+#define addPrim(slot, p) assert((slot) == state.ot + 15), links++
+void runMenuDrawCommands(int index) {
+    assert(index == 2 && menuDrawScript->blend == -1);
+    assert(scratch.lengths[27] == 3 && scratch.conditional[27] == 1);
+}
+""", body, """
+int main(void) {
+    TILE tiles[2];
+    u_long ot[16];
+    state.ot = ot;
+    state.selection = 2;
+    menuCommandLengths[27] = 3;
+    menuCommandConditions[27] = 1;
+    assert(drawMenuList((long)tiles) == (long)(tiles + 2));
+    assert(links == 2 && tiles[0].y0 == TOP && tiles[1].y0 == 511);
+    assert(tiles[0].w == 320 && tiles[1].h == 4 && tiles[1].b0 == 30);
+}
+""", flags=("-DREGION_" + tag, f"-DTOP={top}"), display=False)
 
     def test_international_menu_tim(self):
         tim = (ROOT / "src/international/ovl2/menu_tim.c").read_text()

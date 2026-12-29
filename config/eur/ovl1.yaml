@@ -9,7 +9,8 @@ options:
   target_path: disc/eur/ovl1.text
   asm_path: asm/eur/ovl1
   asset_path: asm/eur/ovl1/assets
-  src_path: src/ovl1
+  src_path: src
+  symbol_addrs_path: config/eur/symbol_addrs.ovl1.txt
   build_path: build/eur
   ld_script_path: config/eur/ovl1.ld
   elf_path: build/eur/ovl1.elf
@@ -30,6 +31,30 @@ segments:
     vram: 0x800C9DC0
     subsegments:
       - [0x0, rodata]
-      - [0x1200, asm, ovl1]
+      - [0x4, .rodata, international/ovl2/card_ports]
+      - [0x28, rodata]
+      - [0x68, .rodata, international/ovl2/card_save]
+      - [0x98, rodata]
+      - [0x134, .rodata, international/ovl2/menu_spacing]
+      - [0xD8C, rodata]
+      - [0x11EC, .rodata, international/ovl2/menu_geometry]
+      - [0x1200, asm, ovl1_1200]
+      - [0x1CE8, c, international/ovl2/card_ports]
+      - [0x29EC, c, international/ovl2/card_save]
+      - [0x3BA8, c, international/ovl2/card_directory]
+      - [0x3D90, c, international/ovl2/card_transfer]
+      - [0x4824, c, international/ovl2/menu_tim]
+      - [0x4BC0, c, international/ovl2/menu_primitives]
+      - [0x4CEC, c, international/ovl2/menu_spacing]
+      - [0x5D30, asm, ovl1_5D30]
+      - [0x6390, c, international/ovl2/menu_text]
+      - [0x6494, c, international/ovl2/menu_audio]
+      - [0x66F8, c, international/ovl2/menu_labels]
+      - [0x69D8, asm, ovl1_69D8]
+      - [0x8FA0, c, international/ovl2/menu_geometry]
+      - [0x9874, c, international/ovl2/menu_commands]
+      - [0xB51C, c, international/ovl1/menu_draw]
       - [0xBB80, data]
+      - [0xEA8C, .data, international/ovl2/menu_commands]
+      - [0xEB88, data]
   - [0x11250]
