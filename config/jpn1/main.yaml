@@ -56,7 +56,7 @@ segments:
       # to the next unit's (the SDK's pieces are in the order the linker put
       # them, not the order of their code).
       - [0x0, .rodata, boot_constants]
-      - [0x38, .rodata, game_801233E8]
+      - [0x38, .rodata, boot_menu]
       - [0x2908, .rodata, libgpu_sys]
       - [0x2B28, .rodata, libc2_prnt]
       - [0x2D48, .rodata, libcd_event]
@@ -84,7 +84,7 @@ segments:
       # signature matched. The game's code is game_<address>, cut where the
       # first function reaching a new piece of read-only data begins: first
       # guesses at its objects.
-      - [0x33E8, c, game_801233E8]
+      - [0x33E8, c, boot_menu]
       - [0x55A4, asm, crt0]                   # Psy-Q's crt0, 2MBYTE.OBJ
       - [0x5668, asm, libapi_c57]             # LIBAPI C57.OBJ
       - [0x5678, asm, libapi_c67]             # LIBAPI C67.OBJ
@@ -124,7 +124,7 @@ segments:
       - [0xD068, c, libc2_setjmp]             # LIBC2 SETJMP.OBJ
       - [0xD0E8, c, libetc_intr_vb]           # LIBETC INTR_VB.OBJ
       - [0xD208, c, libetc_intr_dma]          # LIBETC INTR_DMA.OBJ
-      - [0xD4A8, c, obj_8012D4A8]             # no signature matched
+      - [0xD4A8, c, libetc_vmode]             # no signature matched
       - [0xD4D8, c, libsnd_ssinit_c]          # LIBSND SSINIT_C.OBJ
       - [0xD518, c, libsnd_ssinit]            # LIBSND SSINIT.OBJ, Psy-Q 4.3
       - [0xD608, c, libsnd_sssattr]           # LIBSND SSSATTR.OBJ
@@ -134,7 +134,7 @@ segments:
       - [0xDB98, c, libsnd_sscall]            # LIBSND SSCALL.OBJ
       - [0xDE08, c, libsnd_cres]              # LIBSND CRES.OBJ
       - [0xE018, c, libsnd_pause]             # LIBSND PAUSE.OBJ
-      - [0xE0B8, c, obj_8012E0B8]             # no signature matched
+      - [0xE0B8, c, libsnd_sequence_tick]             # no signature matched
       - [0xE0E8, c, libsnd_midiread]          # LIBSND MIDIREAD.OBJ
       - [0xE7D8, c, libsnd_miditime]          # LIBSND MIDITIME.OBJ
       - [0xE888, c, libsnd_next]              # LIBSND NEXT.OBJ
@@ -145,7 +145,7 @@ segments:
       - [0xEE28, c, libsnd_tempo]             # LIBSND TEMPO.OBJ
       - [0xF048, c, libsnd_ut_keyv]           # LIBSND UT_KEYV.OBJ, Psy-Q 4.3
       - [0xF408, c, libsnd_vm_aloc2]          # LIBSND VM_ALOC2.OBJ, Psy-Q 4.3
-      - [0xF5D8, c, obj_8012F5D8]             # no signature matched
+      - [0xF5D8, c, libsnd_release_offset]             # no signature matched
       - [0xF5E8, c, libsnd_vm_f]              # LIBSND VM_F.OBJ, Psy-Q 4.3
       - [0xFA78, c, libsnd_vm_init]           # LIBSND VM_INIT.OBJ, Psy-Q 4.3
       - [0xFDC8, c, libsnd_vm_n2p]            # LIBSND VM_N2P.OBJ, Psy-Q 4.3
@@ -159,7 +159,7 @@ segments:
       - [0x113B8, c, libsnd_vs_vh]            # LIBSND VS_VH.OBJ, Psy-Q 4.3
       - [0x11808, c, libsnd_vs_vtb]           # LIBSND VS_VTB.OBJ
       - [0x118C8, c, libsnd_vs_vtc]           # LIBSND VS_VTC.OBJ
-      - [0x118F8, c, obj_801318F8]            # no signature matched
+      - [0x118F8, c, libspu_init]            # no signature matched
       - [0x11918, c, libspu_s_ini]            # LIBSPU S_INI.OBJ
       - [0x11A78, asm, libapi_a08]            # LIBAPI A08.OBJ
       - [0x11A88, asm, libapi_a12]            # LIBAPI A12.OBJ
@@ -243,7 +243,7 @@ segments:
       - [0x7467C, .data, libetc_intr_dma]
       - [0x7469C, .data, intr_madr]
       - [0x746A0, data]
-      - [0x746A8, .data, obj_8012D4A8]
+      - [0x746A8, .data, libetc_vmode]
       - [0x746B8, .data, voice_exclusion]
       - [0x746BC, .data, psyq_stamp_10]
       - [0x746C4, .data, libsnd_ssinit]
@@ -280,7 +280,7 @@ segments:
       - [0x74F14, data]
       - [0x74F20, .data, pad_reply]
       - [0x74F2C, .data, pad_steps]
-      - {start: 0x74F40, type: .sdata, name: game_801233E8, linker_section_order: .data}
+      - {start: 0x74F40, type: .sdata, name: boot_menu, linker_section_order: .data}
       - [0x74F4C, data]
       - [0x74F50, .data, boot_draw_height]
       - [0x74F54, data]
@@ -293,7 +293,7 @@ segments:
       - {start: 0x74F88, type: .bss, vram: 0x80194FD0, name: boot_file}
       - {start: 0x74F88, type: bss, vram: 0x80194FE8, name: after_boot_file}
       - {start: 0x74F88, type: .bss, vram: 0x80194FF0, name: boot_sector}
-      - {start: 0x74F88, type: .bss, vram: 0x801957F0, name: game_801233E8}
+      - {start: 0x74F88, type: .bss, vram: 0x801957F0, name: boot_menu}
       - {start: 0x74F88, type: .bss, vram: 0x801C9D00, name: gpu_clear}
       - {start: 0x74F88, type: bss, vram: 0x801C9D24, name: after_gpu_clear}
       - {start: 0x74F88, type: .bss, vram: 0x801C9D28, name: gpu_restore}

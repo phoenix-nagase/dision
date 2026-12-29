@@ -37,7 +37,7 @@ static GameDisplayState context, *gameDisplayState = &context;
 
 class RuntimeTests(unittest.TestCase):
     def test_menu_trail_speed_and_edges(self):
-        src = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
+        src = (ROOT / "src/ovl2/menu_effects.c").read_text()
         path = definition(src, "void advanceMenuTrailPath(")
         speed = path[path.index("#ifdef REGION_INTERNATIONAL"):path.index("    if (a->pathSteps != 0)")]
         reset = definition(src, "void resetMenuTrailAtViewEdge(")
@@ -104,7 +104,7 @@ int main(void) {
 """, flags=("-DREGION_" + region,), display=False)
 
     def test_international_boot_transfer(self):
-        src = (ROOT / "src/game_801233E8.c").read_text()
+        src = (ROOT / "src/boot_menu.c").read_text()
         layouts = src[src.index("typedef struct"):src.index("/* Check target offsets")]
         entry = definition(src, "int main(void)").replace("int main(void)", "int boot(void)")
         run_c("""
@@ -451,7 +451,7 @@ int main(void) {
 """, display=False)
 
     def test_international_prompts_and_alignment(self):
-        src = (ROOT / "src/ace3/game_80032518.c").read_text()
+        src = (ROOT / "src/ace3/pause_menu.c").read_text()
         start = src.index("typedef struct {\n    s16 clut;")
         end = src.index("INCLUDE_ASM", start)
         run_c(src[start:end], """
@@ -484,8 +484,8 @@ int main(void) {
 """, flags=("-DREGION_EUR",))
 
     def test_international_stage_index_and_glyphs(self):
-        stage = (ROOT / "src/ace3/game_80032518.c").read_text()
-        text = (ROOT / "src/ace3/object_steering.c").read_text()
+        stage = (ROOT / "src/ace3/stage_loading.c").read_text()
+        text = (ROOT / "src/ace3/mission_links.c").read_text()
         for region in ("USA", "EUR"):
             run_c("static StageEntry stageEntries[16];",
                   definition(stage, "void advanceStageEntry(void)\n{"),
@@ -510,8 +510,8 @@ int main(void) {
 """, flags=("-DREGION_" + region,))
 
     def test_effect_frame_and_panel(self):
-        effects = (ROOT / "src/ace3/game_8007F9E8.c").read_text()
-        hud = (ROOT / "src/ace3/game_800399D4.c").read_text()
+        effects = (ROOT / "src/ace3/stage_effects.c").read_text()
+        hud = (ROOT / "src/ace3/message_panel.c").read_text()
         for region in ("JPN1", "USA", "EUR"):
             run_c("""
 static StageScene scene, *stageScene = &scene;
@@ -569,7 +569,7 @@ int main(void) {
 """, flags=("-DREGION_" + region,))
 
     def test_replay_music_modes(self):
-        source = (ROOT / "src/ace3/game_80073928.c").read_text()
+        source = (ROOT / "src/ace3/replay_events.c").read_text()
         for region in ("JPN1", "USA", "EUR"):
             run_c("""
 static StageScene scene, *stageScene = &scene;
@@ -604,7 +604,7 @@ int main(void) {
 """, flags=("-DREGION_" + region,))
 
     def test_international_composite_glyphs(self):
-        src = (ROOT / "src/ace3/object_steering.c").read_text()
+        src = (ROOT / "src/ace3/mission_links.c").read_text()
         run_c("""
 #include "ace3/mission_tables.h"
 """, src[src.index("typedef struct { u8 phase;"):src.index("} DisplayMessageState;") + len("} DisplayMessageState;")],
@@ -625,7 +625,7 @@ int main(void) {
 """, flags=("-DREGION_EUR",), display=False)
 
     def test_european_mission_messages(self):
-        src = (ROOT / "src/ace3/object_steering.c").read_text()
+        src = (ROOT / "src/ace3/mission_links.c").read_text()
         start = src.rindex("typedef struct {", 0, src.index("} LocalizedLine;"))
         select = definition(src, "void selectDisplayMessage(")
         # Preserve host pointer width for the PSX address calculation.
@@ -677,7 +677,7 @@ int main(void) {
 """, flags=("-DREGION_EUR",))
 
     def test_international_caption_packets(self):
-        src = (ROOT / "src/ace3/game_800581C4.c").read_text()
+        src = (ROOT / "src/ace3/mission_hud.c").read_text()
         start = src.rindex("typedef struct {", 0, src.index("} CaptionStyle;"))
         # Keep packet words at 32 bits and use the host width for the glyph table address.
         emit = definition(src, "u_long *emitCaptionText(").replace("(u_long)table", "(uintptr_t)table")
@@ -710,7 +710,7 @@ int main(void) {
 
     def test_international_radio_and_rank_branches(self):
         src = (ROOT / "src/ace3/mission_runtime.c").read_text()
-        style = (ROOT / "src/ace3/game_800581C4.c").read_text()
+        style = (ROOT / "src/ace3/mission_hud.c").read_text()
         start = style.rindex("typedef struct {", 0, style.index("} CaptionStyle;"))
         radio = src.index("typedef struct { s16 first, count; } CaptionRange;")
         run_c(style[start:style.index("extern u8 captionGlyphs", start)], """
@@ -949,7 +949,8 @@ int main(void) {
               definition(source, "u32 sumPsyWords("), check, display=False)
 
     def test_weapon_override_and_impact_marker(self):
-        source = (ROOT / "src/ace3/game_800399D4.c").read_text()
+        source = (ROOT / "src/ace3/target_selection.c").read_text()
+        hud = (ROOT / "src/ace3/target_hud.c").read_text()
         helpers = """
 static SharedHudState sharedHudState;
 static s32 objectSlotFlags[64], alternate;
@@ -988,11 +989,11 @@ int main(void) {
         for release in ("REGION_JPN", "REGION_JPN1"):
             with self.subTest(release=release):
                 run_c(helpers, definition(source, "s32 getPlayerWeaponOverride(void)\n{"),
-                      definition(source, "void updateTargetHud(void)\n{"), check,
+                      definition(hud, "void updateTargetHud(void)\n{"), check,
                       flags=("-D" + release,))
 
     def test_stream_deadline(self):
-        source = (ROOT / "src/ace3/game_80028848.c").read_text()
+        source = (ROOT / "src/ace3/pad_and_cd.c").read_text()
         helpers = """
 #include "ace3/structs.h"
 #include "psyq/libcd.h"
@@ -1030,7 +1031,7 @@ int main(void) {
                       flags=("-DREGION_" + release, f"-DTICKS={ticks}"), display=False)
 
     def test_cd_resume_deadline(self):
-        source = (ROOT / "src/ace3/game_8002A2C0.c").read_text()
+        source = (ROOT / "src/ace3/cd_requests.c").read_text()
         timing = source[source.index("#ifdef REGION_EUR", source.index("/* The drive supplies")):
                         source.index("/* The stream request")]
         helpers = """
@@ -1065,7 +1066,7 @@ int main(void) {
                       flags=("-DREGION_" + release, f"-DTICKS={ticks}"), display=False)
 
     def test_tracked_voice_types(self):
-        source = (ROOT / "src/ace3/game_8002A2C0.c").read_text()
+        source = (ROOT / "src/ace3/game_sound.c").read_text()
         tables = (ROOT / "src/ace3/tracked_voices.c").read_text().replace('#include "common.h"', '')
         helpers = """
 static TrackedSlot trackedSlots[4];
@@ -1098,7 +1099,7 @@ int main(void) {
                       flags=("-DREGION_" + release, f"-DTYPE_COUNT={size}"), display=False)
 
     def test_third_pad_hold_counter(self):
-        source = (ROOT / "src/ace3/game_80028848.c").read_text()
+        source = (ROOT / "src/ace3/pad_and_cd.c").read_text()
         macros = source[source.index("#define CLEAR_PAD_INPUT"):source.index("void mapPadInput(")]
         helpers = """
 static int padMotorPatterns[16];
@@ -1145,7 +1146,7 @@ int main(void) {
                       check, flags=("-D" + release,))
 
     def test_account_confirmation(self):
-        source = (ROOT / "src/ovl1/game_800CC5D8.c").read_text()
+        source = (ROOT / "src/ovl1/account_setup.c").read_text()
         update = definition(source, "void updateAccountNameConfirmation(")
         helpers = """
 #include <string.h>
@@ -1184,7 +1185,7 @@ int main(void) {
                 run_c(helpers, update, check, flags=("-D" + release,))
 
     def test_map_intro_input(self):
-        source = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
+        source = (ROOT / "src/ovl2/ground_map.c").read_text()
         intro = definition(source, "void stepMapIntro(")
         helpers = """
 #include "ovl2/structs.h"
@@ -1224,7 +1225,7 @@ int main(void) {
                 run_c(helpers, intro, check, flags=("-D" + release,))
 
     def test_console_name_terminator(self):
-        source = (ROOT / "src/ovl4/game_800CE0C0.c").read_text()
+        source = (ROOT / "src/ovl4/console_script.c").read_text()
         end = source.index("} ConsoleCommand;") + len("} ConsoleCommand;")
         command = source[source.index("#define CONTEXT"):end]
         writer = definition(source, "void writeConsolePlayerNameChar(")
@@ -1262,8 +1263,9 @@ int main(void) {
                 run_c(helpers, command, writer, check, flags=("-D" + release,))
 
     def test_regional_rendering(self):
-        source = (ROOT / "src/ace3/game_8005F124.c").read_text()
-        packets = source[source.index("typedef struct {"):source.index("extern AxisFilter")]
+        source = (ROOT / "src/ace3/avionics_hud.c").read_text()
+        models = (ROOT / "src/ace3/scene_models.c").read_text()
+        packets = source[source.index("typedef struct {"):source.index("void initAvionicsHudPackets")]
         fixtures = """
 static Unk800BCE54_28 camera;
 static StageScene scene = {.activeCamera = &camera}, *stageScene = &scene;
@@ -1334,13 +1336,13 @@ int main(void) {
             with self.subTest(region=region):
                 run_c(packets, fixtures,
                       definition(source, "void drawHorizonLines("),
-                      definition(source, "Unk80067380 *appendExtendedSceneObjects("),
+                      definition(models, "Unk80067380 *appendExtendedSceneObjects("),
                       definition(source, "int countBallisticFallFrames("),
                       definition(source, "void drawBallisticImpactMarker("), check,
                       flags=(f"-DREGION_{region}", f"-DCENTER={center}", f"-DINTL={intl}"))
 
     def test_international_hud_name(self):
-        src = (ROOT / "src/ace3/game_800399D4.c").read_text()
+        src = (ROOT / "src/ace3/target_selection.c").read_text()
         name = definition(src, "void uppercaseHudName(void)\n{")
         for region in ("USA", "EUR"):
             with self.subTest(region=region):
@@ -1359,7 +1361,7 @@ int main(void) {
 """, flags=(f"-DREGION_{region}",))
 
     def test_camera_offsets(self):
-        source = (ROOT / "src/ace3/game_80068454.c").read_text()
+        source = (ROOT / "src/ace3/gun_shots.c").read_text()
         globals_c = """
 static StageScene stage, *stageScene = &stage;
 static Unk800BCE54_28 camera;
@@ -2938,7 +2940,7 @@ int main(void) {
 """, flags=("-DREGION_" + tag,))
 
     def test_international_menu_trail_voices(self):
-        src = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
+        src = (ROOT / "src/ovl2/menu_effects.c").read_text()
         fade = definition(src, "static inline void setMenuTrailVoices(")
         functions = [definition(src, "void " + name + "(") for name in (
             "initMenuTrailVoices", "setMenuTrailState", "startMenuTrail", "fadeMenuTrailVoices",
@@ -2996,8 +2998,8 @@ int main(void) {
 """, flags=("-DREGION_" + region,), display=False)
 
     def test_international_replay_and_streams(self):
-        replay = (ROOT / "src/ace3/game_800469EC.c").read_text()
-        scene = (ROOT / "src/ace3/game_80032518.c").read_text()
+        replay = (ROOT / "src/ace3/object_tasks.c").read_text()
+        scene = (ROOT / "src/ace3/mission_scenes.c").read_text()
         saved = replay[replay.index("static struct {\n    u16 ticks;"):replay.index("} savedDebrief;") + len("} savedDebrief;")]
         for region in ("USA", "EUR"):
             with self.subTest(region=region):
@@ -3069,7 +3071,7 @@ int main(void) {
 """, flags=("-DREGION_" + region,))
 
     def test_mission_dispatch(self):
-        source = (ROOT / "src/ace3/game_80032518.c").read_text()
+        source = (ROOT / "src/ace3/mission_scenes.c").read_text()
         # Without a priority flag, only the listed routes initialize both outputs.
         callbacks = """
 static MissionPhaseState mission, *missionPhaseState = &mission;

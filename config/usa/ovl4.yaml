@@ -31,7 +31,7 @@ segments:
     vram: 0x800CA908
     subsegments:
       - [0x0, rodata]
-      - [0x16C, .rodata, ovl4/game_800CD734]
+      - [0x16C, .rodata, ovl4/console_audio]
       - [0x1C0, rodata]
       - [0x16D4, .rodata, international/ovl4/console_messages]
       - [0x16E8, rodata]
@@ -39,7 +39,7 @@ segments:
       - [0x17D0, rodata]
       - [0x1A74, .rodata, international/ovl2/menu_spacing]
       - [0x211C, rodata]
-      - [0x2164, c, ovl4/game_800CD734]
+      - [0x2164, c, ovl4/console_audio]
       - [0x2968, asm, ovl4_2968]
       - [0x2A78, c, international/ovl4/console_messages]
       - [0x2E4C, c, international/ovl4/console_init]
@@ -48,6 +48,6 @@ segments:
       - [0x4684, asm, ovl4_4684]
       - [0x4CC0, c, international/ovl2/menu_text]
       - [0x4DC4, data]
-      - [0x4DCC, .data, ovl4/game_800CD734]
+      - [0x4DCC, .data, ovl4/console_audio]
       - [0x4FEC, data]
   - [0xF1B4]

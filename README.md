@@ -121,14 +121,15 @@ an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 ### Ace Combat 3 International
 
 The US (`usa`, SLUS-00972) and European (`eur`, SCES-02066) releases share
-the [boot program](src/game_801233E8.c), including the International
+the [boot program](src/boot_menu.c), including the International
 [PS-Y decoder, word sum and launch routine](src/international/psy.inc).
-All four releases share [resident startup and scene dispatch](src/ace3/game_800257E8.c),
-[controller input and text formatting](src/ace3/game_80026694.c),
-[pad effects and CD streaming](src/ace3/game_80028848.c),
-[terrain, models and HUD rendering](src/ace3/game_8005F124.c),
-[projectiles and effects](src/ace3/game_80068454.c),
-[flight and cameras](src/ace3/game_80073928.c),
+All four releases share [resident startup](src/ace3/resident_startup.c),
+[scene dispatch](src/ace3/scene_dispatch.c),
+[controller input and text formatting](src/ace3/pad_and_format.c),
+[pad effects](src/ace3/pad_and_cd.c), [CD streaming](src/ace3/stream_playback.c),
+[terrain, models and HUD rendering](docs/source-layout.md#resident-program),
+[projectiles and effects](src/ace3/projectiles.c),
+[flight](src/ace3/player_flight.c) and [cameras](src/ace3/flight_camera.c),
 [object steering](src/ace3/object_steering.c),
 [controller tables](src/ace3/game_pad.c) and parts of the SDK in both programs.
 The [assembly inventory](docs/assembly.md#international-releases) identifies

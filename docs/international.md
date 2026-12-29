@@ -15,7 +15,7 @@ from C reconstruction.
 | Scene table used by dispatch | `800AE918` | `800AE544` |
 | Overlay slot | `800CA908` | `800C9DC0` |
 
-The [shared boot code](../src/game_801233E8.c) builds with `-G0` on both
+The [shared boot code](../src/boot_menu.c) builds with `-G0` on both
 International discs. Each display buffer holds 4,800 packet words compared
 with 24,000 in Japan. Two buffers move the task array by 153,600 bytes
 relative to the start of the boot state. The European boot sets PAL mode
@@ -281,7 +281,7 @@ menu slot screen divides by 25. Europe uses 25 on both screens.
 
 ## Mission HUD and targeting
 
-The [mission HUD](../src/ace3/game_800399D4.c) reads the active mission ID
+The [mission HUD](../src/ace3/target_selection.c) reads the active mission ID
 separately from the display state's mission slot. For mission 30 the
 International initializer calls a separate name conversion routine. It
 reads 16 bytes from offset `0x94C`, uppercases ASCII lowercase letters and

@@ -1,18 +1,18 @@
 unit	section	base	size	start	end	kind
-main/game_801233E8	.rodata	80120038	10448	80120038	80120638	boot upload
-main/game_801233E8	.rodata	80120038	10448	80120638	80120C98	boot upload
-main/game_801233E8	.rodata	80120038	10448	80120C98	801214D8	boot upload
-main/game_801233E8	.rodata	80120038	10448	801214D8	80121A78	boot upload
-main/game_801233E8	.rodata	80120038	10448	80121A78	80122258	boot upload
-main/game_801233E8	.rodata	80120038	10448	80122258	80122458	boot upload
-main/game_801233E8	.rodata	80120038	10448	80122468	80122488	boot upload
-main/game_801233E8	.rodata	80120038	10448	80122488	80122908	boot upload
+main/boot_menu	.rodata	80120038	10448	80120038	80120638	boot upload
+main/boot_menu	.rodata	80120038	10448	80120638	80120C98	boot upload
+main/boot_menu	.rodata	80120038	10448	80120C98	801214D8	boot upload
+main/boot_menu	.rodata	80120038	10448	801214D8	80121A78	boot upload
+main/boot_menu	.rodata	80120038	10448	80121A78	80122258	boot upload
+main/boot_menu	.rodata	80120038	10448	80122258	80122458	boot upload
+main/boot_menu	.rodata	80120038	10448	80122468	80122488	boot upload
+main/boot_menu	.rodata	80120038	10448	80122488	80122908	boot upload
 main/data/16618.data	.data	80136618	378816	80136618	80192DD8	boot VAB
-ace3/game_80032518	.rodata	800234F8	1260	800235F4	80023638	text stage prompts
-ace3/game_80032518	.rodata	800234F8	1260	80023638	80023964	text stage titles
-ace3/game_80032518	.rodata	800234F8	1260	80023964	800239A0	text difficulty captions
+ace3/pause_menu	.rodata	800235F4	68	800235F4	80023638	text stage prompts
+ace3/stage_loading	.rodata	80023638	940	80023638	80023964	text stage titles
+ace3/stage_loading	.rodata	80023638	940	80023964	800239A0	text difficulty captions
 ace3/data/1403C.rodata	.rodata	8002403C	384	8002403C	800241BC	text display messages
-ace3/game_800581C4	.rodata	800243D0	456	80024548	8002456C	text autopilot prompts
+ace3/mission_hud	.rodata	80024548	80	80024548	8002456C	text autopilot prompts
 ace3/data/ABC5C.data	.data	800BBC5C	3604	800BBC60	800BCA6D	LIBPRESS compressed VLC table
 ace3/data/ACC10.sdata	.sdata	800BCC10	44	800BCC10	800BCC38	text stage titles
 ace3/data/ACC10.sdata	.sdata	800BCC10	44	800BCC38	800BCC3C	text title marker
@@ -20,13 +20,13 @@ ace3/data/ACC48.sdata	.sdata	800BCC48	16	800BCC48	800BCC58	text score captions
 ace3/data/ACCBC.data	.data	800BCCBC	252	800BCCBC	800BCDB8	text display messages
 ovl1/data/4.rodata	.rodata	800CC01C	24	800CC01C	800CC034	text title menu
 ovl1/data/title_difficulty	.rodata	800CC034	5	800CC034	800CC039	text title menu
-ovl1/game_800D181C	.rodata	800CC03C	1300	800CC068	800CC0B8	text file selection
-ovl1/game_800D181C	.rodata	800CC03C	1300	800CC0B8	800CC0BD	text file difficulty
-ovl1/game_800D181C	.rodata	800CC03C	1300	800CC0C0	800CC460	text save missions
-ovl1/game_800D181C	.rodata	800CC03C	1300	800CC460	800CC4A0	text save units
-ovl1/game_800D181C	.rodata	800CC03C	1300	800CC4D4	800CC4DC	text initial name
-ovl1/game_800D181C	.rodata	800CC03C	1300	800CC520	800CC544	text save difficulty
-ovl1/game_800D5F6C	.rodata	800CC550	160	800CC5C8	800CC5F0	text account options
+ovl1/title_pages	.rodata	800CC03C	1124	800CC068	800CC0B8	text file selection
+ovl1/title_pages	.rodata	800CC03C	1124	800CC0B8	800CC0BD	text file difficulty
+ovl1/title_pages	.rodata	800CC03C	1124	800CC0C0	800CC460	text save missions
+ovl1/title_pages	.rodata	800CC03C	1124	800CC460	800CC4A0	text save units
+ovl1/title_accounts	.rodata	800CC4A0	176	800CC4D4	800CC4DC	text initial name
+ovl1/title_accounts	.rodata	800CC4A0	176	800CC520	800CC544	text save difficulty
+ovl1/title_transitions	.rodata	800CC5A4	76	800CC5C8	800CC5F0	text account options
 ovl1/data/10E6C.data	.data	800DCE84	1056	800DCE84	800DD298	draw scripts
 ovl2/data/274.rodata	.rodata	800CC28C	1400	800CC28C	800CC66C	text record labels
 ovl2/data/274.rodata	.rodata	800CC28C	1400	800CC66C	800CC804	text track names
@@ -35,40 +35,40 @@ ovl2/account_records	.rodata	800CC96C	1204	800CC96C	800CCD4C	text save labels
 ovl2/account_records	.rodata	800CC96C	1204	800CCD80	800CCD88	text initial name
 ovl2/account_records	.rodata	800CC96C	1204	800CCDCC	800CCDF0	text save labels
 ovl2/save_menu	.rodata	800CCE50	48	800CCE50	800CCE80	text card captions
-ovl2/game_800EBD48	.rodata	800CCE80	764	800CCFDC	800CD15C	text debrief labels
-ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD234	800CD240	text debrief heading
-ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD240	800CD253	text rating
-ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD3F0	800CD67C	text statistics
-ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD67C	800CD685	text model ID
-ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD688	800CD698	text connection
-ovl2/game_800F5CA4	.rodata	800CD17C	1316	800CD698	800CD69F	text reboot
+ovl2/debrief_text	.rodata	800CCFB8	452	800CCFDC	800CD15C	text debrief labels
+ovl2/mission_results	.rodata	800CD17C	536	800CD234	800CD240	text debrief heading
+ovl2/mission_results	.rodata	800CD17C	536	800CD240	800CD253	text rating
+ovl2/stat_panel	.rodata	800CD394	756	800CD3F0	800CD67C	text statistics
+ovl2/stat_panel	.rodata	800CD394	756	800CD67C	800CD685	text model ID
+ovl2/menu_loading	.rodata	800CD688	24	800CD688	800CD698	text connection
+ovl2/menu_loading	.rodata	800CD688	24	800CD698	800CD69F	text reboot
 ovl2/data/3FC3C.data	.data	8010BC54	10672	8010BC94	8010E5F8	draw scripts
 ovl2/data/42DA4.data	.data	8010EDBC	10608	8010EDBC	80111720	draw scripts
-ovl3/game_8011B328	.rodata	800CC01C	324316	800CC01C	800CFC1C	upload 1
-ovl3/game_8011B328	.rodata	800CC01C	324316	800CFC1C	800D381C	upload 2
-ovl3/game_8011B328	.rodata	800CC01C	324316	800D381C	800D741C	upload 3
-ovl3/game_8011B328	.rodata	800CC01C	324316	800D741C	800DB01C	upload 4
-ovl3/game_8011B328	.rodata	800CC01C	324316	800DB01C	800E281C	upload 5
-ovl3/game_8011B328	.rodata	800CC01C	324316	800E281C	800EA01C	upload 6
-ovl3/game_8011B328	.rodata	800CC01C	324316	800EA03C	800F183C	upload 7
-ovl3/game_8011B328	.rodata	800CC01C	324316	800F183C	800F903C	upload 8
-ovl3/game_8011B328	.rodata	800CC01C	324316	800F903C	800F905C	upload 19
-ovl3/game_8011B328	.rodata	800CC01C	324316	800F905C	8010085C	upload 9
-ovl3/game_8011B328	.rodata	800CC01C	324316	8010085C	8010805C	upload 10
-ovl3/game_8011B328	.rodata	800CC01C	324316	8010805C	8010F85C	upload 11
-ovl3/game_8011B328	.rodata	800CC01C	324316	8010F85C	8011705C	upload 12
-ovl3/game_8011B328	.rodata	800CC01C	324316	8011705C	80117A7C	upload 13
-ovl3/game_8011B328	.rodata	800CC01C	324316	80117A7C	801181FC	upload 14
-ovl3/game_8011B328	.rodata	800CC01C	324316	801181FC	801189FC	upload 15
-ovl3/game_8011B328	.rodata	800CC01C	324316	801189FC	801191FC	upload 16
-ovl3/game_8011B328	.rodata	800CC01C	324316	801191FC	801195FC	upload 17
-ovl3/game_8011B328	.rodata	800CC01C	324316	801195FC	80119FFC	upload 18
+ovl3/credits_images	.rodata	800CC01C	324316	800CC01C	800CFC1C	upload 1
+ovl3/credits_images	.rodata	800CC01C	324316	800CFC1C	800D381C	upload 2
+ovl3/credits_images	.rodata	800CC01C	324316	800D381C	800D741C	upload 3
+ovl3/credits_images	.rodata	800CC01C	324316	800D741C	800DB01C	upload 4
+ovl3/credits_images	.rodata	800CC01C	324316	800DB01C	800E281C	upload 5
+ovl3/credits_images	.rodata	800CC01C	324316	800E281C	800EA01C	upload 6
+ovl3/credits_images	.rodata	800CC01C	324316	800EA03C	800F183C	upload 7
+ovl3/credits_images	.rodata	800CC01C	324316	800F183C	800F903C	upload 8
+ovl3/credits_images	.rodata	800CC01C	324316	800F903C	800F905C	upload 19
+ovl3/credits_images	.rodata	800CC01C	324316	800F905C	8010085C	upload 9
+ovl3/credits_images	.rodata	800CC01C	324316	8010085C	8010805C	upload 10
+ovl3/credits_images	.rodata	800CC01C	324316	8010805C	8010F85C	upload 11
+ovl3/credits_images	.rodata	800CC01C	324316	8010F85C	8011705C	upload 12
+ovl3/credits_images	.rodata	800CC01C	324316	8011705C	80117A7C	upload 13
+ovl3/credits_images	.rodata	800CC01C	324316	80117A7C	801181FC	upload 14
+ovl3/credits_images	.rodata	800CC01C	324316	801181FC	801189FC	upload 15
+ovl3/credits_images	.rodata	800CC01C	324316	801189FC	801191FC	upload 16
+ovl3/credits_images	.rodata	800CC01C	324316	801191FC	801195FC	upload 17
+ovl3/credits_images	.rodata	800CC01C	324316	801195FC	80119FFC	upload 18
 ovl4/data/4.rodata	.rodata	800CC01C	360	800CC01C	800CC12C	text sample codes
 ovl4/data/4.rodata	.rodata	800CC01C	360	800CC12C	800CC184	text player captions
-ovl4/game_800CD734	.rodata	800CC184	149	800CC1D8	800CC1E8	text audio modes
+ovl4/console_audio	.rodata	800CC184	149	800CC1D8	800CC1E8	text audio modes
 ovl4/data/204.rodata	.rodata	800CC21C	5232	800CC21C	800CC310	text console lines
 ovl4/data/204.rodata	.rodata	800CC21C	5232	800CC310	800CD68C	text purge names
-ovl4/game_800CE0C0	.rodata	800CD68C	216	800CD6C4	800CD704	text purge descriptions
-ovl4/game_800CE0C0	.rodata	800CD68C	216	800CD72C	800CD734	text console fallback
+ovl4/console_script	.rodata	800CD68C	216	800CD6C4	800CD704	text purge descriptions
+ovl4/console_script	.rodata	800CD68C	216	800CD72C	800CD734	text console fallback
 ovl4/data/3500.data	.data	800CF518	6208	800CF518	800D0D58	indexed TIM
 ovl4/data/4D80.data	.data	800D0D98	628	800D0D98	800D100C	console script

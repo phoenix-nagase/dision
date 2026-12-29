@@ -55,7 +55,7 @@ segments:
       # The first word, the overlay's id: no code refers to it, so no unit can
       # be shown to own it.
       - [0x0, .rodata, overlay_tag]
-      - [0x4, .rodata, game_800CD7C0]
+      - [0x4, .rodata, panel_navigation]
       - [0x64, .rodata, menu_list_steps]
       - [0x274, rodata]
       - [0x7EC, .rodata, panel_choices]
@@ -68,10 +68,16 @@ segments:
       - [0xE28, .rodata, card_io]
       - [0xE34, .rodata, menu_viewer]
       - [0xE58, .rodata, save_menu]
-      - [0xE88, .rodata, game_800EBD48]
-      - [0x1184, .rodata, game_800F5CA4]
-      - [0x16A8, .rodata, game_800FD028]
-      - [0x16BC, .rodata, game_800FE1E8]
+      - [0xE88, .rodata, menu_pages]
+      - [0xED8, .rodata, picture_commands]
+      - [0xF78, .rodata, picture_requests]
+      - [0xFC0, .rodata, debrief_text]
+      - [0x1184, .rodata, mission_results]
+      - [0x139C, .rodata, stat_panel]
+      - [0x1690, .rodata, menu_loading]
+      - [0x16A8, .rodata, picture_movie]
+      - [0x16BC, .rodata, menu_effects]
+      - [0x178C, .rodata, ground_map]
 
       # Code, 0x800CD7C0-0x801097A8. Psy-Q objects are units of their own, named
       # <library>_<object> from the signature that matched them (Psy-Q 4.5
@@ -80,7 +86,7 @@ segments:
       # signature matched. The game's code is game_<address>, cut where the
       # first function reaching a new piece of read-only data begins: first
       # guesses at its objects.
-      - [0x17D8, c, game_800CD7C0]
+      - [0x17D8, c, panel_navigation]
       # Japanese panel and save code, grouped by behavior in linked order.
       - [0x6580, c, panel_choices]
       - [0x70A0, c, control_pages]
@@ -95,10 +101,17 @@ segments:
       - [0x18DC8, c, card_io]
       - [0x19EE8, c, menu_viewer]
       - [0x1A9C0, c, save_menu]
-      - [0x1FD60, c, game_800EBD48]
-      - [0x29CBC, c, game_800F5CA4]
-      - [0x31040, c, game_800FD028]
-      - [0x32200, c, game_800FE1E8]
+      - [0x1FD60, c, menu_pages]
+      - [0x21AEC, c, picture_commands]
+      - [0x24744, c, picture_requests]
+      - [0x275D0, c, debrief_text]
+      - [0x29CBC, c, mission_results]
+      - [0x2B8C8, c, stat_panel]
+      - [0x2F348, c, menu_loading]
+      - [0x31040, c, picture_movie]
+      - [0x32200, c, menu_effects]
+      - [0x360D8, c, ground_map]
+      - [0x3B3C8, c, model_preview]
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0x3D7C0, .data, scene_handlers]
@@ -106,7 +119,7 @@ segments:
       - [0x3D7FC, .data, menu_phases]
       - [0x3D824, .data, menu_pair5]
       - [0x3D82C, .data, menu_phase_banks]
-      - [0x3D844, .data, game_800CD7C0]
+      - [0x3D844, .data, panel_navigation]
       - [0x3D89C, .data, menu_list_steps]
       - [0x3DDA8, .data, menu_icons]
       - [0x3E3C0, .data, record_labels]
@@ -134,7 +147,7 @@ segments:
       - [0x3F200, .data, menu_directory]
       - [0x3F224, .data, menu_page_steps]
       - [0x3F380, .data, picture_catalog]
-      - [0x3F998, .data, game_800EBD48]
+      - [0x3F998, .data, picture_commands]
       - [0x3FA08, .data, menu_actions]
       - [0x3FA30, .data, picture_banks]
       - [0x3FAF0, .data, font_advances]
@@ -145,7 +158,7 @@ segments:
       - [0x42A1C, .data, menu_noop_pointers]
       - [0x42A34, .data, menu_mode4_steps]
       - [0x42A38, .data, menu_bg_names]
-      - [0x42AD8, .data, game_800F5CA4]
+      - [0x42AD8, .data, stat_panel]
       - [0x42B3C, .data, stat_axes]
       - [0x42B54, .data, stat_lines]
       - [0x42D10, .data, stat_steps]
@@ -168,6 +181,6 @@ segments:
       - [0x46E0C, data]
       - [0x46E10, .data, menu_media_state]
       - [0x46E38, .data, disc_state]
-      - [0x46E44, .data, game_800FE1E8]
+      - [0x46E44, .data, menu_effects]
 
   - [0x46E4C]
