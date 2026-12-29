@@ -906,6 +906,115 @@ int main(void) {
 }
 """)
 
+    def test_international_mission_lookup(self):
+        folder = ROOT / "src/international/ovl2"
+        missions = (folder / "menu_missions.c").read_text()
+        pages = (folder / "menu_load_pages.c").read_text()
+        table = missions[missions.index("typedef struct {\n    u8 slot"):missions.index("void initMenuPanel")]
+        # Use distinct addresses for the name pointers without any string data.
+        names = "".join(f"char menuMissionName{i}[1];\n" for i in range(41))
+        for tag, delta in (("USA", 7), ("EUR", 0)):
+            with self.subTest(tag=tag):
+                run_c(table, names, missions[missions.index("int menuMissionIndexAt"):], """
+#define DISPLAY gameDisplayState
+typedef struct { short phase, step; int frames; } MenuLoadPage;
+static MenuLoadPage page, *menuPage13 = &page;
+static void setMenuLoadList(int list) { assert(list == 4); }
+""", definition(pages, "int initMenuPage13("), """
+int main(void) {
+    for (int i = 0; i < 41; i++) {
+        int index = menuMissionIndex(i);
+        assert(index == menuMissionIndexAt(i));
+        assert(index >= 0 && index < 37 && menuMissionSlot(index) <= i);
+        assert(menuMissionIndex(menuMissionSlot(index)) == index);
+        assert(menuMissionFile(i) == 73 + index);
+    }
+    assert(menuMissionSlot(16) == 16 && menuMissionSlot(35) == 36 && menuMissionSlot(36) == 39);
+    assert(menuMissionStage(38) == 59 && menuMissionGroup(38) == 3);
+    assert(menuMissionIndex(-1) == ((u8 *)menuMissions.data.extraNames)[2]);
+    assert(menuMissionSlot(-1) == 0 && menuMissionFile(41) == 73);
+    context.menuModeFlags = 0x50;
+    assert(menuMissionFile(17) == 110);
+    context.missionSlot = 38;
+    context.stageCrashCount = 7;
+    context.missionCrashes[35] = 2;
+    page.phase = page.step = 4;
+    assert(initMenuPage13() == 1 && !page.phase && !page.step);
+    assert(context.missionSlot == 36 && context.stageCrashCount == 7 - DELTA);
+    assert(context.missionCrashes[35] == 2 + DELTA && context.menuCrashTotal == DELTA);
+    assert(context.missionCrashes[36] == 0 && context.missionCrashes[38] == 0);
+}
+""", flags=("-DREGION_" + tag, f"-DDELTA={delta}"))
+
+    def test_international_result_page(self):
+        src = (ROOT / "src/international/ovl2/menu_result.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c('#include "ovl2/international_menu.h"',
+                      src[src.index("typedef struct"):src.index("extern void func_800D2138")],
+                      "int drawMenuResult(int, u_long *);",
+                      definition(src, "int stepMenuResultPage("),
+                      definition(src, "int finishMenuResultPage("), """
+static MenuResultPage page;
+static MenuFrame frame;
+MenuResultPage *menuResultPage = &page;
+MenuFrame *menuFrame = &frame;
+static int ready(void) { return 4; }
+static MenuLoadStep steps[] = {ready};
+MenuLoadStep *menuLoadSteps[] = {steps};
+void clearMenuLabels(void) {}
+void enableMenuLabel(int i, int on) { assert((i == 204 || i == 205) && on); }
+void setMenuDrawValue(int i, int v) { assert(i == 2 || (i == 1 && v == 0)); }
+void setMenuEntryValue(int i, int v) { assert(i == 2 && v == page.fade); }
+int menuResultLineCount(int g, s32 *p) { return 2; }
+char *menuResultLine(int g, int i, s32 *p) { return i ? "b" : "a"; }
+int drawMenuText(int mode, char *s, u_long *ot, int p, int x, int y, int color) {
+    assert(mode == 17 && x == 17 && y == LINE_Y + (*s - 'a') * 20);
+    return p + 1;
+}
+int drawMenuResult(int p, u_long *ot) { return p; }
+int main(void) {
+    s32 text = 1;
+    frame.resultText = &text;
+    context.replay.frames.ticks = 60;
+    page.ticks = LINE_TICKS - 1;
+    assert(stepMenuResultPage() == 0 && frame.packet == 1 && page.line == 0);
+    assert(stepMenuResultPage() == 0 && frame.packet == 3 && page.line == 1);
+    assert(page.seconds == 2);
+#ifdef REGION_USA
+    context.input.pressed = 0x30;
+    context.input.deviceKind = 0x10;
+    context.padInput[0].axes[3] = 128;
+    assert(stepMenuResultPage() == 0 && page.seconds == 2);
+    context.padInput[0].axes[3] = 129;
+#else
+    context.padInput[0].pressed = 0xFF08;
+    assert(stepMenuResultPage() == 0 && page.seconds == 2);
+    context.input.pressed = 0x10;
+#endif
+    assert(stepMenuResultPage() == 1 && page.fade == 10);
+    for (int i = 0; i < 10; i++) assert(finishMenuResultPage() == 0);
+    assert(finishMenuResultPage() == 0x100);
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
+    def test_international_text_offsets(self):
+        source = (ROOT / "src/international/ovl2/menu_text.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c(source[source.index("#define DISPLAY"):], """
+int main(void) {
+    /* Deliberately use unaligned byte offsets. Each level drops the low two bits. */
+    s32 data[] = {2, 0, 15, 2, 0, 13, 2, 15, 18, 7, 9};
+    context.languageId = 1;
+    assert(menuLanguageText(1, data) == (char *)&data[6]);
+    assert(menuResultLineCount(1, data) == 2);
+    assert(menuResultLine(1, 0, data) == (char *)&data[9]);
+    assert(menuResultLine(1, 1, data) == (char *)&data[10]);
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_menu_load(self):
         source = (ROOT / "src/international/ovl2/menu_load.c").read_text()
         state = definition(source, "typedef struct {") + " MenuLoad;"
@@ -918,7 +1027,7 @@ MenuLoad *menuLoad = &load;
 static u32 cursor;
 static int frame;
 static void requestStreamReset(void *unused, void (*cb)(s32)) { assert(!unused && !cb); }
-static int func_800D1E24(int mission) { assert(mission == 17); return 23; }
+static int menuMissionFile(int mission) { assert(mission == 17); return 23; }
 static int streamReadListSize(int *slot, int count) {
     assert(slot == &SLOT && count == 1);
     return *slot == 23 ? 100 : 50;

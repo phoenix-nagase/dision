@@ -344,7 +344,7 @@ typedef struct {
     ReplayData replay;
     char playerName[12];
     s16 menuEntryMode;
-    u8 pad95A;
+    u8 resultTextGroup;
     u8 f957; /* Transition flag at 0x95B on International discs. */
     u16 stageCrashCount;
     u8 radarMapDisabled;
@@ -356,7 +356,11 @@ typedef struct {
     s32 menuModeFlags;
     u8 pad974[0xD50 - 0x974];
     u8 missionRanks[60]; /* The rank-set branch checks slots 1 through 34. */
-    u8 padD8C[0xF7C - 0xD8C];
+    u8 padD8C[0xE7C - 0xD8C];
+    int missionCrashes[60];
+    u8 padF6C[8];
+    u32 menuCrashTotal;
+    u8 padF78[4];
 #else
     ReplayData replay;
     char playerName[12];

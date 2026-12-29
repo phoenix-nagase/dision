@@ -740,7 +740,7 @@ void initDebriefReplay(void)
     p->nextMissionSlot = gameDisplayState->missionSlot;
     p->rank = 4;
 #ifdef REGION_INTERNATIONAL
-    gameDisplayState->pad95A = 0;
+    gameDisplayState->resultTextGroup = 0;
     p->frames.ticks = 0;
     p->samples = 0;
     p->count = 0;

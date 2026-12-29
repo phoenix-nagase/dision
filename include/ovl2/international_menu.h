@@ -6,7 +6,8 @@
 
 typedef struct {
     short page, step, previous, selection, f8;
-    u8 padA[6];
+    u8 padA[2];
+    int savedMissionSlot;
     u_long tables[2][16];
     u_long *ot;
     u8 buffers[2][0x10000];
@@ -16,7 +17,7 @@ typedef struct {
     s32 **f200A0, **f200A4;
     int f200A8;
     s32 **f200AC, **f200B0;
-    s32 *f200B4, *f200B8;
+    s32 *f200B4, *resultText;
     s32 **f200BC;
     s32 *f200C0, *f200C4;
     u_long *images[3], *palettes[3];

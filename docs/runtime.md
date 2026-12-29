@@ -8955,6 +8955,35 @@ images per step. The independent texture backup copies three image
 and palette pairs to the arena and waits for GPU completion before
 marking the new cursor.
 
+### International mission slots and results
+
+Overlay 2 maps 41 menu slots to 37 mission indices. Slots 16 and 17 share
+index 16, slots 36 through 38 share 35, and 39 and 40 share 36. A reverse
+lookup takes the first slot. The stage ID is a separate byte. The file
+number is 73 plus the mission index unless both mode bits in 0x50 are
+set, in which case the loader uses 110. On a failed search the file and
+reverse lookups fall back to row zero. The index lookup reads byte two of
+the first name pointer following the rows. Keep that behavior on PSX.
+
+Page 13 resolves the slot through the reverse lookup. The US version adds
+the signed low half of the stage crash count to the mission and overall
+totals and clears the stage count. Europe skips this update. Page 14 draws
+a 115-pixel loading bar and computes its six indicators separately using
+`(done - 1) * 7 / total`. With a zero total both values are zero. Page 15
+slides over 25 frames. Its two offset calls leave register a2 untouched.
+
+Page 11 follows language, group and line offsets relative to each table,
+dropping the low two bits at each step. It draws a pair of lines 20 pixels
+apart. The US tick threshold is 115 with the first line at y = 374.
+Europe uses 95 and y = 380. The seconds counter advances toward the replay
+tick count divided by 30 in both releases. A skip starts a ten-step fade.
+Europe checks input mask 0x30. The US checks pad mask 0xFF08, switching to
+0x9C08 and axes 3, 0 and 2 above 128 for device bit 0x10.
+
+The CD level meter performs a separate decoded SPU read for each channel.
+It averages the magnitudes of 100 samples per side before combining the
+two integer means.
+
 ### International menu pages
 
 The first 16 pointers in overlay 2 data select lists of page steps.
