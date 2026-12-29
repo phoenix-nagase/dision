@@ -5,8 +5,61 @@
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #define PAGE menuResultPage
 
-extern int drawMenuResultMarkers(int, u_long *);
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_result_map", drawMenuResultMarkers);
+int drawMenuResultMarkers(int packet, u_long *ot)
+{
+    int sample = PAGE->seconds / 4;
+    int i;
+    short cx, cy, x, y;
+    CVECTOR color __attribute__((aligned(4)));
+    DR_MODE *mode;
+
+    if (sample >= DISPLAY->replay.samples)
+        sample = DISPLAY->replay.samples;
+    if (sample < 0)
+        sample = 0;
+    cx = menuResultReplay->path[sample][0];
+    cy = 255 - menuResultReplay->path[sample][1];
+    for (i = 0; i < 64; i++) {
+        MenuResultMarker *marker = &PAGE->markers[i];
+
+        if (!marker->active)
+            break;
+        x = marker->x - cx + 83;
+        y = (255 - marker->y - cy) * 2 + 192;
+
+        mode = (DR_MODE *)packet;
+        packet += sizeof(DR_MODE);
+        SetDrawMode(mode, 0, 0, 0, 0);
+        addPrim(ot, mode);
+
+        /* recordDebriefEvent supplies colors 0 through 4. */
+        if (marker->color == 0)
+            *(u32 *)&color = 0xFFFFFF;
+        if (marker->color == 1)
+            *(u32 *)&color = 0xFF0000;
+        if (marker->color == 2)
+            *(u32 *)&color = 0;
+        if (marker->color == 3)
+            *(u32 *)&color = 0x00FFFF;
+        if (marker->color == 4)
+            *(u32 *)&color = 0x0000FF;
+        packet = drawMenuLine(packet, ot, x - 3, y - 8, x + 5, y + 8, 1, (u8 *)&color);
+        packet = drawMenuLine(packet, ot, x - 5, y - 8, x + 3, y + 8, 1, (u8 *)&color);
+        packet = drawMenuLine(packet, ot, x - 3, y + 8, x + 5, y - 8, 1, (u8 *)&color);
+        packet = drawMenuLine(packet, ot, x - 5, y + 8, x + 3, y - 8, 1, (u8 *)&color);
+
+        /* Double the packed RGB word, including carries between channels. */
+        *(u32 *)&color = (color.r << 1) | (color.g << 9) | (color.b << 17);
+        packet = drawMenuLine(packet, ot, x - 4, y - 8, x + 4, y + 8, 1, (u8 *)&color);
+        packet = drawMenuLine(packet, ot, x - 4, y + 8, x + 4, y - 8, 1, (u8 *)&color);
+
+        mode = (DR_MODE *)packet;
+        packet += sizeof(DR_MODE);
+        SetDrawMode(mode, 0, 0, 0, 0);
+        addPrim(ot, mode);
+    }
+    return packet;
+}
 
 int drawMenuResultTrail(int packet, u_long *ot)
 {

@@ -15,9 +15,9 @@ extern void startMenuTrail(void);
 extern void startMenuPathSprites(void);
 extern void setMenuClearColor(int, int, int);
 extern void saveMenuTextures(void);
-extern void func_800D4288(void);
-extern int func_800D3F40(int, u_long *, int);
-extern int func_800D4414(int, u_long *, int);
+extern void spreadMenuPage0Mask(void);
+extern int drawMenuPage0Grid(int, u_long *, int);
+extern int drawMenuPage0Map(int, u_long *, int);
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #ifdef REGION_USA
@@ -99,9 +99,9 @@ int stepMenuPage0(void)
     }
     clearMenuLabels();
     enableMenuLabel(menuPage0->selection + 185, 1);
-    func_800D4288();
-    menuFrame->packet = func_800D3F40(menuFrame->packet, menuFrame->ot + 14, menuPage0->revealFrame);
-    menuFrame->packet = func_800D4414(menuFrame->packet, menuFrame->ot, menuPage0->revealFrame);
+    spreadMenuPage0Mask();
+    menuFrame->packet = drawMenuPage0Grid(menuFrame->packet, menuFrame->ot + 14, menuPage0->revealFrame);
+    menuFrame->packet = drawMenuPage0Map(menuFrame->packet, menuFrame->ot, menuPage0->revealFrame);
     return 0;
 }
 

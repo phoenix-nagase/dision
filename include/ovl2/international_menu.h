@@ -64,6 +64,8 @@ typedef struct {
 
 extern MenuPage0 *menuPage0;
 
+int drawMenuLine(int, u_long *, int, int, int, int, int, u8 *);
+
 typedef struct {
     int flags;
     short speed[4], angle[4], x[4], y[4];

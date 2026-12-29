@@ -61,9 +61,12 @@ typedef struct {
 #ifdef REGION_INTERNATIONAL
 #ifdef REGION_USA
 #define CREDIT_ROWS 194
+#define CREDIT_FONT 22
 #else
 #define CREDIT_ROWS 197
+#define CREDIT_FONT 21
 #endif
+#define CREDIT_CENTER (CREDIT_ROWS - 2)
 #endif
 
 typedef struct {

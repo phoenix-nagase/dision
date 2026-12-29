@@ -75,7 +75,7 @@ segments:
       - [0x809C, c, international/ovl2/menu_result_map]
       - [0x8854, c, international/ovl2/menu_result]
       - [0x8F48, c, international/ovl2/menu_load_pages]
-      - [0x9638, asm, after_menu_load_pages]
+      - [0x9638, c, international/ovl2/menu_opening_grid]
       - [0x9EB0, c, international/ovl2/menu_opening]
       - [0xA5A4, c, international/ovl2/menu_page0]
       - [0xA9F4, c, international/ovl2/menu_card_steps]

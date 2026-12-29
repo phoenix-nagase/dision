@@ -12,6 +12,7 @@ LoadImage = 0x800A6CE4;
 StoreImage = 0x800A6D44;
 ClearOTagR = 0x800A6F24;
 DrawOTag = 0x800A702C;
+memset = 0x800AC51C;
 strcpy = 0x800AC6AC;
 strlen = 0x800AC6FC;
 menuStreamTable = 0x800BB75C;

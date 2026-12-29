@@ -9,7 +9,41 @@ extern void enableMenuLabel(int, int);
 extern void setMenuDrawOffset(int, int, int);
 extern int playGameSample(int);
 
-INCLUDE_ASM(INTL_OVL2_ASM "/menu_bars", drawMenuTestBars);
+/* Clamp each edge independently. A plain block lets the PSX compiler
+ * reuse v0 for the packed Y coordinates after the color stores. */
+#define MENU_TEST_BAR(x, color) { \
+    left = offset + (x); \
+    if (left < 0) left = 0; \
+    right = offset + (x) + 5; \
+    if (right < 0) right = 0; \
+    p[1] = 0x38000000; \
+    p[3] = 0; \
+    p[5] = (color); \
+    p[7] = (color); \
+    p[2] = left | (182 << 16); \
+    p[4] = right | (182 << 16); \
+    p[6] = left | (350 << 16); \
+    p[8] = right | (350 << 16); \
+    if (left || right) { \
+        p[0] = *ot | (8 << 24); \
+        *ot = ((u_long)p << 8) >> 8; \
+    } \
+    p += 9; \
+}
+
+u_long *drawMenuTestBars(u_long *p, u_long *ot)
+{
+    int left, right;
+    int offset = -(menuOptionSlides[0] * menuOptionSlides[0]);
+
+    MENU_TEST_BAR(60, 0x0000FF);
+    MENU_TEST_BAR(72, 0x00FF00);
+    MENU_TEST_BAR(83, 0xFF0000);
+    MENU_TEST_BAR(99, 0xFFFFFF);
+    return p;
+}
+
+#undef MENU_TEST_BAR
 
 int beginMenuBars(void)
 {
@@ -23,8 +57,6 @@ int beginMenuBars(void)
     setMenuDrawOffset(11, menuOptionOffset * menuOptionOffset, 0);
     return 2;
 }
-
-extern u_long *drawMenuTestBars(u_long *, u_long *);
 
 int stepMenuBars(void)
 {

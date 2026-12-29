@@ -1,13 +1,8 @@
-extern int measureCreditsText(int, char *);
-extern u_long *drawMenuText(int, char *, u_long *, u_long *, int, int, int);
 #ifdef REGION_USA
-#define CREDIT_FONT 22
 #define CREDIT_LIMIT 489
 #else
-#define CREDIT_FONT 21
 #define CREDIT_LIMIT 521
 #endif
-#define CREDIT_CENTER (CREDIT_ROWS - 2)
 #define CREDIT_IMAGE(x, width, height, tex, mode) { \
     u16 y = p->y[i]; \
     q[1] = 0x66808080; \
@@ -71,14 +66,14 @@ u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
         switch (p->font[i]) {
         case 0:
             if (i != CREDIT_CENTER)
-                q = drawMenuText(CREDIT_FONT, p->text[i], ot, q, 48, p->y[i], 0x808080);
+                q = drawCreditsText(CREDIT_FONT, p->text[i], ot, q, 48, p->y[i], 0x808080);
             else
-                q = drawMenuText(CREDIT_FONT, p->text[CREDIT_CENTER], ot, q,
+                q = drawCreditsText(CREDIT_FONT, p->text[CREDIT_CENTER], ot, q,
                                  160 - measureCreditsText(CREDIT_FONT, p->text[CREDIT_CENTER]) / 2,
                                  p->y[CREDIT_CENTER], 0x808080);
             break;
         case 1:
-            q = drawMenuText(CREDIT_FONT - 1, p->text[i], ot, q, 64, p->y[i], 0x808080);
+            q = drawCreditsText(CREDIT_FONT - 1, p->text[i], ot, q, 64, p->y[i], 0x808080);
             break;
         case 2:
             CREDIT_IMAGE(116, 88, 204, 0xF00000, 0xE100023E);

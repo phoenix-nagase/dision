@@ -174,6 +174,11 @@ by the slot. The US lookup maps `800B0C30[slot]` to `800BBA0C`, and the
 European lookup maps `800B0210[slot]` to `800BAEB4`. A value of 13 allows
 the marker to use target height even when flag `0x400` is set.
 
+The [terrain casts](../src/ace3/terrain_cast.c) follow the first Japanese
+pressing. Both test each edge before issuing the next NCLIP. Rev 1 issues
+NCLIP ahead of the test. The terrain record path also differs in which
+vertex supplies the negation operand.
+
 The European terrain clip limits and HUD center use 128 in place of 120.
 The object IDs selecting plain draw setups 3, 4 and 5 are 61, 50 and 51
 on both International discs, compared with 43, 35 and 36 in Japan. Part
@@ -366,8 +371,15 @@ these voices when the opening animation finishes and requests key-off
 on retraction.
 
 The palette read uses the second of two adjacent VRAM rectangles.
-It copies 16 colors to +0xBC, then waits for the GPU. The code that
-sets up the ring geometry remains in assembly on both releases.
+It copies 16 colors to +0xBC, then waits for the GPU. The [ring initializer](../src/ovl2/menu_effects.c)
+takes its texture page from the first rectangle and the palette from the
+second. It allocates two 1 KiB tables.
+
+The [opening grid](../src/international/ovl2/menu_opening_grid.c) spreads
+the reveal mask across staggered rows. The renderer pulses the selected
+stage independently and draws other cells where the reveal mask and stage
+map overlap. Result markers pass full coordinates to the line primitive,
+which narrows them when writing the packet.
 
 ### Menu text and controller calibration
 
@@ -421,9 +433,10 @@ The [scroll loop](../src/international/ovl3/credits_scroll.inc) advances
 two lines every other tick. The US start frame determines which ticks
 advance. Europe advances on even elapsed ticks. Selectors 0 and 1 draw
 text and selectors 2 through 5 draw sprites. The penultimate row is
-centered using its measured width. The frame compositor remains in assembly on both
-releases. Europe uses a separate 536-byte glyph renderer that also
-remains in assembly.
+centered using its measured width. The [frame compositor](../src/international/ovl3/credits_frame.inc)
+centers captions and draws the logo. Europe uses a separate
+[glyph renderer](../src/international/ovl3/credits_text.c) that advances
+by glyph width plus one even for fixed-size icons.
 
 ### Sample playback and console messages
 

@@ -487,8 +487,9 @@ typedef struct {
 /* The ray casts' own GTE and divider statements (castTerrainRecords and
    castModelFaces). */
 /* FAKE(asm): gte_stlvnl_v0 lists $14 with $12 and $13 as the SDK's
-   macros do although it does not write it: without it the loop counter
-   moves from t7 to t6. The quotient of gte_div is read back with gte_mflo;
+   macros do although it does not write it. Without it GCC 2.8.1 moves
+   the Rev 1 loop counter or the other releases' face pointer from t7
+   to t6. The quotient of gte_div is read back with gte_mflo because
    GCC 2.8.1 refuses "hi"/"lo" in a clobber list. */
 #define gte_llv0_b() __asm__ volatile("mvmva 1, 1, 0, 3, 1")
 /* The rotated vector back into V0, its z kept in a register. */
@@ -561,9 +562,11 @@ typedef struct {
     a = (s32)((char *)nb + e->normalOffset); \
     w = e->surfaceFlags
 
-/* The first pressing tests the previous edge before issuing the next
- * NCLIP. Rev 1 issues it unconditionally with two pipeline delay slots. */
-#ifdef REGION_JPN
+/* The first Japanese pressing and International test each edge before
+ * issuing the next NCLIP and compute p1 from the second vertex index
+ * before NEGL. Rev 1 issues NCLIP ahead of the test with two pipeline
+ * delay slots and uses the previous p1 for NEGL. */
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
 #define CLIP_AHEAD()
 #define CLIP_AFTER() gte_nclip_b()
 #define SECOND_VERTEX_9A944(NEGL) \
@@ -764,10 +767,6 @@ typedef struct {
         BEST_9A944((void *)a, w); \
     }
 
-#ifdef REGION_INTERNATIONAL
-int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, TerrainCastRecord *record);
-INCLUDE_ASM(RESIDENT_ASM "/terrain_cast", castTerrainRecords);
-#else
 int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, TerrainCastRecord *record)
 {
     SVECTOR dir;
@@ -853,7 +852,6 @@ int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, Terrai
     }
     return best;
 }
-#endif
 
 int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int cell)
 {
@@ -989,10 +987,6 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     return r;
 }
 
-#ifdef REGION_INTERNATIONAL
-int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, void *a4, SVECTOR *a5);
-INCLUDE_ASM(RESIDENT_ASM "/terrain_cast", castModelFaces);
-#else
 int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, void *a4, SVECTOR *a5)
 {
     SVECTOR dir;
@@ -1066,19 +1060,18 @@ int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, v
     }
     else
     {
-#ifndef REGION_JPN
+#if !defined(REGION_JPN) && !defined(REGION_INTERNATIONAL)
         hitNormal = 0;
 #endif
         out->vz = 0;
         out->vy = 0;
         out->vx = 0;
-#ifdef REGION_JPN
+#if defined(REGION_JPN) || defined(REGION_INTERNATIONAL)
         hitNormal = 0;
 #endif
     }
     return best;
 }
-#endif
 
 int castSegmentAgainstObject(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *a4)
 {
