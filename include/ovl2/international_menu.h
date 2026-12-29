@@ -13,12 +13,12 @@ typedef struct {
     u8 buffers[2][0x10000];
     int packet;
     /* Menu resource pointers start at 0x20098. */
-    s32 *f20098, *f2009C;
+    s32 *briefingHeights, *briefingCommands;
     s32 **f200A0, **f200A4;
     int f200A8;
     s32 **f200AC, **f200B0;
     s32 *f200B4, *resultText;
-    s32 **f200BC;
+    s32 **briefingUnitNames;
     s32 *f200C0, *f200C4;
     u_long *images[3], *palettes[3];
     void *arenaMark;

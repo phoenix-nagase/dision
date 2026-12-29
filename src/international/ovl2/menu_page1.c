@@ -21,11 +21,6 @@ extern void fadeMenuTrailVoices(int, int);
 extern void startMenuPathSprites(void);
 extern void retractMenuPathSprites(void);
 extern u_long *getMenuDrawTable(void);
-extern void func_800EBF30(void);
-extern void func_800EC2C4(void);
-extern void func_800EC4F0(void);
-extern void func_800EC030(MenuPageObject *);
-extern int func_800EE110(int, u_long *);
 extern int func_800EE18C(int, u_long *);
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #define PAGE menuPage1
@@ -33,7 +28,7 @@ extern int func_800EE18C(int, u_long *);
 int initMenuPage1(void)
 {
     MenuPage1 *page = PAGE;
-    MenuPageCommand *commands = (MenuPageCommand *)menuFrame->f2009C;
+    MenuPageCommand *commands = (MenuPageCommand *)menuFrame->briefingCommands;
 
     page->time = 0;
     page->objectCount = 0;
@@ -47,7 +42,7 @@ int initMenuPage1(void)
     PAGE->topOffset = -625;
     PAGE->step = 0;
     PAGE->phase = 0;
-    PAGE->f514 = -1;
+    PAGE->targetTime = -1;
     resetMenuPageItems();
     resetMenuPageObjects();
     resetMenuPageCounters();
@@ -100,13 +95,13 @@ int stepMenuPage1(void)
         PAGE->phase = 3;
         PAGE->step = 0;
     }
-    func_800EBF30();
-    func_800EC2C4();
-    func_800EC4F0();
+    stepMenuMapItems();
+    stepMenuMapObjects();
+    stepMenuMapOrigin();
     if (!(DISPLAY->input.pressed & 0x40))
         for (i = 0; i < 8; i++)
-            func_800EC030(&PAGE->objects[i]);
-    menuFrame->packet = func_800EE110(menuFrame->packet, menuFrame->ot);
+            drawMenuMapLine(&PAGE->objects[i]);
+    menuFrame->packet = drawMenuMap(menuFrame->packet, menuFrame->ot);
     menuFrame->packet = func_800EE18C(menuFrame->packet, PAGE->ot + 5);
     return 0;
 }

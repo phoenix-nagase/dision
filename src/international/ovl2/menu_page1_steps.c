@@ -13,9 +13,6 @@ extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 extern char *menuLanguageText(int, s32 *);
 extern void encodeMenuSpaces(char *);
 extern int sprintf(char *, const char *, ...);
-extern void func_800EBF30(void);
-extern void func_800EC2C4(void);
-extern void func_800EC4F0(void);
 
 #ifdef REGION_USA
 #define PAGE_LINE_TIME 115
@@ -38,7 +35,7 @@ MenuPageObject *cycleMenuPageObject(int pressed)
     } else if (obj->flags & 64) {
         obj->flags &= ~0x42;
     } else {
-        obj->f6 = 25;
+        obj->frame = 25;
         obj->flags |= 32;
         playGameSample(101);
     }
@@ -59,8 +56,8 @@ MenuPageObject *cycleMenuPageObject(int pressed)
         obj->flags |= 4;
     } else {
         obj->flags |= 0x42;
-        obj->f6 = 0;
-        obj->f8 = obj->fA = 0;
+        obj->frame = 0;
+        obj->x = obj->y = 0;
     }
     return obj;
 }
@@ -81,9 +78,9 @@ void focusMenuPageItem(int index)
 int resetMenuPageView(void)
 {
     PAGE->distance = 32767;
-    PAGE->f53C = PAGE->f53E = 0;
+    PAGE->viewPitch = PAGE->viewYaw = 0;
     PAGE->viewFrame = 0;
-    PAGE->f544 = PAGE->f546 = 0;
+    PAGE->viewOffsetX = PAGE->viewOffsetY = 0;
     return 2;
 }
 
@@ -153,11 +150,11 @@ int zoomMenuPageView(void)
     color = remain * 128 / 25;
     PAGE->flags |= 1;
     PAGE->distance = 32767 - frame * 28067 / 25;
-    PAGE->f53C = 1024 + frame * -512 / 25;
-    PAGE->f53E = 2048 + frame * 256 / 25;
+    PAGE->viewPitch = 1024 + frame * -512 / 25;
+    PAGE->viewYaw = 2048 + frame * 256 / 25;
     setMenuDrawColor(120, color, color, color);
-    PAGE->f544 = (PAGE->x / 128 - 128) / 4 * remain / 25;
-    PAGE->f546 = (128 - PAGE->z / 128) / 2 * remain / 25;
+    PAGE->viewOffsetX = (PAGE->x / 128 - 128) / 4 * remain / 25;
+    PAGE->viewOffsetY = (128 - PAGE->z / 128) / 2 * remain / 25;
     if (frame < 25) {
         PAGE->viewFrame++;
         return 0;
@@ -201,9 +198,9 @@ int runMenuPageTimeline(void)
                 }
             }
             time++;
-            func_800EBF30();
-            func_800EC2C4();
-            func_800EC4F0();
+            stepMenuMapItems();
+            stepMenuMapObjects();
+            stepMenuMapOrigin();
         }
     }
     if ((PAGE->flags & 0x30) == 0x30)
@@ -270,7 +267,7 @@ int dismissMenuPageObjects(void)
     for (i = 0; i < 8; i++) {
         MenuPageObject *obj = &PAGE->objects[i];
         if (obj->flags & 2) {
-            obj->f6 = 25;
+            obj->frame = 25;
             obj->flags |= 32;
             playGameSample(101);
         }
@@ -298,8 +295,8 @@ int selectMenuPageObject(void)
     PAGE->flags &= ~2;
     obj = &PAGE->objects[PAGE->selectedObject];
     obj->flags |= 0x42;
-    obj->f6 = 0;
-    obj->f8 = obj->fA = 0;
+    obj->frame = 0;
+    obj->x = obj->y = 0;
     item = &PAGE->items[obj->itemIndex];
     PAGE->x = item->x;
     PAGE->y = 0;
@@ -323,12 +320,12 @@ int inspectMenuPageObject(void)
 #ifdef REGION_USA
     menuFrame->packet = drawMenuText(16, buf, menuFrame->ot, menuFrame->packet, 85, 320, 0x808080);
     menuFrame->packet = drawMenuText(16, "Unit Type :", menuFrame->ot, menuFrame->packet, 35, 340, 0x808080);
-    menuFrame->packet = drawMenuText(16, (char *)menuFrame->f200BC[PAGE->selectedObject], menuFrame->ot,
+    menuFrame->packet = drawMenuText(16, (char *)menuFrame->briefingUnitNames[PAGE->selectedObject], menuFrame->ot,
                                      menuFrame->packet, 92, 340, 0x808080);
 #else
     menuFrame->packet = drawMenuText(16, buf, menuFrame->ot, menuFrame->packet, 115, 320, 0x808080);
     {
-        s32 **names = menuFrame->f200BC;
+        s32 **names = menuFrame->briefingUnitNames;
         menuFrame->packet = drawMenuText(16, (char *)names[PAGE->selectedObject], menuFrame->ot,
                                          menuFrame->packet, 25, 340, 0x808080);
     }

@@ -110,13 +110,13 @@ int initMissionMenuAssets(void)
     s32 **data = relocateOffsetList((void *)SLOT);
 
     menuLoad->mission = data;
-    menuFrame->f20098 = menuLoad->mission[0];
-    menuFrame->f2009C = menuLoad->mission[1];
+    menuFrame->briefingHeights = menuLoad->mission[0];
+    menuFrame->briefingCommands = menuLoad->mission[1];
     menuFrame->resultText = menuLoad->mission[2];
     if (*menuLoad->mission[3])
-        menuFrame->f200BC = relocateOffsetList(menuLoad->mission[3]);
+        menuFrame->briefingUnitNames = relocateOffsetList(menuLoad->mission[3]);
     else
-        menuFrame->f200BC = 0;
+        menuFrame->briefingUnitNames = 0;
 #ifdef REGION_USA
     initMenuTimBatch(data[4], 0x18000, 10);
 #else
