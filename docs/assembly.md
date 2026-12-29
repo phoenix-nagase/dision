@@ -141,6 +141,7 @@ inventory. The local tracker counts these spans separately from matching C.
 | --- | --- | --- | ---: | ---: |
 | Boot | [US boot](../config/usa/hasm.main.tsv) | [European boot](../config/eur/hasm.main.tsv) | 30 | 808 |
 | Resident | [US resident](../config/usa/hasm.ace3.tsv) | [European resident](../config/eur/hasm.ace3.tsv) | 104 | 9,688 |
+| Auxiliary | [US auxiliary](../config/usa/hasm.aux.tsv) | [European auxiliary](../config/eur/hasm.aux.tsv) | 17 | 652 |
 
 The boot group contains 22 BIOS trampolines, two critical section traps,
 the API record, two context routines and three startup spans. Two
@@ -160,6 +161,12 @@ linker constant of zero for the count. The loops therefore call no hooks
 in these images. The paired register convention and link-time table
 setup support retaining them with startup assembly. The second walker
 tests the same flag with the opposite condition. Its caller is unknown.
+
+The auxiliary executable has nine BIOS trampolines, two critical section
+traps, the API record, both context routines and the same three startup
+roles. Its entry is `80016BDC` in the US and `80016BE8` in Europe. The
+first hook walker, `__main`, loads the start of the TIM as its table
+pointer. Its zero count skips the loop, so it never calls image data.
 
 In the resident program the startup labels, vector normalization paths,
 adjacent BIOS calls and API record have distinct boundaries. Intervening

@@ -148,7 +148,8 @@ their executable forms per release. It checks the original packed `ACE.BIN`
 by hash and compares the rebuilt game with the unpacked image. The PS-X
 header for the game and the five overlay headers are generated locally.
 The build does not repack `ACE.BIN`. The separate `ACE.EXE` retains its
-Japanese area string on both discs.
+Japanese area string on both discs. Its [display loop](src/international/aux/display.c)
+scrolls a six-tile image using the same GPU and interrupt code as the boot program.
 
 Use the existing source file when it fits both versions. Keep small differences
 local with `REGION_INTERNATIONAL`, `REGION_USA` or `REGION_EUR`. Put separate

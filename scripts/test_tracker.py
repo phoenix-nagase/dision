@@ -17,10 +17,10 @@ class InternationalDiscTest(unittest.TestCase):
     def test_international_retained_assembly(self):
         root = RAW.parents[1] / 'config'
         for tag in ('usa', 'eur'):
-            for prog in ('main', 'ace3'):
+            for prog, counts in (('main', (30, 808)), ('ace3', (104, 9688)), ('aux', (17, 652))):
                 with self.subTest(tag=tag, prog=prog):
                     config = root / tag
-                    table = 'symbol_addrs.txt' if prog == 'main' else 'symbol_addrs.ace3.txt'
+                    table = 'symbol_addrs.txt' if prog == 'main' else f'symbol_addrs.{prog}.txt'
                     symbols = {name: int(address, 16) for name, address in re.findall(
                         r'^(\w+) = (0x[0-9A-Fa-f]+);.*type:func', (config / table).read_text(), re.M)}
                     with (config / f'hasm.{prog}.tsv').open() as stream:
@@ -35,7 +35,7 @@ class InternationalDiscTest(unittest.TestCase):
                         self.assertTrue(row['evidence'].strip())
                         end = address + size
                         total += size
-                    self.assertEqual((len(spans), total), (30, 808) if prog == 'main' else (104, 9688))
+                    self.assertEqual((len(spans), total), counts)
 
     @staticmethod
     def packed(stream, image):
@@ -91,9 +91,9 @@ class InternationalDiscTest(unittest.TestCase):
                     # A cleared owner may have no loaded section. These
                     # rows use explicit VRAM and share a single file offset.
                     for line in cfg:
-                        match = re.search(r"type: \.(?:s?bss|sdata), .*?name: (\w+)", line)
+                        match = re.search(r"type: \.(?:s?bss|sdata), .*?name: ([\w/]+)", line)
                         if match:
-                            selected.append(match[1])
+                            selected.append(Path(match[1]).name)
                     self.assertEqual(owners, set(selected))
                     for addr, kind, name in rows:
                         if kind in (".rodata", ".data"):

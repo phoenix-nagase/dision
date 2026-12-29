@@ -8939,6 +8939,20 @@ issuing the transfer again. A successful account write leaves
 `retryCountInitialized` set, so the following save write shares the
 remaining retries.
 
+### International auxiliary display
+
+`ACE.EXE` loads its own TIM from the start of its data section. It clears
+VRAM, uploads the pixels and palette, and alternates two packet buffers.
+The first swap tests the incoming value of `s2`. Both buffers already have
+the same draw and display settings. The US uses 640×480 with screen Y at
+zero. Europe selects PAL and uses 640×512 with screen Y at 16.
+
+The image moves up two pixels per draw from an initial Y of 550, reaching
+40 on draw 255. The loop keeps drawing there. Each of the six sprites is
+followed by a texture-page command in packet memory. Prepending both to
+the ordering table makes the GPU execute the page command first. The last
+sprite is 128×256 even though the other two on its row are only 224 high.
+
 ### International menu loading
 
 The loader measures a mission-dependent file and common entry 0x48.
