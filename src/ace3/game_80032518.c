@@ -2877,15 +2877,18 @@ void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 void recordAndEmitPresetTrailParticle(void *a0, void *a1, int a2);
 void recordAndEmitReverseTrailParticle(void *a0, void *a1);
 
-#ifdef REGION_INTERNATIONAL
-void applyPrimaryObjectMotion(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_80032518", applyPrimaryObjectMotion);
-#else
 void applyPrimaryObjectMotion(void)
 {
     Unk800BCE4C *o;
     s32 i;
     s32 m;
+#ifdef REGION_INTERNATIONAL
+    enum { GROUP_TYPE = 0x3F, DAMAGE_TYPE = 0x14, OPPONENT_TYPE = 0x15,
+           TRAIL_TYPE = 0x13, FLAGGED_TYPE = 0x3C };
+#else
+    enum { GROUP_TYPE = 0x2D, DAMAGE_TYPE = 0x1A, OPPONENT_TYPE = 0x1B,
+           TRAIL_TYPE = 0x19, FLAGGED_TYPE = 0x27 };
+#endif
 
     for (i = 2; i < 0x20; i++) {
         o = sceneObjectSlots[i];
@@ -2911,7 +2914,7 @@ void applyPrimaryObjectMotion(void)
     if (stageScene->sceneState == 4) {
         processPrimaryAttackRequests();
     }
-    m = gameDisplayState->missionSlot;
+    m = CURRENT_MISSION;
     if (m == 0x20 || m == 0x2F || m == 0x35) {
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];
@@ -2944,7 +2947,7 @@ void applyPrimaryObjectMotion(void)
             if (~q->flags & 0xC000) {
                 continue;
             }
-            if (q->objectTypeId == 0x2D && (objectSlotFlags[i] & 0x200000)) {
+            if (q->objectTypeId == GROUP_TYPE && (objectSlotFlags[i] & 0x200000)) {
                 emitTimedVelocityEffect(&q->position, &q->velocity, stageScene->sceneTicks + i, 3);
                 break;
             }
@@ -2956,7 +2959,7 @@ void applyPrimaryObjectMotion(void)
             if (~o->flags & 0xC000) {
                 continue;
             }
-            if (o->objectTypeId == 0x1A) {
+            if (o->objectTypeId == DAMAGE_TYPE) {
                 if (((m == 0x21 || m == 0x30 || m == 0x35) && o->hitPoints <= 200 && o->hitPoints > 0) || (m == 0x26 && stageScene->sceneArgument == 1)) {
                     emitTimedVelocityEffect(&o->position, &o->velocity, stageScene->sceneTicks + i, 2);
                     o->modelFlags &= ~8;
@@ -2967,7 +2970,7 @@ void applyPrimaryObjectMotion(void)
                     }
                 }
             }
-            if (o->objectTypeId == 0x1B) {
+            if (o->objectTypeId == OPPONENT_TYPE) {
                 if ((m == 0x21 || m == 0x2E || m == 0x35) && o->hitPoints <= 200 && o->hitPoints > 0) {
                     emitTimedVelocityEffect(&o->position, &o->velocity, stageScene->sceneTicks + i, 2);
                     o->modelFlags &= ~8;
@@ -2981,7 +2984,7 @@ void applyPrimaryObjectMotion(void)
             if (~o->flags & 0xC000) {
                 continue;
             }
-            if (o->objectTypeId == 0x19 && (o->modelFlags & 8)) {
+            if (o->objectTypeId == TRAIL_TYPE && (o->modelFlags & 8)) {
                 recordAndEmitPresetTrailParticle(&o->position, &o->velocity, 3);
                 o->modelFlags &= ~8;
             }
@@ -2999,7 +3002,7 @@ void applyPrimaryObjectMotion(void)
             if (~flags & 1) {
                 continue;
             }
-            if (q->objectTypeId == 0x27 && (flags & 0x200000)) {
+            if (q->objectTypeId == FLAGGED_TYPE && (flags & 0x200000)) {
                 recordAndEmitReverseTrailParticle(&q->position, &q->velocity);
             }
         }
@@ -3015,7 +3018,6 @@ void applyPrimaryObjectMotion(void)
         }
     }
 }
-#endif
 
 void updatePrimaryObjects(void)
 {

@@ -10,6 +10,7 @@ options:
   asm_path: asm/eur/ovl2
   asset_path: asm/eur/ovl2/assets
   src_path: src/ovl2
+  symbol_addrs_path: config/eur/symbol_addrs.ovl2.txt
   build_path: build/eur
   ld_script_path: config/eur/ovl2.ld
   elf_path: build/eur/ovl2.elf
@@ -31,5 +32,7 @@ segments:
     subsegments:
       - [0x0, rodata]
       - [0x15FC, asm, ovl2]
+      - [0x1DCF4, c, game_800FE1E8]
+      - [0x21328, asm, after_menu_effects]
       - [0x28014, data]
   - [0x30058]

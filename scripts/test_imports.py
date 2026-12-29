@@ -34,21 +34,34 @@ def shared_slots(overlay):
 
 
 class OverlayImports(unittest.TestCase):
+    # Overlay callers retain six Rev 1 address aliases for named SDK entries.
+    aliases = {
+        "func_800A6748": "CompMatrix", "func_800A6ED8": "TransMatrix",
+        "func_800A79A8": "RotMatrix_gte", "func_800AD808": "_card_format",
+        "func_800ADD48": "rand", "func_800AF3E8": "lseek",
+    }
+
+    def test_international_menu_imports(self):
+        for tag in ("usa", "eur"):
+            folder = CONFIG.parent / tag
+            linked = bindings(folder / "code_labels.ovl2.txt", "")
+            named = bindings(folder / "symbol_addrs.ovl2.txt", r" // (?:type:func )?absolute:True")
+            resident = bindings(folder / "symbol_addrs.ace3.txt", "")
+            self.assertTrue(linked)
+            self.assertEqual(linked, named)
+            for name, address in linked.items():
+                with self.subTest(tag=tag, symbol=name):
+                    self.assertEqual(address, resident[self.aliases.get(name, name)])
+
     def test_original_resident_addresses(self):
         other = CONFIG.parent / "jpn"
-        # Overlay callers retain six Rev 1 address aliases for named SDK entries.
-        aliases = {
-            "func_800A6748": "CompMatrix", "func_800A6ED8": "TransMatrix",
-            "func_800A79A8": "RotMatrix_gte", "func_800AD808": "_card_format",
-            "func_800ADD48": "rand", "func_800AF3E8": "lseek",
-        }
         resident = bindings(other / "symbol_addrs.ace3.txt", "")
         for overlay in ("ovl1", "ovl2", "ovl3", "ovl4"):
             imports = bindings(other / f"code_labels.{overlay}.txt", "")
             self.assertTrue(imports)
             for name, address in imports.items():
                 with self.subTest(overlay=overlay, symbol=name):
-                    self.assertEqual(resident.get(aliases.get(name, name)), address)
+                    self.assertEqual(resident.get(self.aliases.get(name, name)), address)
 
     def test_original_menu_imports(self):
         other = CONFIG.parent / "jpn"

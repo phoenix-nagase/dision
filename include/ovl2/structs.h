@@ -233,7 +233,16 @@ typedef struct {
     VECTOR **trailPositions;  /* three trails of 15 positions */
     SVECTOR *trailVertices; /* centre followed by four corners */
     SVECTOR trailStep;
+#ifdef REGION_INTERNATIONAL
+    char pad104[0xC];
+    int menuVoiceIndices[5];
+#endif
 } MenuEffectState;
+
+#if defined(REGION_INTERNATIONAL) && defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(MenuEffectState, menuVoiceIndices) == 0x110, "trail voices");
+_Static_assert(sizeof(MenuEffectState) == 0x124, "International menu effects");
+#endif
 
 /* Scratch block the trail functions share. */
 typedef struct {
