@@ -140,7 +140,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector);
 extern void resetObjectLinks(void);
 extern void reconcileObjectLinks(void);
 extern int clearObjectSlotLinks(s32);
-extern void updateObjectLinksAndRangesAfterMotion(void);
+extern MotionUpdateResult updateObjectLinksAndRangesAfterMotion(void);
 int markObjectDying(int index);
 extern void handlePrimaryObjectHpDepletion(void);
 extern void updateObjectSteps(void);

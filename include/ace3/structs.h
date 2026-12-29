@@ -272,11 +272,13 @@ enum {
 #endif
 
 #ifdef REGION_INTERNATIONAL
+typedef int MotionUpdateResult;
 /* Scene setup maps the selected slot to this byte before rendering. */
 extern u8 activeMissionId;
 #define CURRENT_MISSION activeMissionId
 enum { HUD_EXCLUDED_TYPE = 0x64 };
 #else
+typedef void MotionUpdateResult;
 #define CURRENT_MISSION gameDisplayState->missionSlot
 enum { HUD_EXCLUDED_TYPE = 0x51 };
 #endif

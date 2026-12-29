@@ -406,6 +406,11 @@ stage independently and draws other cells where the reveal mask and stage
 map overlap. Result markers pass full coordinates to the line primitive,
 which narrows them when writing the packet.
 
+The [map inset](../src/international/ovl2/menu_map_inset.c) walks 32 item
+slots. The 11-entry switch maps marker icons to colors. Icon 9 is skipped.
+The packet order restores the full drawing area after the map and markers
+because each new packet becomes the head of the ordering table.
+
 ### Menu text and controller calibration
 
 The [text renderer](../src/international/ovl2/menu_spacing.c) is shared by
@@ -453,11 +458,11 @@ The gaps before the loader callbacks remain unassigned.
 
 | Release | Reconstructed data | Disc resources | Unresolved data |
 | --- | ---: | ---: | ---: |
-| US | 410,370 | 632,730 | 1,781 |
-| Europe | 410,658 | 632,177 | 1,778 |
+| US | 410,414 | 632,730 | 1,737 |
+| Europe | 410,702 | 632,177 | 1,734 |
 
 Unresolved data includes storage with no proven owner, bytes after
-terminated strings and a jump table in the mission menu. These count
+terminated strings and gaps after packed drawing commands. These count
 against data progress. Linker fill between input sections falls outside
 the object totals.
 
@@ -539,6 +544,13 @@ menus use five and two row offsets, respectively. The stage title uses
 the low two difficulty bits to select labels 14, 15, 16 and 16.
 
 ## Object behavior
+
+The [post-motion update](../src/ace3/object_steps_runtime.c) refreshes links
+and ranges before sampling the debrief path. The International versions
+check the active mission byte where Japan checks the display slot. The
+International declaration uses an ignored `int` result with no explicit
+return. This reproduces the branch delay slot in GCC 2.8.1. All three
+callers discard the result. The original return type is uncertain.
 
 The primary launcher retains the nine-way weapon dispatch and warning
 flag update. It omits the Japanese panel cue requests. Threat response
