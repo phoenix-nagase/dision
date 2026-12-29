@@ -1,27 +1,15 @@
 #include "common.h"
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
+#include "ovl2/international_equipment.h"
 
-typedef struct {
-    int phase, step, flags;
-    char padC[0xD4 - 0xC];
-    int fD4;
-    char padD8[0x128 - 0xD8];
-    int f128, f12C, f130, f134;
-} MenuPage2;
 typedef int (*MenuPageStep)(void);
-extern MenuPage2 *menuPage2;
 extern MenuPageStep *menuPage2Handlers[];
 extern void setMenuTrack(int);
 extern void enableMenuTrack(void);
 extern void resetMenuTrack(void);
 extern void clearMenuLabels(void);
 extern void fadeMenuTrailVoices(int, int);
-extern void func_800D80E0(void);
-extern int func_800D9444(int, u_long *);
-extern void func_800D94C4(void);
-extern void func_800D83E4(void);
-extern void func_800D8558(void);
 extern void retractMenuPathSprites(void);
 
 int initMenuPage2(void)
@@ -29,8 +17,9 @@ int initMenuPage2(void)
     menuPage2->step = 0;
     menuPage2->phase = 0;
     menuPage2->flags = 0x40000;
-    menuPage2->fD4 = 0;
-    menuPage2->f128 = menuPage2->f12C = menuPage2->f130 = menuPage2->f134 = 0;
+    menuPage2->imageFrame = 0;
+    menuPage2->motion[0] = menuPage2->motion[1] =
+        menuPage2->scroll[0] = menuPage2->scroll[1] = 0;
 #ifdef REGION_USA
     setMenuTrack(0x824);
 #else
@@ -64,11 +53,11 @@ int stepMenuPage2(void)
 #endif
         return 0x200;
     }
-    func_800D80E0();
-    menuFrame->packet = func_800D9444(menuFrame->packet, menuFrame->ot);
-    func_800D94C4();
-    func_800D83E4();
-    func_800D8558();
+    stepMenuAircraftStats();
+    menuFrame->packet = drawMenuEquipment(menuFrame->packet, menuFrame->ot);
+    stepMenuAircraftImage();
+    stepMenuWeaponStats();
+    stepMenuWeaponLabels();
     return 0;
 }
 
