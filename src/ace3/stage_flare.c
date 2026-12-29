@@ -367,10 +367,6 @@ void emitFlareLayers(Unk8008BA8C_w *P, Unk8008BA8C_sp *b)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth);
-INCLUDE_ASM(RESIDENT_ASM "/stage_flare", drawStageFlare);
-#else
 void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
 {
     Unk8008BA8C_w *w = (Unk8008BA8C_w *)0x1F80001C;
@@ -389,22 +385,42 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
     s32 v;
     s32 k;
     s32 lim;
-    s32 x2;
-    s32 y2;
     s32 h;
     s32 tx;
     s32 ty;
     s32 neg;
+    enum { FLARE_LIMIT = 0xB0 + RENDER_CENTER_Y + 16 };
 
+#ifdef REGION_INTERNATIONAL
+    /* The two scratchpad stores fill the delay before projection. */
+    x = e->flareDirection.w[0];
+    y = e->flareDirection.w[1];
+    gte_mtc2(x, 0);
+    gte_mtc2(y, 1);
+    w->flareDirection.w[0] = x;
+    w->flareDirection.w[1] = y;
+    gte_rtps_b();
+#else
     w->flareDirection = e->flareDirection;
     gte_ldv0(w);
     gte_rtps();
+#endif
     p = sp->packetCursor;
     p[1] = 0x2E808080;
     p[3] = 0x4F162080;
     p[5] = 0x0039209F;
     ((s16 *)p)[14] = 0x3F80;
     ((s16 *)p)[18] = 0x3F9F;
+#ifdef REGION_INTERNATIONAL
+    gte_cfc2(x, 31);
+    gte_swc2o(w, 14, 8);
+    if (x < 0)
+        return;
+    x = abs(w->centerX);
+    y = abs(w->centerY);
+    if (x > 0xB0)
+        return;
+#else
     gte_cfc2_n(i, 31);
     if (i < 0)
         return;
@@ -413,15 +429,41 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
     if (x > 0xB0)
         return;
     y = abs(w->centerY);
-    if (y > 0x88)
+#endif
+    if (y > RENDER_CENTER_Y + 16)
         return;
     if (mode & 0xFF00) {
+#ifdef REGION_INTERNATIONAL
+        gte_lwc2o(e, 0, 0x10);
+        gte_lwc2o(e, 1, 0x14);
+        gte_lwc2o(e, 2, 0x18);
+        gte_lwc2o(e, 3, 0x1C);
+        gte_lwc2o(e, 4, 0x20);
+        gte_lwc2o(e, 5, 0x24);
+        s = x + y;
+        gte_rtpt_1();
+#else
+        s32 x2, y2;
+
         gte_ldv0(&e->flareCorner0);
         gte_ldv1(&e->flareCorner1);
         gte_ldv2(&e->flareCorner2);
         gte_rtpt();
         s = x + y;
-        w->flareStrengthQ12 = ((0x138 - s) << 12) / 0x138;
+#endif
+        w->flareStrengthQ12 = ((FLARE_LIMIT - s) << 12) / FLARE_LIMIT;
+#ifdef REGION_INTERNATIONAL
+        gte_swc2o(p, 12, 8);
+        gte_swc2o(p, 13, 0x10);
+        gte_swc2o(p, 14, 0x18);
+        gte_lwc2o(e, 0, 0x28);
+        gte_lwc2o(e, 1, 0x2C);
+        s = 0xD0 - s;
+        gte_rtps_b();
+        next = p + 10;
+        p[0] = ((u_long)next << 8 >> 8) | 0x09000000;
+        gte_swc2o(p, 14, 0x20);
+#else
         gte_stsxy3(&p[2], &p[4], &p[6]);
         gte_ldv0(&e->flareCorner3);
         gte_rtps();
@@ -431,6 +473,7 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
         p[0] = ((u_long)next << 8 >> 8) | 0x09000000;
         s = 0xD0 - (abs(x2) + abs(y2));
         gte_stsxy(&p[8]);
+#endif
         p = next;
         if (s > 0) {
             *(s32 *)&w->rotationAnglesOrCorner = 0;
@@ -449,6 +492,17 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
             gte_ctc2(ty, 6);
             gte_ctc2(sp->projectionScale, 7);
             neg = -s;
+#ifdef REGION_INTERNATIONAL
+            /* Pack the corner and two edge midpoints directly into V0, V1 and V2. */
+            x = (u16)neg;
+            neg = (u32)neg << 16;
+            gte_mtc2(x | neg, 0);
+            gte_mtc2z(1);
+            gte_mtc2(neg, 2);
+            gte_mtc2z(3);
+            gte_mtc2(x, 4);
+            gte_mtc2z(5);
+#else
             w->rotationAnglesOrCorner.vx = neg;
             w->rotationAnglesOrCorner.vy = neg;
             w->rotationAnglesOrCorner.vz = 0;
@@ -461,6 +515,7 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
             gte_ldv0((SVECTOR *)0x1F80004C);
             gte_ldv1((SVECTOR *)0x1F800054);
             gte_ldv2((SVECTOR *)0x1F80005C);
+#endif
             for (i = 0; i < 4; i++) {
                 if (i != 0)
                     composeGteRotation(&w->quarterTurnMatrix);
@@ -484,7 +539,13 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
                 p += 10;
             }
             gte_SetRotMatrix(&stageScene->viewMatrix);
+#ifdef REGION_INTERNATIONAL
+            gte_ctc2z(5);
+            gte_ctc2z(6);
+            gte_ctc2z(7);
+#else
             gte_SetTransMatrix(&stageScene->viewMatrix);
+#endif
         }
         last = p - 10;
         ot = sp->orderingTable;
@@ -495,7 +556,7 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
         if (!(mode & 0xFF))
             return;
         s = x + y;
-        w->flareStrengthQ12 = ((0x138 - s) << 12) / 0x138;
+        w->flareStrengthQ12 = ((FLARE_LIMIT - s) << 12) / FLARE_LIMIT;
     }
     k = mode & 0xFF;
     if (k == 0)
@@ -510,14 +571,14 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
             e->effectFlags |= 1;
             c = (w->flareStrengthQ12 - 0x800) * 80 / 2048;
             c |= (c << 16) | (c << 8);
-            wh = 0x00F00140;
+            wh = RENDER_SIZE_WH;
             tag = *sp->orderingTable | 0x03000000;
             t = sp->packetCursor;
             t[0] = tag;
             *sp->orderingTable = (u_long)t << 8 >> 8;
             t[1] = c | 0x62000000;
             ((s16 *)t)[4] = -0xA0;
-            ((s16 *)t)[5] = -0x78;
+            ((s16 *)t)[5] = -RENDER_CENTER_Y;
             t[3] = wh;
             sp->packetCursor = t + 4;
         } else {
@@ -542,4 +603,3 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
         emitFlareLayers(w, sp);
     }
 }
-#endif

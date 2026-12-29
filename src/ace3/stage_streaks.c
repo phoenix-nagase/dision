@@ -23,10 +23,6 @@ typedef struct {
 } Unk8008D9F4_1C;
 
 /* Draw two layers of depth-cued textured quads from the packed noise coordinates. */
-#ifdef REGION_INTERNATIONAL
-void drawLayeredStageQuads(void);
-INCLUDE_ASM(RESIDENT_ASM "/stage_streaks", drawLayeredStageQuads);
-#else
 void drawLayeredStageQuads(void)
 {
     Unk8008D9F4_1C *work;
@@ -44,8 +40,13 @@ void drawLayeredStageQuads(void)
     int c;
     int y;
     int ny;
+#ifdef REGION_INTERNATIONAL
+    /* Both layers use texture page 0x39 and a nine-word payload. */
+    enum { code = 0x39, tpage = code << 16 };
+#else
     int code;
     int tpage;
+#endif
     int j;
     int bx;
     int bz;
@@ -84,12 +85,16 @@ void drawLayeredStageQuads(void)
     } while (i < 2);
     a = ((s32 *)cz)[3];
     work->baseColor = ((u32)a << 8 >> 8) | 0x2E000000;
+#ifndef REGION_INTERNATIONAL
     code = 0x39;
     if (a >> 24)
         code = 0x59;
+#endif
     gte_ldfc0();
     j = 0;
+#ifndef REGION_INTERNATIONAL
     tpage = code << 16;
+#endif
     wj = work;
     for (; j < 2; j++, wj = (Unk8008D9F4_1C *)((char *)wj + 4)) {
         {
@@ -144,7 +149,9 @@ void drawLayeredStageQuads(void)
             *(s32 *)&work->v[2].vz = a;
             a = *(s32 *)&work->v[0].vx;
             *(s32 *)&work->v[1].vz = b;
-            b = a + m;
+            /* FAKE(var): keep the International left and right XY pairs in t0 and a3. */
+            b = a;
+            b += m;
             *(s32 *)&work->v[2].vx = a;
             *(s32 *)&work->v[3].vx = b;
             *(s32 *)&work->v[1].vx = b;
@@ -152,10 +159,17 @@ void drawLayeredStageQuads(void)
             if (flag < 0)
                 goto next_n; /* FAKE(goto): skip the packet and advance to the next point. */
             gte_mfc2_n(a, 14);
+#ifdef REGION_INTERNATIONAL
+            if (abs(a >> 16) >= RENDER_CENTER_Y + 81)
+                goto next_n;
+            if (abs((s16)a) >= 0xF1)
+                goto next_n;
+#else
             if (abs((s16)a) >= 0xF1)
                 goto next_n;
             if (abs(a >> 16) >= RENDER_CENTER_Y + 81)
                 goto next_n;
+#endif
             gte_lwc2o(work, 0, 8);
             gte_lwc2o(work, 1, 0xC);
             gte_lwc2o(work, 2, 0x10);
@@ -170,22 +184,26 @@ void drawLayeredStageQuads(void)
                 a += 0x80;
             {
                 s32 u = i & 3;
-                s32 uv0, right, uv2, clut, uv3, nearUV0, nearRight;
+                s32 uv0, uv1, right, uv2, clut, uv3, nearUV0, nearRight;
 
                 b = u << 5;
                 uv0 = b | 0x2000;
                 right = b + 0x1F;
+#ifdef REGION_INTERNATIONAL
+                uv1 = right | (tpage | 0x2000);
+#endif
                 uv2 = b | 0x2F00;
                 b = u << 6;
                 clut = a << 16;
                 c = (s32)&p->u0;
                 d = (s32)&p->u1;
                 *(u_long *)c = clut | uv0;
-                {
-                    u32 uv1 = right | 0x2000;
-
-                    *(u_long *)d = tpage | uv1;
-                }
+#ifdef REGION_INTERNATIONAL
+                *(u_long *)d = uv1;
+#else
+                uv1 = right | 0x2000;
+                *(u_long *)d = tpage | uv1;
+#endif
                 uv3 = right | 0x2F00;
                 nearUV0 = clut | b;
                 *(u16 *)&p->u2 = uv2;
@@ -200,11 +218,13 @@ void drawLayeredStageQuads(void)
             if (flag < 0)
                 goto next_n;
             gte_avsz4_b();
+#ifndef REGION_INTERNATIONAL
             b = 0x09000000;
             if (code == 0x59) {
                 b = 0x0A000000;
                 ((u_long *)p)[10] = 0xE1000220;
             }
+#endif
             gte_mfc2_n(a, 7);
             if (a >= 0x22D) {
                 *(u_long *)&p->r0 = work->color;
@@ -220,7 +240,11 @@ void drawLayeredStageQuads(void)
             {
                 s32 o = a << 2;
 
+#ifdef REGION_INTERNATIONAL
+                *(u_long *)p = *(u_long *)(o + (s32)sp->orderingTable) | 0x09000000;
+#else
                 *(u_long *)p = *(u_long *)(o + (s32)sp->orderingTable) | b;
+#endif
                 *(u_long *)(o + (s32)sp->orderingTable) = (u_long)p << 8 >> 8;
             }
             if (a < 0x600) {
@@ -247,7 +271,6 @@ void drawLayeredStageQuads(void)
     }
     sp->packetCursor = p;
 }
-#endif
 
 /* A segment for setSegmentQuadVertices: its direction, the two ends and the half width at each. */
 typedef struct {

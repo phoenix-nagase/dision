@@ -179,6 +179,19 @@ pressing. Both test each edge before issuing the next NCLIP. Rev 1 issues
 NCLIP ahead of the test. The terrain record path also differs in which
 vertex supplies the negation operand.
 
+The [textured sky arc](../src/ace3/sky_gradient.c) uses texture page
+0x39 throughout. The Japanese releases can switch to page 0x59 and
+append a draw mode packet. The angle calculation uses 200 on the US
+disc and 205 in Europe. The vertical clipping limit is the viewport
+height plus 40 on each disc.
+
+The [layered quads](../src/ace3/stage_streaks.c) also use page 0x39
+for both layers. Every packet occupies 40 bytes including the link word.
+The [stage flare](../src/ace3/stage_flare.c) stores its projected center
+before testing the geometry flags. It rejects centers beyond 176 pixels
+horizontally or 16 pixels past the vertical edge. The sum of those
+limits sets the falloff distance, 312 in the US and 320 in Europe.
+
 The European terrain clip limits and HUD center use 128 in place of 120.
 The object IDs selecting plain draw setups 3, 4 and 5 are 61, 50 and 51
 on both International discs, compared with 43, 35 and 36 in Japan. Part
@@ -196,8 +209,20 @@ consecutive on both discs, with European IDs seven lower. Stage 22
 triggers the red pulse. Europe keeps the input sprite setup and teardown
 calls on entry and exit. The US omits both calls.
 
+The [letterbox and range copies](../src/ace3/movie_effects.c) share
+the same depth thresholds. The copy pass uses the ordering table at
+offset one. Unless flag 0x200 is set, the letterbox reapplies its clip
+one slot lower at each of the 15 interior thresholds. At full height
+the US bars are 32 and 48 pixels high. Both European bars are 32 pixels.
+
+Europe saves and restores the drawing area for each of the 17 ranges.
+The first 16 alternate between a VRAM move and a textured sprite. The
+last fills with the far color. The US uses VRAM moves for the first 16
+ranges and changes the drawing area only for the fill.
+
 Localized prompts use the stored language ID to select the text for a
-row. A space advances six pixels. Other characters use the width byte
+row. The [renderer](../src/ace3/pause_menu.c) advances six pixels for a
+space without emitting a sprite. Other characters use the width byte
 of an eight-byte glyph record. Alignment 1 subtracts half the measured
 width, rounded down, and alignment 2 subtracts the entire width.
 

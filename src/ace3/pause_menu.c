@@ -610,8 +610,41 @@ typedef struct {
 
 extern PromptGlyph promptGlyphs[];
 
-u_long *drawLocalizedGlyphs(u_long *ot, u_long *p, int x, int y, int color, const u8 *text);
-INCLUDE_ASM(RESIDENT_ASM "/pause_menu", drawLocalizedGlyphs);
+u_long *drawLocalizedGlyphs(u_long *ot, u_long *p, int x, int y, int color, const u8 *text)
+{
+    SPRT *sprite = (SPRT *)p;
+    int c = *text++;
+
+    while (c != 0) {
+        c -= ' ';
+        if (c != 0) {
+            PromptGlyph *glyph = &promptGlyphs[c];
+            int width, height;
+            u32 uv;
+
+            *(u_long *)&sprite->r0 = color | 0x66000000;
+            uv = ((u32)glyph->clut << 16) | glyph->uv;
+            width = glyph->width;
+            height = glyph->height;
+            sprite->x0 = x;
+            *(u_long *)&sprite->u0 = uv;
+            sprite->y0 = y + glyph->yOffset;
+            x += width;
+            sprite->w = width;
+            sprite->h = height;
+            sprite->tag = *ot | 0x04000000;
+            *ot = (u_long)sprite << 8 >> 8;
+            sprite++;
+        } else {
+            x += 6;
+        }
+        c = *text++;
+    }
+
+    /* Returning through p keeps the tag base in t3 and the sprite height cursor in t0 on PSX GCC. */
+    p = (u_long *)sprite;
+    return p;
+}
 
 int measureLocalizedPrompt(const u8 *text)
 {

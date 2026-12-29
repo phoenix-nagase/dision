@@ -723,21 +723,24 @@ typedef struct {
 /* A halfword of the work words. */
 #define R_H(r, n) (((s16 *)(r)->vertexXY)[n])
 
-#ifdef REGION_INTERNATIONAL
-void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r);
-INCLUDE_ASM(RESIDENT_ASM "/sky_gradient", emitTexturedSkyArc);
-#else
 void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
 {
     StageScene *ctx;
     Unk80095930_268 *src;
     u_long *p;
     u_long *next;
+#ifndef REGION_INTERNATIONAL
     u_long *head;
+#endif
     s32 h;
     s32 col;
     s32 wide;
+#ifdef REGION_INTERNATIONAL
+    /* Both International releases always use the first arc texture page. */
+    enum { tp = 0x39 };
+#else
     s32 tp;
+#endif
     s32 ang; /* FAKE(var): retail keeps a1 for the arc angle and then the texture step */
     s32 a;
     s32 flag;
@@ -760,17 +763,23 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2z(7);
+#ifndef REGION_INTERNATIONAL
     tp = 0x39;
     if (col >> 24)
         tp = 0x59;
+#endif
     gte_lddp(v1);
     gte_ctc2z(21);
     gte_ctc2z(22);
     gte_ctc2z(23);
-    col = ((u32)(col << 8) >> 8) | 0x2E000000;
+    col = ((u32)col << 8 >> 8) | 0x2E000000;
     gte_mtc2(col, 6);
     gte_dpcs();
-    ang = ratan2(0xC8, sp->projectionScale);
+#ifdef REGION_EUR
+    ang = ratan2(205, sp->projectionScale);
+#else
+    ang = ratan2(200, sp->projectionScale);
+#endif
     a = ((((u16)sp->cameraAngleY << 16) >> 18) - ang) & 0xF80;
     gte_mfc2(col, 22);
     v1 = -0xC00;
@@ -835,7 +844,7 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
         PKT_B(p, 0x1D) = v0;
         gte_swc2o(r, 12, 0x11C);
         gte_swc2o(r, 13, 0x120);
-        if (abs(R_H(r, 4)) + abs(R_H(r, 6)) > 0x168 || abs(R_H(r, 5)) + abs(R_H(r, 7)) > 0x118) {
+        if (abs(R_H(r, 4)) + abs(R_H(r, 6)) > 0x168 || abs(R_H(r, 5)) + abs(R_H(r, 7)) > RENDER_HEIGHT + 40) {
             if (flag == 0) {
                 if (p != sp->packetCursor)
                     break;
@@ -857,15 +866,16 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
     v0 = (s32)sp->packetCursor;
     if ((s32)p == v0)
         return;
+#ifndef REGION_INTERNATIONAL
     if (tp == 0x59) {
         head = p;
         p += 2;
         head[0] = ((u_long)p << 8 >> 8) | 0x01000000;
         head[1] = 0xE1000220;
     }
+#endif
     sp->packetCursor = p;
 }
-#endif
 
 void emitSkyPoints(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int a2)
 {
