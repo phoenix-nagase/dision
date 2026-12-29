@@ -105,34 +105,34 @@ SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
 #endif
     }
     o->modelFlags |= 4;
-    o->modelFrameQ12 = (o->f60 << 12) / q->frameDurations[o->f59] + (o->f59 << 12);
-    o->f60 += o->f68;
-    if (q->frameDurations[o->f59] < o->f60) {
-        o->f60 -= q->frameDurations[o->f59];
-        o->f59++;
-    } else if (o->f60 < 0) {
-        o->f59--;
-        if (o->f59 >= 0) {
-            o->f60 = q->frameDurations[o->f59];
+    o->modelFrameQ12 = (o->frameTicks << 12) / q->frameDurations[o->sequenceFrame] + (o->sequenceFrame << 12);
+    o->frameTicks += o->frameStep;
+    if (q->frameDurations[o->sequenceFrame] < o->frameTicks) {
+        o->frameTicks -= q->frameDurations[o->sequenceFrame];
+        o->sequenceFrame++;
+    } else if (o->frameTicks < 0) {
+        o->sequenceFrame--;
+        if (o->sequenceFrame >= 0) {
+            o->frameTicks = q->frameDurations[o->sequenceFrame];
         }
     }
-    if (o->f59 == q->frameCount - 1) {
+    if (o->sequenceFrame == q->frameCount - 1) {
         if (q->endMode == 1) {
             objectSlotFlags[i] &= ~0x20000;
         } else if (q->endMode == 2) {
             objectSlotFlags[i] &= ~0x20000;
             startSecondaryRemovalCountdown(arg0);
         } else if (q->endMode == 3) {
-            o->f59 = 0;
-            o->f60 = 0;
+            o->sequenceFrame = 0;
+            o->frameTicks = 0;
         } else {
             s8 n = q->frameCount - 2;
-            o->f59 = n;
-            o->f60 = q->frameDurations[n];
-            o->f68 = -1;
+            o->sequenceFrame = n;
+            o->frameTicks = q->frameDurations[n];
+            o->frameStep = -1;
         }
     }
-    if (o->f59 < 0) {
+    if (o->sequenceFrame < 0) {
         if (q->endMode == 4) {
             objectSlotFlags[i] &= ~0x20000;
         }
@@ -140,9 +140,9 @@ SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
             objectSlotFlags[i] &= ~0x20000;
             startSecondaryRemovalCountdown(arg0);
         } else {
-            o->f59 = 0;
-            o->f60 = 0;
-            o->f68 = 1;
+            o->sequenceFrame = 0;
+            o->frameTicks = 0;
+            o->frameStep = 1;
         }
     }
 }
@@ -215,7 +215,7 @@ void checkInactiveSecondaryRemoval(s32 arg0)
 {
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
     SceneObject *o = extendedSceneObjects[arg0];
-    if (r->movementParams->movementKind == 6 && o->f58 == 0) {
+    if (r->movementParams->movementKind == 6 && o->movementPhase == 0) {
         startSecondaryRemovalCountdown(arg0);
     }
 }
@@ -240,7 +240,7 @@ SecondaryUpdateResult handleSecondaryObjectHpDepletion(s32 arg0)
             missionPhaseState->secondGoalCount++;
         }
         if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40)) {
-            if (gameDisplayState->f39D & 1) {
+            if (gameDisplayState->targetTrackingEnabled & 1) {
                 tryStartTargetTrackingCamera(o->flags);
             }
 #ifdef REGION_INTERNATIONAL
@@ -322,35 +322,35 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
         o->velocity.vz = 0;
         break;
     case 3:
-        if (o->f58 == 0 || o->f58 == 3) {
+        if (o->movementPhase == 0 || o->movementPhase == 3) {
             o->velocity.vy -= 0x100;
         } else {
             o->velocity.vy += 0x100;
         }
-        o->f5C++;
-        if (o->f5C == 0x40) {
-            o->f58++;
-            if (o->f58 == 4) {
-                o->f58 = 0;
+        o->movementTicks++;
+        if (o->movementTicks == 0x40) {
+            o->movementPhase++;
+            if (o->movementPhase == 4) {
+                o->movementPhase = 0;
             }
-            o->f5C = 0;
+            o->movementTicks = 0;
         }
         o->velocity.vx = 0;
         o->velocity.vz = 0;
         break;
     case 4:
-        if (o->f58 == 0) {
+        if (o->movementPhase == 0) {
             a = o->position;
             b.vx = q->firstWaypointOrDepthThreshold[0];
             b.vy = q->firstWaypointOrDepthThreshold[1];
             b.vz = q->firstWaypointOrDepthThreshold[2];
-        } else if (o->f58 == 1) {
+        } else if (o->movementPhase == 1) {
             a = o->position;
             b.vx = q->secondWaypoint[0];
             b.vy = q->secondWaypoint[1];
             b.vz = q->secondWaypoint[2];
         } else {
-            if (o->f58 != 2 && CURRENT_MISSION == 0x2B) {
+            if (o->movementPhase != 2 && CURRENT_MISSION == 0x2B) {
                 a.vx = q->secondWaypoint[0];
                 a.vy = q->secondWaypoint[1];
                 a.vz = q->secondWaypoint[2];
@@ -363,10 +363,10 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
         }
         {
         s32 r = computeWaypointDirectionAndDistance(&a, &b, &out);
-        if (o->f58 < 3 && r < q->speed) {
-            o->f58++;
+        if (o->movementPhase < 3 && r < q->speed) {
+            o->movementPhase++;
         }
-        if (CURRENT_MISSION == 0x2B && o->f58 == 3 && r == 0) {
+        if (CURRENT_MISSION == 0x2B && o->movementPhase == 3 && r == 0) {
             if ((o->flags & 0x40) && (~waypointEventFlags & 0x40)) {
                 runMissionScript(missionScriptState->eventScripts[0]);
                 waypointEventFlags |= 0x40;
@@ -381,20 +381,20 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
         }
         break;
     case 5:
-        if (o->f58 == 0) {
+        if (o->movementPhase == 0) {
             b5.vx = q->firstWaypointOrDepthThreshold[0];
             b5.vy = q->firstWaypointOrDepthThreshold[1];
             b5.vz = q->firstWaypointOrDepthThreshold[2];
-        } else if (o->f58 == 1) {
+        } else if (o->movementPhase == 1) {
             b5.vx = q->secondWaypoint[0];
             b5.vy = q->secondWaypoint[1];
             b5.vz = q->secondWaypoint[2];
         }
         if (computeWaypointDirectionAndDistance(&o->position, &b5, &out5) < q->speed) {
-            if (o->f58 == 0) {
-                o->f58 = 1;
+            if (o->movementPhase == 0) {
+                o->movementPhase = 1;
             } else {
-                o->f58 = 0;
+                o->movementPhase = 0;
             }
         }
         o->velocity.vx = (q->speed * out5.vx) >> 14;
@@ -403,7 +403,7 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
         break;
     case 6:
         o->modelFlags |= 4;
-        if (o->f58 == 0) {
+        if (o->movementPhase == 0) {
             o->velocity.vx = 0;
             o->velocity.vy = q->verticalVelocity;
             o->velocity.vz = 0;
@@ -413,20 +413,20 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
             if (o->position.vy >= q->firstWaypointOrDepthThreshold[1]) {
                 o->position.vy = q->firstWaypointOrDepthThreshold[1];
                 o->modelFrameQ12 = 0x1000;
-                o->f58 = 1;
-                o->f60 = 0;
+                o->movementPhase = 1;
+                o->frameTicks = 0;
             }
-        } else if (o->f58 == 1) {
-            if (o->f60 < 0x20) {
+        } else if (o->movementPhase == 1) {
+            if (o->frameTicks < 0x20) {
                 o->modelFrameQ12 = 0x2000;
-            } else if (o->f60 < 0x40) {
+            } else if (o->frameTicks < 0x40) {
                 o->modelFrameQ12 = 0x3000;
             } else {
-                o->f58 = 2;
-                o->f68 = 0x200;
+                o->movementPhase = 2;
+                o->frameStep = 0x200;
             }
-            o->f60++;
-        } else if (o->f58 == 2) {
+            o->frameTicks++;
+        } else if (o->movementPhase == 2) {
             if (q->firstWaypointOrDepthThreshold[1] < o->position.vy) {
                 o->position.vy = q->firstWaypointOrDepthThreshold[1];
             }
@@ -442,11 +442,11 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
             o->velocity.vy = (q->speed * out6.vy) >> 14;
             o->velocity.vz = (q->speed * out6.vz) >> 14;
             if ((s16)o->modelFrameQ12 == 0x4000) {
-                o->f68 = -0x200;
+                o->frameStep = -0x200;
             } else if ((s16)o->modelFrameQ12 == 0x2000) {
-                o->f68 = 0x200;
+                o->frameStep = 0x200;
             }
-            o->modelFrameQ12 += o->f68;
+            o->modelFrameQ12 += o->frameStep;
         }
         break;
     case 7:
@@ -586,30 +586,30 @@ s32 updateSecondaryAttack(s32 arg0)
             return 0;
         }
     }
-    k = o->f5B;
+    k = o->attackTargetSlot;
     i = arg0 + 0x20;
     if (k == 0xFF) {
-        o->f5B = chooseObjectParent(i);
-        if (o->f5B == k) {
+        o->attackTargetSlot = chooseObjectParent(i);
+        if (o->attackTargetSlot == k) {
             if (o->flags & 0x80) {
-                o->f5B = 0;
+                o->attackTargetSlot = 0;
             }
-            if (o->f5B == k) {
+            if (o->attackTargetSlot == k) {
                 return 0;
             }
         }
     }
-    if (o->f5B == 0) {
+    if (o->attackTargetSlot == 0) {
         d = objectSlotState[i]->playerDistance;
     } else {
-        SceneObject *t = sceneObjectSlots[o->f5B];
-        if (~objectSlotFlags[o->f5B] & 1) {
-            o->f5B = 0xFF;
+        SceneObject *t = sceneObjectSlots[o->attackTargetSlot];
+        if (~objectSlotFlags[o->attackTargetSlot] & 1) {
+            o->attackTargetSlot = 0xFF;
         }
         d = abs((o->position.vx - t->position.vx) >> 12) + abs((o->position.vy - t->position.vy) >> 12) + abs((o->position.vz - t->position.vz) >> 12);
     }
     if (c->maxAttackDistance < d) {
-        o->f5B = detachObjectLink(i);
+        o->attackTargetSlot = detachObjectLink(i);
         return 0;
     }
     if (c->weaponKind & 0x10) {
@@ -618,7 +618,7 @@ s32 updateSecondaryAttack(s32 arg0)
         r = updateSecondaryGun(arg0, d);
     }
     if (r != 0) {
-        o->f5B = detachObjectLink(i);
+        o->attackTargetSlot = detachObjectLink(i);
     }
     return r;
 }
@@ -628,21 +628,21 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     VECTOR d;
     SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
     SceneObject *o = extendedSceneObjects[arg0];
-    SceneObject *t = sceneObjectSlots[o->f5B];
+    SceneObject *t = sceneObjectSlots[o->attackTargetSlot];
     s32 n;
     s32 spread;
     s32 a;
-    o->f6C.position = o->position;
-    o->f84 = t->position;
+    o->aimPose.position = o->position;
+    o->predictedTarget = t->position;
     n = arg1 / 144;
-    o->f84.vx += t->velocity.vx * n;
-    o->f84.vy += t->velocity.vy * n;
-    o->f84.vz += t->velocity.vz * n;
-    o->f84.vy -= (n * 0x29D * n) >> 1;
-    d.vx = (o->f84.vx - o->position.vx) >> 12;
-    d.vy = (o->f84.vy - o->position.vy) >> 12;
-    d.vz = (o->f84.vz - o->position.vz) >> 12;
-    vectorToPitchYaw(&d, &o->f6C.rotation);
+    o->predictedTarget.vx += t->velocity.vx * n;
+    o->predictedTarget.vy += t->velocity.vy * n;
+    o->predictedTarget.vz += t->velocity.vz * n;
+    o->predictedTarget.vy -= (n * 0x29D * n) >> 1;
+    d.vx = (o->predictedTarget.vx - o->position.vx) >> 12;
+    d.vy = (o->predictedTarget.vy - o->position.vy) >> 12;
+    d.vz = (o->predictedTarget.vz - o->position.vz) >> 12;
+    vectorToPitchYaw(&d, &o->aimPose.rotation);
     if (gameDisplayState->difficulty == 0 && (o->flags & 0x80)) {
         spread = 0x258;
     } else if (c->aimPreset == 0) {
@@ -653,10 +653,10 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
         spread = 0x258;
     }
     if (spread * 2 != 0) {
-        o->f6C.rotation.vx += rand() % (spread * 2) - spread;
-        o->f6C.rotation.vy += rand() % (spread * 2) - spread;
+        o->aimPose.rotation.vx += rand() % (spread * 2) - spread;
+        o->aimPose.rotation.vy += rand() % (spread * 2) - spread;
     }
-    a = o->f6C.rotation.vx - o->rotation.vx;
+    a = o->aimPose.rotation.vx - o->rotation.vx;
     if (a > 0x1000) {
         a = 0x2000 - a;
     } else if (a < -0x1000) {
@@ -668,26 +668,26 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     if (c->maxRelativePitch < a) {
         return 1;
     }
-    a = (o->f6C.rotation.vy - o->rotation.vy) & 0x3FFF;
+    a = (o->aimPose.rotation.vy - o->rotation.vy) & 0x3FFF;
     if (a < c->yawWrapThreshold) {
         a += 0x4000;
     }
     if (c->maxRelativeYaw < a) {
         return 1;
     }
-    if (o->f5A == 0) {
-        if (o->f64 % c->gunIntervalTicks == 0) {
-            queueParticleKind(o->flags, &o->f6C, &particleZeroVelocity, c->weaponKind - 1);
+    if (o->attackPhase == 0) {
+        if (o->attackTicks % c->gunIntervalTicks == 0) {
+            queueParticleKind(o->flags, &o->aimPose, &particleZeroVelocity, c->weaponKind - 1);
         }
-        if (o->f64 >= c->attackPhaseTicks) {
-            o->f5A = 1;
-            o->f64 = 0;
+        if (o->attackTicks >= c->attackPhaseTicks) {
+            o->attackPhase = 1;
+            o->attackTicks = 0;
         }
-    } else if (o->f64 >= c->cooldownTicks) {
-        o->f5A = 0;
-        o->f64 = 0;
+    } else if (o->attackTicks >= c->cooldownTicks) {
+        o->attackPhase = 0;
+        o->attackTicks = 0;
     }
-    o->f64++;
+    o->attackTicks++;
     return 0;
 }
 
@@ -699,7 +699,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     VECTOR d;
     SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
     SceneObject *o = extendedSceneObjects[arg0];
-    u32 id = o->f5B;
+    u32 id = o->attackTargetSlot;
     SceneObject *t = sceneObjectSlots[id];
     s32 phase;
     s32 count;
@@ -717,17 +717,17 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
         if (particlePools->projectileTargetMaskHi & mask)
             return 1;
     }
-    phase = o->f5A;
-    count = o->f64;
-    o->f5A = 0;
-    o->f64 = 0;
-    o->f6C.position = o->position;
-    o->f84 = t->position;
-    d.vx = (o->f84.vx - o->position.vx) >> 12;
-    d.vy = (o->f84.vy - o->position.vy) >> 12;
-    d.vz = (o->f84.vz - o->position.vz) >> 12;
-    vectorToPitchYaw(&d, &o->f6C.rotation);
-    a = o->f6C.rotation.vx - o->rotation.vx;
+    phase = o->attackPhase;
+    count = o->attackTicks;
+    o->attackPhase = 0;
+    o->attackTicks = 0;
+    o->aimPose.position = o->position;
+    o->predictedTarget = t->position;
+    d.vx = (o->predictedTarget.vx - o->position.vx) >> 12;
+    d.vy = (o->predictedTarget.vy - o->position.vy) >> 12;
+    d.vz = (o->predictedTarget.vz - o->position.vz) >> 12;
+    vectorToPitchYaw(&d, &o->aimPose.rotation);
+    a = o->aimPose.rotation.vx - o->rotation.vx;
     if (a > 0x1000) {
         a = 0x2000 - a;
     } else if (a < -0x1000) {
@@ -739,15 +739,15 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     if (c->maxRelativePitch < a) {
         return 1;
     }
-    a = (o->f6C.rotation.vy - o->rotation.vy) & 0x3FFF;
+    a = (o->aimPose.rotation.vy - o->rotation.vy) & 0x3FFF;
     if (a < c->yawWrapThreshold) {
         a += 0x4000;
     }
     if (c->maxRelativeYaw < a) {
         return 1;
     }
-    o->f5A = phase;
-    o->f64 = count;
+    o->attackPhase = phase;
+    o->attackTicks = count;
     flags = 0;
     if (c->weaponKind == 0x11) {
         flags = 0x100;
@@ -759,7 +759,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
             }
         }
     }
-    if (o->f5A == 0) {
+    if (o->attackPhase == 0) {
         a = c->attackPhaseTicks;
         if (o->flags & 0x80) {
             if (gameDisplayState->difficulty == 0) {
@@ -769,36 +769,36 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
                 a >>= 1;
             }
         }
-        if (o->f64 == a >> 1) {
+        if (o->attackTicks == a >> 1) {
             objectViewState.warningFlags |= 1;
         }
-        if (o->f64 >= a) {
+        if (o->attackTicks >= a) {
             switch (c->weaponKind) {
             case 0x11:
             case 0x14:
-                spawnPresetMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags, flags);
+                spawnPresetMissile(o->flags, &o->aimPose, &effectZeroVelocity, t->flags, flags);
                 break;
             case 0x12:
-                spawnQuickLaunchMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
+                spawnQuickLaunchMissile(o->flags, &o->aimPose, &effectZeroVelocity, t->flags);
                 break;
             case 0x13:
-                spawnTerrainGuidedMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
+                spawnTerrainGuidedMissile(o->flags, &o->aimPose, &effectZeroVelocity, t->flags);
                 break;
             case 0x18:
-                spawnUnguidedProjectile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
+                spawnUnguidedProjectile(o->flags, &o->aimPose, &effectZeroVelocity, t->flags);
                 break;
             case 0x19:
-                spawnBallisticAreaProjectile(o->flags, &o->f6C, &effectZeroVelocity, t->flags);
+                spawnBallisticAreaProjectile(o->flags, &o->aimPose, &effectZeroVelocity, t->flags);
                 break;
             }
-            o->f5A = 1;
-            o->f64 = 0;
+            o->attackPhase = 1;
+            o->attackTicks = 0;
         }
-    } else if (o->f64 >= c->cooldownTicks) {
-        o->f5A = 0;
-        o->f64 = 0;
+    } else if (o->attackTicks >= c->cooldownTicks) {
+        o->attackPhase = 0;
+        o->attackTicks = 0;
     }
-    o->f64++;
+    o->attackTicks++;
     return 0;
 }
 

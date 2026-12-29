@@ -11,8 +11,8 @@ void *collectPreviewObjects(void *arg)
     int cur, sel;
 
     c = PREVIEW_CAM->activeCamera;
-    cur = c->fC4;
-    sel = c->fC8;
+    cur = c->hiddenObjectSlot;
+    sel = c->sourceObjectSlot;
     for (i = 0; i < 0x20; i++) {
         e = sceneObjectSlots[i];
         if ((e->flags & 0x14000) != 0x14000 || cur == i)
@@ -448,10 +448,10 @@ int tryInstallPreviewModel(void)
             relocateOffsets((int)p, (int *)(p + 4), 6);
             r = (char *)menuGraphics;
             q = previewWorkBuffer;
-            ((Ovl2Gs *)r)->fFC = -0x100000;
-            ((Ovl2Gs *)r)->f100.vx = 0xC00;
-            ((Ovl2Gs *)r)->f100.vy = 0x2800;
-            ((Ovl2Gs *)r)->f100.vz = 0;
+            ((Ovl2Gs *)r)->previewZoom = -0x100000;
+            ((Ovl2Gs *)r)->previewRotation.vx = 0xC00;
+            ((Ovl2Gs *)r)->previewRotation.vy = 0x2800;
+            ((Ovl2Gs *)r)->previewRotation.vz = 0;
             *(unsigned char *)(q + 0x4001) = 0;
             setMenuRamp(2, 1, 0, 0x19);
             setMenuRamp(8, 1, 0, 0x19);
@@ -476,8 +476,8 @@ int uploadScenePalette(int index)
 }
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Ovl2Gs, fFC) == 0xFC, "view depth");
-_Static_assert(__builtin_offsetof(Ovl2Gs, f100) == 0x100, "view angles");
+_Static_assert(__builtin_offsetof(Ovl2Gs, previewZoom) == 0xFC, "view depth");
+_Static_assert(__builtin_offsetof(Ovl2Gs, previewRotation) == 0x100, "view angles");
 _Static_assert(__builtin_offsetof(GameDisplayState, input.held) == 0x128, "held buttons");
 #endif
 
@@ -488,14 +488,14 @@ void updatePreviewZoomAndRotation(short a0, int a1)
 
     memset(&v, 0, sizeof(v));
     if (((GameDisplayState *)gameDisplayState)->input.held & 0x200) {
-        t = OVL2_GS->fFC;
+        t = OVL2_GS->previewZoom;
         if (t > -0x200000)
-            OVL2_GS->fFC = t - 0x1000;
+            OVL2_GS->previewZoom = t - 0x1000;
     }
     if (((GameDisplayState *)gameDisplayState)->input.held & 0x100) {
-        t = OVL2_GS->fFC;
+        t = OVL2_GS->previewZoom;
         if (t < -0x80000)
-            OVL2_GS->fFC = t + 0x1000;
+            OVL2_GS->previewZoom = t + 0x1000;
     }
     if (((GameDisplayState *)gameDisplayState)->input.held & 8)
         v.vy = 0x80;
@@ -505,7 +505,7 @@ void updatePreviewZoomAndRotation(short a0, int a1)
         v.vx = -0x80;
     if (((GameDisplayState *)gameDisplayState)->input.held & 2)
         v.vx = 0x80;
-    applyOrientationDelta(&OVL2_GS->f100, &v);
+    applyOrientationDelta(&OVL2_GS->previewRotation, &v);
 }
 
 void setPreviewPoseAndProjectionOffset(int mode)
@@ -650,7 +650,7 @@ void initPreviewList(void)
     sceneObjectSlots[2]->rotation.vx = 0;
     sceneObjectSlots[2]->rotation.vy = 0x1000;
     sceneObjectSlots[2]->rotation.vz = 0x1000;
-    ((Ovl2Cam *)stageScene)->activeCamera->fC4 = 1;
+    ((Ovl2Cam *)stageScene)->activeCamera->hiddenObjectSlot = 1;
 }
 
 void waitForPreviewListModel(void)
@@ -852,10 +852,10 @@ void restorePreviewList(void)
         objects[0]->flags = 0;
         objects[2]->flags |= 0x1C000;
         setResidentArenaCursor(*(int *)(q + 0x4004));
-        OVL2_GS->fFC = -0x100000;
-        OVL2_GS->f100.vx = 0xC00;
-        OVL2_GS->f100.vy = 0x2800;
-        OVL2_GS->f100.vz = 0;
+        OVL2_GS->previewZoom = -0x100000;
+        OVL2_GS->previewRotation.vx = 0xC00;
+        OVL2_GS->previewRotation.vy = 0x2800;
+        OVL2_GS->previewRotation.vz = 0;
         queuePreviewFileRead();
         panelMenuState[1] = 1;
     } else {

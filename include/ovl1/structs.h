@@ -137,8 +137,8 @@ typedef struct {
     s32 events[8]; /* Seven descriptors are opened, but both groups of four are polled. */
     char pad24[4];
     s32 pollingEnabled;
-    s16 f2C[2];
-    s16 f30[2];
+    s16 cardEvent[2];
+    s16 loadEvent[2];
     char pad34[8];
     s32 fileDescriptor; /* a file descriptor */
     char pad40[0xC];
@@ -146,14 +146,14 @@ typedef struct {
     s16 f4E;
     s16 readSlot; /* the slot being read, 0 to 2 */
     s16 f52;
-    s16 f54[2]; /* free blocks, of 15 */
-    s16 f58[2]; /* files found */
-    char f5C[2][15][20]; /* their names */
+    s16 freeBlocks[2]; /* free blocks, of 15 */
+    s16 fileCount[2]; /* files found */
+    char fileNames[2][15][20]; /* their names */
     char saveFilePaths[2][26]; /* file names */
     McAccountIndex *accountIndex;
     char *accounts[3];
     char *workingAccount;
-    McSaveRecord *f2FC[6];
+    McSaveRecord *saveRecords[6];
     McSaveRecord *workingSave;
     char pad318[8];
     s32 f320;
@@ -162,10 +162,10 @@ typedef struct {
     char pad335;
     u8 transferPending;
     char pad337;
-    char f338[14];
+    char emptyAccountName[14];
     char pad346[2];
-    u8 f348[2];
-    u8 f34A[2];
+    u8 statusReady[2];
+    u8 saveFileFound[2];
     u8 port0PollStep;
     u8 port1PollStep;
     char pad34E[2];
@@ -356,27 +356,27 @@ typedef struct {
     s16 fileCursor;
     s16 saveMask;
     char pad18[0xA];
-    u16 f22[0x3C];
-    u16 f9A[0x3C];
-    u16 f112[0x3C];
-    u16 f18A[0x3C];
-    u8 f202[0x1E]; /* all four are indexed to 0x3C: one run of 0x78 bytes */
-    u8 f220[0x1E];
-    u8 f23E[0x1E];
-    u8 f25C[0x1E];
+    u16 bestFrames0[0x3C];
+    u16 bestFrames1[0x3C];
+    u16 bestFrames2[0x3C];
+    u16 bestFrames3[0x3C];
+    u8 packedBestRank0[0x1E]; /* all four are indexed to 0x3C: one run of 0x78 bytes */
+    u8 packedBestRank1[0x1E];
+    u8 packedBestRank2[0x1E];
+    u8 packedBestRank3[0x1E];
     char pad27A[0x46];
-    s16 f2C0;
-    s16 f2C2;
-    TitleSlotControls f2C4[6];
-    u8 f45C;
-    u8 f45D;
-    u8 f45E;
+    s16 totalDebriefEvents;
+    s16 totalCrashes;
+    TitleSlotControls controls[6];
+    u8 audioFlags;
+    u8 voiceVolume;
+    u8 cdVolume;
     char pad45F;
-    u16 f460;
-    u16 f462;
+    u16 screenX;
+    u16 screenY;
     u8 f464;
     char pad465[3];
-    s32 f468;
+    s32 optionFlags;
     u8 f46C[0x11];
 } TitleSaveSlot;
 

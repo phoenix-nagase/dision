@@ -52,10 +52,10 @@ void updateCardPortPolling(void)
         }
         break;
     case 3:
-        cardState->f2C[n] = CARD_EVENT(n);
-        switch (cardState->f2C[n]) {
+        cardState->cardEvent[n] = CARD_EVENT(n);
+        switch (cardState->cardEvent[n]) {
         case 0:
-            if (cardState->f348[n] == 1) {
+            if (cardState->statusReady[n] == 1) {
                 if (cardState->pollingEnabled != 0) {
                     CARD_STEP(n) = 1;
                 } else {
@@ -70,9 +70,9 @@ void updateCardPortPolling(void)
             break;
         case 2:
             if (CARD_TRIES(n) > 0x10) {
-                cardState->f348[n] = 1;
+                cardState->statusReady[n] = 1;
             } else {
-                cardState->f348[n] = 0;
+                cardState->statusReady[n] = 0;
                 CARD_TRIES(n)++;
             }
             if (cardState->pollingEnabled != 0) {
@@ -81,21 +81,21 @@ void updateCardPortPolling(void)
                 CARD_STEP(n) = 0;
             }
             cardState->pollingPort = 1 - cardState->pollingPort;
-            cardState->f34A[n] = 0;
+            cardState->saveFileFound[n] = 0;
             break;
         case 3:
-            cardState->f2C[n] = 0;
+            cardState->cardEvent[n] = 0;
             drainCardClearEvents();
             _card_clear(n << 4);
             CARD_STEP(n) = 4;
-            cardState->f348[n] = 0;
+            cardState->statusReady[n] = 0;
             CARD_TRIES(n) = 0;
             break;
         case 1:
             if (CARD_TRIES(n) > 0x10) {
-                cardState->f348[n] = 1;
+                cardState->statusReady[n] = 1;
             } else {
-                cardState->f348[n] = 0;
+                cardState->statusReady[n] = 0;
                 CARD_TRIES(n)++;
             }
             if (cardState->pollingEnabled == 1) {
@@ -106,7 +106,7 @@ void updateCardPortPolling(void)
             cardState->pollingPort = 1 - cardState->pollingPort;
             break;
         default:
-            cardState->f348[n] = 1;
+            cardState->statusReady[n] = 1;
             CARD_STEP(n) = 1;
             cardState->pollingPort = 1 - cardState->pollingPort;
             break;
@@ -118,7 +118,7 @@ void updateCardPortPolling(void)
         } while (CARD_EVENT(n) == 0xFF);
         break;
     case 5:
-        cardState->f2C[n] = CARD_EVENT(n);
+        cardState->cardEvent[n] = CARD_EVENT(n);
         drainCardEvents();
         _card_load(n << 4);
         CARD_STEP(n) = 6;
@@ -127,24 +127,24 @@ void updateCardPortPolling(void)
         CARD_EVENT(n) = pollCardEvent(n, 7);
         break;
     case 7:
-        cardState->f30[n] = CARD_EVENT(n);
-        cardState->f348[n] = 1;
-        switch (cardState->f30[n]) {
+        cardState->loadEvent[n] = CARD_EVENT(n);
+        cardState->statusReady[n] = 1;
+        switch (cardState->loadEvent[n]) {
         case 0:
             CARD_STEP(n) = 8;
             break;
         case 1:
         case 2:
             if (CARD_TRIES(n) > 0x10) {
-                cardState->f348[n] = 1;
+                cardState->statusReady[n] = 1;
             } else {
-                cardState->f348[n] = 0;
+                cardState->statusReady[n] = 0;
                 CARD_TRIES(n)++;
             }
             CARD_STEP(n) = 1;
             break;
         case 3:
-            cardState->f348[n] = 1;
+            cardState->statusReady[n] = 1;
             CARD_STEP(n) = 1;
             cardState->pollingPort = 1 - cardState->pollingPort;
             break;
@@ -153,11 +153,11 @@ void updateCardPortPolling(void)
     case 8:
         cardState->fileDescriptor = open(cardState->saveFilePaths[n], 0x8001);
         if (cardState->fileDescriptor != -1) {
-            cardState->f34A[n] = 1;
+            cardState->saveFileFound[n] = 1;
         }
         close(cardState->fileDescriptor);
         CARD_STEP(n) = 1;
-        cardState->f348[n] = 1;
+        cardState->statusReady[n] = 1;
         cardState->pollingPort = 1 - cardState->pollingPort;
         break;
     }
@@ -173,18 +173,18 @@ s32 scanCardDirectory(s32 arg0)
         return -1;
     }
     n = 0;
-    cardState->f54[arg0] = 15;
+    cardState->freeBlocks[arg0] = 15;
     sprintf(name, "bu%1d0:*.*", arg0);
     if (firstfile(name, &ent) != 0) {
         do {
-            strcpy(cardState->f5C[arg0][n], ent.name);
-            cardState->f54[arg0] -= (ent.size + 0x1FFF) / 0x2000;
+            strcpy(cardState->fileNames[arg0][n], ent.name);
+            cardState->freeBlocks[arg0] -= (ent.size + 0x1FFF) / 0x2000;
             n++;
         } while (nextfile(&ent) != 0);
     }
-    cardState->f58[arg0] = n;
+    cardState->fileCount[arg0] = n;
     resetCardPorts();
-    return cardState->f54[arg0];
+    return cardState->freeBlocks[arg0];
 }
 
 s32 stepCardIndexRead(s32 arg0, s32 arg1)
@@ -360,7 +360,7 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
                 return -1;
             }
             func_800AF3E8(fd, cardState->readSlot * 0x180 + 0x1080 + arg1 * 0x900, 0);
-            read(cardState->fileDescriptor, cardState->f2FC[cardState->readSlot], 0x180);
+            read(cardState->fileDescriptor, cardState->saveRecords[cardState->readSlot], 0x180);
             cardState->transferPending = 1;
         }
         r = pollCardEvent(arg0, 0);
@@ -380,12 +380,12 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
             return -1;
         }
         sum = 0x41434533;
-        p = (s32 *)cardState->f2FC[cardState->readSlot];
+        p = (s32 *)cardState->saveRecords[cardState->readSlot];
         p++;
         for (i = 0x5E; i >= 0; i--) {
             sum ^= *p++;
         }
-        if (*(s32 *)cardState->f2FC[cardState->readSlot] != sum) {
+        if (*(s32 *)cardState->saveRecords[cardState->readSlot] != sum) {
             resetCardPorts();
             cardState->retryCountInitialized = 0;
             cardState->readSlot = 0;

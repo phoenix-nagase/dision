@@ -123,7 +123,7 @@ int stepPlayerScene(void)
         return 0;
     }
     requestStreamReset(0, 0);
-    return gameDisplayState->f3A0 | 0x60000000;
+    return gameDisplayState->returnSceneIndex | 0x60000000;
 }
 
 void initMusicPlayer(void)

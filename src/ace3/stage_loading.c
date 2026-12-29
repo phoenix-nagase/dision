@@ -497,7 +497,7 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
             stageFadePtr->hudDimMarks = stageFadePtr->hudAmmoMarks;
         }
     }
-    if (gameDisplayState->f39E == 0) {
+    if (gameDisplayState->hideHud == 0) {
         prim = appendHudInstruments(&stageFadePtr->hudFlags, ot, prim);
     }
     t = (s << 12) / 768;

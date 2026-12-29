@@ -151,7 +151,7 @@ int stepMenuPage(void)
         return 0x60000004;
     case 0x10:
         DISPLAY->menuReopenFlags |= 0x20;
-        DISPLAY->f3A0 = 3;
+        DISPLAY->returnSceneIndex = 3;
         stopAllGameVoices();
         return 0x60000009;
     }
@@ -180,9 +180,9 @@ int initInternationalMenu(void)
     }
     if (DISPLAY->menuModeFlags & 0x10)
         DISPLAY->menuModeFlags &= ~2;
-    if (DISPLAY->f957) {
+    if (DISPLAY->transitionFlag) {
         menuFrame->page = 13;
-        DISPLAY->f957 = 0;
+        DISPLAY->transitionFlag = 0;
     } else if (DISPLAY->menuReopenFlags & 0x10) {
         menuFrame->page = 14;
         DISPLAY->menuReopenFlags &= ~0x10;

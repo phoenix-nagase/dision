@@ -46,13 +46,13 @@ int PadInitDirect(u8 *firstBuffer, u8 *secondBuffer)
     padPorts = p;
     padFinishReplyHook = latchDirectPadCommand;
     bzero((char *)p, sizeof(directPadPorts));
-    p[0].field30 = first;
-    p[1].field30 = second;
+    p[0].directBuffer = first;
+    p[1].directBuffer = second;
     for (i = 0; i < 2; i++, p++) {
         p->slots = 0;
         p->field10 = p;
-        p->field30[0] = 0xFF;
-        p->field30[1] = 0;
+        p->directBuffer[0] = 0xFF;
+        p->directBuffer[1] = 0;
         p->status = padStatusBuffers[i];
         p->txBuffer = padAuxBuffers[i];
         q = p->mapping;
@@ -70,8 +70,8 @@ void resetDirectPadPort(void *arg)
     int i;
     u8 *q;
 
-    if (p->field49) {
-        p->field49 = 0;
+    if (p->state) {
+        p->state = 0;
         p->phase = 0;
         p->modeId = 0;
         p->send = 0;
@@ -139,9 +139,9 @@ void func_8009DF98(int arg)
 
 void latchDirectPadCommand(PadPort *p)
 {
-    u8 v = p->field34.game.command;
-    p->field34.game.command = 0;
-    p->field38 = v;
+    u8 v = p->commandState.game.command;
+    p->commandState.game.command = 0;
+    p->latchedCommand = v;
 }
 
 int func_8009E09C(PadPort *p, int multi)
@@ -151,24 +151,24 @@ int func_8009E09C(PadPort *p, int multi)
     u8 *ptr;
 
     /* FAKE(goto): ordinary actuator bytes and 0x4D share one final load. */
-    switch (p->field34.game.command) {
+    switch (p->commandState.game.command) {
     case 0:
         if (i < 6 && !p->actMask[i])
             return 0;
-        if (i < p->field34.game.actLength) {
+        if (i < p->commandState.game.actLength) {
             ptr = p->actData + i;
 readByte:
             return *ptr;
         }
         return 0;
     case 0x4D:
-        if (i < p->field34.game.length) {
+        if (i < p->commandState.game.length) {
             ptr = p->commandData + i;
             goto readByte;
         }
         return 0xFF;
     default:
-        if (i < p->field34.game.length)
+        if (i < p->commandState.game.length)
             /* FAKE(expr): keep the default load separate in CDK. */
             return ((volatile u8 *)p->commandData)[i];
         return 0;
@@ -191,8 +191,8 @@ void buildDirectPadActuatorMask(PadPort *p)
     bzero((char *)p->actMask, 6);
     if (p->modeId != 0 && p->actData != 0) {
         n = 6;
-        if (p->field34.game.actLength < 7)
-            n = p->field34.game.actLength;
+        if (p->commandState.game.actLength < 7)
+            n = p->commandState.game.actLength;
         i = 0;
         if (i < p->actuatorCount) {
             enabled = 1;
@@ -233,7 +233,7 @@ void buildDirectPadActuatorMask(PadPort *p)
         }
     } else {
         if ((p->id == 4 || p->id == 5 || p->id == 7)
-            && p->modeId == 0 && p->field34.game.actLength >= 2) {
+            && p->modeId == 0 && p->commandState.game.actLength >= 2) {
             b = p->actData;
             if ((b[0] & 0xC0) == 0x40 && (b[1] & 1)) {
                 if (padPortBudgetUsed + 10 < 0x3D) {

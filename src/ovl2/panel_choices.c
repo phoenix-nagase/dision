@@ -195,7 +195,7 @@ void finishPanelMenuSelection(void)
 void stepThreeWayChoiceOpening(void)
 {
     if (getDrawSlotPhase(0, 1) == 0) {
-        OVL2_GS->f1A4++;
+        OVL2_GS->transitionTick++;
     }
     if (getMenuRampState(1) == 2) {
         *(char *)(*(int *)&panelMenuState + 1) = 5;

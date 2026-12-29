@@ -22,17 +22,17 @@ typedef struct {
     s16 angleY;
     s16 angleZ;
     char pad1A[2];
-    s16 f1C;
-    s16 f1E;
+    s16 viewportLeft;
+    s16 viewportTop;
     s16 screenWidth;
     s16 screenHeight;
     s16 projectionScale;
     char pad26[2];
     s16 depthCueNear;
     s16 depthCueFar;
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
+    s16 boomX;
+    s16 boomY;
+    s16 boomZ;
     char pad32[2];
     void *sourcePose;
     s32 positionOffsetX;
@@ -46,55 +46,57 @@ typedef struct {
     s32 mode;
     char pad54[0x48];
     CamPose delta;
-    s16 fB4;
-    s16 fB6;
-    s16 fB8;
+    /* Smoothed local rotation, composed with the source pose. */
+    s16 lookAngleX;
+    s16 lookAngleY;
+    s16 lookAngleZ;
     char padBA[2];
     s32 cameraTargetSlot;
-    s32 fC0;
-    s32 fC4;
-    s32 fC8;
-    s32 fCC;
-    s32 fD0;
-    s16 fD4;
-    s16 fD6;
-    s16 fD8;
+    s32 trackingSlot;
+    s32 hiddenObjectSlot;
+    s32 sourceObjectSlot;
+    s32 replayPhase;
+    s32 modeFrame;
+    s16 orbitAngleX;
+    s16 orbitAngleY;
+    s16 orbitAngleZ;
     char padDA[2];
     s32 fDC;
     s32 fE0;
-    s32 fE4;
+    s32 orbitDistance;
     char padE8[4];
-    s32 fEC;
-    s32 fF0;
-    CamPose fF4;
-    s32 f10C;
-    s32 f110;
-    s32 f114;
+    s32 replayModeIndex;
+    s32 replayOrderCursor;
+    CamPose replayPose;
+    /* Each replay input stores a pose followed by its position delta. */
+    s32 replayPlayerX;
+    s32 replayPlayerY;
+    s32 replayPlayerZ;
     char pad118[4];
-    s16 f11C;
-    s16 f11E;
-    s16 f120;
+    s16 replayPlayerAngleX;
+    s16 replayPlayerAngleY;
+    s16 replayPlayerAngleZ;
     char pad122[2];
-    s32 f124;
-    s32 f128;
-    s32 f12C;
+    s32 replayPlayerDeltaX;
+    s32 replayPlayerDeltaY;
+    s32 replayPlayerDeltaZ;
     char pad130[4];
-    s32 f134;
-    s32 f138;
-    s32 f13C;
+    s32 replayTargetX;
+    s32 replayTargetY;
+    s32 replayTargetZ;
     char pad140[4];
-    s16 f144;
-    s16 f146;
-    s16 f148;
+    s16 replayTargetAngleX;
+    s16 replayTargetAngleY;
+    s16 replayTargetAngleZ;
     char pad14A[2];
-    s32 f14C;
-    s32 f150;
-    s32 f154;
+    s32 replayTargetDeltaX;
+    s32 replayTargetDeltaY;
+    s32 replayTargetDeltaZ;
     char pad158[4];
-    s16 f15C;
-    s16 f15E;
+    s16 replayTargetMode;
+    s16 restartReplayShot;
     s32 f160;
-    CamPose f164;
+    CamPose smoothedReplayPose;
     s32 f17C, f180, f184, f188;
 } StageCamera;
 
@@ -115,8 +117,12 @@ _Static_assert(__builtin_offsetof(StageCamera, angleX) == 0x14 &&
                __builtin_offsetof(StageCamera, projectionScale) == 0x24 &&
                __builtin_offsetof(StageCamera, delta) == 0x9C &&
                __builtin_offsetof(StageCamera, delta.rot) == 0xAC &&
-               __builtin_offsetof(StageCamera, fB4) == 0xB4 &&
-               __builtin_offsetof(StageCamera, fC4) == 0xC4, "camera fields");
+               __builtin_offsetof(StageCamera, lookAngleX) == 0xB4 &&
+               __builtin_offsetof(StageCamera, hiddenObjectSlot) == 0xC4, "camera fields");
+_Static_assert(__builtin_offsetof(StageCamera, replayPlayerX) == 0x10C &&
+               __builtin_offsetof(StageCamera, replayPlayerDeltaX) == 0x124 &&
+               __builtin_offsetof(StageCamera, replayTargetX) == 0x134 &&
+               __builtin_offsetof(StageCamera, replayTargetDeltaX) == 0x14C, "replay inputs");
 _Static_assert(sizeof(StageCamera) == 0x18C, "camera");
 _Static_assert(sizeof(SVECTOR) == 8, "rotation");
 _Static_assert(__builtin_offsetof(SceneDrawScratch, sceneTicksLow) == 0x3F4, "part animation clock");
@@ -145,8 +151,11 @@ typedef struct {
     char pad3[3];
     u16 chunkKey;
     s16 widthOrFrameCount, frameHeight;
-    u8 fC, fD, fE, imageBlockIndex;
-    u8 f10, f11, f12, f13;
+    u8 pictureStateAndType, frameMode, fE, imageBlockIndex;
+    u8 entrySlotAndCommand, entryKindFlags, f12;
+    /* High nibble gives CLUT flags. Add the low nibble to 15 for
+     * picture streams or 7 for credits to find the final block. */
+    u8 tileClutAndEndOffset;
     u16 entryStartTick, entryEndTick, entryParams[4];
 } StreamSectorHeader;
 
@@ -190,7 +199,7 @@ typedef struct {
     u16 lastFrames[60];
     u8 packedLastRank[30]; /* Two four-bit values per byte. */
     u8 lastDebriefEventCount[60];
-    u8 fD6[60];
+    u8 missionCrashes[60];
     u8 difficulty, missionSlot;
     int frames;
     u8 stageEntryId, gunId, primaryWeaponId, alternateWeaponId;
@@ -323,22 +332,22 @@ typedef struct {
     u8 cdVolume;
     u8 audioFlags;
     char pad39B;
-    u8 f39C;
-    u8 f39D;
-    u8 f39E;
+    u8 inputPanelEnabled;
+    u8 targetTrackingEnabled;
+    u8 hideHud;
     u8 playerCameraChoice;
-    s32 f3A0;
-    u8 f3A4;
+    s32 returnSceneIndex;
+    u8 movieInputReadCount;
     u8 replayCycleMode;
     u8 stageCycleIndex;
-    u8 f3A7;
+    u8 streamInputEnabled;
     u8 menuStreamIndex;
     u8 gunId;
     u8 primaryWeaponId;
     u8 alternateWeaponId;
     s16 f3AC;
     s16 screenEffectFlags;
-    s32 f3B0, f3B4;
+    s32 pendingState, pendingArgument;
 #ifdef REGION_INTERNATIONAL
     /* The menu and replay storage differs from Japan. Only the offsets
      * confirmed by the resident code are named here. */
@@ -346,7 +355,7 @@ typedef struct {
     char playerName[12];
     s16 menuEntryMode;
     u8 resultTextGroup;
-    u8 f957; /* Transition flag at 0x95B on International discs. */
+    u8 transitionFlag; /* Transition flag at 0x95B on International discs. */
     u16 stageCrashCount;
     u8 radarMapDisabled;
     u8 pad95F[3];
@@ -368,9 +377,9 @@ typedef struct {
     char playerName[12];
     s16 menuEntryMode;
     char pad956;
-    u8 f957;
+    u8 transitionFlag;
     u16 stageCrashCount;
-    u8 f95A;
+    u8 radarMapDisabled;
     char pad95B;
     MenuRecordBlock menuRecordBlock;
 #endif
@@ -407,7 +416,7 @@ _Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x94C, "HUD n
 _Static_assert(__builtin_offsetof(GameDisplayState, radarMapDisabled) == 0x95E, "radar map setting");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuEntryMode) == 0x958, "menu entry");
 _Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3BC, "mission result");
-_Static_assert(__builtin_offsetof(GameDisplayState, f957) == 0x95B, "transition flag");
+_Static_assert(__builtin_offsetof(GameDisplayState, transitionFlag) == 0x95B, "transition flag");
 _Static_assert(__builtin_offsetof(GameDisplayState, missionRanks) == 0xD50, "mission ranks");
 _Static_assert(__builtin_offsetof(GameDisplayState, stageCrashCount) == 0x95C, "stage crash counter");
 _Static_assert(__builtin_offsetof(GameDisplayState, pictureListIndex) == 0x962, "picture list");

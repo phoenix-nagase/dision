@@ -53,8 +53,8 @@ typedef struct {
 
 void drawTwinOrbitTrails(short px, short py)
 {
-    Ovl2TrailBlk *b = (Ovl2TrailBlk *)OVL2_GS->f40;
-    unsigned *ot = (unsigned *)OVL2_CX->f8;
+    Ovl2TrailBlk *b = (Ovl2TrailBlk *)OVL2_GS->activeGraphicsBuffer;
+    unsigned *ot = (unsigned *)OVL2_CX->sceneOrderingTableSlot;
     short i, j;
     Ovl2TrailRec *head;
 
@@ -69,14 +69,14 @@ void drawTwinOrbitTrails(short px, short py)
         }
         if (i == 0) {
             head = &b->t[0];
-            head->x = px + rsin(OVL2_GS->f50 << 6) / 600;
-            head->y = py + rsin(OVL2_GS->f50 << 6) / 300 + rcos(OVL2_GS->f50 << 6) / 600;
+            head->x = px + rsin(OVL2_GS->animationTick << 6) / 600;
+            head->y = py + rsin(OVL2_GS->animationTick << 6) / 300 + rcos(OVL2_GS->animationTick << 6) / 600;
         }
         if (i == 1) {
             head = &b->t[10];
-            head->x = px + rsin((OVL2_GS->f50 << 6) + 0x400) / 600;
-            head->y = py + (-rsin((OVL2_GS->f50 << 6) + 0x400) / 300)
-                + rcos((OVL2_GS->f50 << 6) + 0x400) / 600;
+            head->x = px + rsin((OVL2_GS->animationTick << 6) + 0x400) / 600;
+            head->y = py + (-rsin((OVL2_GS->animationTick << 6) + 0x400) / 300)
+                + rcos((OVL2_GS->animationTick << 6) + 0x400) / 600;
         }
         addPrim(ot, &b->t[i * 10]);
     }
@@ -123,18 +123,18 @@ void updateStageHandoffFade(void)
         v = OVL2_CX->missionSlot;
         if (v == 0x10) {
             OVL2_CX->menuStreamIndex = 8;
-            OVL2_CX->f3A0 = 2;
-            OVL2_GS->f94 = 0x60000005;
+            OVL2_CX->returnSceneIndex = 2;
+            OVL2_GS->sceneResult = 0x60000005;
         } else if (v == 0x25) {
             OVL2_CX->menuStreamIndex = 0x1A;
             OVL2_CX->missionSlot = 0x39;
-            OVL2_CX->f3A0 = 2;
-            OVL2_GS->f94 = 0x60000005;
+            OVL2_CX->returnSceneIndex = 2;
+            OVL2_GS->sceneResult = 0x60000005;
         } else if (v == 0x2A) {
             OVL2_CX->missionSlot = 0x38;
-            OVL2_GS->f94 = 0x60000002;
+            OVL2_GS->sceneResult = 0x60000002;
         } else {
-            OVL2_GS->f94 = 0x60000002;
+            OVL2_GS->sceneResult = 0x60000002;
         }
     } else {
         displayControl->clearR = s0 * 143 / 30;

@@ -55,6 +55,23 @@ keep offset names until their individual roles are known.
 The `Unk…` typedefs in the resident and title headers are aliases for
 older header users. Use the named record in new code.
 
+### Following a field across views
+
+* [Replay input](../src/ace3/replay_events.c) supplies separate player and
+  target poses. [The camera](../src/ace3/replay_camera.c) copies each as a
+  position, three angles and a position delta. Clearing the target mode
+  leaves the previous target coordinates in place.
+* [Secondary objects](../src/ace3/secondary_objects.c) use separate clocks
+  for movement, animation and attacks. The gun predicts a target position
+  before computing the aim pose. Only slots 32 through 63 have room for
+  the full record.
+* [Menu loading](../src/ovl2/menu_loading.c) measures progress in bytes.
+  The read cursor is an address. Each poll adds the change since the last
+  cursor to the completed byte count.
+* [Title accounts](../src/ovl1/title_accounts.c) store four best-time arrays
+  and four packed rank arrays. Each rank uses a nibble. The packer copies
+  each pair of ranks into a byte, with the even mission in the low half.
+
 ## Resident program
 
 Start in [resident startup](../src/ace3/resident_startup.c) for device setup

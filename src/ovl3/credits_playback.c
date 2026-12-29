@@ -125,7 +125,7 @@ void initCreditsStreamState(void *arg)
     p->streamId = a[1];
     p->ringBytes = a[2];
     p->ringAddress = a[3];
-    p->fA1 = *(unsigned char *)a;
+    p->streamMode = *(unsigned char *)a;
     movieStreamState->writeBank = 0;
     movieStreamState->displayBank = 0;
     movieStreamState->stopRequested = 0;
@@ -228,11 +228,11 @@ int consumeCreditsChunk(struct MovieStreamState *s)
     if (chunk->chunkKey == 0) {
         s->stopRequested = 1;
     }
-    lo = chunk->fC & 0xF;
-    hi = chunk->fC >> 4;
-    n = chunk->f13 & 0xF;
+    lo = chunk->pictureStateAndType & 0xF;
+    hi = chunk->pictureStateAndType >> 4;
+    n = chunk->tileClutAndEndOffset & 0xF;
     page = chunk->imageBlockIndex;
-    mode = chunk->fD;
+    mode = chunk->frameMode;
     if (page == 0) {
         s16 *p;
 
@@ -266,62 +266,62 @@ int consumeCreditsChunk(struct MovieStreamState *s)
     }
     switch (page) {
     case 17:
-        s->tileClutFlags[s->writeBank][0] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][0] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 16:
-        s->tileClutFlags[s->writeBank][1] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][1] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 15:
-        s->tileClutFlags[s->writeBank][2] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][2] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 14:
-        s->tileClutFlags[s->writeBank][3] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][3] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 13:
-        s->tileClutFlags[s->writeBank][4] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][4] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 12:
-        s->tileClutFlags[s->writeBank][5] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][5] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 11:
-        s->tileClutFlags[s->writeBank][6] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][6] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 10:
-        s->tileClutFlags[s->writeBank][7] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][7] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 9:
-        s->tileClutFlags[s->writeBank][8] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][8] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 8:
-        s->tileClutFlags[s->writeBank][9] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][9] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 7:
-        s->tileClutFlags[s->writeBank][10] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][10] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 6:
-        s->tileClutFlags[s->writeBank][11] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][11] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 5:
-        s->tileClutFlags[s->writeBank][12] = chunk->f13 >> 4;
-        s->tileClutFlags[s->writeBank][16] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][12] = chunk->tileClutAndEndOffset >> 4;
+        s->tileClutFlags[s->writeBank][16] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 4:
-        s->tileClutFlags[s->writeBank][13] = chunk->f13 >> 4;
-        s->tileClutFlags[s->writeBank][17] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][13] = chunk->tileClutAndEndOffset >> 4;
+        s->tileClutFlags[s->writeBank][17] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 3:
-        s->tileClutFlags[s->writeBank][14] = chunk->f13 >> 4;
-        s->tileClutFlags[s->writeBank][18] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][14] = chunk->tileClutAndEndOffset >> 4;
+        s->tileClutFlags[s->writeBank][18] = chunk->tileClutAndEndOffset >> 4;
         break;
     case 2:
-        s->tileClutFlags[s->writeBank][15] = chunk->f13 >> 4;
-        s->tileClutFlags[s->writeBank][19] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][15] = chunk->tileClutAndEndOffset >> 4;
+        s->tileClutFlags[s->writeBank][19] = chunk->tileClutAndEndOffset >> 4;
         break;
     }
-    if ((chunk->f10 & 0xF) == 1) {
-        s32 slot = chunk->f10 >> 4;
+    if ((chunk->entrySlotAndCommand & 0xF) == 1) {
+        s32 slot = chunk->entrySlotAndCommand >> 4;
 
-        s->entries[s->writeBank][slot].kind = chunk->f11 & 0xF;
+        s->entries[s->writeBank][slot].kind = chunk->entryKindFlags & 0xF;
         s->entries[s->writeBank][slot].startTick = chunk->entryStartTick;
         s->entries[s->writeBank][slot].endTick = chunk->entryEndTick;
         for (k = 0; k < 4; k++) {
@@ -1003,7 +1003,7 @@ int tickCreditsScene(void)
     ClearOTagR(ovl3Display->curOt, 6);
     if (stepCreditsPlayback() != 0) {
         restoreCreditsVram();
-        return gameDisplayState->f3A0 | 0x60000000;
+        return gameDisplayState->returnSceneIndex | 0x60000000;
     } else {
         DrawOTag(ovl3Display->curOt + 5);
         return 0;

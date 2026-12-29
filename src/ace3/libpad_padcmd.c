@@ -18,14 +18,14 @@ void preparePadCombinationContinuation(PadPort *);
 void _padSetAct(PadPort *p, u8 *data, int length)
 {
     p->actData = data;
-    p->field34.game.actLength = length;
+    p->commandState.game.actLength = length;
 }
 
 void _padSetCmd(PadPort *p, int command, u8 *data, int length)
 {
-    p->field34.game.command = command;
+    p->commandState.game.command = command;
     p->commandData = data;
-    p->field34.game.length = length;
+    p->commandState.game.length = length;
 }
 
 void _padSendAtLoadInfo(PadPort *p)
@@ -99,7 +99,7 @@ int _padRecvAtLoadInfo(PadPort *p)
         if (_padGetActSize(p) > 0x80) {
             padPortResetHook(p);
             p->phase = 0xFE;
-            p->field49 = 2;
+            p->state = 2;
         } else if (p->combinationBytes.game.previous != p->combinationBytes.game.bytes) {
             p->combinationBytes.game.previous = p->combinationBytes.game.bytes;
             p->index = 0;
@@ -145,7 +145,7 @@ int _padLoadActInfo(PadPort *p, u8 *buf)
     __asm__ volatile("" : "=r"(ok) : "0"(ok), "r"(command));
     aligned = ((int)buf + 3) >> 2;
     aligned = (unsigned)aligned << 2;
-    p->field49 = command;
+    p->state = command;
     p->phase = 1;
     p->send = sendPadActInfoQuery;
     p->receive = receivePadActInfo;
@@ -275,7 +275,7 @@ int receivePadActInfo(PadPort *arg)
             return 0;
         }
         if (++p->index >= p->combinationCount) {
-            p->field49 = 6;
+            p->state = 6;
             p->phase = 0xFE;
             p->fieldEB = 0;
             return 0;
@@ -301,8 +301,8 @@ int _padSetActAlign(PadPort *p, u8 *align)
 void sendPadActAlignCommand(PadPort *p)
 {
     p->commandData = p->alignment;
-    p->field34.game.command = 0x4D;
-    p->field34.game.length = 6;
+    p->commandState.game.command = 0x4D;
+    p->commandState.game.length = 6;
 }
 
 int applyPadActAlignment(PadPort *p)
@@ -359,14 +359,14 @@ void sendPadModeCommand(PadPort *p)
     int phase = p->phase;
     switch (phase) {
     case 2:
-        p->field34.game.command = 0x44;
+        p->commandState.game.command = 0x44;
         p->commandData = p->mode;
-        p->field34.game.length = phase;
+        p->commandState.game.length = phase;
         break;
     case 3:
-        p->field34.game.command = 0x4D;
+        p->commandState.game.command = 0x4D;
         p->commandData = p->mapping;
-        p->field34.game.length = 6;
+        p->commandState.game.length = 6;
         break;
     }
 }
@@ -385,46 +385,46 @@ int advancePadModeSequence(PadPort *p)
 
 void _padCmdParaMode(PadPort *p, u8 value)
 {
-    p->field34.game.command = 0x43;
+    p->commandState.game.command = 0x43;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.game.length = 1;
+    p->commandState.game.length = 1;
 }
 
 void preparePadCapabilityQuery(PadPort *p)
 {
-    p->field34.game.command = 0x45;
+    p->commandState.game.command = 0x45;
     p->commandData = 0;
-    p->field34.game.length = 0;
+    p->commandState.game.length = 0;
 }
 
 void preparePadModeQuery(PadPort *p, u8 value)
 {
-    p->field34.game.command = 0x4C;
+    p->commandState.game.command = 0x4C;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.game.length = 1;
+    p->commandState.game.length = 1;
 }
 
 void preparePadActuatorQuery(PadPort *p, u8 value)
 {
-    p->field34.game.command = 0x46;
+    p->commandState.game.command = 0x46;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.game.length = 1;
+    p->commandState.game.length = 1;
 }
 
 void preparePadCombinationQuery(PadPort *p, u8 value)
 {
-    p->field34.game.command = 0x47;
+    p->commandState.game.command = 0x47;
     p->commandData = &p->parameter;
     p->parameter = value;
-    p->field34.game.length = 1;
+    p->commandState.game.length = 1;
 }
 
 void preparePadCombinationContinuation(PadPort *p)
 {
-    p->field34.game.command = 0x4B;
+    p->commandState.game.command = 0x4B;
     p->commandData = 0;
-    p->field34.game.length = 0;
+    p->commandState.game.length = 0;
 }

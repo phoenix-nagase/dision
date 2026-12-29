@@ -126,12 +126,12 @@ void updateRecordViewer(void)
         q->viewerBank = 2;
         q->menuStep = 0;
         r->missionSlot = p->entries[p->row + (p->page << 2)];
-        setResidentArenaCursor(q->f28);
+        setResidentArenaCursor(q->listBundleBase);
         break;
     case 2:
         OVL2_GS->menuBank = 0;
         OVL2_GS->menuPhase = 0;
-        setResidentArenaCursor(OVL2_GS->f28);
+        setResidentArenaCursor(OVL2_GS->listBundleBase);
         break;
     }
 }
@@ -847,8 +847,8 @@ void advanceMenuTrailPath(MenuEffectState *a, MenuTrailWork *w)
             psv->vx = va >> 6;
             psv->vy = va >> 5;
             psv->vz = 0;
-            func_800A79A8(psv + 1, &w->m1BC);
-            gte_SetRotMatrix(&w->m1BC);
+            func_800A79A8(psv + 1, &w->pathRotation);
+            gte_SetRotMatrix(&w->pathRotation);
             vb = pv->vy;
             vc = pv->vz;
             gte_ctc2(pv->vx, 5);
@@ -872,7 +872,7 @@ void advanceMenuTrailPath(MenuEffectState *a, MenuTrailWork *w)
     gte_mtc2(dx, 9);
     gte_mtc2(dy, 10);
     gte_mtc2(dz, 11);
-    w->v194.vz = 0;
+    w->viewAngles.vz = 0;
     ((SVECTOR *)&a->viewAnglesXY)->vz = 0;
     gte_gpf12_b();
     q = &a->pathPositions[42];
@@ -888,9 +888,9 @@ void advanceMenuTrailPath(MenuEffectState *a, MenuTrailWork *w)
     a->eye.vy = y;
     gte_intpl();
     a->eye.vz = z;
-    w->v1AC.vx = a->cameraMatrix.t[0] = -x;
-    w->v1AC.vy = a->cameraMatrix.t[1] = -y;
-    w->v1AC.vz = a->cameraMatrix.t[2] = -z;
+    w->viewTranslation.vx = a->cameraMatrix.t[0] = -x;
+    w->viewTranslation.vy = a->cameraMatrix.t[1] = -y;
+    w->viewTranslation.vz = a->cameraMatrix.t[2] = -z;
     {
         int ex, ey, ez;
         gte_mfc2(ex, 25);
@@ -900,15 +900,15 @@ void advanceMenuTrailPath(MenuEffectState *a, MenuTrailWork *w)
         dz = ez - z;
         dy = ey - y;
     }
-    ((SVECTOR *)&a->viewAnglesXY)->vx = w->v194.vx = ratan2(dy, dz);
-    ((SVECTOR *)&a->viewAnglesXY)->vy = w->v194.vy = ratan2(dx, dz);
-    RotMatrix(&w->v194, &a->cameraMatrix);
+    ((SVECTOR *)&a->viewAnglesXY)->vx = w->viewAngles.vx = ratan2(dy, dz);
+    ((SVECTOR *)&a->viewAnglesXY)->vy = w->viewAngles.vy = ratan2(dx, dz);
+    RotMatrix(&w->viewAngles, &a->cameraMatrix);
     TransposeMatrix(&a->cameraMatrix, &a->viewMatrix);
-    ApplyMatrixLV(&a->viewMatrix, &w->v1AC, &w->v1AC);
+    ApplyMatrixLV(&a->viewMatrix, &w->viewTranslation, &w->viewTranslation);
     {
-        vc = w->v1AC.vx;
-        va = w->v1AC.vy;
-        r = w->v1AC.vz;
+        vc = w->viewTranslation.vx;
+        va = w->viewTranslation.vy;
+        r = w->viewTranslation.vz;
         a->viewTranslation.vx = a->viewMatrix.t[0] = vc;
         a->viewTranslation.vy = a->viewMatrix.t[1] = va;
         a->viewTranslation.vz = a->viewMatrix.t[2] = r;
@@ -1499,15 +1499,15 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, MenuPathSpriteView *
             continue;
         if (a->spriteState == 3 && a->spritePathIndices[i] < a->spriteTransitionSteps)
             continue;
-        RotMatrix((SVECTOR *)&((MenuEffectState *)menuEffects)->viewAnglesXY, &w->m44);
-        func_800A6ED8(&w->m44, &((MenuEffectState *)menuEffects)->spriteOffsets[i]);
+        RotMatrix((SVECTOR *)&((MenuEffectState *)menuEffects)->viewAnglesXY, &w->spriteOffsetMatrix);
+        func_800A6ED8(&w->spriteOffsetMatrix, &((MenuEffectState *)menuEffects)->spriteOffsets[i]);
         z = a->spritePathIndices[i];
-        RotMatrix(&a->pathAngles[z], &w->m64);
-        func_800A6ED8(&w->m64, &a->pathPositions[z]);
-        func_800A6748(&w->m64, &w->m44, &w->m4);
-        func_800A6748(&a->viewMatrix, &w->m4, &w->m24);
-        gte_SetRotMatrix(&w->m24);
-        gte_SetTransMatrix(&w->m24);
+        RotMatrix(&a->pathAngles[z], &w->pathMatrix);
+        func_800A6ED8(&w->pathMatrix, &a->pathPositions[z]);
+        func_800A6748(&w->pathMatrix, &w->spriteOffsetMatrix, &w->worldMatrix);
+        func_800A6748(&a->viewMatrix, &w->worldMatrix, &w->spriteViewMatrix);
+        gte_SetRotMatrix(&w->spriteViewMatrix);
+        gte_SetTransMatrix(&w->spriteViewMatrix);
         gte_mtc2z(0);
         gte_mtc2z(1);
         gte_rtps();
@@ -1531,9 +1531,9 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, MenuPathSpriteView *
         if (size < 2)
             size = 2;
         w->depthBucket = z >> 8;
-        z = w->xA0 - (size >> 2);
+        z = w->screenX - (size >> 2);
         x1 = z + (size >> 1);
-        y0 = w->yA2 - (size >> 1);
+        y0 = w->screenY - (size >> 1);
         if (x1 < 0)
             continue;
         if (z > 0x140)
@@ -1701,13 +1701,13 @@ void resetMenuTrailView(MenuEffectState *a, MenuTrailWork *b)
 {
     a->viewAnglesXY = 0; a->viewAngleZAndPad = 0; a->eye.vx = 0; a->eye.vy = 0; a->eye.vz = 0;
     RotMatrix((SVECTOR *)&a->viewAnglesXY, &a->cameraMatrix);
-    b->vD8.vx = -a->eye.vx;
-    b->vD8.vy = -a->eye.vy;
-    b->vD8.vz = -a->eye.vz;
-    func_800A6ED8(&a->cameraMatrix, &b->vD8);
+    b->negativeEye.vx = -a->eye.vx;
+    b->negativeEye.vy = -a->eye.vy;
+    b->negativeEye.vz = -a->eye.vz;
+    func_800A6ED8(&a->cameraMatrix, &b->negativeEye);
     a->viewMatrix = a->cameraMatrix;
     TransposeMatrix(&a->cameraMatrix, &a->viewMatrix);
-    ApplyMatrixLV(&a->viewMatrix, &b->vD8, &a->viewTranslation);
+    ApplyMatrixLV(&a->viewMatrix, &b->negativeEye, &a->viewTranslation);
     func_800A6ED8(&a->viewMatrix, &a->viewTranslation);
 }
 
@@ -1837,8 +1837,8 @@ void *advanceAndDrawMenuTrails(MenuEffectState *a, MenuTrailWork *w, void *prim)
         a->trailAngles[i]->vx += func_800ADD48() & 0x1F;
         a->trailAngles[i]->vy += func_800ADD48() & 0x1F;
         a->trailAngles[i]->vz += func_800ADD48() & 0x1F;
-        RotMatrix(a->trailAngles[i], &w->m0);
-        func_800A6ED8(&w->m0, &a->trailPositions[i][1]);
+        RotMatrix(a->trailAngles[i], &w->sectionMatrix);
+        func_800A6ED8(&w->sectionMatrix, &a->trailPositions[i][1]);
         gte_SetRotMatrix(w);
         gte_SetTransMatrix(w);
         gte_ldv0(&a->trailStep);
@@ -1848,9 +1848,9 @@ void *advanceAndDrawMenuTrails(MenuEffectState *a, MenuTrailWork *w, void *prim)
             resetMenuTrailAtViewEdge(i, a);
         } else {
             for (j = 0; j < 15; j++) {
-                RotMatrix(&a->trailAngles[i][j], &w->m0);
-                func_800A6ED8(&w->m0, &a->trailPositions[i][j]);
-                func_800A6748(&a->viewMatrix, &w->m0, &w->m40);
+                RotMatrix(&a->trailAngles[i][j], &w->sectionMatrix);
+                func_800A6ED8(&w->sectionMatrix, &a->trailPositions[i][j]);
+                func_800A6748(&a->viewMatrix, &w->sectionMatrix, &w->sectionViewMatrix);
                 projectMenuTrailSection(a->trailVertices, w, 5);
                 if (j != 0)
                     prim = drawMenuTrailSegment(a, w->currentSectionSxy, j - 1, prim);

@@ -29,11 +29,11 @@ typedef struct {
     u8 packedBestRank1[0x1E];
     u8 packedBestRank2[0x1E];
     u8 packedBestRank3[0x1E];
-    u8 f27A[0x14];
+    u8 packedDetailStatus[0x14];
     u8 packedPictureStatus[0x2D];
     char pad2BB[5];
     short totalDebriefEvents;
-    short f2C2;
+    short totalCrashes;
     Ovl2RecSlot packedPadProfiles[6];
     u8 audioFlags;
     u8 voiceVolume;
@@ -300,9 +300,9 @@ void packAccountRecord(void)
         m->packedBestRank3[i] = (r->bestRank[3][i * 2] & 0xF) | ((r->bestRank[3][i * 2 + 1] & 0xF) << 4);
     }
     for (i = 0; i < 0x14; i++) {
-        m->f27A[i] = 0;
+        m->packedDetailStatus[i] = 0;
         for (j = 0; j < 4; j++) {
-            m->f27A[i] |= (r->detailStatus[i * 4 + j] & 3) << (j * 2);
+            m->packedDetailStatus[i] |= (r->detailStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
     for (i = 0; i < 0x2D; i++) {
@@ -317,7 +317,7 @@ void packAccountRecord(void)
     m->cdVolume = gameDisplayState[0x399];
     m->audioFlags = gameDisplayState[0x39A];
     m->totalDebriefEvents = r->totalDebriefEvents;
-    m->f2C2 = r->totalCrashes;
+    m->totalCrashes = r->totalCrashes;
     m->selectedSaveSlot = r->selectedSaveSlot;
     m->optionBits = 0;
     if (gameDisplayState[0x39C] & 1) {
@@ -363,7 +363,7 @@ void packSaveRecord(void)
     for (i = 0; i < 0x3C; i++) {
         dst->lastFrames[i] = src->lastFrames[i];
         dst->lastDebriefEventCount[i] = *(u8 *)&src->lastDebriefEventCount[i];
-        dst->fD6[i] = *(u8 *)&src->missionCrashes[i];
+        dst->missionCrashes[i] = *(u8 *)&src->missionCrashes[i];
         dst->stageEntryId = (u8)gameDisplayState[0x38E];
         dst->gunId = (u8)gameDisplayState[0x3A9];
         dst->primaryWeaponId = (u8)gameDisplayState[0x3AA];
@@ -425,7 +425,7 @@ void unpackAccountRecord(u8 *out)
         }
     }
     r->totalDebriefEvents = m->totalDebriefEvents;
-    r->totalCrashes = m->f2C2;
+    r->totalCrashes = m->totalCrashes;
     r->selectedSaveSlot = m->selectedSaveSlot;
     for (j = 0; j < 6; j++) {
         d = &m->packedPadProfiles[j];
@@ -464,7 +464,7 @@ void unpackAccountRecord(u8 *out)
     }
     for (i = 0; i < 0x14; i++) {
         for (j = 0; j < 4; j++) {
-            r->detailStatus[i * 4 + j] = (m->f27A[i] >> (j * 2)) & 3;
+            r->detailStatus[i * 4 + j] = (m->packedDetailStatus[i] >> (j * 2)) & 3;
         }
     }
     for (i = 0; i < 0x2D; i++) {
@@ -529,7 +529,7 @@ void unpackSaveRecord(unsigned char a0)
         /* This first pass spans f7C and part of f9A. The next loop unpacks f7C. */
         q->lastRank[i] = ((u8 *)src + i)[0x7C];
         q->lastDebriefEventCount[i] = src->lastDebriefEventCount[i];
-        q->missionCrashes[i] = src->fD6[i];
+        q->missionCrashes[i] = src->missionCrashes[i];
         ((GameDisplayState *)gameDisplayState)->stageEntryId = src->stageEntryId;
         ((GameDisplayState *)gameDisplayState)->gunId = src->gunId;
         ((GameDisplayState *)gameDisplayState)->primaryWeaponId = src->primaryWeaponId;
@@ -661,7 +661,7 @@ void initializeMenuAccountRecords(void)
             ((u8 *)m + i)[0x25C] = 0;
         }
         m->totalDebriefEvents = 0;
-        m->f2C2 = 0;
+        m->totalCrashes = 0;
         for (i = 0; i < 6; i++) {
             d = &m->packedPadProfiles[i];
             for (j = 0; j < 0x14; j++) {

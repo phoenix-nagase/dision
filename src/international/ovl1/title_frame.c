@@ -83,7 +83,7 @@ int stepTitlePage(void)
     case 4:
         return 0x60000003;
     case 8:
-        DISPLAY->f3A0 = 4;
+        DISPLAY->returnSceneIndex = 4;
         DISPLAY->menuReopenFlags |= 2;
         DISPLAY->savedMissionSlot = DISPLAY->missionSlot;
         DISPLAY->savedStageEntryId = DISPLAY->stageEntryId;

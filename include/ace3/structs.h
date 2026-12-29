@@ -62,9 +62,9 @@ typedef struct {
     char pad1E[2];
     s32 state;
     s32 lastSector;
-    s32 f28, endSector;
+    s32 estimatedSector, endSector;
     s32 timeoutCounter;
-    s32 f34;
+    s32 callbackStatus;
     char pad38[4];
     s32 deadlineTick;
     s32 streamTicks, lastSectorTick;
@@ -141,9 +141,9 @@ typedef struct {
     s32 launchAcceleration;
     s32 guidanceAcceleration;
     s32 impactVelocityX, impactVelocityY, impactVelocityZ;
-    s32 f98;
-    s32 f9C;
-    s32 fA0;
+    s32 splitDistance;
+    s32 effectRange;
+    s32 effectDelayDivisor;
 } WeaponProjectile;
 typedef WeaponProjectile Unk800BD080_C8; /* Earlier header name. */
 
@@ -188,7 +188,7 @@ typedef struct {
 
 
 /* sceneObjectSlots points to 64 pointers. Only entries 32..63 (extendedSceneObjects)
- * have the full layout. Entries 0..1 end before f58 and 2..31 before f5C. */
+ * have the full layout. Entries 0..1 end before movementPhase and 2..31 before movementTicks. */
 typedef struct {
     s32 flags;
     u8 modelIndex;
@@ -200,21 +200,21 @@ typedef struct {
     SVECTOR orientationDelta;
     VECTOR velocity;
     s16 objectTypeId;
-    s16 f4A;
-    s16 f4C;
+    s16 weaponHitRadius;
+    s16 playerContactRadius;
     s16 hitPoints;
     s32 hitSourceFlags;
     s32 motionAndHitFlags;
-    s8 f58;
-    s8 f59;
-    s8 f5A;
-    u8 f5B;
-    s32 f5C;
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    ObjectPose f6C;
-    VECTOR f84;
+    s8 movementPhase;
+    s8 sequenceFrame;
+    s8 attackPhase;
+    u8 attackTargetSlot;
+    s32 movementTicks;
+    s32 frameTicks;
+    s32 attackTicks;
+    s32 frameStep;
+    ObjectPose aimPose;
+    VECTOR predictedTarget;
 } SceneObject;
 
 typedef struct { s32 x, z, width, depth; } ViewBounds;
@@ -1368,7 +1368,7 @@ typedef struct {
 typedef struct { u8 markerState; u8 reticleRequestStatus; u8 markerStyleFlags; u8 labelIndex; u8 smallLabelIndex; u8 iconKind; s16 markerSize; s16 projectedX; s16 projectedY; } TargetMarkerSlot;
 
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
-typedef struct { u8 f0; u8 f1; u8 f2; } InputSpriteCodes;
+typedef struct { u8 firstSpriteCode; u8 secondSpriteCode; u8 f2; } InputSpriteCodes;
 
 /* Kind zero selects a stream. All other kinds index the script steps. */
 typedef struct { u8 kind; u8 streamIndex; s16 firstStepIndex; } RadioCueEntry;
@@ -1668,9 +1668,9 @@ typedef struct {
     union {
         s32 word;
         u8 mode;
-    } f0;
+    } modeWord;
     s32 streamId, ringBytes, ringAddress;
-    s16 f10[8];
+    s16 displayParams[8];
 } PictureStreamSetup;
 
 
@@ -1804,7 +1804,7 @@ typedef struct { u8 u, v, width, height; } InputRect;
 
 /* Three input slots. The little-endian word also includes previous[0]. */
 typedef struct {
-    s32 f0;
+    s32 layoutId;
     union {
         struct {
             u8 held[3];
@@ -1813,9 +1813,9 @@ typedef struct {
         } slots;
         u32 word;
     } input;
-    s32 f10, f14;
+    s32 layoutX, layoutY;
     s16 f18, f1A;
-    s16 f1C, f1E;
+    s16 texturePage, f1E;
 } InputSpriteState;
 
 /* The second argument of updateApproachSound (approachWarningVoice): a voice slot with its state byte and counters. */
@@ -1893,7 +1893,7 @@ _Static_assert(__builtin_offsetof(WeaponProjectile, targetPosition) == 0x74, "pr
 _Static_assert(__builtin_offsetof(WeaponProjectile, targetVelocity) == 0x78, "projectile velocity pointer");
 _Static_assert(__builtin_offsetof(ParticlePools, weaponProjectiles) == 0xC8, "weapon projectile array");
 _Static_assert(__builtin_offsetof(ParticlePools, weaponProjectileMask) == 0x1548, "weapon projectile mask");
-_Static_assert(__builtin_offsetof(WeaponProjectile, fA0) == 0xA0, "delay divisor");
+_Static_assert(__builtin_offsetof(WeaponProjectile, effectDelayDivisor) == 0xA0, "delay divisor");
 _Static_assert(__builtin_offsetof(ParticlePools, delayedEffects) == 0x33E4, "delayed effects");
 _Static_assert(__builtin_offsetof(ParticlePools, requestCount) == 0x154C, "request count");
 _Static_assert(__builtin_offsetof(ParticlePools, requests) == 0x1550, "launch queue");
@@ -1919,19 +1919,19 @@ typedef struct {
 typedef struct { s32 modes[3]; } CameraModeTable;
 
 typedef struct {
-    s32 w0, w4, w8;
+    s32 positionX, positionY, positionZ;
     char pad[4];
-    u16 h10, h12, h14;
+    u16 angleX, angleY, angleZ;
 } T_796B8;
 
 typedef struct {
-    s32 w0, w4, w8;
+    s32 deltaX, deltaY, deltaZ;
 } T2_796B8;
 
 typedef struct {
-    s32 w0, w4, w8;
+    s32 positionX, positionY, positionZ;
     char pad[4];
-    s16 h10, h12, h14;
+    s16 angleX, angleY, angleZ;
 } D_796B8;
 
 typedef struct {

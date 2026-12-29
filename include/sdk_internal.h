@@ -135,7 +135,7 @@ struct PadStateInternal {
     char pad25[3];
     u8 *actData;
     u8 *commandData;
-    u8 *field30;
+    u8 *directBuffer;
     union {
         u32 word;
         u8 bytes[4];
@@ -143,18 +143,18 @@ struct PadStateInternal {
             u8 actLength, length, command, pad37;
         } boot;
         struct {
-            u8 actLength, field35, length, command;
+            u8 actLength, receivedLength, length, command;
         } game;
-    } field34;
-    u8 field38;
+    } commandState;
+    u8 latchedCommand;
     u8 field39;
     char pad3A[2];
     u8 *status;
     u8 *txBuffer;
     u8 rxIndex, txCount;
     u8 phase, index, subIndex;
-    u8 field49;
-    u8 field4A, pad4B;
+    u8 state;
+    u8 failureCount, pad4B;
     int field4C;
     u8 field50;
     u8 mode[2];
@@ -186,8 +186,8 @@ int _padSetMainMode(PadPort *, int, int);
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(PadPort, commandData) == 0x2C, "command pointer");
-_Static_assert(__builtin_offsetof(PadPort, field34.boot.command) == 0x36, "boot command");
-_Static_assert(__builtin_offsetof(PadPort, field34.game.command) == 0x37, "game command");
+_Static_assert(__builtin_offsetof(PadPort, commandState.boot.command) == 0x36, "boot command");
+_Static_assert(__builtin_offsetof(PadPort, commandState.game.command) == 0x37, "game command");
 _Static_assert(__builtin_offsetof(PadPort, phase) == 0x46, "command phase");
 _Static_assert(__builtin_offsetof(PadPort, txBuffer) == 0x40, "pad transmit buffer");
 _Static_assert(__builtin_offsetof(PadPort, rxIndex) == 0x44, "pad receive index");

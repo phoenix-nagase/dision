@@ -22,7 +22,7 @@ int drawGroundLoadProgress(int arg)
     p->g3 = 0xE5;
     p->b3 = 0xD5;
 
-    w = OVL2_GS->f1CC * 115 / OVL2_GS->f1C8;
+    w = OVL2_GS->loadCompletedBytes * 115 / OVL2_GS->loadTotalBytes;
 #ifdef REGION_JPN
     if (w >= 0x74)
         w = 0x73;
@@ -44,7 +44,7 @@ int drawGroundLoadProgress(int arg)
     arg = (int)emitMenuGouraudQuad(p, (POLY_G4 *)arg, OVL2_GS->activeOrderingTable);
 
     for (i = 0; i < 6; i++) {
-        if (i < OVL2_GS->f1CC * 7 / OVL2_GS->f1C8)
+        if (i < OVL2_GS->loadCompletedBytes * 7 / OVL2_GS->loadTotalBytes)
             setDrawSelectionByte(i + 1, 1);
         else
             setDrawSelectionByte(i + 1, 0);
@@ -63,8 +63,8 @@ int queueGroundLoadingScreenRead(void)
     one = 1;
     OVL2_CX->assetReadPending = one;
     enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
-    OVL2_GS->f1C8 = one;
-    OVL2_GS->f1CC = 0;
+    OVL2_GS->loadTotalBytes = one;
+    OVL2_GS->loadCompletedBytes = 0;
     return 1;
 }
 
@@ -78,19 +78,19 @@ int initGroundLoadingScreen(void)
 
     p = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
     uploadMenuTimBundle(p[0]);
-    if (OVL2_GS->f80 == 0)
+    if (OVL2_GS->stageGroup == 0)
         uploadMenuTimBundle(p[2]);
-    if (OVL2_GS->f80 == 1)
+    if (OVL2_GS->stageGroup == 1)
         uploadMenuTimBundle(p[3]);
-    if (OVL2_GS->f80 == 2)
+    if (OVL2_GS->stageGroup == 2)
         uploadMenuTimBundle(p[4]);
-    if (OVL2_GS->f80 == 3)
+    if (OVL2_GS->stageGroup == 3)
         uploadMenuTimBundle(p[5]);
     loadSampleBank((void *)p[1]);
     setResidentArenaCursor(p[1]);
     if (OVL2_GS->loadStep == 0)
-        setActiveDrawSlotMask(2, (1 << (OVL2_GS->f80 + 2)) | 2);
-    OVL2_GS->menuVoiceIndices[0] = playGameSample(groundCueIds[OVL2_GS->f80]);
+        setActiveDrawSlotMask(2, (1 << (OVL2_GS->stageGroup + 2)) | 2);
+    OVL2_GS->menuVoiceIndices[0] = playGameSample(groundCueIds[OVL2_GS->stageGroup]);
     return 1;
 }
 
@@ -100,10 +100,10 @@ int queueGroundBundleRead(void)
 
     displayScene->streamReadSlot = groundBundleIds[OVL2_CX->missionSlot];
     size = streamReadListSize(&displayScene->streamReadSlot, 1);
-    OVL2_GS->f1C8 += size;
+    OVL2_GS->loadTotalBytes += size;
     r = (int)allocResidentBytes(size);
-    OVL2_GS->f1D0 = r;
-    OVL2_GS->f1CC = 0;
+    OVL2_GS->lastReadCursor = r;
+    OVL2_GS->loadCompletedBytes = 0;
     OVL2_CX->assetReadPending = 1;
     enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     return 1;
@@ -118,10 +118,10 @@ int pollGroundBundleRead(void) {
     getStreamReadProgress(&local);
     gs = OVL2_GS;
     cur = local;
-    old = gs->f1D0;
-    gs->f1D0 = cur;
+    old = gs->lastReadCursor;
+    gs->lastReadCursor = cur;
     cur = cur - old;
-    gs->f1CC = gs->f1CC + cur;
+    gs->loadCompletedBytes = gs->loadCompletedBytes + cur;
     return OVL2_CX->assetReadPending == 0;
 }
 
@@ -158,7 +158,7 @@ int queueSharedMenuBundleRead(void)
     displayScene->streamReadSlot = 0x72;
     r = streamReadListSize(&displayScene->streamReadSlot, 1);
     r = (int)allocResidentBytes(r);
-    OVL2_GS->f1D0 = r;
+    OVL2_GS->lastReadCursor = r;
     OVL2_CX->assetReadPending = 1;
     enqueueStreamReadList(&displayScene->streamReadSlot, 1, r, clearAssetReadPending);
     return 1;
@@ -172,9 +172,9 @@ int pollSharedMenuBundleRead(void)
 
     getStreamReadProgress(&t);
     p = OVL2_GS;
-    old = p->f1D0;
-    p->f1D0 = t;
-    p->f1CC += (int)t - old;
+    old = p->lastReadCursor;
+    p->lastReadCursor = t;
+    p->loadCompletedBytes += (int)t - old;
     if (OVL2_CX->assetReadPending == 0)
     {
         requestGameVoiceKeyOff(p->menuVoiceIndices[0]);
@@ -247,7 +247,7 @@ int initGroundLoadNotices(void)
     setDrawScriptBank(relocateOffsetList(drawBundleB), 8, 2);
     setActiveDrawSlotMask(2, 0);
     setMenuRamp(1, 1, 0, 0x78);
-    if (OVL2_CX->f957 == 1) {
+    if (OVL2_CX->transitionFlag == 1) {
         setActiveDrawSlotMask(2, 0x40);
         menuGraphics[0x14] = 0x78;
         p = (GameDisplayState *)gameDisplayState;
@@ -265,11 +265,12 @@ int showGroundLoadNotices(void)
 {
     if (OVL2_CX->menuModeFlags & 8)
         return 0x4000000;
-    if (OVL2_CX->f957 == 0 && !(OVL2_CX->menuModeFlags & 1))
+    if (OVL2_CX->transitionFlag == 0 && !(OVL2_CX->menuModeFlags & 1))
         return 0x4000000;
     OVL2_GS->activeOrderingTable = OVL2_GS->ot[OVL2_CX->displayBufferIndex];
     ClearOTagR(OVL2_GS->activeOrderingTable, 0x10);
-    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->activeOrderingTable + 15);
+    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->sceneOrderingTableSlot)),
+    setaddr(OVL2_CX->sceneOrderingTableSlot, OVL2_GS->activeOrderingTable + 15);
     OVL2_GS->packetCursor = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
     beginOverlayTextFrame(OVL2_GS->activeOrderingTable);
     selectOverlayFont(7);
@@ -277,7 +278,7 @@ int showGroundLoadNotices(void)
     configureOverlayTextTween(1, 1, 1);
     setOverlayTextTweenTime(1);
     setOverlayTextColor(0x18, 0xB8, 0xD0);
-    if (OVL2_CX->f957 == 1) {
+    if (OVL2_CX->transitionFlag == 1) {
         setOverlayTextPosition(0xCA, 0x9B);
         printOverlayQuadText(linkLostLabel);
     }
@@ -289,8 +290,8 @@ int showGroundLoadNotices(void)
         if ((OVL2_CX->held & 0x2F) == 0)
             return 0x4000000;
     }
-    if (OVL2_GS->f50 > 0) {
-        OVL2_GS->f50--;
+    if (OVL2_GS->animationTick > 0) {
+        OVL2_GS->animationTick--;
         OVL2_GS->packetCursor = emitMenuDrawScripts(OVL2_GS->packetCursor);
         return 0;
     }
@@ -306,7 +307,7 @@ int stepGroundLoadingScreen(void)
     int f;
 
     OVL2_GS->packetCursor = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
-    OVL2_CX->f957 = 0;
+    OVL2_CX->transitionFlag = 0;
     f = OVL2_CX->menuModeFlags;
     OVL2_CX->menuModeFlags = f & ~1;
     if (OVL2_GS->loadStep != 0) {
@@ -321,7 +322,8 @@ int stepGroundLoadingScreen(void)
     r = groundLoadingScreenSteps[OVL2_GS->menuPhase]();
     OVL2_GS->activeOrderingTable = OVL2_GS->ot[OVL2_CX->displayBufferIndex];
     ClearOTagR(OVL2_GS->activeOrderingTable, 0x10);
-    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->activeOrderingTable + 15);
+    setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->sceneOrderingTableSlot)),
+    setaddr(OVL2_CX->sceneOrderingTableSlot, OVL2_GS->activeOrderingTable + 15);
     OVL2_GS->packetCursor = drawGroundLoadProgress(OVL2_GS->packetCursor);
     OVL2_GS->packetCursor = emitMenuDrawScripts(OVL2_GS->packetCursor);
     if (r == 0) return 0;
@@ -643,13 +645,13 @@ int expandPictureMovieFrameVlc(MenuMovieDecoder *p)
     int v;
     int a;
 
-    if (OVL2_GS->f118 == 1) {
+    if (OVL2_GS->needsMovieChunk == 1) {
         if (acquireStreamChunk(&t, &menuStreamHeader) != 0)
             return 0;
-        OVL2_GS->f118 = 0;
+        OVL2_GS->needsMovieChunk = 0;
         if (menuStreamHeader->chunkKey == 0)
             p->stopRequested = 1;
-        p->f11054 = menuStreamHeader->chunkKey;
+        p->chunkKey = menuStreamHeader->chunkKey;
         a = menuStreamHeader->frameHeight;
         if (p->frameHeight != a) {
             p->frameHeight = a;
@@ -670,14 +672,14 @@ int expandPictureMovieFrameVlc(MenuMovieDecoder *p)
         DecDCTvlcSize2(DecDCTBufSize(t) / 4 + 1);
         if (DecDCTvlc2(t, p->input[p->inputIndex], p->vlcTable) == 1)
             return 0;
-        OVL2_GS->f118 = 1;
+        OVL2_GS->needsMovieChunk = 1;
         releaseStreamChunk(menuStreamHeader);
         return 1;
     }
-    if (OVL2_GS->f118 != 0)
+    if (OVL2_GS->needsMovieChunk != 0)
         return 1;
     if (DecDCTvlc2(0, 0, p->vlcTable) != 1) {
-        OVL2_GS->f118 = 1;
+        OVL2_GS->needsMovieChunk = 1;
         releaseStreamChunk(menuStreamHeader);
         return 1;
     }

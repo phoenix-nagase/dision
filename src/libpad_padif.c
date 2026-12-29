@@ -37,10 +37,10 @@ int sendPadSerialCommand(struct PadStateInternal *p)
         padPrepareCommandHook(&p->slots[0]);
         padPrepareCommandHook(&p->slots[1]);
     }
-    if (p->field34.boot.command == 0)
+    if (p->commandState.boot.command == 0)
         result = _padSioRW2(p, 0x42);
     else
-        result = _padSioRW2(p, p->field34.boot.command);
+        result = _padSioRW2(p, p->commandState.boot.command);
     return result;
 }
 
@@ -59,7 +59,7 @@ int readPadReplyId(struct PadStateInternal *p)
     }
 
     a1 = 0;
-    if (p->field34.boot.command == 0)
+    if (p->commandState.boot.command == 0)
         a1 = padMultitapEnabled;
 
     r = _padSioRW2(p, a1);
@@ -84,7 +84,7 @@ int checkPadReplyAck(PadPort *p)
 
     multi = 0;
     if ((p->status[0] >> 4) == 8)
-        multi = p->field34.boot.command == 0;
+        multi = p->commandState.boot.command == 0;
 
     r = padTransmitByteHook(p, multi);
     r = _padSioRW2(p, r & 0xFF);
@@ -107,7 +107,7 @@ int finishPadTransfer(PadPort *arg)
     if (padMultitapEnabled) {
         first = p->status[0];
         if ((first >> 4) == 8)
-            multi = p->field34.boot.command == 0;
+            multi = p->commandState.boot.command == 0;
     }
     if (multi) {
         for (i = -1; i < 4; i++) {

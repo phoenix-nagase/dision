@@ -18,7 +18,7 @@ typedef struct MovieStreamState {
     s32 effectTicks;
     u8 entryIndex;
     MovieStreamEntry entries[2][5];
-    u8 writeBank, displayBank, stopRequested, fA1;
+    u8 writeBank, displayBank, stopRequested, streamMode;
     u8 tileClutFlags[2][20];
     s32 streamId, ringBytes, ringAddress;
 } MovieStreamState;

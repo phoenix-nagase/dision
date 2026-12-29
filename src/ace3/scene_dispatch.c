@@ -177,8 +177,8 @@ int initStageScene(void)
     displayControl->displayMode = 0;
     displayControl->vsyncMode = 2;
     gameDisplayState->flags |= 0x10000000;
-    SYS->pendingState = gameDisplayState->f3B0;
-    SYS->pendingArgument = gameDisplayState->f3B4;
+    SYS->pendingState = gameDisplayState->pendingState;
+    SYS->pendingArgument = gameDisplayState->pendingArgument;
     DrawSync(0);
     setResidentArenaCursor(SYS->secondaryEnd);
     stageScene = allocResidentBytes(0x2BC);
@@ -234,8 +234,8 @@ int initStageScene(void)
         o->velocity.vy = 0;
         o->velocity.vz = 0;
         o->objectTypeId = 0;
-        o->f4A = 0;
-        o->f4C = 0;
+        o->weaponHitRadius = 0;
+        o->playerContactRadius = 0;
         o->hitPoints = 0;
         o->hitSourceFlags = 0;
         o->motionAndHitFlags = 0;
@@ -332,26 +332,26 @@ int initStageScene(void)
             }
         }
         if (o->flags & 0x20) {
-            if (o->f4A <= 0) {
-                o->f4A = n - o->f4A;
+            if (o->weaponHitRadius <= 0) {
+                o->weaponHitRadius = n - o->weaponHitRadius;
             }
-            if (o->f4C <= 0) {
-                o->f4C = n - o->f4C;
+            if (o->playerContactRadius <= 0) {
+                o->playerContactRadius = n - o->playerContactRadius;
             }
         } else {
-            o->f4A += n;
-            o->f4C += n;
+            o->weaponHitRadius += n;
+            o->playerContactRadius += n;
         }
     }
     for (i = 0; i < 2; i++) {
         SceneObject *o = sceneObjectSlots[i];
 
 #ifdef REGION_INTERNATIONAL
-        o->f4A = 1;
-        o->f4C = 1;
+        o->weaponHitRadius = 1;
+        o->playerContactRadius = 1;
 #else
-        o->f4A = 0x36;
-        o->f4C = 0x36;
+        o->weaponHitRadius = 0x36;
+        o->playerContactRadius = 0x36;
 #endif
     }
     setStageHudVisible(1);
@@ -563,7 +563,7 @@ void drawStageEnvironment(void)
     if (~stageScene->flags & 0x100) {
         MATRIX *m;
 
-        buildTerrainVisibilityGrid((VECTOR *)&cam->positionX, &rot, (RECT *)&cam->f1C, &grid);
+        buildTerrainVisibilityGrid((VECTOR *)&cam->positionX, &rot, (RECT *)&cam->viewportLeft, &grid);
         m = &stageScene->viewMatrix;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
@@ -575,7 +575,7 @@ void drawStageEnvironment(void)
         pos.vx = cam->positionX + 0x40000000;
         pos.vy = cam->positionY - 0xC00000;
         pos.vz = cam->positionZ;
-        buildTerrainVisibilityGrid(&pos, &rot, (RECT *)&cam->f1C, &grid);
+        buildTerrainVisibilityGrid(&pos, &rot, (RECT *)&cam->viewportLeft, &grid);
         m = &stageScene->viewMatrix;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
@@ -665,7 +665,7 @@ void submitStageHud(void)
     args->count = state->weaponAmmo;
     args->targetHalfAngle = state->targetHalfAngle;
     args->activeCamera = camera;
-    args->lookAngles = (SVECTOR *)&camera->fB4;
+    args->lookAngles = (SVECTOR *)&camera->lookAngleX;
     args->chaseView = playerChaseView;
     args->groundY = state->groundY;
     args->groundClearance = state->groundClearance;
@@ -824,7 +824,7 @@ int updateSceneTransition(void)
         stageScene->flags = stageScene->flags & 0xBFFFFFFF;
         requestSceneChange(0x10000000, 0);
     } else if (stageScene->flags < 0) {
-        gameDisplayState->f957 = 1;
+        gameDisplayState->transitionFlag = 1;
         stageScene->flags = stageScene->flags & 0x7FFFFFFF;
         requestSceneChange(0x800000, 0);
     }
@@ -899,12 +899,12 @@ int stepMissionReplayScene(void)
             if (gameDisplayState->replayCycleMode == 1 ||
                 (gameDisplayState->input.held & 0x10)) {
                 gameDisplayState->replayCycleMode = 0;
-                return 0x60000000 | gameDisplayState->f3A0;
+                return 0x60000000 | gameDisplayState->returnSceneIndex;
             }
             return 0x50000000;
         }
     } else {
-        if (gameDisplayState->f39E == 0) {
+        if (gameDisplayState->hideHud == 0) {
             stageScene->packetCursor = drawExitPrompt(gameDisplayState->frameOrderingTable, stageScene->packetCursor);
         }
     }

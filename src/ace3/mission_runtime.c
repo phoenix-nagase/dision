@@ -1352,7 +1352,7 @@ void updateRadioCueQueue(void)
             if (k != 0xFF) {
                 if (radioCueQueue->elapsed[i] == radioCueQueue->delay[i]) {
                     if (radioCueQueue->activeCue == 0xFF) {
-                        if (gameDisplayState->f39C == 1) {
+                        if (gameDisplayState->inputPanelEnabled == 1) {
                             requestPanelOpen();
                             if (getPanelTransitionState() != 2) {
                                 radioCueState = RADIO_WAIT_PANEL;
@@ -1387,7 +1387,7 @@ void updateRadioCueQueue(void)
         inputPortraitCode = 0;
         hidePanelPortrait(1);
     }
-    if (gameDisplayState->f39C == 1) {
+    if (gameDisplayState->inputPanelEnabled == 1) {
         if (radioCueQueue->activeCue != 0xFF) {
             requestPanelOpen();
         } else {
@@ -1406,7 +1406,7 @@ void updateRadioCueQueue(void)
             if (k != 0xFF) {
                 if (radioCueQueue->elapsed[i] == radioCueQueue->delay[i]) {
                     if (radioCueQueue->activeCue == 0xFF) {
-                        if (gameDisplayState->f39C == 1) {
+                        if (gameDisplayState->inputPanelEnabled == 1) {
                             requestPanelOpen();
                             if (getPanelTransitionState() != 2) {
                                 radioCueState = RADIO_WAIT_PANEL;
@@ -1437,7 +1437,7 @@ void updateRadioCueQueue(void)
     if (radioCueQueue->activeCue == 0xFF) {
         hidePanelPortrait(1);
     }
-    if (gameDisplayState->f39C == 1) {
+    if (gameDisplayState->inputPanelEnabled == 1) {
         if (radioCueQueue->activeCue != 0xFF) {
             requestPanelOpen();
         } else {
@@ -1496,7 +1496,7 @@ void startRadioStream(s32 arg0)
 s32 updateRadioStream(void)
 {
     if (radioStreamPhase == 2) {
-        if (gameDisplayState->f39C == 1) {
+        if (gameDisplayState->inputPanelEnabled == 1) {
             setPanelPortrait(inputPortraitCode, 0x52, 0x1E);
         } else {
             setPanelPortrait(inputPortraitCode, 0x10C, 0x1E);
@@ -1553,7 +1553,7 @@ s32 updateRadioScript(void)
                 (&d->voiceSlot)[r->opcode] = r->operand;
             } else if (op == 4) {
                 inputPortraitCode = r->operand;
-                if (gameDisplayState->f39C == 1) {
+                if (gameDisplayState->inputPanelEnabled == 1) {
                     setPanelPortrait(inputPortraitCode, 0x52, 0x1E);
                 } else {
                     setPanelPortrait(inputPortraitCode, 0x10C, 0x1E);
@@ -1568,8 +1568,8 @@ s32 updateRadioScript(void)
             }
         } while (r->frame == radioScriptState->frame);
     }
-    inputSpriteCodes.f0 = radioScriptState->firstSpriteCode;
-    inputSpriteCodes.f1 = radioScriptState->secondSpriteCode;
+    inputSpriteCodes.firstSpriteCode = radioScriptState->firstSpriteCode;
+    inputSpriteCodes.secondSpriteCode = radioScriptState->secondSpriteCode;
     inputSpriteCodes.f2 = 0;
     if (radioScriptState->nextStep != 0) {
         radioScriptState->frame++;

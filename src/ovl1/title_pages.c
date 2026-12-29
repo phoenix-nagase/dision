@@ -1061,14 +1061,14 @@ int resetCardPorts(void)
 {
     cardState->pollingEnabled = 1;
     cardState->port0PollStep = 1;
-    cardState->f348[0] = 0;
-    cardState->f34A[0] = 0;
-    cardState->f30[0] = 0;
+    cardState->statusReady[0] = 0;
+    cardState->saveFileFound[0] = 0;
+    cardState->loadEvent[0] = 0;
     cardState->f350 = 0;
     cardState->port1PollStep = 1;
-    cardState->f348[1] = 0;
-    cardState->f34A[1] = 0;
-    cardState->f30[1] = 0;
+    cardState->statusReady[1] = 0;
+    cardState->saveFileFound[1] = 0;
+    cardState->loadEvent[1] = 0;
     cardState->f351 = 0;
     cardState->pollingPort = 0;
     return 1;

@@ -194,11 +194,11 @@ WeaponProjectile *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2,
     p->modelSelector = 4;
     p->phase0Index = 2;
     p->life = 0x12C;
-    p->f9C = 0x190;
+    p->effectRange = 0x190;
     f0 = p->flags;
     p->phase1Index = 0;
     p->phase2Index = 0;
-    p->fA0 = 0xC0;
+    p->effectDelayDivisor = 0xC0;
     p->flags = f0 | 0x10;
     return p;
 }
@@ -217,8 +217,8 @@ WeaponProjectile *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s
     p->phase0Index = 2;
     p->phase2Index = 3;
     p->life = 0xF0;
-    p->f9C = 0x400;
-    p->fA0 = 0xC0;
+    p->effectRange = 0x400;
+    p->effectDelayDivisor = 0xC0;
     p->phase1Index = 0;
     p->velocityX = p->velocityX + (p->velocityX >> 1);
     p->velocityY = p->velocityY + (p->velocityY >> 1);
@@ -240,8 +240,8 @@ WeaponProjectile *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *a
     p->phase0Index = 2;
     p->phase2Index = 1;
     p->life = 0xF0;
-    p->f9C = 0x4EC;
-    p->fA0 = 0xC0;
+    p->effectRange = 0x4EC;
+    p->effectDelayDivisor = 0xC0;
     p->velocityX += p->velocityX >> 1;
     p->velocityY += p->velocityY >> 1;
     p->phase1Index = 0;
@@ -343,9 +343,9 @@ WeaponProjectile *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 ar
     if (arg3 != -1) {
         d = worldDistance(arg1, &sceneObjectSlots[arg3 & 0x3F]->position);
         if (arg3 & 0x20) {
-            p->f98 = (d >> 2) + (d >> 1);
+            p->splitDistance = (d >> 2) + (d >> 1);
         } else {
-            p->f98 = (d * 972) >> 10;
+            p->splitDistance = (d * 972) >> 10;
         }
         p->guidanceDistance = d;
     }
@@ -376,9 +376,9 @@ WeaponProjectile *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 a
         p->turnLimit = 0x18;
         p->launchAcceleration = 0x1000;
         p->guidanceAcceleration = 0x1000;
-        p->f9C = 0x280;
+        p->effectRange = 0x280;
         p->speedThreshold = 0x3C000;
-        p->fA0 = 0xC0;
+        p->effectDelayDivisor = 0xC0;
         p->flags |= 0x10;
     } else {
         p->life = 0xF0;
@@ -402,13 +402,13 @@ WeaponProjectile *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32
     p->effectMask = 0x800;
     p->phase0Index = 4;
     p->phase2Index = 2;
-    p->f9C = 0x10;
+    p->effectRange = 0x10;
     p->modelSelector = 0;
     p->life = 0;
     p->velocityX = 0;
     p->velocityY = 0;
     p->velocityZ = 0;
-    p->fA0 = 1;
+    p->effectDelayDivisor = 1;
     p->flags |= 0x20;
     return p;
 }
@@ -428,8 +428,8 @@ WeaponProjectile *spawnQuickTargetStrike(s32 arg0, void *arg1, void *arg2, s32 a
     p->velocityX = 0;
     p->velocityY = 0;
     p->velocityZ = 0;
-    p->f9C = 1;
-    p->fA0 = 1;
+    p->effectRange = 1;
+    p->effectDelayDivisor = 1;
     p->flags |= 0x20;
     return p;
 }
@@ -650,7 +650,7 @@ void updateSplittingMissileGuidance(WeaponProjectile *entry)
 {
     ReplaySubjectPose a;
     updateMissileLeadSlot0(entry);
-    if (entry->guidanceDistance < entry->f98) {
+    if (entry->guidanceDistance < entry->splitDistance) {
         a.position[0] = entry->positionX;
         a.position[1] = entry->positionY;
         a.position[2] = entry->positionZ;
@@ -887,7 +887,7 @@ void resolveWeaponProjectileCollisions(void)
         flags = obj->flags;
         if ((flags & 0x4200) == 0x4200) {
             count++;
-            radius = obj->f4A;
+            radius = obj->weaponHitRadius;
             px = obj->position.vx;
             py = obj->position.vy;
             pz = obj->position.vz;
@@ -1145,12 +1145,12 @@ void queueEffectsInRange(WeaponProjectile *p, int range)
         dx >>= 12;
         dy >>= 12;
         dz >>= 12;
-        if (SLOT_ABS(dx) + SLOT_ABS(dy) + SLOT_ABS(dz) + e->f4A > limit)
+        if (SLOT_ABS(dx) + SLOT_ABS(dy) + SLOT_ABS(dz) + e->weaponHitRadius > limit)
             continue;
         d = worldDistance(&e->position, &p->positionX);
         if (range < d)
             continue;
-        queueDelayedEffect(p->sourceFlags, flags, p->effectMask, d / p->fA0);
+        queueDelayedEffect(p->sourceFlags, flags, p->effectMask, d / p->effectDelayDivisor);
     }
 }
 
@@ -1171,7 +1171,7 @@ void queueTargetedEffect(WeaponProjectile *p)
     mask = source & 0x1C0;
     if (target & mask)
         return;
-    queueDelayedEffect(source, target, (u16)p->effectMask, p->f9C / p->fA0);
+    queueDelayedEffect(source, target, (u16)p->effectMask, p->effectRange / p->effectDelayDivisor);
 }
 
 void moveWeaponProjectiles(void)
@@ -1244,7 +1244,7 @@ void finishWeaponProjectileFrame(void)
             continue;
         }
         if (e->flags & 0x10) {
-            queueEffectsInRange(e, e->f9C);
+            queueEffectsInRange(e, e->effectRange);
         }
         if (e->flags & 0x20) {
             queueTargetedEffect(e);

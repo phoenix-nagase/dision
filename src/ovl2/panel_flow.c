@@ -62,12 +62,12 @@ int initPanelMenu(void)
 {
     int *p;
 
-    OVL2_GS->f270 = OVL2_GS->f270 + 1;
-    if (OVL2_GS->f270 < 2) {
+    OVL2_GS->menuInitTicks = OVL2_GS->menuInitTicks + 1;
+    if (OVL2_GS->menuInitTicks < 2) {
         return 0;
     }
     {
-        OVL2_GS->f270 = 0;
+        OVL2_GS->menuInitTicks = 0;
         OVL2_DD->controlPage = 0;
         panelMenuState[0] = 0;
         panelMenuState[1] = 0;
@@ -102,16 +102,16 @@ int initPanelMenu(void)
         resetControlMenuPage1();
         resetControlMenuPage2();
         resetControlMenuPage3();
-        OVL2_GS->f50 = 0;
+        OVL2_GS->animationTick = 0;
         OVL2_GS->menuPhase = 1;
         OVL2_GS->loadStep = 0;
         p = (int *)relocateOffsetList((void *)displayScene->streamReadSlot);
-        OVL2_GS->f1C = p;
+        OVL2_GS->panelResources = p;
         setDrawScriptBank(relocateOffsetList((void *)p[1]), 0x16, 2);
-        OVL2_GS->f98 = OVL2_GS->f1C[2];
-        OVL2_GS->fA0 = OVL2_GS->f1C[4];
-        OVL2_GS->fA4 = OVL2_GS->f1C[5];
-        OVL2_GS->fA8 = OVL2_GS->f1C[6];
+        OVL2_GS->f98 = OVL2_GS->panelResources[2];
+        OVL2_GS->fA0 = OVL2_GS->panelResources[4];
+        OVL2_GS->fA4 = OVL2_GS->panelResources[5];
+        OVL2_GS->fA8 = OVL2_GS->panelResources[6];
     }
 }
 
@@ -180,7 +180,7 @@ void reloadPanelMenuForRecordConfirm(void)
         resetControlMenuPage1();
         resetControlMenuPage2();
         resetControlMenuPage3();
-        OVL2_GS->f50 = 0;
+        OVL2_GS->animationTick = 0;
         OVL2_GS->menuPhase = 1;
     }
 }

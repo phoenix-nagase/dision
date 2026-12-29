@@ -83,7 +83,7 @@ s32 updateMenuScene(void)
         if (titleMenuState->cardEventsActive != 0) {
             closeMenuCardEvents();
         }
-        gameDisplayState->f3A0 = 4;
+        gameDisplayState->returnSceneIndex = 4;
         gameDisplayState->menuStreamIndex = 0;
         return 0x60000005;
     }

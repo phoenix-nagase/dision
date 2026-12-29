@@ -850,7 +850,7 @@ void handlePrimaryObjectHpDepletion(void)
             continue;
         }
         if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40) && o->objectTypeId != HIT_NO_TRACK_TYPE) {
-            if (gameDisplayState->f39D & 1)
+            if (gameDisplayState->targetTrackingEnabled & 1)
                 tryStartTargetTrackingCamera(o->flags);
             if (o->flags & 0x80) {
                 if (!(stageScene->sceneTicks & 7))

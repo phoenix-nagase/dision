@@ -334,7 +334,7 @@ void drawRadarHud(MissionHudFrame *arg0)
 #ifdef REGION_INTERNATIONAL
     if (gameDisplayState->radarMapDisabled == 0 && (gameDisplayState->input.held & 0x8000)) {
 #else
-    if (gameDisplayState->f95A == 0 && (gameDisplayState->input.held & 0x8000)) {
+    if (gameDisplayState->radarMapDisabled == 0 && (gameDisplayState->input.held & 0x8000)) {
 #endif
         drawRadarMap();
         linkRadarMapPackets();

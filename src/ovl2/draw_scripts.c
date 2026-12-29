@@ -10,7 +10,7 @@ void initMenuBank5(void)
 {
     Ovl2Gs *g = OVL2_GS;
     g->menuChoice = 0;
-    g->f50 = 0;
+    g->animationTick = 0;
     OVL2_GS->menuPhase = 1;
 }
 
@@ -167,7 +167,7 @@ void initDrawSlotMotion(int a, unsigned int b)
     }
 
     setDrawSlotMotion(a, b, w, z, x, y);
-    OVL2_GS->f1A4 = 0;
+    OVL2_GS->transitionTick = 0;
 }
 
 void resetDrawSlotOffset(int a0, int a1)
@@ -291,8 +291,8 @@ int expandSegmentWidthThenHeight(void)
     p = menuGridState;
     s = (MenuDrawSegment *)p[0xF];
     h = ((short *)p[0x14])[s->rampIndex];
-    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
-    ((Ovl2CurW *)&v)->w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    ((Ovl2CurW *)&v)->firstPair = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
+    ((Ovl2CurW *)&v)->secondPair = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
     t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
     f = ((short *)p[0x16])[t->rampIndex];
@@ -341,8 +341,8 @@ int expandSegmentWidth(void)
     p = menuGridState;
     s = (MenuDrawSegment *)p[0xF];
     h = ((short *)p[0x14])[s->rampIndex];
-    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
-    ((Ovl2CurW *)&v)->w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    ((Ovl2CurW *)&v)->firstPair = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
+    ((Ovl2CurW *)&v)->secondPair = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
     t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
     f = ((short *)p[0x16])[t->rampIndex];
@@ -374,8 +374,8 @@ int offsetSegmentLinear(void)
     p = menuGridState;
     s = (MenuDrawSegment *)p[0xF];
     h = ((short *)p[0x14])[s->rampIndex];
-    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
-    ((Ovl2CurW *)&v)->w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    ((Ovl2CurW *)&v)->firstPair = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
+    ((Ovl2CurW *)&v)->secondPair = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
     t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
     f = ((short *)p[0x16])[t->rampIndex];
@@ -407,8 +407,8 @@ int offsetSegmentQuadratic(void)
     p = menuGridState;
     s = (MenuDrawSegment *)p[0xF];
     h = ((short *)p[0x14])[s->rampIndex];
-    v.words.w0 = (unsigned short)s->firstPhaseStart | ((u32)s->firstPhaseEnd << 16);
-    v.words.w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    v.words.firstPair = (unsigned short)s->firstPhaseStart | ((u32)s->firstPhaseEnd << 16);
+    v.words.secondPair = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
     t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
     f = ((short *)p[0x16])[t->rampIndex];
@@ -446,8 +446,8 @@ void *emitDrawScriptTile(void *command, u_long *ot, MenuDrawMotion *record)
     }
     q = (TILE *)menuGridState[1];
     menuGridState[1] = (int)(q + 1);
-    ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
-    ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->x1 | ((u32)r->y1 << 16);
+    ((Ovl2CurW *)drawScriptCursor)->firstPair = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)drawScriptCursor)->secondPair = (unsigned short)r->x1 | ((u32)r->y1 << 16);
     if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
@@ -477,8 +477,8 @@ void *emitDrawScriptSprite(void *command, u_long *ot, MenuDrawMotion *record)
     }
     q = (SPRT *)menuGridState[1];
     menuGridState[1] = (int)(q + 1);
-    ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
-    ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->w | ((u32)r->h << 16);
+    ((Ovl2CurW *)drawScriptCursor)->firstPair = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)drawScriptCursor)->secondPair = (unsigned short)r->w | ((u32)r->h << 16);
     if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
@@ -568,8 +568,8 @@ void *emitDrawScriptScaledQuad(void *command, u_long *ot, MenuDrawMotion *record
     semi = r->abe != opaque;
     if (r->abe != opaque)
         abe = r->abe;
-    ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
-    ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->drawWidth | ((u32)r->drawHeight << 16);
+    ((Ovl2CurW *)drawScriptCursor)->firstPair = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)drawScriptCursor)->secondPair = (unsigned short)r->drawWidth | ((u32)r->drawHeight << 16);
     if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
@@ -656,8 +656,8 @@ void *emitDrawScriptLine(void *command, u_long *ot, MenuDrawMotion *record)
     }
     q = (LINE_F2 *)menuGridState[1];
     menuGridState[1] = (int)(q + 1);
-    ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
-    ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->x1 | ((u32)r->y1 << 16);
+    ((Ovl2CurW *)drawScriptCursor)->firstPair = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)drawScriptCursor)->secondPair = (unsigned short)r->x1 | ((u32)r->y1 << 16);
     if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
@@ -690,7 +690,7 @@ int stepDrawSlot1HorizontalMotion(int a)
     r = BANK0_MOTION(base, a);
     switch (r->phase) {
     case 0:
-        t = base->f1A4;
+        t = base->transitionTick;
         if (t > 0) {
             if (t < 0x1B) {
                 r->offsetX += r->velocity;
@@ -732,10 +732,10 @@ int stepMenuRecord5(int a)
     r = (MenuDrawMotion *)(a * sizeof(*r) + (unsigned long)base->records[0]);
     switch (r->phase) {
     case 0:
-        if (base->f1A4 == 0x2B)
+        if (base->transitionTick == 0x2B)
             playGameSample(0x5C);
         base = OVL2_GS;
-        t = base->f1A4;
+        t = base->transitionTick;
         if (t < 0x1F) {
             base->records[0][a].offsetY += base->records[0][a].velocity;
             if ((short)base->records[0][a].velocity > 0)
@@ -748,14 +748,14 @@ int stepMenuRecord5(int a)
             base->records[0][a].phase = 1;
             *(short *)&base->records[0][7].velocity = -0x2C;
         }
-        if (OVL2_GS->f1A4 == 0x21)
+        if (OVL2_GS->transitionTick == 0x21)
             playGameSample(0x5C);
-        OVL2_GS->f1A4++;
+        OVL2_GS->transitionTick++;
         break;
     case 1:
-        t = base->f1A4;
+        t = base->transitionTick;
         if (t < 0x190)
-            base->f1A4 = t + 1;
+            base->transitionTick = t + 1;
         break;
     case 2:
         r->offsetY += r->velocity;
@@ -763,8 +763,8 @@ int stepMenuRecord5(int a)
             base->records[0][a].velocity -= 2;
         else
             base->records[0][a].phase = 3;
-        if (OVL2_GS->f1A4 > 0)
-            OVL2_GS->f1A4--;
+        if (OVL2_GS->transitionTick > 0)
+            OVL2_GS->transitionTick--;
         break;
     }
 }
@@ -960,7 +960,7 @@ int stepBank0DrawSlotMotion(int a)
         r = BANK0_MOTION(base, a);
         switch (r->phase) {
         case 0:
-            t = base->f1A4;
+            t = base->transitionTick;
             if (t < 0x21) {
                 r->offsetY += r->velocity;
                 r2 = BANK0_MOTION(base, a);
@@ -975,7 +975,7 @@ int stepBank0DrawSlotMotion(int a)
             } else {
                 r->phase = 1;
             }
-            OVL2_GS->f1A4++;
+            OVL2_GS->transitionTick++;
             break;
         case 1:
             break;
@@ -986,8 +986,8 @@ int stepBank0DrawSlotMotion(int a)
                 r2->velocity += 2;
             else
                 r2->phase = 3;
-            if (OVL2_GS->f1A4 > 0)
-                OVL2_GS->f1A4--;
+            if (OVL2_GS->transitionTick > 0)
+                OVL2_GS->transitionTick--;
             break;
         }
         break;

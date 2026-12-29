@@ -1601,7 +1601,7 @@ void checkPlayerObjectContacts(SceneObject *obj, PlayerFlightState *state)
         other = sceneObjectSlots[i];
         if ((other->flags & 0x4400) != 0x4400)
             continue;
-        radius = other->f4C;
+        radius = other->playerContactRadius;
         span = radius * 3;
         offX = (other->position.vx >> 12) - cx;
         offY = (other->position.vy >> 12) - cy;

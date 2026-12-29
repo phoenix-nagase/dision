@@ -85,7 +85,7 @@ typedef struct {
     u8 pad7C[2];
     s16 targetHeading;
     u8 pad80[4];
-    s16 f84, f86;
+    s16 rowCount, firstRow;
     int f88, f8C;
     u8 pad90[0x9BC - 0x90];
     SVECTOR timer;
@@ -246,18 +246,18 @@ _Static_assert(sizeof(MenuEffectState) == 0x124, "International menu effects");
 
 /* Scratch block the trail functions share. */
 typedef struct {
-    MATRIX m0;
+    MATRIX sectionMatrix;
     char pad20[0x20];
-    MATRIX m40;
+    MATRIX sectionViewMatrix;
     int currentSectionSxy[5];
     int previousSectionSxy[5];
     char pad88[0xD8 - 0x88];
-    VECTOR vD8;
+    VECTOR negativeEye;
     char padE8[0x194 - 0xE8];
-    SVECTOR v194;
+    SVECTOR viewAngles;
     char pad19C[0x1AC - 0x19C];
-    VECTOR v1AC;
-    MATRIX m1BC;
+    VECTOR viewTranslation;
+    MATRIX pathRotation;
 } MenuTrailWork;
 
 typedef struct {
@@ -370,7 +370,7 @@ typedef struct {
     u_short vlcTable[(0x11050 - 0x50) / 2];
     s16 frameWidth;
     s16 frameHeight;
-    u16 f11054;
+    u16 chunkKey;
     s16 sliceWords;
     int streamId;
     int streamRingBytes;
@@ -435,15 +435,15 @@ typedef struct {
 typedef struct {
     char pad0[4];
     int displayBufferIndex;
-    int f8;
+    int sceneOrderingTableSlot;
     char pad0C[0x18 - 0xC];
-    int f18;
-    int f1C;
+    int residentArenaBase;
+    int residentArenaCursor;
     int vsyncTick;
     char pad24[0x44 - 0x24];
     int assetReadPending;
-    int f48;
-    int f4C;
+    int beforeDrawSync;
+    int afterDrawSync;
     char pad50[0x62 - 0x50];
     short rawAxes[4];
     char pad6A[0x124 - 0x6A];
@@ -456,13 +456,13 @@ typedef struct {
     short stageEntryId;
     short savedMissionSlot, savedStageEntryId;
     char pad394[0x3A0 - 0x394];
-    int f3A0;
+    int returnSceneIndex;
     char pad3A4[4];
     u8 menuStreamIndex;
     char pad3A9[0x954 - 0x3A9];
     short menuEntryMode;
     u8 debriefMediaVariant;
-    u8 f957;
+    u8 transitionFlag;
     char pad958[0x95D - 0x958];
     u8 selectedSaveSlot;
     u8 pictureListIndex;
@@ -490,33 +490,33 @@ typedef struct {
     int sub[2];
     int cur_sub;
     char pad18[4];
-    int *f1C;
+    int *panelResources;
     int *groundBundle;
-    int *f24;
-    int f28;
+    int *stageGroupResources;
+    int listBundleBase;
     char pad2C[0x30 - 0x2C];
     short f30;
     short f32;
     short f34;
     char pad36[2];
-    int f38[2];
-    int f40;
+    int graphicsBuffers[2];
+    int activeGraphicsBuffer;
     char pad44[8];
-    int f4C;
-    int f50;
+    int menuFrame;
+    int animationTick;
     char pad54[0x7C - 0x54];
     u8 menuBank;
     u8 menuPhase;
     u8 menuChoice;
-    u8 f7F;
-    int f80;
+    u8 returnToTitle;
+    int stageGroup;
     short viewerBank;
     short menuStep;
     short f88;
     short sceneEntryStep;
     char pad8C[4];
     int panelConfirmGuard;
-    int f94;
+    int sceneResult;
     int f98;
     char pad9C[0xA0 - 0x9C];
     int fA0;
@@ -524,28 +524,28 @@ typedef struct {
     int fA8;
     char padAC[4];
     int fB0, fB4;
-    int fB8;
+    int statRecords;
     char padBC[0xC0 - 0xBC];
-    int fC0;
-    int fC4;
+    int stageEntryIndex;
+    int stageEntryGroup;
     char padC8[0xD0 - 0xC8];
     int paletteTo;
     int paletteFrom;
     RECT paletteRect;
-    int fE0;
-    int fE4;
+    int saveMenuReturnMode;
+    int stageEntryCount;
     char padE8[0xF4 - 0xE8];
-    int fF4;
+    int previewResources;
     char padF8[4];
-    s32 fFC;
-    SVECTOR f100;
-    int f108;
+    s32 previewZoom;
+    SVECTOR previewRotation;
+    int savedArenaCursor;
     char pad10C[0x114 - 0x10C];
     int pictureMovieState;
-    int f118;
-    int f11C;
+    int needsMovieChunk;
+    int pictureListFinished;
     int *f120;
-    short f124;
+    short singlePictureId;
     char pad126[2];
     int pictureComplete;
     int pictureStreamId;
@@ -560,37 +560,37 @@ typedef struct {
     struct { short x, y; } pointerOrigins[4];
     short pointerAngles[4];
     short pointerAngularSpeeds[4];
-    int f1A4;
+    int transitionTick;
     char pad1A8[4];
     short *f1AC;
     u8 f1B0;
     u8 f1B1;
     u8 f1B2;
     char pad1B3;
-    u16 f1B4;
-    short f1B6;
+    u16 fontTimer;
+    short fontCost;
     int f1B8;
     char pad1BC[4];
     GroundCommand *viewCommands;
     short choiceStep;
     short loadStep;
-    int f1C8;
-    int f1CC;
-    int f1D0;
-    int *f1D4;
-    int *f1D8;
-    int *f1DC;
+    int loadTotalBytes;
+    int loadCompletedBytes;
+    int lastReadCursor;
+    int *listLabelImages;
+    int *pictureIcons;
+    int *selectionImages;
     short pageIds[64];
     short initialPage;
     short pageCount;
     int discStep;
-    int f268;
+    int debriefStreamPhase;
     int unlockMask;
 #ifdef REGION_JPN
     /* Map input latch. Confirm sets 1 and cancel sets 2. */
     int mapInput;
 #endif
-    int f270;
+    int menuInitTicks;
     int packetCursor;
     int packetBuffers[2];
     char pad280[4];
@@ -612,8 +612,8 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, packetCursor) == 0x274, "packet cursor
 _Static_assert(__builtin_offsetof(Ovl2Gs, packetBuffers) == 0x278, "packet buffers");
 _Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
 #endif
-_Static_assert(__builtin_offsetof(Ovl2Gs, f1CC) == 0x1CC &&
-               __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0, "stream counters");
+_Static_assert(__builtin_offsetof(Ovl2Gs, loadCompletedBytes) == 0x1CC &&
+               __builtin_offsetof(Ovl2Gs, lastReadCursor) == 0x1D0, "stream counters");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pictureStreamId) == 0x12C &&
                __builtin_offsetof(Ovl2Gs, menuVoiceIndices) == 0x130 &&
                sizeof(((Ovl2Gs *)0)->menuVoiceIndices) == 0x14, "menu audio state");
@@ -801,7 +801,8 @@ typedef union {
 
 /* The transforms pack the three phase bounds into two local words. */
 typedef struct { short firstPhaseStart, firstPhaseEnd, secondPhaseEnd, pad6; } MenuDrawPhases;
-typedef struct { int w0, w4; } Ovl2CurW;
+/* Two packed pairs of halfwords, used for both phase bounds and geometry. */
+typedef struct { int firstPair, secondPair; } Ovl2CurW;
 
 /* Source of a gated LINE_F2 or TILE: two points (or position and size), a colour and the abe flag, a gate index at 0xC and its value at 0xE. */
 typedef struct {
@@ -831,12 +832,12 @@ typedef struct {
 /* Scratch block as advanceAndDrawMenuPathSprites lays it out. */
 typedef struct {
     int depthBucket;
-    MATRIX m4;
-    MATRIX m24;
-    MATRIX m44;
-    MATRIX m64;
+    MATRIX worldMatrix;
+    MATRIX spriteViewMatrix;
+    MATRIX spriteOffsetMatrix;
+    MATRIX pathMatrix;
     char pad84[0xA0 - 0x84];
-    short xA0, yA2;
+    short screenX, screenY;
 } MenuPathSpriteView;
 
 typedef struct {

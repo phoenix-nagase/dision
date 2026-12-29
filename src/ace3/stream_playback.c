@@ -153,7 +153,7 @@ s32 acquireStreamChunk(u_int **data, StreamSectorHeader **header)
         return 1;
     }
     if (cdReadRequestPtr->flags & 0x8000) {
-        src = (s32 *)&e->f10;
+        src = (s32 *)&e->entrySlotAndCommand;
         n = 0;
         channel = cdReadRequestPtr->channel;
         dst = streamChannelsPtr->slots[channel];
@@ -756,8 +756,8 @@ int initInputSprites(void)
     int i;
 
     inputSpriteCodes.f2 = 0;
-    inputSpriteCodes.f1 = 0;
-    inputSpriteCodes.f0 = 0;
+    inputSpriteCodes.secondSpriteCode = 0;
+    inputSpriteCodes.firstSpriteCode = 0;
     inputStreamBits2To4 = 0;
     inputPortraitCode = 0;
     inputSpriteState = &inputState;
@@ -767,7 +767,7 @@ int initInputSprites(void)
         inputSpriteState->input.slots.frames[i] = 0;
     }
     inputSpriteState->f1E = 0x4A16;
-    inputSpriteState->f1C = 0x3A;
+    inputSpriteState->texturePage = 0x3A;
     return 0;
 }
 
@@ -777,8 +777,8 @@ int setInputSpriteLayout(int id, int x, int y)
     InputLayout *entry;
 
     inputSpriteCodes.f2 = 0;
-    inputSpriteCodes.f1 = 0;
-    inputSpriteCodes.f0 = 0;
+    inputSpriteCodes.secondSpriteCode = 0;
+    inputSpriteCodes.firstSpriteCode = 0;
     inputStreamBits2To4 = 0;
     inputPortraitCode = 0;
     for (i = 0; i < 3; i++) {
@@ -792,12 +792,12 @@ int setInputSpriteLayout(int id, int x, int y)
     }
     inputSpritesEnabled = 1;
     entry = &inputLayouts[id];
-    inputSpriteState->f0 = id;
-    inputSpriteState->f10 = x;
-    inputSpriteState->f14 = y;
+    inputSpriteState->layoutId = id;
+    inputSpriteState->layoutX = x;
+    inputSpriteState->layoutY = y;
     inputSpriteState->f18 = entry->rows * 4;
     inputSpriteState->f1A = entry->rows * 6;
-    inputSpriteState->f1C = ((entry->source & 0x3FF) >> 6) | 0x30;
+    inputSpriteState->texturePage = ((entry->source & 0x3FF) >> 6) | 0x30;
     lastInputStreamWord = -1;
     return 0;
 }
@@ -812,7 +812,7 @@ s32 updateInputSpriteSlots(void)
     q = (u8 *)&inputSpriteCodes;
     for (i = 0; i < 3; i++) {
         if (q[i] == inputSpriteState->input.slots.previous[i]) {
-            if (inputSpriteState->input.slots.frames[i] < inputLayouts[inputSpriteState->f0].duration * 30) {
+            if (inputSpriteState->input.slots.frames[i] < inputLayouts[inputSpriteState->layoutId].duration * 30) {
                 if (~gameDisplayState->flags & 0x20000000) {
                     inputSpriteState->input.slots.frames[i]++;
                 }
@@ -849,8 +849,8 @@ u_long *queueHeldInputSprites(u_long *ot, u_long *out)
     s16 v;
 
     drawn = 0;
-    e = &inputLayouts[inputSpriteState->f0];
-    if (inputSpriteState->f0 == 0 && gameDisplayState->sceneIndex == 2 && (stageScene->flags & 1)) {
+    e = &inputLayouts[inputSpriteState->layoutId];
+    if (inputSpriteState->layoutId == 0 && gameDisplayState->sceneIndex == 2 && (stageScene->flags & 1)) {
         return out;
     }
     for (i = 0; i < 3; i++) {
@@ -872,7 +872,7 @@ u_long *queueHeldInputSprites(u_long *ot, u_long *out)
             sprite->u0 = 0;
             sprite->w = e->width;
             sprite->h = e->height;
-            if (inputSpriteState->f0 == 6 && i == 1) {
+            if (inputSpriteState->layoutId == 6 && i == 1) {
                 sprite->h = 0x8A;
             }
             inputSpriteState->f1E = 0x4A16;
@@ -882,7 +882,7 @@ u_long *queueHeldInputSprites(u_long *ot, u_long *out)
             out = (u_long *)(sprite + 1);
             setlen(out, 1);
             ((DR_TPAGE *)out)->code[0] =
-                (((u16)inputSpriteState->f1C + page) & 0x9FF) | 0xE1000200;
+                (((u16)inputSpriteState->texturePage + page) & 0x9FF) | 0xE1000200;
             addPrim(ot, out);
             out = (u_long *)((DR_TPAGE *)out + 1);
         }
@@ -897,7 +897,7 @@ u_long *queueHeldInputSprites(u_long *ot, u_long *out)
 
 u_long *queueInputSpriteQuads(u_long *ot, u_long *prim)
 {
-    InputLayout *e = &inputLayouts[inputSpriteState->f0];
+    InputLayout *e = &inputLayouts[inputSpriteState->layoutId];
     int i;
 
     for (i = 0; i < 3; i++) {
@@ -922,7 +922,7 @@ u_long *queueInputSpriteQuads(u_long *ot, u_long *prim)
                    e->x + e->width, e->y[i] + (e->height * 2 - 1));
             setUVWH(p, 0, v, e->width, e->height);
             p->clut = palette + 0x4A16;
-            p->tpage = inputSpriteState->f1C + page;
+            p->tpage = inputSpriteState->texturePage + page;
             addPrim(ot, p);
             prim = (u_long *)(p + 1);
         }
@@ -971,18 +971,18 @@ u_long *updateAndDrawInputSprites(u_long *arg0, u_long *arg1)
         lastInputStreamWord = v;
     }
     updateInputSpriteSlots();
-    m = inputSpriteState->f0;
+    m = inputSpriteState->layoutId;
     if (m < 2 || m == 7 || m == 10 || m == 9) {
-        if (gameDisplayState->f39C != 1) {
+        if (gameDisplayState->inputPanelEnabled != 1) {
             return arg1;
         }
     }
     if (inputSpritesEnabled != 1) {
         return arg1;
     }
-    if (inputSpriteState->f0 == 9) {
+    if (inputSpriteState->layoutId == 9) {
         return appendInputVramCopy(arg0, arg1);
-    } else if (inputSpriteState->f0 != 10) {
+    } else if (inputSpriteState->layoutId != 10) {
         return queueHeldInputSprites(arg0, arg1);
     } else {
         return queueInputSpriteQuads(arg0, arg1);
@@ -1000,7 +1000,7 @@ u_long *queueExtraInputSprite(u_long *ot, u_long *out, s32 rectIndex)
     InputRect *rect;
     InputRect *base;
     SPRT *sprite;
-    s32 index = inputSpriteState->f0;
+    s32 index = inputSpriteState->layoutId;
 
     setSprt(out);
     e = &inputLayouts[index];
@@ -1009,7 +1009,7 @@ u_long *queueExtraInputSprite(u_long *ot, u_long *out, s32 rectIndex)
     sprite->r0 = e->r;
     sprite->g0 = e->g;
     sprite->b0 = e->b;
-    if (inputSpriteState->f0 == 0) {
+    if (inputSpriteState->layoutId == 0) {
         sprite->x0 = 0x84;
         sprite->y0 = 0x38;
     } else {

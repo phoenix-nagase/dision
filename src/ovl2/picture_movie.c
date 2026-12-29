@@ -209,7 +209,7 @@ void uploadPageRow(int page, int row)
     u8 *p = recordPageState;
     u8 *entry = p + (row + page * 4);
     int index = entry[6];
-    int *table = q->f1D4;
+    int *table = q->listLabelImages;
 
     uploadMenuTimAt(table[index], 0x3C0, 0x154, 0x180, 6);
 }
@@ -233,7 +233,7 @@ void uploadPageRows(int page)
         u8 *p = recordPageState;
         u8 *entry = p + (i + page * 4);
         int index = entry[6];
-        int *table = q->f1D4;
+        int *table = q->listLabelImages;
         uploadMenuTimAt(table[index], 0x3C0, 0x154 + i * 0x12, 0x180, 6);
         ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0x35 + i] = 2;
     }
@@ -245,7 +245,7 @@ void uploadRecordPageSelection(int arg)
     Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
     u8 *entry = p + (arg + p[5] * 4);
     int index = entry[6];
-    int *table = q->f1DC;
+    int *table = q->selectionImages;
     int mode = 1;
 
     uploadMenuTimAt(table[index], 0x3C0, 0x100, 0x300, mode);

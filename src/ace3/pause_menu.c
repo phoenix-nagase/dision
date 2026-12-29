@@ -226,21 +226,21 @@ u_long *drawPauseMenu(u32 a0, u_long *a1)
     if (*sel == 1) {
         a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[8], 0x60);
         a1 = emitPauseSprite(box.x + 0x33, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[7], 0x60);
-        a1 = emitPauseSprite(box.x + 0x71, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[3 + gameDisplayState->f39D], 0x60);
+        a1 = emitPauseSprite(box.x + 0x71, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[3 + gameDisplayState->targetTrackingEnabled], 0x60);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x35);
     } else {
         a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[8], 0x40);
         a1 = emitPauseSprite(box.x + 0x33, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[7], 0x40);
-        a1 = emitPauseSprite(box.x + 0x71, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[3 + gameDisplayState->f39D], 0x40);
+        a1 = emitPauseSprite(box.x + 0x71, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[3 + gameDisplayState->targetTrackingEnabled], 0x40);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x55);
     }
     if (*sel == 2) {
         a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[2], a0, a1, &pauseSprites[2], 0x60);
-        a1 = emitPauseSprite(box.x + 0x72, box.y + 5 + pauseRows[2], a0, a1, gameDisplayState->f39E == 0 ? &pauseSprites[4] : &pauseSprites[3], 0x60);
+        a1 = emitPauseSprite(box.x + 0x72, box.y + 5 + pauseRows[2], a0, a1, gameDisplayState->hideHud == 0 ? &pauseSprites[4] : &pauseSprites[3], 0x60);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x35);
     } else {
         a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[2], a0, a1, &pauseSprites[2], 0x40);
-        a1 = emitPauseSprite(box.x + 0x72, box.y + 5 + pauseRows[2], a0, a1, gameDisplayState->f39E == 0 ? &pauseSprites[4] : &pauseSprites[3], 0x40);
+        a1 = emitPauseSprite(box.x + 0x72, box.y + 5 + pauseRows[2], a0, a1, gameDisplayState->hideHud == 0 ? &pauseSprites[4] : &pauseSprites[3], 0x40);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x55);
     }
     if (*sel == 3) {
@@ -290,7 +290,7 @@ u_long *drawPauseMenu(u32 ot, u_long *p)
         p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
 
     p = drawLocalizedPrompt((u_long *)ot, p, box.x + 8, box.y + 2 + pauseRows[1], 0x808080, 0, 6);
-    id = gameDisplayState->f39D ? 7 : 8;
+    id = gameDisplayState->targetTrackingEnabled ? 7 : 8;
     p = drawLocalizedPrompt((u_long *)ot, p, box.x + box.w - 6, box.y + 2 + pauseRows[1], 0x808080, 2, id);
     if (*sel == 1)
         p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
@@ -298,7 +298,7 @@ u_long *drawPauseMenu(u32 ot, u_long *p)
         p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x55);
 
     p = drawLocalizedPrompt((u_long *)ot, p, box.x + 8, box.y + 2 + pauseRows[2], 0x808080, 0, 12);
-    id = gameDisplayState->f39E ? 8 : 7;
+    id = gameDisplayState->hideHud ? 8 : 7;
     p = drawLocalizedPrompt((u_long *)ot, p, box.x + box.w - 6, box.y + 2 + pauseRows[2], 0x808080, 2, id);
     if (*sel == 2)
         p = (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x35);
@@ -732,7 +732,7 @@ int loadFirstStageFile(void)
     disableGameVoiceReverb();
     if (gameDisplayState->replayCycleMode)
         advanceStageEntry();
-    gameDisplayState->f957 = 0;
+    gameDisplayState->transitionFlag = 0;
     stage = gameDisplayState->missionSlot;
     gameDisplayState->stageCrashCount = 0;
     gameDisplayState->f3AC = 0;
