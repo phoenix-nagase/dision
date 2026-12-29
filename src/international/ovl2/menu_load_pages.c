@@ -24,7 +24,7 @@ extern void saveMenuTextures(void);
 extern void pulseMenuDrawColor(int, CVECTOR *, CVECTOR *);
 extern void func_800DC8C4(int);
 extern int drawMenuText(int, char *, u_long *, int, int, int, int);
-extern void func_800E82A0(int, int, int);
+extern void setMenuClearColor(int, int, int);
 extern int menuMissionIndex(int);
 extern int menuMissionSlot(int);
 
@@ -127,7 +127,7 @@ int stepMenuPage15(void)
         menuPage15->phase++;
     } else if (result & 4) {
         bindCommonMenuList();
-        func_800E82A0(143, 135, 83);
+        setMenuClearColor(143, 135, 83);
         if (DISPLAY->menuModeFlags & 0x10)
             saveMenuTextures();
         return 0x100;

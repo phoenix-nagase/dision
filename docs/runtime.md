@@ -8955,6 +8955,34 @@ images per step. The independent texture backup copies three image
 and palette pairs to the arena and waits for GPU completion before
 marking the new cursor.
 
+### International menu callbacks
+
+The 16 dispatch entries use 14 step lists and 31 callbacks. Pages 4 and
+8 share the lists for 0 and 7 respectively. The inner state machines have
+their own return codes. On page 1, bit 2 advances a step and bit 1 changes
+phase. Page 2 reverses these meanings. The US starts the path sprites on
+the alternate exit from page 5 and retracts them on the alternate exit
+from page 2. Europe skips both calls and retracts them when entering page 1.
+
+Page 0 starts the slide at 30 frames in the US and 25 in Europe. It uses
+the selected stage to set a bit in a 32-word mask, substituting stage 59
+under mode bit 0x10. Page 1 consumes consecutive 16-byte commands with a
+time of -1 before the first timed command. Its first three setup calls
+reset 32 items, eight objects and a separate group of counters.
+
+Page 6 restores the three texture and palette pairs before showing the
+difficulty. During setup each unselected entry writes to draw entry 6.
+The per-frame update instead writes to entries 5, 6 and 7 individually.
+Page 7 counts stage and option flags that equal one. With mode bit 0x10
+it allows indices 1 through 36 and difficulty 0 through 2. Otherwise the
+current mission sets the last index and the difficulty is fixed.
+
+Page 9 polls port zero before dispatch and applies opposite scroll values
+derived from the vertical sync tick. Handler bit 0x40 skips two steps,
+0x100 backs up one phase, and 0x20 closes the card events before returning
+0x100 to the outer dispatcher. The order of the tests matters for combined
+bits.
+
 ### International mission slots and results
 
 Overlay 2 maps 41 menu slots to 37 mission indices. Slots 16 and 17 share

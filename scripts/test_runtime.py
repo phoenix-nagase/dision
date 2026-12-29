@@ -1498,11 +1498,99 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag,), display=False)
 
+    def test_international_menu_exits(self):
+        pages = ROOT / "src/international/ovl2"
+        two = (pages / "menu_page2.c").read_text()
+        five = (pages / "menu_page5.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c('#include "ovl2/international_menu.h"',
+                      two[two.index("typedef struct"):two.index("int initMenuPage2(")],
+                      five[five.index("typedef struct"):five.index("typedef int")],
+                      five[five.index("extern MenuPage5"):five.index("int initMenuPage5(")],
+                      definition(two, "int stepMenuPage2("),
+                      definition(five, "int stepMenuPage5("), """
+static MenuFrame frame;
+MenuFrame *menuFrame = &frame;
+static MenuPage2 two;
+MenuPage2 *menuPage2 = &two;
+static MenuPage5 five;
+MenuPage5 *menuPage5 = &five;
+static int result, visits, started, retracted, stopped;
+static int handler(void) { return result; }
+static MenuPageStep handlers[] = {handler};
+MenuPageStep *menuPage2Handlers[] = {handlers};
+MenuPageStep *menuPage5Handlers[] = {handlers};
+void startMenuPathSprites(void) { started++; }
+void retractMenuPathSprites(void) { retracted++; }
+void resetMenuTrack(void) { stopped++; }
+void func_800D80E0(void) { visits++; }
+int func_800D9444(int p, u_long *ot) { return p + 1; }
+void func_800D94C4(void) {}
+void func_800D83E4(void) {}
+void func_800D8558(void) {}
+int drawMenuPanel(int p, int row, int active) { assert(row == 0 && active); return p + 2; }
+int main(void) {
+    result = 5;
+    assert(stepMenuPage2() == 0 && two.step == 1 && visits == 1 && !stopped);
+    two.step = 0;
+    result = 4;
+    assert(stepMenuPage2() == 0x100 && stopped == 1 && !retracted);
+    result = 16;
+    assert(stepMenuPage2() == 0x200 && stopped == 2 && visits == 1);
+    five.flags = 1;
+    result = 4;
+    assert(stepMenuPage5() == 0x100 && !started);
+    five.flags = 0;
+    assert(stepMenuPage5() == 0x200 && frame.packet == 5);
+#ifdef REGION_USA
+    assert(started == 1 && retracted == 1);
+#else
+    assert(!started && !retracted);
+#endif
+    return 0;
+}
+""", flags=("-DREGION_" + tag,), display=False)
+
+    def test_international_card_page_dispatch(self):
+        src = (ROOT / "src/international/ovl2/menu_card_page.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c(src[src.index("typedef struct"):src.index("int (*menuPage9Steps")], """
+static MenuCardPage state;
+MenuCardPage *menuCardPage = &state;
+static int closed, polls, result;
+static int handler(void) { return result; }
+static MenuPageStep handlers[] = {handler};
+MenuPageStep *menuCardHandlers[] = {handlers};
+void initMenuSaveState(s32 *a, s32 *b) { assert(!a && !b); }
+void enableMenuCardEvents(void) {}
+void clearMenuLabels(void) {}
+void updateMenuCardPortPolling(void) { polls++; }
+int getMenuCardPortStatus(int port) { assert(!port); return 7; }
+void setSmallMenuEntryValue(int i, int value) { assert(value == (i == 1 ? 192 : -192)); }
+void closeMenuCardEventHandles(void) { closed++; }
+int main(void) {
+    const int codes[] = {1, 0x40, 2, 0x100, 0x10, 4, 0x80, 0x20};
+    const int phase[] = {0, 0, 1, -1, 3, 2, 18, 0};
+    context.vsyncTick = 3;
+    for (int i = 0; i < 8; i++) {
+        context.menuModeFlags = i == 1 ? 8 : i == 2 ? 16 : 0;
+        assert(initMenuCardPage() == 1 && state.flags == (i == 1 || i == 2));
+        result = codes[i];
+        assert(stepMenuCardPage() == (i == 7 ? 0x100 : 0));
+        assert(state.phase == phase[i] && state.step == (i == 0 ? 1 : i == 1 ? 2 : 0));
+        assert(state.portStatus == 7 && polls == i + 1 && closed == (i == 7));
+    }
+    return 0;
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_menu_trail_voices(self):
         src = (ROOT / "src/ovl2/game_800FE1E8.c").read_text()
-        fade = src[src.index("#define FADE_TRAIL"):src.index("#endif", src.index("#define FADE_TRAIL"))]
+        fade = definition(src, "static inline void setMenuTrailVoices(")
         functions = [definition(src, "void " + name + "(") for name in (
-            "initMenuTrailVoices", "setMenuTrailState", "startMenuTrail",
+            "initMenuTrailVoices", "setMenuTrailState", "startMenuTrail", "fadeMenuTrailVoices",
             "retractMenuTrailAndStopVoices", "setMenuPathSpriteState",
         )]
         for region in ("USA", "EUR"):
@@ -1545,6 +1633,10 @@ int main(void) {
     setMenuTrailState(3);
     setMenuTrailState(0);
     assert(voices == 30 && samples == 9 && !effect.ringState);
+    level = 30;
+    frames = 10;
+    fadeMenuTrailVoices(level, frames);
+    assert(voices == 35 && samples == 9 && !effect.ringState);
     effect.spriteTransitionSteps = 6;
     setMenuPathSpriteState(2);
     assert(effect.spriteState == 2 && !effect.spriteTransitionSteps);
