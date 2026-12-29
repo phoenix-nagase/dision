@@ -10,24 +10,14 @@ extern void uploadTim(void *);
 extern void *allocResidentBytes(int);
 extern int sprintf(char *, const char *, ...);
 extern DisplayControl *displayControl;
-extern char consoleOpenError[];
 extern char consoleFontPath[];
 extern char consoleMessageFile[];
-extern char consoleMessages[32768];
-typedef struct {
-    Ovl4Text base;
-    u_long *prims[2];
-    u_long *prim;
-    s16 wait;
-    s16 pc;
-} Ovl4State;
 typedef struct {
     u_long *bufs[2];
     u_long *cur;
 } Ovl4Buffers;
 extern Ovl4Buffers *consoleDrawBuffers;
 extern u32 transitionPages[];
-extern int consoleScroll[2];
 #define STATE ((Ovl4State *)consoleTextState)
 
 extern char consoleFont0[], consoleFont1[], consoleFont2[], consoleFont3[];

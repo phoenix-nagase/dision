@@ -13,4 +13,9 @@ extern void consoleCarriageReturn(void);
 extern void consoleBackspace(void);
 extern void handleConsoleControl(int arg);
 
+#ifdef REGION_INTERNATIONAL
+extern void loadConsolePages(int number);
+extern int drawConsoleMessages(int font, int prim);
+#endif
+
 #endif /* OVL4_FUNCTIONS_H */

@@ -477,6 +477,13 @@ three slots reserved for extra, network and title messages. Both paths
 continue to read and close after logging a failed open. These simulator
 paths alone do not establish that players can enter the console.
 
+The console cycles between a font sample, the message browser and a
+scrollable preview. Background zero uses a solid tile. Switching to a
+numbered background reads nine TIM files and places each palette at
+(704, 511). The draw loop uses only positions 1 through 8 for two rows of
+four 80 by 240 sprites. The exit path reads the return scene at offset
+0x3A4 in International and 0x3A0 in Japan.
+
 ### Music player
 
 Overlay 5 dispatches through the resident stage scene until it reaches
@@ -484,6 +491,10 @@ step 9, then drives the music player. The 39 requests use zero-based
 indices. The separate display table reserves slot zero for idle and uses
 slots 1 through 39 for the track labels. The European IDs are seven lower
 throughout, just as in overlay 4.
+
+The renderer measures the localized track label and draws it twice,
+one pixel apart. The European player sits 24 lines lower and converts
+ticks at 50 per second instead of 60. The clock wraps after 59:59.
 
 Previous restarts an active stream at 30 ticks or later. Earlier input
 selects the preceding entry. Stop clears playback first. A subsequent

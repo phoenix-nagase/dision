@@ -2,6 +2,7 @@
 #include "structs.h"
 #include "ace3/scenes.h"
 #include "psyq/libgpu.h"
+#include "psyq/string.h"
 
 typedef struct {
     int flags;
@@ -32,7 +33,15 @@ extern int getActiveStreamId(void);
 extern int syncStreamQueue(int);
 extern void requestStreamMode(s32);
 extern void enqueueStreamTrackList(void *, int, void (*)(s32));
-extern u_long *drawMusicPlayer(u_long *, u_long *);
+u_long *drawMusicPlayer(u_long *, u_long *);
+
+extern int queueText(int, int, char *);
+extern int queueDecimal(int, int, int, int);
+extern int playGameSample(int);
+extern u_long *drawLocalizedGlyphs(u_long *, u_long *, int, int, int, const u8 *);
+extern int measureLocalizedPrompt(const u8 *);
+extern char *const playerStatus[4];
+extern char playerNoNumber[], playerNoTime[], playerSeparator[];
 
 #ifdef REGION_EUR
 #define TRACK(id) {(id) - 7, 0, 0}
@@ -251,3 +260,191 @@ u_long *setPlayerPage(u_long *ot, u_long *p, int page)
     addPrim(ot, p);
     return p + 2;
 }
+
+#ifdef REGION_EUR
+#define PLAYER_Y 24
+#else
+#define PLAYER_Y 0
+#endif
+
+/* The packet takes the full previous head. Only its own address is masked. */
+#define LINK_PLAYER(p, n) \
+    (p)->tag = *ot | ((n) << 24); \
+    *ot = (u_long)(p) << 8 >> 8
+
+#define PLAYER_ICON(bits, uv) { \
+    *(u_long *)&spr->r0 = 0x64000000 | ((flags & (bits)) ? light : dark); \
+    *(u_long *)&spr->u0 = 0x4C3C0000 | (uv); \
+    *(u_long *)&spr->w = (8 << 16) | 12; \
+    spr->x0 = x; \
+    spr->y0 = y; \
+    x += gap; \
+    LINK_PLAYER(spr, 4); \
+    spr++; \
+}
+
+u_long *drawMusicPlayer(u_long *ot, u_long *p)
+{
+    int flags = 0;
+    int track = player->selected + 1;
+    int mode = 0;
+    int baseX, baseY;
+    int ticks = player->ticks;
+
+    switch (player->mode) {
+    case 0:
+    case 4:
+        track = 0;
+        mode = 1;
+        break;
+    case 1:
+        if (!(gameDisplayState->presentationCount & 2))
+            break;
+        /* fall through */
+    case 2:
+        mode = 2;
+        break;
+    case 3:
+        mode = 3;
+        if (gameDisplayState->presentationCount & 8)
+            flags |= 0x40;
+        break;
+    default:
+        track = 0;
+        mode = 0;
+        flags = 0x88;
+        break;
+    }
+
+    if (player->buttons & 8)
+        flags |= 1;
+    if (player->buttons & 4)
+        flags |= 2;
+    if (player->flags & 1) {
+        flags |= 0x800;
+        if (player->buttons & 1)
+            flags |= 0x20;
+        if (player->buttons & 2)
+            flags |= 0x10;
+    } else {
+        if (player->buttons & 1)
+            flags |= 4;
+        if (player->buttons & 2)
+            flags |= 0x18;
+    }
+    if (player->delay)
+        flags ^= 0x800;
+    if ((flags & 0x37) && !player->exitTicks)
+        playGameSample(46);
+    if ((flags & 8) && player->exitTicks == 20)
+        playGameSample(48);
+
+    baseX = 32;
+    baseY = 196 + PLAYER_Y;
+    {
+        int left = baseX + 4;
+        int top = baseY + 16;
+        int x, y = top + 1;
+        char *names[4];
+        SPRT *spr = (SPRT *)p;
+
+        memcpy(names, playerStatus, sizeof(names));
+        p[1] = 0x66081020;
+        p[3] = 0x4C3C1800;
+        p[4] = (8 << 16) | 64;
+        spr->x0 = left;
+        spr->y0 = top;
+        LINK_PLAYER(spr, 4);
+        p += 5;
+
+        x = queueText(left + 3, y, names[mode]) + 1;
+        if (track)
+            x = queueDecimal(x, y, track, 0x102);
+        else
+            x = queueText(x, y, playerNoNumber);
+        x += 6;
+        if (~flags & 0x40) {
+#ifdef REGION_EUR
+            int total = ticks / 50;
+#else
+            int total = ticks / 60;
+#endif
+            /* PSX GCC reuses s1 for the remainder after copying the quotient to a1. */
+            int seconds = total / 60;
+            int totalMinutes = seconds;
+            int minutes;
+
+            seconds = total % 60;
+            minutes = totalMinutes % 60;
+            if (flags & 0x80)
+                queueText(x, y, playerNoTime);
+            else {
+                x = queueDecimal(x, y, minutes, 0x102);
+                x = queueText(x, y, playerSeparator);
+                queueDecimal(x, y, seconds, 0x102);
+            }
+        }
+
+        x = left + 80;
+        y = top - 8;
+        if (~flags & 0x100) {
+            const u8 *name = playerNames[track];
+            int width;
+            TILE *tile;
+            int color = 0x7F7F7F;
+
+            p = setPlayerPage(ot, p, 31);
+            p = drawLocalizedGlyphs(ot, p, x, y, color, playerNames[track]);
+            color = 0x7F0000;
+            p = drawLocalizedGlyphs(ot, p, x + 1, y + 1, color, name);
+            width = measureLocalizedPrompt(name);
+
+            tile = (TILE *)p;
+            *(u_long *)&tile->r0 = 0x62FFFFFF;
+            tile->x0 = x;
+            tile->y0 = y + 14;
+            tile->w = width;
+            tile->h = 1;
+            LINK_PLAYER(tile, 3);
+            tile++;
+            *(u_long *)&tile->r0 = 0x62FF0000;
+            tile->x0 = x + 1;
+            tile->y0 = y + 15;
+            tile->w = width;
+            tile->h = 1;
+            LINK_PLAYER(tile, 3);
+            p = (u_long *)(tile + 1);
+            p = setPlayerPage(ot, p, 53);
+        }
+    }
+    {
+        /* Advance the SPRT cursor in t1 before returning to the word cursor in s2. */
+        SPRT *spr = (SPRT *)p;
+        int dark = 0x383838;
+        int light = 0x808080;
+        int x = baseX + 6;
+        int gap = 15;
+        int y = baseY + 2;
+        int r = 64, g = 32, b = 16;
+
+        PLAYER_ICON(2, 0);
+        PLAYER_ICON(0x24, flags & 0x800 ? 80 : 48);
+        PLAYER_ICON(1, 16);
+        PLAYER_ICON(0x18, flags & 0x800 ? 64 : 32);
+
+        p = (u_long *)spr;
+        p[1] = ((r >> 1) | ((g >> 1) << 8) | ((b >> 1) << 16)) | 0x66000000;
+        p[3] = 0x4C3C0800;
+        p[4] = (13 << 16) | 68;
+        spr->x0 = baseX;
+        spr->y0 = baseY;
+        LINK_PLAYER(spr, 4);
+        p += 5;
+        p = setPlayerPage(ot, p, 31);
+        return setPlayerPage(ot, p, 95);
+    }
+}
+
+#undef PLAYER_ICON
+#undef LINK_PLAYER
+#undef PLAYER_Y
