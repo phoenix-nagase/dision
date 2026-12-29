@@ -557,7 +557,7 @@ void markMovieInputReadComplete(s32 result);
 void tryStartTargetTrackingCamera(s32);
 void selectDisplayMessage(s32);
 void recordDebriefEvent(s32);
-s32 applySecondaryDestruction(s32 arg0);
+SecondaryUpdateResult applySecondaryDestruction(s32 arg0);
 void activateSecondaryObject(s32);
 void shuffleSecondarySequenceRecords(void);
 void resetFormationCounters(void);

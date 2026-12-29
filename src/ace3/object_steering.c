@@ -62,7 +62,7 @@ ObjectKindProfile *objectKindProfiles;
 SecondaryAttackProfile *secondaryAttackProfiles;
 SecondaryMotionProfile *secondaryMotionProfiles;
 SecondaryFrameSequence *secondaryFrameSequences;
-s32 updateObjectGroup(s32 arg0);
+SecondaryUpdateResult updateObjectGroup(s32 arg0);
 void resetPlayerFlightAtPose(ObjectPose *arg0);
 s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
 s32 requestObjectLeveling(s32 arg0);
@@ -1216,11 +1216,7 @@ void updateActiveObjectGroups(void)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-s32 updateObjectGroup(s32 arg0);
-INCLUDE_ASM(RESIDENT_ASM "/object_steering", updateObjectGroup);
-#else
-s32 updateObjectGroup(s32 arg0)
+SecondaryUpdateResult updateObjectGroup(s32 arg0)
 {
     void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2);
     void releaseObjectGroup(s32 arg0);
@@ -1258,7 +1254,11 @@ s32 updateObjectGroup(s32 arg0)
     }
     lead = objectSlotState[state->leaderSlot];
     if (lead == 0) {
+#ifdef REGION_INTERNATIONAL
+        return;
+#else
         return 1;
+#endif
     }
     if (state->breakawayMode != 1 && (lead->trackingFlags & 0x20)) {
         state->breakawayMode = 1;
@@ -1288,7 +1288,6 @@ s32 updateObjectGroup(s32 arg0)
     }
     state->modeTicks++;
 }
-#endif
 
 void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2)
 {

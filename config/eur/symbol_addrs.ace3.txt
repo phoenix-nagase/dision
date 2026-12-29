@@ -1881,6 +1881,7 @@ missionBlock = 0x800BADC0;
 movieFramesLeft = 0x800BADE4;
 stageEffects = 0x800BAE00;
 displayMessageState = 0x800BAE64;
+missionIdsBySlot = 0x800B0210;
 activeMissionId = 0x800BAEB4; // size:0x1
 movieClearRect = 0x800BAEC0;
 movieRequest = 0x800BAECC;

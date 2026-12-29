@@ -1122,10 +1122,6 @@ extern RECT streamCaptureRect[];
 /* Set up the screen: flags, the context movieDisplayState with its two packet
  * buffers, two saved screen areas, then clear the frame buffers and start
  * the stream. */
-#ifdef REGION_INTERNATIONAL
-void beginStageStream(void);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", beginStageStream);
-#else
 void beginStageStream(void)
 {
     RECT rect;
@@ -1171,6 +1167,9 @@ void beginStageStream(void)
     if (movieInputState->showInput != 0) {
         setInputSpriteLayout(10, 0, 0);
     }
+#ifdef REGION_INTERNATIONAL
+    requestSceneChange(0x40000, stageScene->sceneArgument);
+#else
     if (gameDisplayState->f3AC != 0 && (gameDisplayState->menuStreamIndex == 0xC || gameDisplayState->menuStreamIndex == 0x1B)) {
         displayControl->vsyncMode = 2;
         displayControl->displayMode = 0;
@@ -1179,8 +1178,8 @@ void beginStageStream(void)
     } else {
         requestSceneChange(0x40000, stageScene->sceneArgument);
     }
-}
 #endif
+}
 
 void tickStageStream(void)
 {
@@ -2149,10 +2148,6 @@ void initHudDamagePackets(SPRT *arg0)
     }
 }
 
-#ifdef REGION_INTERNATIONAL
-void drawHudDamage(HudState *h, u_long *ot, SPRT *p);
-INCLUDE_ASM(RESIDENT_ASM "/game_800581C4", drawHudDamage);
-#else
 void drawHudDamage(HudState *h, u_long *ot, SPRT *p)
 {
     SPRT *sprite;
@@ -2172,16 +2167,26 @@ void drawHudDamage(HudState *h, u_long *ot, SPRT *p)
     sprite->r0 = h->r;
     sprite->g0 = h->g;
     sprite->b0 = h->b;
+#ifdef REGION_INTERNATIONAL
+    green = (percent * 0x83) / 100;
+    red = 0x83 - green;
+    if (percent < 20 && (h->frames & 1))
+        red >>= 2;
+    sprite = p + 1;
+#else
     sprite++;
+#endif
     if (sharedHudState.warningState && (h->flags & 0x20)) {
         sprite->r0 = h->r;
         sprite->g0 = h->g;
         sprite->b0 = h->b;
     } else {
+#ifndef REGION_INTERNATIONAL
         green = (percent * 0x83) / 100;
         red = 0x83 - green;
         if (percent < 20 && (h->frames & 1))
             red >>= 2;
+#endif
         sprite->r0 = red;
         sprite->g0 = green;
         sprite->b0 = 0;
@@ -2220,7 +2225,6 @@ void drawHudDamage(HudState *h, u_long *ot, SPRT *p)
     setHudDigitSprite(percent % 10, 252, 219 + HUD_BOTTOM_OFFSET, 1, sprite, h->color);
     addPrim(ot, sprite);
 }
-#endif
 
 void initHudAmmoPackets(Unk8005D844 *p)
 {

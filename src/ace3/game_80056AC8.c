@@ -14,9 +14,7 @@ extern RECT movieBackupRect[];
 DisplayControl *displayControl;
 RECT movieClearRect;
 extern s32 streamSectorPending;
-#ifndef REGION_INTERNATIONAL
 static s32 movieInputWaitFrames;
-#endif
 MenuStreamRecord *menuStreamTable;
 s32 movieUploadPage;
 
@@ -481,9 +479,6 @@ void markMovieInputReadComplete(s32 result)
     streamRequestPtr->inputReadPending = 0;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", beginMovieInputRead);
-#else
 s32 beginMovieInputRead(void)
 {
     s32 n;
@@ -501,6 +496,9 @@ s32 beginMovieInputRead(void)
             } else {
                 gameDisplayState->replayCycleMode = 1;
             }
+#ifdef REGION_INTERNATIONAL
+            gameDisplayState->stageCycleIndex++;
+#endif
             return 0x60000002;
         }
     }
@@ -516,7 +514,6 @@ s32 beginMovieInputRead(void)
     }
     return 0x4000000;
 }
-#endif
 
 s32 pollMovieInputUpload(void)
 {
@@ -534,12 +531,14 @@ s32 pollMovieInputUpload(void)
     return 0;
 }
 
-#ifdef REGION_INTERNATIONAL
-INCLUDE_ASM(RESIDENT_ASM "/game_80056AC8", prepareRgb24Movie);
-#else
 s32 prepareRgb24Movie(void)
 {
     RECT r;
+#ifdef REGION_INTERNATIONAL
+    if (gameDisplayState->menuStreamIndex == 2) {
+        return 0x60000007;
+    }
+#else
     if (gameDisplayState->menuStreamIndex == 7 || gameDisplayState->menuStreamIndex == 0x10 || gameDisplayState->menuStreamIndex == 0xC) {
         return 0x60000006;
     }
@@ -549,6 +548,7 @@ s32 prepareRgb24Movie(void)
     if (gameDisplayState->menuStreamIndex == 0x1E) {
         return 0x60000007;
     }
+#endif
     if (movieInputWaitFrames == 0) {
         displayControl->displayMode = 0;
         displayControl->vsyncMode = 0;
@@ -574,7 +574,7 @@ s32 prepareRgb24Movie(void)
     movieRequest->pos[1].x = 0;
     movieRequest->pos[1].y = 0x100;
     movieRequest->width = 0x140;
-    movieRequest->height = 0xF0;
+    movieRequest->height = RENDER_HEIGHT;
     movieRequest->offsetX = 0;
     movieRequest->offsetY = 0x20;
     movieRequest->streamId = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
@@ -582,13 +582,17 @@ s32 prepareRgb24Movie(void)
     movieRequest->rgb24 = 1;
     movieRequest->timeout = 0x78;
     r = movieBackupRect[0];
+#ifdef REGION_EUR
+    movieRequest->vramBackup = allocResidentBytes(0x28000);
+#else
     movieRequest->vramBackup = allocResidentBytes(0x26C00);
+#endif
     StoreImage(&r, movieRequest->vramBackup);
     DrawSync(0);
     movieClearRect.x = 0;
     movieClearRect.y = 0;
     movieClearRect.w = 0x1E0;
-    movieClearRect.h = 0xF0;
+    movieClearRect.h = RENDER_HEIGHT;
     ClearImage(&movieClearRect, 1, 1, 1);
     movieClearRect.x = 0;
     movieClearRect.y = 0x100;
@@ -599,7 +603,6 @@ s32 prepareRgb24Movie(void)
     }
     return 0x4000000;
 }
-#endif
 
 s32 restoreRgb24MovieVram(void)
 {

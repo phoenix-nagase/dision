@@ -291,3 +291,22 @@ the returned packet cursor before linking the frame.
 Replay mode 0 queues the default track. Modes 1 and 2 choose the mission
 track or a fallback based on the mission slot. International mode 3
 skips the queue call even though it still looks up the track.
+
+### Mission slots and replay continuity
+
+The selected slot indexes the same mission ID table in both releases
+(US 0x800B0C30, Europe 0x800B0210). The replay stores the slot. Mission
+logic uses the resulting ID. Route 5 checks the **next** slot after
+switching, so it can select stage entry 19 for mission ID 54 before
+the resident code updates the active ID.
+
+Finishing IDs 39, 58 or 34 saves the elapsed ticks, path length and
+event count. Starting 58, 59 or 54 restores those counters and writes
+the saved ticks to the mission clock. This skips the initial position
+sample and preserves earlier path and event entries. ID 58 appears in
+both sets. Events still use a 30-tick divisor in Europe.
+
+Both releases select stream 1 for ID 46 and stream 2 for IDs 54 and
+59. The US also maps IDs 1, 9, 13, 14, 43, 45 and 47 to streams 4
+through 10 respectively. All other IDs select 0. Neither release
+uses the second argument to index Japan's stream table.
