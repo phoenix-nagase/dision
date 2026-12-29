@@ -5,6 +5,36 @@ Japanese builds share an implementation and the International builds use the
 shared sources where their code agrees. Look up a symbol in the selected
 release's map to get its address, including the overlay name in the lookup.
 
+## Follow a frame
+
+1. [The resident loop](../src/ace3/resident_startup.c) prepares the drawing
+   buffers, samples input, calls `dispatchSceneStep` and presents the result.
+2. [The scene table](../src/ace3/game_scenes.c) selects a program and a step
+   table. [Stage handlers](../src/ace3/stage_scene.c) include normal flight,
+   guidance, radio and picture playback.
+3. [The stage renderer](../src/ace3/scene_dispatch.c) calls the active update
+   before loading the camera matrices. Follow [the targeting exchange](runtime.md#targeting-inputs-on-flight-guidance-and-radio-frames)
+   to see how callbacks with the same interface supply different inputs.
+4. For a menu, find its overlay below. Check `stagecoach.toml` for the source
+   list of the selected release. A file under `src/ovl2` can also be compiled
+   for International.
+
+The [display state](../include/structs.h) points into the active frame.
+The GPU starts at ordering table slot 2, follows the scene or menu at
+slot 1 and finishes at slot 0. `framePacketCursor` advances as commands
+are written. The [overlay reader](../src/ace3/overlay_read.c) queues VRAM
+copies at the head of that traversal and fades at the end.
+
+## Shared types
+
+| Type | What to look for |
+|---|---|
+| [SceneObject](../include/ace3/structs.h) | The slot index determines how much storage is present. Only slots 32–63 have the full tail. |
+| [StageCamera](../include/structs.h) | The active camera, its saved poses and the target slot used by [flight views](../src/ace3/flight_camera.c). |
+| [TargetingFrame](../src/ace3/target_selection.c) | Four input words followed by the camera and lock outputs. |
+| [MissionHudFrame](../src/ace3/mission_hud.c) | The values used by the HUD, including angles and clearance. |
+| [TargetSite](../src/ace3/target_views.c) | View bounds, position and rotation for the selected site. |
+
 ## Resident program
 
 Start in [resident startup](../src/ace3/resident_startup.c) for device setup
@@ -45,6 +75,18 @@ change instruction selection even when the linked address stays the same.
   [Console](../src/ovl4) separates sound and script handling.
 - [International sources](../src/international) contain the regional scene,
   menu and auxiliary routines. See [regional differences](international.md).
+
+### Compare regional paths
+
+| Program | Japan | International |
+|---|---|---|
+| Boot | [Stripe and disc menu](../src/boot_menu.c) | [Entry point](../src/international/boot.c) and [PS-Y unpacking](../src/international/psy.inc) |
+| Overlay 1 | [Accounts](../src/ovl1/title_accounts.c) | [Title](../src/international/ovl1/title_main.c) and [difficulty](../src/international/ovl1/title_difficulty.c) |
+| Overlay 2 | [Panel flow](../src/ovl2/panel_flow.c) and [results](../src/ovl2/mission_results.c) | [Menu frame](../src/international/ovl2/menu_frame.c) and [mission list](../src/international/ovl2/menu_mission_list.c) |
+| Overlay 3 | [Credits playback](../src/ovl3/credits_playback.c) | [Credits layout](../src/international/ovl3/credits_layout.c) and [scroll](../src/international/ovl3/credits_scroll.inc) |
+| Overlay 4 | [Console script](../src/ovl4/console_script.c) | [Console scene](../src/international/ovl4/console_scene.c) |
+| Overlay 5 | — | [Music player](../src/international/ovl5/music_player.c) |
+| Auxiliary program | — | [Display](../src/international/aux/display.c) |
 
 ## Checking a boundary
 

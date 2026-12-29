@@ -57,12 +57,12 @@ u8 movieSlotIndices[96] = {
 #endif
 volatile int movieReadComplete;
 
-extern void emitMovieFramePoint(Unk8009351C *, int);
-extern void emitMovieBurst(Unk8009351C *, int);
+extern void emitMovieFramePoint(MovieEffectSource *, int);
+extern void emitMovieBurst(MovieEffectSource *, int);
 extern void emitSeededMoviePoints(MoviePointSource *, int, int);
 extern void emitShortMoviePoint(void *);
 extern void emitDelayedMoviePoint(MoviePointSource *);
-extern void emitRisingMoviePoint(Unk8009351C *);
+extern void emitRisingMoviePoint(MovieEffectSource *);
 extern void emitMovingMoviePoint(MoviePointSource *);
 extern void emitTrailingMovieParticle(MoviePointSource *, int);
 extern void emitScatteredMovieParticles(MoviePointSource *, int);
@@ -77,10 +77,10 @@ void *readMoviePointAndParticleCommand(void *command)
 
     switch (op) {
     case 0: case 1: case 2: case 3: case 4: case 5:
-        emitMovieFramePoint((Unk8009351C *)p, op);
+        emitMovieFramePoint((MovieEffectSource *)p, op);
         break;
     case 8: case 9:
-        emitMovieBurst((Unk8009351C *)p, op - 8);
+        emitMovieBurst((MovieEffectSource *)p, op - 8);
         break;
     case 10:
         emitSeededMoviePoints((MoviePointSource *)p, *(short *)(p + 8), 0);
@@ -98,7 +98,7 @@ void *readMoviePointAndParticleCommand(void *command)
         emitDelayedMoviePoint((MoviePointSource *)p);
         break;
     case 15:
-        emitRisingMoviePoint((Unk8009351C *)p);
+        emitRisingMoviePoint((MovieEffectSource *)p);
         break;
     case 20:
         emitMovingMoviePoint((MoviePointSource *)p);

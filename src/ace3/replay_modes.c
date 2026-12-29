@@ -1,14 +1,14 @@
 #include "common.h"
 #include "ace3/structs.h"
 
-s32 stepReplayFixedPose(Unk8007A260_A *, ReplayCameraStepState *, s32);
-s32 stepReplayFixedPositionTracking(Unk8007A260_A *, ReplayCameraStepState *, s32);
-s32 stepReplayOverhead(Unk8007A260_A *, ReplayCameraStepState *, s32);
-s32 stepReplayOrbit(Unk8007A260_A *, ReplayCameraStepState *, s32);
-s32 stepReplaySweep(Unk8007A260_A *, ReplayCameraStepState *, s32);
-s32 stepReplayFrontOrRearView(Unk8007A260_A *, ReplayCameraStepState *, s32);
-s32 stepReplayBankOffset(Unk8007A260_A *, ReplayCameraStepState *, s32);
-s32 stepReplayOffset(Unk8007A260_A *, ReplayCameraStepState *, s32);
+s32 stepReplayFixedPose(ReplayCameraSubject *, ReplayCameraStepState *, s32);
+s32 stepReplayFixedPositionTracking(ReplayCameraSubject *, ReplayCameraStepState *, s32);
+s32 stepReplayOverhead(ReplayCameraSubject *, ReplayCameraStepState *, s32);
+s32 stepReplayOrbit(ReplayCameraSubject *, ReplayCameraStepState *, s32);
+s32 stepReplaySweep(ReplayCameraSubject *, ReplayCameraStepState *, s32);
+s32 stepReplayFrontOrRearView(ReplayCameraSubject *, ReplayCameraStepState *, s32);
+s32 stepReplayBankOffset(ReplayCameraSubject *, ReplayCameraStepState *, s32);
+s32 stepReplayOffset(ReplayCameraSubject *, ReplayCameraStepState *, s32);
 
 CamMode replayModes[6] = {
     {stepReplayFixedPose, 90, 0},

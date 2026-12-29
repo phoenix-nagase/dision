@@ -1463,7 +1463,7 @@ void initMenuPathSprites(void *arg)
 extern RECT menuSpriteRects[2];
 #endif
 
-POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, POLY_FT4 *p)
+POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, MenuPathSpriteView *w, POLY_FT4 *p)
 {
     int *ot;
     int i;
@@ -1938,7 +1938,7 @@ int drawMenuEffects(int prim)
         prim = runMenuRingTrailFrame(s, 0x1F800000, prim);
     }
     if (second != 0) {
-        prim = (int)advanceAndDrawMenuPathSprites((MenuEffectState *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
+        prim = (int)advanceAndDrawMenuPathSprites((MenuEffectState *)s, (MenuPathSpriteView *)0x1F800000, (POLY_FT4 *)prim);
     }
     if (first == 0 && second == 0 && ((MenuEffectState *)s)->saveTrailState != 0) {
         prim = (int)runMenuTrailFrame((MenuEffectState *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);

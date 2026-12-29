@@ -248,7 +248,9 @@ int stepMusicPlayer(void)
         break;
     }
     player->ticks = time;
-    gameDisplayState->f14 = drawMusicPlayer(gameDisplayState->frameOrderingTable, gameDisplayState->f14);
+    gameDisplayState->framePacketCursor = drawMusicPlayer(
+        gameDisplayState->frameOrderingTable,
+        gameDisplayState->framePacketCursor);
     if (player->exitTicks && --player->exitTicks <= 0)
         return 1;
     return 0;

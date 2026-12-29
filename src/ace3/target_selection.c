@@ -264,7 +264,7 @@ void uppercaseHudName(void)
 }
 #endif
 
-void drawMissionHud(Unk80063E4C *arg0)
+void drawMissionHud(MissionHudFrame *arg0)
 {
     updateHudWarningColors(arg0);
     drawMissionScore(arg0);
@@ -277,7 +277,7 @@ void drawMissionHud(Unk80063E4C *arg0)
         drawGuidanceHud(arg0);
 }
 
-void updateHudWarningColors(Unk80063E4C *arg0)
+void updateHudWarningColors(MissionHudFrame *arg0)
 {
     SharedHudState *p = &sharedHudState;
 
@@ -318,20 +318,20 @@ void updateHudWarningColors(Unk80063E4C *arg0)
     }
 }
 
-void updatePlayerTargeting(Unk8003A23C *arg0)
+void updatePlayerTargeting(TargetingFrame *frame)
 {
-    ObjectViewState *q;
+    ObjectViewState *view;
 
     updatePlayerTargetSelection();
     updateApproachWarning();
-    arg0->cameraTargetSlot = updateCameraTargetSlot();
-    arg0->lockedTargetSlot = getLockedTargetSlot();
-    q = &objectViewState;
-    q->targetAngleLimit = arg0->targetHalfAngle;
+    frame->cameraTargetSlot = updateCameraTargetSlot();
+    frame->lockedTargetSlot = getLockedTargetSlot();
+    view = &objectViewState;
+    view->targetAngleLimit = frame->targetHalfAngle;
     if (shouldUseAlternateWeapon() == 0)
-        q->targetRangeLimit = arg0->primaryTargetRange;
+        view->targetRangeLimit = frame->primaryTargetRange;
     else
-        q->targetRangeLimit = arg0->alternateTargetRange;
+        view->targetRangeLimit = frame->alternateTargetRange;
 }
 
 s32 projectTargetMarkers(void);
@@ -449,7 +449,7 @@ s32 getPlayerWeaponOverride(void)
 
 extern char scoreOpponent[], scorePoint[];
 
-void drawMissionScore(Unk80063E4C *arg0)
+void drawMissionScore(MissionHudFrame *arg0)
 {
 #ifdef REGION_INTERNATIONAL
     int color, value, x;
@@ -756,7 +756,7 @@ s32 projectTargetMarkers(void)
     s32 i;
     s32 d;
     s32 lim;
-    Unk800BCE4C *e;
+    SceneObject *e;
     ObjectSlotState *q;
     ObjectSlotState *q2;
     TargetMarkerSlot *w;

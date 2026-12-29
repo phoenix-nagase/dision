@@ -1165,7 +1165,7 @@ void copyPadButtonMap(short *dst, short *src)
     }
 }
 
-void copyPadAxisOptions(Unk800287E4 *dst, Unk800287E4 *src)
+void copyPadAxisOptions(PadAxisOptions *dst, PadAxisOptions *src)
 {
     *dst = *src;
 }

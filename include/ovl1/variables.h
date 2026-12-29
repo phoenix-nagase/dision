@@ -14,6 +14,6 @@ extern TitleMenuState *titleMenuState;
 extern MenuDrawContext *menuDrawContext;
 extern char saveClock[12];
 extern CardHeader *cardHeader;
-extern Unk800DDA48 *cardState;
+extern TitleCardState *cardState;
 
 #endif /* OVL1_VARIABLES_H */

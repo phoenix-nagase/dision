@@ -4,9 +4,8 @@
 
 [game]
 name = "Ace Combat 3: Electrosphere"
-# The release the C is written for; the others are to be mapped from it
-# (tools/regionmap.py). Japan's Rev 1 is the reference: its game program is
-# a plain PS-X EXE, where USA's and Europe's is packed.
+# Japan Rev 1 supplies the default addresses. The release tables below
+# select sources and placement for the original Japanese, US and European builds.
 reference = "jpn1"
 # Headers under include/ that every program's units share.
 shared_headers = ["common.h", "structs.h"]
@@ -23,20 +22,14 @@ volume_id = "ACE3ES1"
 # not needed to build. USA and Europe name their game program ACE.BIN (and
 # add ACE.EXE); this list is Japan's.
 files = ["ACE3.BIN", "ACE.BPH", "ACE.BPB"]
-# Writes the game program and the overlays as disc/<release>/ace3 and
-# ovl1 to ovl4 (scripts/ac3disc.py).
+# The hook extracts the resident game and four Japanese overlays or
+# five International overlays plus the separate auxiliary executable.
 extract_hook = "scripts/ac3disc.py"
 
-# How the Makefile runs the compiler and maspsx on a C unit, besides -quiet
-# and -G (its CC1FLAGS and MASPSXFLAGS). GCC 2.8.1 at -O2 (four functions of the
-# USA release compiled byte-identical with it, and jpn1's first C).
-# Addresses formed with `addiu r,$gp` mean ASPSX 2.80 or later (maspsx's
-# 2.79 and below give lui/addiu: ace3's func_8004291C); 2.86 stands in, as
-# maspsx models nothing between 2.80 and 2.86. --expand-div everywhere: every
-# compiled division in the image, game and SDK, carries the divide-by-zero
-# (and, signed, the overflow) check, which ASPSX wrote when it expanded the
-# compiler's div macro (ace3's func_8002CA2C); only two hand-written GTE
-# routines of ace3 have a bare div.
+# GCC 2.8.1 and maspsx build the game code. The Makefile selects
+# compiler and assembler overrides for SDK objects. GP-relative address
+# formation in startHudCueMessage requires ASPSX 2.80 or later. The 2.86
+# model with expanded division reproduces the traps in getStreamReadProgress.
 [build]
 compiler = "gcc-2.8.1-psx"
 cc1_flags = ["-O2"]
@@ -46,10 +39,8 @@ maspsx_flags = ["--aspsx-version=2.86", "--expand-div", "--use-comm-section", "-
 # src/<name>/, its own headers to include/<name>/ and its symbols to
 # config/<release>/symbol_addrs.<name>.txt; the boot program's to src/,
 # include/ and symbol_addrs.txt.
-# The boot program stays resident at 0x80120000. Its code: the game's own
-# (0x801233E8, main) and then Psy-Q's crt0 and libraries. The libraries are
-# -G0; the game unit is -G8 in jpn1 (the Makefile names it), where it reaches
-# 0x80194F40-0x80194F88 through $gp (func_80124030; USA's was measured -G0).
+# Japanese boot code stays resident at 0x80120000. The game uses
+# GP-relative stripe state in advanceBootStripeState. The SDK uses -G0.
 [programs.main]
 load = 0x80120000
 gp = 0x80194F40
@@ -74,11 +65,9 @@ category = "ace3 (the game)"
 [programs.ace3.decl_headers]
 D = "variables.h"
 
-# The code overlays, ACE.BPB entries 1 to 4: bare images that load into one
-# slot, the end of the game program's cleared data. They reach the game's
-# small data and their own with lui, never through $gp: built -G0
-# (ovl1's setMenuDiscCheckStage and func_800D4140). Their cleared data is inside the image (its
-# zero tail) and nothing past it is referenced, so `end` is the image's end.
+# Japanese ACE.BPB entries 1 to 4 reuse a single slot after the
+# resident game's BSS. Each image includes its own zero-filled tail.
+# Overlay code uses absolute addresses even for resident small data.
 [programs.ovl1]
 load = 0x800CBFE8
 gp = 0x800BCB74

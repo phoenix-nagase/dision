@@ -2,14 +2,14 @@
 #include "ace3/structs.h"
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800B3B94) == 0x38, "target site stride");
-_Static_assert(__builtin_offsetof(Unk800B3B94, preferred) == 0x18, "preferred rectangle");
-_Static_assert(__builtin_offsetof(Unk800B3B94, allowed) == 0x28, "allowed rectangle");
-_Static_assert(sizeof(Unk800B3E6C) == 0x14, "object offset stride");
-_Static_assert(sizeof(Unk800B3EBC) == 0x10, "aircraft offset stride");
+_Static_assert(sizeof(TargetSite) == 0x38, "target site stride");
+_Static_assert(__builtin_offsetof(TargetSite, preferred) == 0x18, "preferred rectangle");
+_Static_assert(__builtin_offsetof(TargetSite, allowed) == 0x28, "allowed rectangle");
+_Static_assert(sizeof(TargetObjectOffset) == 0x14, "object offset stride");
+_Static_assert(sizeof(TargetAircraftOffset) == 0x10, "aircraft offset stride");
 #endif
 
-Unk800B3B94 targetSites[13] = {
+TargetSite targetSites[13] = {
     {{-257826816, -311296, -457195520, 0}, {-136, 4096, 0, 0},
      {-259424256, -458170368, 32567296, 1986560}, {-263557120, -461017088, 36704256, 7569408}},
     {{-79691776, -4608000, -146800640, 0}, {-136, 0, 0, 0},
@@ -38,14 +38,14 @@ Unk800B3B94 targetSites[13] = {
      {-631234560, 612114432, 4182016, 557056}, {-631267328, 610877440, 6295552, 2097152}},
 };
 
-Unk800B3E6C targetObjectOffsets[4] = {
+TargetObjectOffset targetObjectOffsets[4] = {
     {2, {0, 353566, -498401, 0}},
     {3, {0, 286474, -855695, 0}},
     {2, {0, 335994, -1068154, 0}},
     {2, {0, 696320, -1146880, 0}},
 };
 
-Unk800B3EBC targetAircraftOffsets[31] = {
+TargetAircraftOffset targetAircraftOffsets[31] = {
     {{0, -12288, 40960, 0}},
     {{0, -20766, 57548, 0}},
     {{0, -15974, -4218, 0}},

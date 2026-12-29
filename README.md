@@ -7,6 +7,10 @@ extracted from your disc to reproduce the retail executables byte for byte.
 This repository excludes original binaries and assets. Building requires your own
 copy of the game.
 
+[Build the game](#building) · [Find a subsystem](docs/source-layout.md) ·
+[Runtime notes](docs/runtime.md) · [International differences](docs/international.md) ·
+[Run tests](#running-checks-without-a-disc)
+
 ## Progress
 
 | Release | Code | Non-asset data | Unit map |
@@ -80,11 +84,11 @@ With the tools submodule, Python 3.12 and Clang with UndefinedBehaviorSanitizer,
 run the same regression scripts as the [audit workflow](.github/workflows/audit.yml).
 
 ```sh
-(for test in scripts/test_*.py; do python3 "$test" || exit 1; done)
+make test PYTHON=python3
 ```
 
-The runtime tests compile selected camera and mission functions with
-synthetic state. Full image verification still requires your own disc.
+This runs every `scripts/test_*.py` module. The runtime tests compile
+selected game functions with synthetic state. Full image verification still requires your own disc.
 
 ## Building
 
@@ -205,7 +209,9 @@ still come from the assembly split and where their roles remain uncertain.
 ## Layout
 
 ```
-src/            C source, one file per translation unit
+src/            shared game code, Japanese overlays and SDK units
+src/international/   regional replacements, auxiliary program and overlays
+docs/           source guide, runtime notes and assembly inventory
 include/        headers
 config/         splat configuration and symbols, per release
 scripts/        disc extraction, table generation and assembler driver
@@ -217,13 +223,14 @@ Stagecoach documents the method and tools in
 [`tools/docs/new-game.md`](https://github.com/phoenix-nagase/stagecoach/blob/92e62e609d8b60a0ab72ce57280a4d5fc9b2dac2/docs/new-game.md) and
 [`tools/docs/workflow.md`](https://github.com/phoenix-nagase/stagecoach/blob/92e62e609d8b60a0ab72ce57280a4d5fc9b2dac2/docs/workflow.md).
 
-## Roadmap
+## Reconstruction status
 
-- [x] The Japanese (Rev 1) release rebuilds byte-identical
-- [x] Japanese Rev 1 code accounted for in matching C and reviewed assembly
-- [ ] Non-asset data in C, with types and names
-- [x] The original Japanese release rebuilds from the same sources
-- [ ] US and European releases from shared sources
+All four releases rebuild byte for byte. The remaining non-asset data
+includes storage without a confirmed owner and tables with uncertain
+bounds. See the [Japanese data notes](#progress) and
+[International data inventory](docs/international.md#data-and-disc-resources).
+A reference to a specific byte, an indexed access or an original object
+boundary can help resolve a gap. The existing build preserves its bytes.
 
 ## Acknowledgements
 

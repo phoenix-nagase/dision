@@ -25,11 +25,15 @@ int beginOverlayLoad(int a0, int a1)
         h = RENDER_HEIGHT;
         if (gameDisplayState->displayBufferIndex != 0)
         {
-            gameDisplayState->f14 = queueVramCopy((u_long *)gameDisplayState->f10, gameDisplayState->f14, 0, 0x100, 0, 0, 0x140, h);
+            gameDisplayState->framePacketCursor = queueVramCopy(
+                (u_long *)gameDisplayState->frameOrderingTableTail,
+                gameDisplayState->framePacketCursor, 0, 0x100, 0, 0, 0x140, h);
         }
         else
         {
-            gameDisplayState->f14 = queueVramCopy((u_long *)gameDisplayState->f10, gameDisplayState->f14, 0, 0, 0, 0x100, 0x140, h);
+            gameDisplayState->framePacketCursor = queueVramCopy(
+                (u_long *)gameDisplayState->frameOrderingTableTail,
+                gameDisplayState->framePacketCursor, 0, 0, 0, 0x100, 0x140, h);
         }
         overlayCopyMode = 1;
     }
@@ -63,14 +67,18 @@ int pollOverlayLoad(int overlay, int loadAddress)
             r->y = 0;
             r->w = 0x140;
             r->h = RENDER_HEIGHT;
-            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->frameOrderingTable, gameDisplayState->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->framePacketCursor = drawSignedFadeRect(
+                gameDisplayState->frameOrderingTable,
+                gameDisplayState->framePacketCursor, (u_long *)0x1F800000, -t);
             break;
         case 2:
             r->x = 0;
             r->y = 0;
             r->w = 0x140;
             r->h = 2 * RENDER_HEIGHT;
-            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->frameOrderingTable, gameDisplayState->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->framePacketCursor = drawSignedFadeRect(
+                gameDisplayState->frameOrderingTable,
+                gameDisplayState->framePacketCursor, (u_long *)0x1F800000, -t);
             break;
         }
     }

@@ -6,12 +6,12 @@ Addresses are scoped to a program. Overlays reuse the same RAM, so include the o
 | --- | --- |
 | Boot and loading | [Startup and tasks](#boot-startup-and-task-scheduling) · [CD loader](#boot-cd-loader) · [Executable transfer](#boot-executable-transfer) · [Overlay loading](#loading-overlays-and-selecting-guidance-presets) |
 | Resident game | [Scene changes](#resident-startup-and-scene-changes) · [Shared state](#shared-resident-game-state) · [Overlay calls](#resident-calls-from-the-overlays) · [ULZ decompression](#resident-ulz-decompression) |
-| Flight and targeting | [Angles](#ace3-fixed-point-angles) · [Controls, terrain and rotations](flight.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Effects and particles](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
+| Flight and targeting | [Frame inputs](#targeting-inputs-on-flight-guidance-and-radio-frames) · [Angles](#ace3-fixed-point-angles) · [Controls, terrain and rotations](flight.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Effects and particles](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
 | Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Stages 42 and 49](special-stages.md) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) · [Postflight playback](mission-events.md#replay-entry-restart-and-restoration) |
 | Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Goal checks and interludes](mission-events.md) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Stage 3 cue release](mission-events.md#radio-sprite-timing-in-stage-3) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
 | Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [Account menu](account-menu.md) · [2. Menu and capture](#overlay-2-menu-and-capture) · [Results and saves](campaign-results.md) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
 | Controllers and cards | [Polling](#controller-polling-and-dma-callbacks) · [Calibration](#controller-calibration-and-feedback) · [Card setup](#overlay-1-memory-card-setup) · [Header writers](#card-header-writers) |
-| Graphics and effects | [GPU transfers](#gpu-image-transfers) · [Models](#five-part-model-drawing) · [Particles](#particle-bursts-and-animated-quads) · [HUD buffers](#hud-packet-buffers-and-target-turns) |
+| Graphics and effects | [Stream border timing](#stream-border-timing) · [GPU transfers](#gpu-image-transfers) · [Models](#five-part-model-drawing) · [Particles](#particle-bursts-and-animated-quads) · [HUD buffers](#hud-packet-buffers-and-target-turns) |
 | CD and movies | [Interrupt routing](#libcd-interrupt-routing) · [Sector delivery](#libcd-sector-delivery) · [Stream ring](#cd-stream-ring) · [Movie frames](#movie-frame-dispatch-and-screen-strips) |
 | Sound | [Sound banks](#boot-sound-banks) · [Sequence volume](#sequence-volume-and-voice-status) · [SPU voices](#spu-voice-attributes) · [Reverb](#reverb-depth-and-cached-state) |
 | SDK and host behavior | [Interrupts](#interrupt-dispatch-and-forward-ordering-tables) · [Context transfers](#sdk-context-transfers) · [Memory and strings](#libc2-memory-and-string-calls) · [Host checks](#inputs-to-check-during-a-host-port) |
@@ -1389,7 +1389,30 @@ The result goes into the halfword at player offset 0x48.
 
 The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
 
-`updateMissionFlightFrame` supplies four inputs to `updatePlayerTargeting` and forwards a changed second output to `recordReplayTarget` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
+### Targeting inputs on flight, guidance and radio frames
+
+[Flight](../src/ace3/scene_dispatch.c) supplies ammunition, the half-angle
+and two range limits. It records a changed lock during replay recording.
+Guidance and radio write only ammunition. Both pass the same six-word
+layout to [updatePlayerTargeting](../src/ace3/target_selection.c), which
+writes the camera and lock slots and reads the three unwritten inputs.
+It takes the primary range if there is no target, the type is excluded or
+the target has flag 0x400. Otherwise it takes the alternate range.
+
+In Rev 1 both callers pass SP+0x10. The call delay slot writes ammunition.
+The primary range at SP+0x18 is 104 bytes below the resident loop's stack
+pointer. A previous presentation can leave a saved return address there.
+The path through `presentGameFrame`, `PutDrawEnv`, `gpuSubmitCommand` and
+`gpuArmTimeout` uses 24 + 32 + 40 + 24 bytes and saves RA at SP+16.
+That gives 0x800A9F58, a negative signed range.
+
+In 2,686 guidance and 185 radio samples, all selected ranges were negative.
+The return address explains the value in 2,835 samples. The other 36 had
+a positive alternate input, but none selected it. No positive selection
+was observed. A negative limit excludes nonnegative distances from the
+0x118 tracking bits on the next [range pass](../src/ace3/object_steps_runtime.c).
+Stack contents depend on prior calls. Do not read uninitialized host memory
+to reproduce this behavior.
 
 ## Overlay 1 memory-card setup
 
@@ -1640,7 +1663,9 @@ explicitly provided a fourth argument. The resident caller at
 
 Controlled calls confirmed the register contents. No direct call
 or literal pointer to 800E67AC was found in the resident and overlay 2
-images. Normal gameplay reachability remains unresolved. Never use
+images. A review of 33 indirect calls, 25 switches and both preview
+setups found no route either. Both previews use `drawPreviewObjects`.
+Normal gameplay reachability remains unresolved. Never use
 the coordinate as a host pointer.
 
 ### Stream display and menu timing
@@ -6774,9 +6799,9 @@ Each allocation mask covers one group of 32 slots. All masks for a pool precede 
 
 | View | Masks | First slot | Groups | Stride |
 | --- | --- | --- | --- | --- |
-| Point, `Unk800BCF90_60C` | 0x600 | 0x60C | 3 | 28 bytes |
-| Particle, `Unk800BCF90_1098` | 0x1098 | 0x10C0 | 10 | 28 bytes |
-| Burst, `Unk800BCF90_33C0` | 0x33C0 | 0x33C4 | 1 | 24 bytes |
+| Point, `EffectPoint` | 0x600 | 0x60C | 3 | 28 bytes |
+| Particle, `StageParticle` | 0x1098 | 0x10C0 | 10 | 28 bytes |
+| Burst, `EffectBurstSlot` | 0x33C0 | 0x33C4 | 1 | 24 bytes |
 
 All three views store signed 32-bit world coordinates `x`, `y` and `z` at +0x04, +0x08 and +0x0C. The particle view exposes signed halfwords `age` at +0x00 and `lifetime` at +0x02. The other two views keep the signed word `packedAgeLifetime`, with age in the low half. Negative ages allow delayed starts. The update increments age and clears the live bit on reaching the lifetime.
 
@@ -7033,6 +7058,24 @@ samples the presentation counter.
 Stage and menu pictures share `stepPictureStream`. The stage path saves both a screen strip and the texture area. The menu path saves only the strip. Startup polls for a chunk on buffer zero, and only an unsuccessful poll decrements the countdown.
 
 `processStreamPictureChunk` fills one bank while the display selects its bank separately. The picture covers 256 by 280 pixels. The last 70 pixels cross a texture page boundary, so `drawStreamTiles` splits that row into strips of 46 and 24 pixels. Kinds 2 through 5 add a fading rectangle. Kind 6 enlarges a region with one textured quad. The animated border also runs during the noise effect before the first picture appears.
+
+### Stream border timing
+
+[drawStreamBorder](../src/ace3/stream_pictures.c) can select a fifth
+profile when the random draw reaches 32767. In Rev 1, side zero then
+reads the width row before writing it. During stage stream 12, bytes
+32–35 overlapped the word saved at 800A20C4 by [VSync](../src/ace3/libetc_vsync.c)
+during an immediate GPU upload. The caller `gpuArmTimeout` requests
+`VSync(-1)`. Although it uses the VBlank count for the timeout, the
+function first saves the raw HBlank counter until two reads agree.
+
+The [resident loop](../src/ace3/resident_startup.c) resets counter 1
+after synchronization, immediately before `presentGameFrame`. It runs
+display submission, input, audio and scene processing before the next
+upload sample. The value depends on elapsed scanlines. Neither the
+upload descriptor nor the VBlank count gives that interval. A replay
+with measured samples reproduced all 3,040 side-zero widths. The value
+30 seen on one upload is not a constant.
 
 ## Stage streams, mission guidance and flight instruments
 
@@ -7857,7 +7900,7 @@ byte would select PAL in the display command.
 
 ## Particle writes and callback slots
 
-Several emitters use `Unk800BCF90_1098` for three pools. The allocation
+Several emitters use `StageParticle` for three pools. The allocation
 stride determines how to read the four halfwords after the position.
 
 | Offset | Point or particle, 28 bytes | Burst, 24 bytes |

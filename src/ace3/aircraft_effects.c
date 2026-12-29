@@ -549,20 +549,20 @@ typedef struct {
     s32 otIndex;
     s32 hubXY;
     SVECTOR bladeVertices[3];
-} Unk8008D140_10;
+} RotorTransform;
 
 typedef struct {
     u_long *orderingTable;
     POLY_FT4 *packetCursor;
     char pad8[4];
     s32 lodShift;
-    Unk8008D140_10 scratch;
-} Unk8008D140;
+    RotorTransform scratch;
+} RotorDrawContext;
 
-int prepareRotorTransform(Unk8008D140_10 *, s32, int);
-void emitRotorBlades(Unk8008D140 *, Unk8008D140_10 *, int, int);
+int prepareRotorTransform(RotorTransform *, s32, int);
+void emitRotorBlades(RotorDrawContext *, RotorTransform *, int, int);
 
-int prepareRotorTransform(Unk8008D140_10 *p, s32 sh, int h)
+int prepareRotorTransform(RotorTransform *p, s32 sh, int h)
 {
     int a, b, c;
     int ta, tb;
@@ -609,7 +609,7 @@ int prepareRotorTransform(Unk8008D140_10 *p, s32 sh, int h)
     return h;
 }
 
-void emitRotorBlades(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
+void emitRotorBlades(RotorDrawContext *a0, RotorTransform *a1, int n, int ang)
 {
     u_long *q;
     u_long *p;
@@ -681,8 +681,8 @@ void emitRotorBlades(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
 
 void drawThreeBladeRotor(void *work)
 {
-    Unk8008D140 *a0 = work;
-    Unk8008D140_10 *m = &a0->scratch;
+    RotorDrawContext *a0 = work;
+    RotorTransform *m = &a0->scratch;
     int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
@@ -705,8 +705,8 @@ void drawThreeBladeRotor(void *work)
 
 void drawFiveBladeRotor(void *work)
 {
-    Unk8008D140 *a0 = work;
-    Unk8008D140_10 *m = &a0->scratch;
+    RotorDrawContext *a0 = work;
+    RotorTransform *m = &a0->scratch;
     int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
@@ -729,8 +729,8 @@ void drawFiveBladeRotor(void *work)
 
 void drawTwinRotors(void *work)
 {
-    Unk8008D140 *a0 = work;
-    Unk8008D140_10 *m = &a0->scratch;
+    RotorDrawContext *a0 = work;
+    RotorTransform *m = &a0->scratch;
     int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
@@ -769,8 +769,8 @@ void drawMissileGlowQuad(void *work)
 
     gte_mtc2z(0);
     gte_mtc2(-0x1E, 1);
-    xy = (s16 *)&((Unk8008D140 *)work)->scratch;
-    p = ((Unk8008D140 *)work)->packetCursor;
+    xy = (s16 *)&((RotorDrawContext *)work)->scratch;
+    p = ((RotorDrawContext *)work)->packetCursor;
     gte_rtps_b();
     *(u32 *)&p->r0 = 0x2E838383;
     *(u32 *)&p->u0 = 0x46562020;
@@ -780,25 +780,25 @@ void drawMissileGlowQuad(void *work)
     gte_stsxy(xy);
     gte_mfc2(sz, 19);
     gte_cfc2(h, 26);
-    sz >>= ((Unk8008D140 *)work)->lodShift;
+    sz >>= ((RotorDrawContext *)work)->lodShift;
     if ((u32)(sz - 0x1F) < 0x77D9) {
         w = (h << 3) / sz;
         if (w < 3)
             w = 3;
         sz >>= 3;
-        p->tag = ((Unk8008D140 *)work)->orderingTable[sz] | 0x09000000;
-        ((Unk8008D140 *)work)->orderingTable[sz] = (u_long)p << 8 >> 8;
-        ((Unk8008D140 *)work)->packetCursor = p + 1;
+        p->tag = ((RotorDrawContext *)work)->orderingTable[sz] | 0x09000000;
+        ((RotorDrawContext *)work)->orderingTable[sz] = (u_long)p << 8 >> 8;
+        ((RotorDrawContext *)work)->packetCursor = p + 1;
         half = w >> 1;
-        *(s16 *)&((Unk8008D140 *)work)->scratch -= half;
+        *(s16 *)&((RotorDrawContext *)work)->scratch -= half;
         xy[1] -= half;
-        p->x0 = *(s16 *)&((Unk8008D140 *)work)->scratch;
+        p->x0 = *(s16 *)&((RotorDrawContext *)work)->scratch;
         p->y0 = xy[1];
-        p->x1 = *(s16 *)&((Unk8008D140 *)work)->scratch + w;
+        p->x1 = *(s16 *)&((RotorDrawContext *)work)->scratch + w;
         p->y1 = xy[1];
-        p->x2 = *(s16 *)&((Unk8008D140 *)work)->scratch;
+        p->x2 = *(s16 *)&((RotorDrawContext *)work)->scratch;
         p->y2 = xy[1] + w;
-        p->x3 = *(s16 *)&((Unk8008D140 *)work)->scratch + w;
+        p->x3 = *(s16 *)&((RotorDrawContext *)work)->scratch + w;
         p->y3 = xy[1] + w;
     }
 }
@@ -827,7 +827,7 @@ typedef struct {
 
 void drawMissileStarburst(void *work)
 {
-    Unk8008D140 *a0 = work;
+    RotorDrawContext *a0 = work;
     Unk8008D678_10 *w;
     Unk8008D678_prim *p;
     Unk8008D678_prim *q;

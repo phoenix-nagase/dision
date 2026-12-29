@@ -763,7 +763,7 @@ void definePicturePanelTexture(void)
 void startPicturePanelExpansion(void)
 {
     PictureViewer *p = pictureViewer;
-    Unk80112DB0_14 *e = p->commandCursor;
+    PanelExpansionCommand *e = p->commandCursor;
     char *q;
     short *d;
     int off;
@@ -835,7 +835,7 @@ void startPicturePanelContraction(void) {
 void definePicturePanelFrame(void)
 {
     PictureViewer *g = pictureViewer;
-    Unk80112DB0_R18 *r = g->commandCursor;
+    PanelFrameCommand *r = g->commandCursor;
     short *o;
     int a, b, c;
     g->commandCursor = r + 1;

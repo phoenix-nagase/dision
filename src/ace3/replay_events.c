@@ -92,9 +92,9 @@ void applyReplayObjectPose(int *a0, char *a1)
 
     a1 += (v >> 4) & 0x7E0;
 
-    ((Unk800BD0B8_818 *)a1)->poseWords[0] = (a0[1] >> 12) << 12;
-    ((Unk800BD0B8_818 *)a1)->poseWords[1] = (a0[2] >> 12) << 12;
-    ((Unk800BD0B8_818 *)a1)->poseWords[2] = (a0[3] >> 12) << 12;
+    ((ReplayObjectRecord *)a1)->poseWords[0] = (a0[1] >> 12) << 12;
+    ((ReplayObjectRecord *)a1)->poseWords[1] = (a0[2] >> 12) << 12;
+    ((ReplayObjectRecord *)a1)->poseWords[2] = (a0[3] >> 12) << 12;
 
     *(short *)(a1 + 0x18) = (a0[1] << 20) >> 18;
     *(short *)(a1 + 0x1A) = (a0[2] << 20) >> 18;
@@ -417,7 +417,7 @@ void queueReplayTerrainCellChange(int a0, int a1, int a2, int a3)
     p->newModelIndex = a2;
 }
 
-s32 getReplayObjectChangeMask(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
+s32 getReplayObjectChangeMask(SceneObject *arg0, SceneObject *arg1)
 {
     s32 ret;
     s32 x0, y0, z0;
@@ -475,7 +475,7 @@ s32 getReplayObjectChangeMask(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
     return ret;
 }
 
-void updateReplayObjectBaseline(Unk800BD0B8_818 *src, Unk800BD0B8_818 *dst)
+void updateReplayObjectBaseline(ReplayObjectRecord *src, ReplayObjectRecord *dst)
 {
     u32 first = src->flags;
     u32 second;
@@ -498,21 +498,21 @@ void updateReplayObjectBaseline(Unk800BD0B8_818 *src, Unk800BD0B8_818 *dst)
 
 void recordReplayObjectChanges(void)
 {
-    Unk800BD0B8_818 *s4;
-    Unk800BD0B8_818 *s1;
+    ReplayObjectRecord *s4;
+    ReplayObjectRecord *s1;
     u32 fl;
     s32 r;
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
         r = 0;
-        s1 = (Unk800BD0B8_818 *)sceneObjectSlots[i];
+        s1 = (ReplayObjectRecord *)sceneObjectSlots[i];
         s4 = &replayRing->objectBaseline[i];
         if (i == (replayRing->recordingTarget & 0x3F)) {
             r = (u32)~replayRing->recordingTarget >> 31;
         }
         if ((s4->flags & 0x14000) == 0x14000 || (s1->flags & 0x14000) == 0x14000 || r) {
-            r = getReplayObjectChangeMask((Unk800BCE4C *)s4, (Unk800BCE4C *)s1);
+            r = getReplayObjectChangeMask((SceneObject *)s4, (SceneObject *)s1);
             fl = s1->flags;
             if ((~fl & 0x2000) && (~r & 1)) {
                 continue;
@@ -961,8 +961,8 @@ int advanceReplayFrame(void)
     else
         replayRing->activeTarget = replayRing->requestedTarget;
     {
-        Unk800BCE4C **e = sceneObjectSlots;
-        Unk800BD0B8_818 *q = (Unk800BD0B8_818 *)e[0];
+        SceneObject **e = sceneObjectSlots;
+        ReplayObjectRecord *q = (ReplayObjectRecord *)e[0];
         int x = q->poseWords[0], y = q->poseWords[1], z = q->poseWords[2];
         ReplayRing *g = replayRing;
         q = &g->playback[0];
@@ -974,7 +974,7 @@ int advanceReplayFrame(void)
         g->playerDelta[2] = z;
 
         if (g->activeTarget >= 0) {
-            q = (Unk800BD0B8_818 *)e[g->activeTarget];
+            q = (ReplayObjectRecord *)e[g->activeTarget];
             x = q->poseWords[0];
             y = q->poseWords[1];
             z = q->poseWords[2];
@@ -996,7 +996,7 @@ int advanceReplayFrame(void)
         setReplayPlayerPoseAndDelta((T_796B8 *)&(*sceneObjectSlots)->position, (T2_796B8 *)replayRing->playerDelta);
         k = replayRing->activeTarget;
         if (k >= 0) {
-            Unk800BCE4C *q = sceneObjectSlots[k];
+            SceneObject *q = sceneObjectSlots[k];
             target = (T_796B8 *)&q->position;
             if (k < 0x20 || q->objectTypeId == PLAIN_SETUP_4_ID ||
                 q->objectTypeId == PLAIN_SETUP_5_ID || q->objectTypeId == PLAIN_SETUP_3_ID)

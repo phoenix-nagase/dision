@@ -2,7 +2,7 @@
 
 s32 requestCardPollingStop(void)
 {
-    Unk800DDA48 *p = cardState;
+    TitleCardState *p = cardState;
 
     p->pollingEnabled = 0;
     if (p->port0PollStep != 0) {
@@ -69,7 +69,7 @@ s32 pollCardEvent(s32 arg0, s32 arg1)
 }
 
 void drainCardEvents(void) {
-    Unk800DDA48 *p;
+    TitleCardState *p;
 
     p = cardState;
     TestEvent(p->events[0]);
@@ -83,7 +83,7 @@ void drainCardEvents(void) {
 
 void drainCardClearEvents(void)
 {
-    Unk800DDA48 *p = cardState;
+    TitleCardState *p = cardState;
 
     TestEvent(p->events[4]);
     p = cardState;
@@ -146,7 +146,7 @@ typedef struct {
     Ovl1Pilot profiles[6];
 } Ovl1Context;
 
-/* The bit-packed runs of a slot record that Unk800DDA48_Slot leaves as padding. */
+/* The bit-packed runs of a slot record that TitleSaveSlot leaves as padding. */
 typedef struct {
     char pad0[0x18];
     u8 stageOptionBits[2];    /* one bit per entry of the context's f58 */
@@ -162,7 +162,7 @@ typedef struct {
 /* Pack the game context into the working memory-card slot. */
 void packWorkingAccount(void)
 {
-    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)cardState->workingAccount;
+    TitleSaveSlot *slot = (TitleSaveSlot *)cardState->workingAccount;
     GameDisplayState *ctx = gameDisplayState;
     MenuRecordBlock *q = &ctx->menuRecordBlock;
     s32 i;
@@ -170,7 +170,7 @@ void packWorkingAccount(void)
 
     slot->saveId = gameDisplayState->menuRecordBlock.saveId;
     for (j = 0; j < 6; j++) {
-        Unk800DDA48_Slot2C4 *dst = &slot->f2C4[j];
+        TitleSlotControls *dst = &slot->f2C4[j];
 
         for (i = 0xB; i < 0x1F; i++) {
             dst->savedButtons[i - 0xB] = CTX->profiles[j].buttons[i];
@@ -280,13 +280,13 @@ void packWorkingSaveRecord(void)
 
 void copyTitleAccountToWorkingAccount(int arg0)
 {
-    *(Unk800DDA48_Slot *)cardState->workingAccount = *(Unk800DDA48_Slot *)cardState->accounts[arg0];
+    *(TitleSaveSlot *)cardState->workingAccount = *(TitleSaveSlot *)cardState->accounts[arg0];
 }
 
 /* Unpack the loaded memory-card slot into the game context. */
 void unpackWorkingAccount(u8 *arg0)
 {
-    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)cardState->workingAccount;
+    TitleSaveSlot *slot = (TitleSaveSlot *)cardState->workingAccount;
     GameDisplayState *ctx = gameDisplayState;
     MenuRecordBlock *q = &ctx->menuRecordBlock;
     s32 i;
@@ -294,7 +294,7 @@ void unpackWorkingAccount(u8 *arg0)
 
     *arg0 = slot->fileCursor;
     strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
-    gameDisplayState->menuRecordBlock.saveId = ((Unk800DDA48_Slot *)cardState->workingAccount)->saveId;
+    gameDisplayState->menuRecordBlock.saveId = ((TitleSaveSlot *)cardState->workingAccount)->saveId;
     for (i = 0; i < 0x3C; i++) {
         q->bestFrames[0][i] = slot->f22[i];
         q->bestFrames[1][i] = slot->f9A[i];
@@ -313,7 +313,7 @@ void unpackWorkingAccount(u8 *arg0)
     q->totalCrashes = slot->f2C2;
     q->selectedSaveSlot = slot->fileCursor;
     for (j = 0; j < 6; j++) {
-        Unk800DDA48_Slot2C4 *src = &slot->f2C4[j];
+        TitleSlotControls *src = &slot->f2C4[j];
 
         for (i = 0xB; i < 0x1F; i++) {
             CTX->profiles[j].buttons[i] = src->savedButtons[i - 0xB];
@@ -326,8 +326,8 @@ void unpackWorkingAccount(u8 *arg0)
     } else {
         gameDisplayState->input.flags &= ~4;
     }
-    ((s32 *)displayControl)[2] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f460;
-    ((s32 *)displayControl)[3] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f462;
+    ((s32 *)displayControl)[2] = (s16)((TitleSaveSlot *)cardState->workingAccount)->f460;
+    ((s32 *)displayControl)[3] = (s16)((TitleSaveSlot *)cardState->workingAccount)->f462;
     gameDisplayState->voiceVolume = slot->f45D;
     gameDisplayState->cdVolume = slot->f45E;
     gameDisplayState->audioFlags = slot->f45C;
@@ -393,12 +393,12 @@ void setTitleAccountNameAndClearSaveMask(int idx)
 {
     if (idx == -1)
     {
-        ((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask = 0;
+        ((TitleSaveSlot *)cardState->workingAccount)->saveMask = 0;
         strcpy(cardState->workingAccount + 8, gameDisplayState->playerName);
     }
     else if (idx < 3)
     {
-        ((Unk800DDA48_Slot *)cardState->accounts[idx])->saveMask = 0;
+        ((TitleSaveSlot *)cardState->accounts[idx])->saveMask = 0;
         strcpy((char *)cardState->accounts[idx] + 8, gameDisplayState->playerName);
     }
 }
@@ -435,13 +435,13 @@ void allocateCardBuffers(void)
     s32 i;
     McSaveRecord *p;
 
-    cardState = allocResidentBytes(sizeof(Unk800DDA48));
+    cardState = allocResidentBytes(sizeof(TitleCardState));
     cardState->accountIndex = allocResidentBytes(sizeof(McAccountIndex));
     for (i = 0; i < 4; i++) {
         if (i < 3) {
-            cardState->accounts[i] = allocResidentBytes(sizeof(Unk800DDA48_Slot));
+            cardState->accounts[i] = allocResidentBytes(sizeof(TitleSaveSlot));
         } else {
-            cardState->workingAccount = allocResidentBytes(sizeof(Unk800DDA48_Slot));
+            cardState->workingAccount = allocResidentBytes(sizeof(TitleSaveSlot));
         }
     }
     for (i = 0; i < 7; i++) {
@@ -455,14 +455,14 @@ void allocateCardBuffers(void)
 }
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800DDA48) == 0x360, "card state extent");
+_Static_assert(sizeof(TitleCardState) == 0x360, "card state extent");
 _Static_assert(sizeof(McSaveRecord) == 0x180, "preview extent");
 _Static_assert(sizeof(CardHeader) == 0x280, "card header extent");
 _Static_assert(__builtin_offsetof(CardHeader, palette) == 0x60, "icon palette");
 _Static_assert(__builtin_offsetof(CardHeader, frames) == 0x80, "icon frames");
 _Static_assert(__builtin_offsetof(CardHeader, extra) == 0x200, "trailing record");
-_Static_assert(sizeof(Unk800DDA48_Slot) == 0x480, "slot extent");
-_Static_assert(__builtin_offsetof(Unk800DDA48_Slot, f2C4) == 0x2C4, "pilot records");
+_Static_assert(sizeof(TitleSaveSlot) == 0x480, "slot extent");
+_Static_assert(__builtin_offsetof(TitleSaveSlot, f2C4) == 0x2C4, "pilot records");
 #endif
 
 void buildCardHeader(s32 **icons, s32 *extra)
@@ -526,7 +526,7 @@ INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/title_accounts", accountInitialName);
 
 void initializeCardSlots(void)
 {
-    Unk800DDA48_Slot *p;
+    TitleSaveSlot *p;
     s32 k;
     s32 i;
     s32 j;
@@ -534,9 +534,9 @@ void initializeCardSlots(void)
     /* Three accounts and the working copy. */
     for (k = 0; k < 4; k++) {
         if (k < 3) {
-            p = (Unk800DDA48_Slot *)cardState->accounts[k];
+            p = (TitleSaveSlot *)cardState->accounts[k];
         } else {
-            p = (Unk800DDA48_Slot *)cardState->workingAccount;
+            p = (TitleSaveSlot *)cardState->workingAccount;
         }
         memcpy(p->playerName, accountInitialName, sizeof(accountInitialName));
         p->fileCursor = 0;
@@ -555,7 +555,7 @@ void initializeCardSlots(void)
         p->f2C0 = 0;
         p->f2C2 = 0;
         for (i = 0; i < 6; i++) {
-            Unk800DDA48_Slot2C4 *dst = &p->f2C4[i];
+            TitleSlotControls *dst = &p->f2C4[i];
 
             for (j = 0; j < 20; j++) {
                 dst->savedButtons[j] = CTX->profiles[i].buttons[j + 11];
@@ -610,7 +610,7 @@ void cardResetNoOp(void) {
 
 void resetCardState(void)
 {
-    Unk800DDA48 *p;
+    TitleCardState *p;
     s16 i;
 
     cardState->retryCount = 0;
@@ -670,7 +670,7 @@ void initializeCardState(void)
 }
 
 void closeMenuCardEvents(void) {
-    Unk800DDA48 *v;
+    TitleCardState *v;
 
     EnterCriticalSection();
     v = cardState;
@@ -715,9 +715,9 @@ INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/title_accounts", easyLabel);
 int isTitleAccountSaveSlotOccupied(int idx, int shift)
 {
     if (idx == -1) {
-        return (((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask >> shift) & 1;
+        return (((TitleSaveSlot *)cardState->workingAccount)->saveMask >> shift) & 1;
     }
-    return (((Unk800DDA48_Slot *)cardState->accounts[idx])->saveMask >> shift) & 1;
+    return (((TitleSaveSlot *)cardState->accounts[idx])->saveMask >> shift) & 1;
 }
 
 int func_800D5A20(void)
@@ -792,7 +792,7 @@ int occupiedAccountMask(void)
 }
 
 int workingTitleAccountSaveMask(void) {
-    return ((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask;
+    return ((TitleSaveSlot *)cardState->workingAccount)->saveMask;
 }
 
 char *saveControlName(int arg0)
@@ -847,7 +847,7 @@ s32 findCurrentPlayerTitleAccount(void)
     for (i = 0; i < 3; i++) {
         if (((cardState->accountIndex->fields.occupied >> i) & 1) != 0
             && strcmp(cardState->accounts[i] + 8, gameDisplayState->playerName) == 0
-            && ((Unk800DDA48_Slot *)cardState->accounts[i])->saveId == gameDisplayState->menuRecordBlock.saveId) {
+            && ((TitleSaveSlot *)cardState->accounts[i])->saveId == gameDisplayState->menuRecordBlock.saveId) {
             return i;
         }
     }

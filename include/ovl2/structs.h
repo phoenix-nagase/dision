@@ -42,7 +42,7 @@ typedef struct {
     unsigned short unkA;
     unsigned short unkC;
     unsigned short unkE;
-} Unk80112DB0_14;
+} PanelExpansionCommand;
 
 typedef struct {
     s16 frame;
@@ -113,7 +113,7 @@ typedef struct {
     char pad54[0x30];
     short viewerBank;
     short menuStep;
-} Unk80112DC4_84;
+} MenuMapGraphics;
 
 typedef struct {
     short f0;
@@ -198,7 +198,7 @@ typedef struct {
     s16 frameIndex;
     s16 pad12;
     u8 red, green, blue, textureMode;
-} Unk80112DB0_R18;
+} PanelFrameCommand;
 
 typedef struct {
     char pad0[8];
@@ -335,11 +335,11 @@ typedef struct {
     int packetCursor;
     int orderingTables[2];
     int packetBuffers[2];
-    Unk800BCE54_28 *activeCamera;
+    StageCamera *activeCamera;
     MATRIX cameraMatrix;
     MATRIX viewMatrix;
     char pad6C[0xB8 - 0x6C];
-    Unk800BCE54_28 camera;
+    StageCamera camera;
     char drawTablesPrefix[0x250 - 0x244];
     int *nearModels;
     char pad254[0x294 - 0x254];
@@ -349,7 +349,7 @@ typedef struct {
 /* Two-halfword-pair entry of the block menuMovieDecoder points to. */
 typedef struct {
     short a, b, c, d;
-} Unk80112E18_38;
+} MenuMoviePhase;
 
 /* The block menuMovieDecoder points to (two inputs, ten output buffers, two phases at f38). */
 typedef struct {
@@ -362,7 +362,7 @@ typedef struct {
     char pad6[2];
     u_int *input[2];
     u_int *output[10];
-    Unk80112E18_38 pageRects[2];
+    MenuMoviePhase pageRects[2];
     u16 sliceX;
     u16 sliceY;
     s16 sliceWidth;
@@ -383,7 +383,7 @@ typedef struct {
     u8 countA, countB, defaultA, defaultB;
     u8 listA[4], listB[4];
 } StageEntryOptions;
-/* What the entries of the pointer table sceneObjectSlots point to (ace3's Unk800BCE4C, head only). */
+/* What the entries of the pointer table sceneObjectSlots point to (ace3's SceneObject, head only). */
 typedef struct {
     s32 flags;
     u8 modelIndex;
@@ -424,7 +424,7 @@ typedef struct {
     s16 w, h;
 } Ovl2Sprt;
 
-/* The tpage word of the textured quads at Unk80112DC4_84.f38[]. */
+/* The tpage word of the textured quads at MenuMapGraphics.mapQuadBuffers[]. */
 typedef struct {
     char pad0[0xB9A];
     u16 fB9A;
@@ -837,7 +837,7 @@ typedef struct {
     MATRIX m64;
     char pad84[0xA0 - 0x84];
     short xA0, yA2;
-} Unk80100B94_W;
+} MenuPathSpriteView;
 
 typedef struct {
     short f[16];
@@ -898,15 +898,15 @@ typedef struct {
     char id;
     char eventCount;
     char pad2[2];
-} Unk2C;
+} DebriefListRow;
 
 typedef struct {
     char pad[0x110];
-    Unk2C a[8];
-    Unk2C b[8];
+    DebriefListRow a[8];
+    DebriefListRow b[8];
     char countA;
     char countB;
-} UnkBig;
+} DebriefLists;
 
 /* Stack descriptor passed by 800FC764 to the movie decoder initializer. */
 typedef struct {

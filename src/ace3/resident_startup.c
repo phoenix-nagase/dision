@@ -495,7 +495,9 @@ int main(void)
         updateGameVoices();
         dispatchSceneStep();
         pumpStreamQueue();
-        gameDisplayState->f14 = (u_long *)emitTextSprites((u32 *)gameDisplayState->frameOrderingTable, (u32 *)gameDisplayState->f14);
+        gameDisplayState->framePacketCursor = (u_long *)emitTextSprites(
+            (u32 *)gameDisplayState->frameOrderingTable,
+            (u32 *)gameDisplayState->framePacketCursor);
         gameDisplayState->beforeDrawSync = GetRCnt(0xF2000001);
         DrawSync(0);
         gameDisplayState->afterDrawSync = GetRCnt(0xF2000001);

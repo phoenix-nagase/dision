@@ -10,7 +10,7 @@
 #include "psyq/libgpu.h"
 #include "psyq/stdio.h"
 
-extern Unk8002E8DC sourceAudio;
+extern VoiceSourceMotion sourceAudio;
 extern VECTOR particleZeroVelocity;
 extern unsigned char actorPairStarts[];
 extern unsigned char actorTripleStarts[];

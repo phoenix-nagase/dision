@@ -2,7 +2,7 @@
 
 void setReplayPlayerPoseAndDelta(T_796B8 *p, T2_796B8 *q)
 {
-    Unk800BCE54_28 *d = stageScene->activeCamera;
+    StageCamera *d = stageScene->activeCamera;
     D_796B8 *v;
     T2_796B8 *r;
 
@@ -22,7 +22,7 @@ void setReplayPlayerPoseAndDelta(T_796B8 *p, T2_796B8 *q)
 
 void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
 {
-    Unk800BCE54_28 *d;
+    StageCamera *d;
     D_796B8 *v;
     T2_796B8 *r;
 
@@ -50,8 +50,8 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
 
 void tryStartTargetTrackingCamera(s32 arg0)
 {
-    Unk800BCE4C **tbl;
-    Unk800BCE54_28 *p;
+    SceneObject **tbl;
+    StageCamera *p;
     s32 idx;
 
     if (~playerFlightState->controlFlags & 1)
@@ -91,7 +91,7 @@ void setMissionTransitionCameraMode(void) {
     setStageHudVisible(0);
 }
 
-void predictReplaySubjectPosition(Unk8007A260_A *a0, s32 a1, s32 *a2)
+void predictReplaySubjectPosition(ReplayCameraSubject *a0, s32 a1, s32 *a2)
 {
     s32 *p = a0->subjectDelta;
     s32 *b;
@@ -116,13 +116,13 @@ void predictReplaySubjectPosition(Unk8007A260_A *a0, s32 a1, s32 *a2)
     a2[2] = oz + z;
 }
 
-void offsetAlongReplaySubjectZ(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
+void offsetAlongReplaySubjectZ(ReplayCameraSubject *a0, s32 a1, s32 a2, s32 *a3)
 {
     VECTOR v;
     MATRIX m;
     SVECTOR sv;
     MATRIX *pm;
-    Unk8007A260_A0 *obj;
+    ReplaySubjectPose *obj;
     s32 x, y, z;
     s32 ox, oy, oz;
 
@@ -157,7 +157,7 @@ void offsetAlongReplaySubjectZ(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
 
 int getScaledReplayDeltaLength(void *arg)
 {
-    int *p = ((Unk8007A260_A *)arg)->subjectDelta;
+    int *p = ((ReplayCameraSubject *)arg)->subjectDelta;
     return gteVectorLength(p[0], p[1], p[2]) * 8;
 }
 
@@ -264,7 +264,7 @@ void clampCameraPosition(int *min, int *max, int *v)
 
 void q12VectorToPitchYaw(int *v, short *out);
 
-void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
+void buildReplayTargetOffsetPose(ReplayCameraSubject *a, s32 *b, s32 *c)
 {
     MATRIX m;
     SVECTOR s;
@@ -309,7 +309,7 @@ void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
     c[2] = tz + z;
 }
 
-void buildReplaySweepPose(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *pose)
+void buildReplaySweepPose(ReplayCameraSubject *camera, s32 scale, SVECTOR *rot, s32 *pose)
 {
     MATRIX m;
     SVECTOR sv;
@@ -349,7 +349,7 @@ void buildReplaySweepPose(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *p
     pose[2] = z;
 }
 
-void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
+void aimCameraAtTarget(ReplayCameraSubject *camera, s32 *position, s32 *pose)
 {
     s32 delta[3];
     s32 x, y, z;
@@ -372,7 +372,7 @@ void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
     pose[2] = position[2];
 }
 
-s32 stepReplayFixedPose(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
+s32 stepReplayFixedPose(ReplayCameraSubject *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 a;
@@ -412,7 +412,7 @@ s32 stepReplayFixedPose(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
     return ret;
 }
 
-s32 stepReplayFixedPositionTracking(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
+s32 stepReplayFixedPositionTracking(ReplayCameraSubject *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 a;
@@ -450,7 +450,7 @@ s32 stepReplayFixedPositionTracking(Unk8007A260_A *a0, ReplayCameraStepState *p,
     return ret;
 }
 
-s32 stepReplayOverhead(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
+s32 stepReplayOverhead(ReplayCameraSubject *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 t, y;
@@ -487,7 +487,7 @@ s32 stepReplayOverhead(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
     return ret;
 }
 
-int stepReplayOrbit(Unk8007A260_A *a0, ReplayCameraStepState *state, int n)
+int stepReplayOrbit(ReplayCameraSubject *a0, ReplayCameraStepState *state, int n)
 {
     int r = 0;
     int v;
@@ -527,7 +527,7 @@ int stepReplayOrbit(Unk8007A260_A *a0, ReplayCameraStepState *state, int n)
     return r;
 }
 
-s32 stepReplaySweep(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
+s32 stepReplaySweep(ReplayCameraSubject *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 t, scale, half, x, y;
@@ -580,7 +580,7 @@ s32 stepReplaySweep(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
     return ret;
 }
 
-int stepReplayFrontOrRearView(Unk8007A260_A *a0, ReplayCameraStepState *state, s32 a2)
+int stepReplayFrontOrRearView(ReplayCameraSubject *a0, ReplayCameraStepState *state, s32 a2)
 {
     s32 *p;
     s32 t;
@@ -637,7 +637,7 @@ int stepReplayFrontOrRearView(Unk8007A260_A *a0, ReplayCameraStepState *state, s
     return ret;
 }
 
-s32 stepReplayBankOffset(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
+s32 stepReplayBankOffset(ReplayCameraSubject *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 vec[3];
@@ -674,7 +674,7 @@ s32 stepReplayBankOffset(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
     return ret;
 }
 
-s32 stepReplayOffset(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
+s32 stepReplayOffset(ReplayCameraSubject *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 t, x, z;
@@ -775,10 +775,10 @@ static CamMode *selectedReplayMode;
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 
-void updateReplayCameraPose(Unk800BCE54_28 *arg0)
+void updateReplayCameraPose(StageCamera *arg0)
 {
     CamInput input;
-    Unk8007A260_A args;
+    ReplayCameraSubject args;
     CamInput *in;
     s32 done;
     s32 pressed;
@@ -850,12 +850,12 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
     args.cameraOffset = &arg0->f2C;
     switch (in->swap) {
     case 0:
-        args.subjectPose = (Unk8007A260_A0 *)in->p0;
+        args.subjectPose = (ReplaySubjectPose *)in->p0;
         args.subjectDelta = in->p2;
         args.otherPosition = in->p1;
         break;
     case 1:
-        args.subjectPose = (Unk8007A260_A0 *)in->p1;
+        args.subjectPose = (ReplaySubjectPose *)in->p1;
         args.subjectDelta = in->p3;
         args.otherPosition = in->p0;
         break;
@@ -914,7 +914,7 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
 /* The pad word at 0x5E of the game state, still padding in GameDisplayState. */
 #define PAD_WORD() (*(u16 *)((char *)gameDisplayState + 0x5E))
 
-void updateCameraPose(Unk800BCE54_28 *arg0)
+void updateCameraPose(StageCamera *arg0)
 {
     CamPose old;
     s32 mode;
@@ -1004,7 +1004,8 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     case 0x2000:
         break;
     case 0x40000000:
-        moveFreeCameraFromPad((Unk800B3B94 *)&arg0->positionX, (Unk800B3B94 *)((char *)arg0 + 0x64), (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
+        moveFreeCameraFromPad((TargetSite *)&arg0->positionX, (TargetSite *)((char *)arg0 + 0x64),
+                              (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
         if (gameDisplayState->input.pressed & 0x4000) {
             for (i = (arg0->flagsAndSlot & 0x3F) + 1; i < 0x40; i++) {
                 if (!(~sceneObjectSlots[i]->flags & 0x4000)) {

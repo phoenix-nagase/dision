@@ -121,7 +121,7 @@ void initPanelPackets(void)
     clearHudCueMessage();
 }
 
-void drawHudPanel(Unk80063E4C *arg0)
+void drawHudPanel(MissionHudFrame *arg0)
 {
     beginPanelPackets();
     if ((stageScene->sceneState & 4) && (~gameDisplayState->flags & 0x20000000))
@@ -566,9 +566,9 @@ void resetPanelSelection(void)
 void selectPanelMessagePair(s32);
 s32 checkMissionBoundary(s32);
 
-void updatePanelSelection(Unk80063E4C *state)
+void updatePanelSelection(MissionHudFrame *state)
 {
-    Unk800BCE4C *player = sceneObjectSlots[0];
+    SceneObject *player = sceneObjectSlots[0];
     u8 active = 0;
     int a, b;
 

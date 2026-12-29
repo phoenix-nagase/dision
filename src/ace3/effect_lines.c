@@ -184,7 +184,7 @@ void recordAndStartTerrainStrikeEffect(void *a0, void *a1)
 
 void emitSparkWithOptionalColumn(s32 *a0, int a1)
 {
-    Unk800BCF90_1098 *p;
+    StageParticle *p;
     s32 x = a0[0];
     s32 y = a0[1];
     s32 z = a0[2];
@@ -198,7 +198,7 @@ void emitSparkWithOptionalColumn(s32 *a0, int a1)
     int r, speed, life;
     int first;
 
-    p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    p = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (p) {
         first = rand();
         p->age = 10;
@@ -219,7 +219,7 @@ void emitSparkWithOptionalColumn(s32 *a0, int a1)
         size = 0xC8;
         i = 0;
         do {
-            p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+            p = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
             if (!p)
                 break;
             r = rand();
@@ -252,14 +252,14 @@ void emitStationaryParticlePair(int *a, int unused)
     int x = a[0];
     int y = a[1] + 0xFFF10000;
     int z = a[2];
-    Unk800BCF90_1098 *p;
+    StageParticle *p;
     int r;
     int h;
     int v = 0xDC;
     int i = 0;
 
     while (i < 2) {
-        p = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+        p = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (p == 0)
             break;
         r = rand();
@@ -285,10 +285,10 @@ void emitSparkWithOptionalFlash(int *p, int flag)
     int x = p[0];
     int y = p[1];
     int z = p[2];
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
     int r;
 
-    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (e != 0) {
         r = rand();
         e->age = 10;
@@ -305,7 +305,7 @@ void emitSparkWithOptionalFlash(int *p, int flag)
         e->baseSize = (r & 0x7F) + 0x1F4;
     }
     if (flag) {
-        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        e = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (e != 0) {
             r = rand();
             e->age = 10;
@@ -329,10 +329,10 @@ void emitSmallSparkWithOptionalFlash(int *p, int flag)
     int x = p[0];
     int y = p[1];
     int z = p[2];
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
     int r;
 
-    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
+    e = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (e != 0) {
         r = rand();
         e->age = 10;
@@ -349,7 +349,7 @@ void emitSmallSparkWithOptionalFlash(int *p, int flag)
         e->baseSize = (r & 0x7F) + 0x190;
     }
     if (flag) {
-        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
+        e = (StageParticle *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (e != 0) {
             r = rand();
             e->age = 8;

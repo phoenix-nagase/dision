@@ -144,19 +144,21 @@ typedef struct {
     s32 f98;
     s32 f9C;
     s32 fA0;
-} Unk800BD080_C8;
+} WeaponProjectile;
+typedef WeaponProjectile Unk800BD080_C8; /* Earlier header name. */
 
 typedef struct {
     s32 flags;
     s32 life;
     VECTOR start, end, velocity;
     s32 ownerFlags;
-} Unk800BD080_15D0;
+} GunShot;
+typedef GunShot Unk800BD080_15D0; /* Earlier header name. */
 
 typedef struct {
     s16 delay, effectMask;
     s32 targetFlags, sourceFlags;
-} Unk800BD080_33E4;
+} DelayedEffect;
 
 typedef struct { VECTOR position; SVECTOR rotation; } ObjectPose;
 
@@ -174,14 +176,14 @@ typedef struct {
     u8 slots[64];
     u8 users[64];
     u8 owners[64];
-    Unk800BD080_C8 weaponProjectiles[32];
+    WeaponProjectile weaponProjectiles[32];
     u32 weaponProjectileMask;
     s32 requestCount;
     ParticleRequest requests[8];
-    Unk800BD080_15D0 gunShots[128];
+    GunShot gunShots[128];
     u32 gunShotMasks[4];
     u32 delayedEffectMask;
-    Unk800BD080_33E4 delayedEffects[32];
+    DelayedEffect delayedEffects[32];
 } ParticlePools;
 
 
@@ -213,7 +215,7 @@ typedef struct {
     s32 f68;
     ObjectPose f6C;
     VECTOR f84;
-} Unk800BCE4C;
+} SceneObject;
 
 typedef struct { s32 x, z, width, depth; } ViewBounds;
 
@@ -221,11 +223,11 @@ typedef struct {
     VECTOR position;
     SVECTOR rotation;
     ViewBounds preferred, allowed;
-} Unk800B3B94;
+} TargetSite;
 
-typedef struct { s32 objectIndex; VECTOR offset; } Unk800B3E6C;
+typedef struct { s32 objectIndex; VECTOR offset; } TargetObjectOffset;
 
-typedef struct { VECTOR offset; } Unk800B3EBC;
+typedef struct { VECTOR offset; } TargetAircraftOffset;
 
 /* Object IDs selecting the same draw setups differ between releases. */
 #ifdef REGION_INTERNATIONAL
@@ -301,12 +303,22 @@ enum { TRAIL_HALF_WIDTH = 0x60, TRAIL_OFFSET_COUNT = 96 };
 enum { TRAIL_HALF_WIDTH = 0xC0, TRAIL_OFFSET_COUNT = 62 };
 #endif
 
-typedef struct { u8 modelIndex; u8 modelFlags; u16 modelFrameQ12; u8 drawListMask; u8 cameraSelected; u8 plainSetupIndex; u8 partSetupIndex; void *pose; s32 objectFlags; } Unk80067380;
+typedef struct {
+    u8 modelIndex;
+    u8 modelFlags;
+    u16 modelFrameQ12;
+    u8 drawListMask;
+    u8 cameraSelected;
+    u8 plainSetupIndex;
+    u8 partSetupIndex;
+    void *pose;
+    s32 objectFlags;
+} SceneDrawEntry;
 
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE4C, position) == 8, "player pose origin");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) - __builtin_offsetof(Unk800BCE4C, position)
+_Static_assert(__builtin_offsetof(SceneObject, position) == 8, "player pose origin");
+_Static_assert(__builtin_offsetof(SceneObject, rotation) - __builtin_offsetof(SceneObject, position)
                == __builtin_offsetof(CamPose, rot), "player pose rotation");
 #endif
 
@@ -401,13 +413,13 @@ typedef struct {
     u_long *packetCursor;
     u_long *orderingTables[2];
     u_long *packetBuffers[2];
-    Unk800BCE54_28 *activeCamera;
+    StageCamera *activeCamera;
     MATRIX cameraMatrix;
     MATRIX viewMatrix;
     MATRIX lightMatrix; /* Third row holds the gun flash direction. */
     MATRIX lightColorMatrix;
     s32 backColor[3];
-    Unk800BCE54_28 camera;
+    StageCamera camera;
     StageTerrain terrain;
     char pad250[8];
     FarModelCastView **farModels;
@@ -547,14 +559,14 @@ typedef struct {
     s32 speed, healthRatio, count, targetHalfAngle, marks, dim;
     s32 groundY;
     s32 groundClearance;
-    Unk800BCE54_28 *activeCamera;
+    StageCamera *activeCamera;
     struct ChaseView *chaseView;
-} Unk80063E4C;
+} MissionHudFrame;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk80063E4C, groundClearance) == 0x30, "HUD ground clearance");
-_Static_assert(__builtin_offsetof(Unk80063E4C, chaseView) == 0x38, "HUD chase view");
-_Static_assert(sizeof(Unk80063E4C) == 0x3C, "HUD argument");
+_Static_assert(__builtin_offsetof(MissionHudFrame, groundClearance) == 0x30, "HUD ground clearance");
+_Static_assert(__builtin_offsetof(MissionHudFrame, chaseView) == 0x38, "HUD chase view");
+_Static_assert(sizeof(MissionHudFrame) == 0x3C, "HUD argument");
 #endif
 
 typedef struct {
@@ -612,7 +624,7 @@ typedef struct {
     SPRT damage[6];
     Unk8005DCA8 lowerRightFrame;
     Unk8005DEFC upperLeftFrame;
-} Unk8005E178;
+} HudInstrumentPackets;
 
 /* Allocated by allocatePlayerFlightState. The filter stores the first three
  * controls in a different order from the state and output. */
@@ -647,7 +659,7 @@ typedef struct {
 
 typedef struct {
     u8 data[24];
-} __attribute__((packed)) Unk800287E4;
+} __attribute__((packed)) PadAxisOptions;
 
 typedef struct {
     int pad[4];
@@ -680,7 +692,7 @@ typedef struct {
 
 /* These two are defined in this unit (the target reaches them via $gp),
    so they must be tentative definitions, not extern declarations. */
-typedef struct { char pad28[0x28]; Unk800BCE54_28 *f28; } Unk800797FC_54;
+typedef struct { char pad28[0x28]; StageCamera *f28; } Unk800797FC_54;
 
 typedef struct {
     void (*f[4])(int *, int);
@@ -705,14 +717,14 @@ typedef struct {
     s16 motionFlags;
     s16 drawParams;
     s16 baseSize;
-} Unk800BCF90_60C;
+} EffectPoint;
 
 /* Three pools with a mask of the slots in use and of those taken since the last clear. */
 typedef struct {
     s32 activeMasks[3];
-    Unk800BCF90_60C slots[3][32];
+    EffectPoint slots[3][32];
     s32 movieFrameMasks[3];
-} Unk800BCF90_600;
+} EffectPointPool;
 
 typedef struct { u8 data[20]; } EffectParams;
 
@@ -756,7 +768,8 @@ typedef struct {
     s16 motionFlagsOrBurstSize;
     s16 drawParams;
     s16 baseSize;
-} Unk800BCF90_1098;
+} StageParticle;
+typedef StageParticle Unk800BCF90_1098; /* Earlier header name. */
 
 /* A slot of the pool at 0x33C0 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct {
@@ -767,7 +780,7 @@ typedef struct {
     s32 packedPitchYawOrCallback;
     s16 drawKind;
     s16 baseSize;
-} Unk800BCF90_33C0;
+} EffectBurstSlot;
 
 /* A slot of the pool at 0x36C4 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct EffectCallbackSlot {
@@ -777,7 +790,7 @@ typedef struct EffectCallbackSlot {
     s32 y;
     s32 z;
     void (*callback)(int, struct EffectCallbackSlot *);
-} Unk800BCF90_36C4;
+} EffectCallbackSlot;
 
 /* The cast uses packed XYZ triplets. The final triplet ends at the allocation boundary. */
 typedef struct {
@@ -797,13 +810,13 @@ typedef struct {
     SVECTOR flareDirection;
     SVECTOR flareCorners[4];
     SVECTOR flareDirectionQ12;
-    Unk800BCF90_600 pointPool;
+    EffectPointPool pointPool;
     s32 particleMasks[10];
-    Unk800BCF90_1098 particles[10][32];
+    StageParticle particles[10][32];
     s32 burstMask;
-    Unk800BCF90_33C0 bursts[32];
+    EffectBurstSlot bursts[32];
     s32 callbackMask;
-    Unk800BCF90_36C4 callbacks[32];
+    EffectCallbackSlot callbacks[32];
     GunEffect gun;
     s32 lineMasks;
     LineEffect lineEffects[16];
@@ -820,7 +833,7 @@ typedef struct {
     s32 originX;
     s32 originY;
     s32 originZ;
-} Unk8009351C;
+} MovieEffectSource;
 
 
 /* What emitMovieLineEffect fills a slot from. */
@@ -848,7 +861,7 @@ typedef struct {
     u32 color;
     s16 depth; /* depth */
     u16 uv;
-} Unk80096518;
+} CellVertex;
 
 /* A screen point of the scratchpad below, read whole or by half. */
 typedef union {
@@ -907,12 +920,12 @@ typedef struct {
     s32 clipCode;
     s32 screenXY;
     s32 color;
-} Unk8009830C_Out;
+} ProjectedRingPoint;
 
 typedef struct {
     char pad0[0x4C];
     s32 ringXY[20];
-} Unk8009830C;
+} TunnelRing;
 
 typedef struct {
     char pad0[0x20];
@@ -977,7 +990,7 @@ typedef struct {
     s16 startDepth;
     s16 endDepth;
     s32 drawLife;
-} Unk80090A74;
+} ProjectedGunTracer;
 /* What movieDecoder points to: the state around the DecDCT (MDEC) calls. */
 typedef struct {
     u8 inputIndex;
@@ -1113,7 +1126,7 @@ typedef struct { u8 destructionEffectCode; u8 startTrigger; u8 endMode; u8 frame
 /* One of the records secondaryObjectBindings points to, 0x28 bytes each. */
 typedef struct {
     char pad0[4];
-    Unk800BCE4C *sceneObject;
+    SceneObject *sceneObject;
     SecondaryObjectDef *definition;
     ObjectKindProfile *kindParams;
     SecondaryAttackProfile *attackParams;
@@ -1259,7 +1272,7 @@ typedef struct {
 /* One of the records primaryObjectBindings points to, 0x40 bytes each. */
 typedef struct {
     char pad0[4];
-    Unk800BCE4C *sceneObject;
+    SceneObject *sceneObject;
     ObjectController *controller;
     PrimaryObjectDef *definition;
     ObjectKindProfile *kindParams;
@@ -1367,7 +1380,20 @@ typedef struct {
     u8 voiceId, sampleId, portraitSelector;
 } PanelCue;
 
-typedef struct { s32 weaponAmmo, targetHalfAngle, primaryTargetRange, alternateTargetRange, cameraTargetSlot, lockedTargetSlot; } Unk8003A23C;
+/* One exchange with updatePlayerTargeting. Only flight supplies all four inputs. */
+typedef struct {
+    s32 weaponAmmo;
+    s32 targetHalfAngle;
+    s32 primaryTargetRange;
+    s32 alternateTargetRange;
+    s32 cameraTargetSlot;
+    s32 lockedTargetSlot;
+} TargetingFrame;
+
+/* Earlier header names used by consumers of the shared layouts. */
+typedef SceneObject Unk800BCE4C;
+typedef TargetSite Unk800B3B94;
+typedef TargetingFrame Unk8003A23C;
 
 /* What the entries of the pointer table at 0x800C6ED0 point to. */
 typedef struct {
@@ -1385,12 +1411,31 @@ typedef struct {
     s32 onScreenTicks;
 } ObjectSlotState;
 
-typedef struct { char pad0[4]; u8 r0; u8 g0; u8 b0; char pad7; s16 x0; s16 y0; u8 u0; u8 v0; char padE[2]; s16 w; s16 h; } Unk800BCFBC_1008;
+typedef struct {
+    char pad0[4];
+    u8 r0;
+    u8 g0;
+    u8 b0;
+    char pad7;
+    s16 x0;
+    s16 y0;
+    u8 u0;
+    u8 v0;
+    char padE[2];
+    s16 w;
+    s16 h;
+} TargetSpritePacket;
 
 /* The packets targetPacketBase holds, in four runs after its 8-byte head: 0x10, 0x18, 0x14 and 0x14 bytes each. */
-typedef struct { u_long f0; char pad4[20]; } Unk800BCFBC_408;
+typedef struct { u_long f0; char pad4[20]; } TargetLinePacket;
 
-typedef struct { u_long f0; u_long f4; LINE_F2 linesF2[0x40]; Unk800BCFBC_408 linesF3[0x80]; Unk800BCFBC_1008 labelAndIconSprites[0x40]; SPRT distanceDigits[4]; } Unk800BCFBC;
+typedef struct {
+    u_long f0, f4;
+    LINE_F2 linesF2[0x40];
+    TargetLinePacket linesF3[0x80];
+    TargetSpritePacket labelAndIconSprites[0x40];
+    SPRT distanceDigits[4];
+} TargetHudPackets;
 
 typedef struct { u8 u; u8 v; u8 width; u8 height; } Unk800B10CC;
 
@@ -1532,8 +1577,13 @@ typedef struct {
 
 /* The replay camera can follow either subject. Its movement delta and
    the other position contain three words each. The offset uses halfwords. */
-typedef struct { s32 position[3]; char pad0C[4]; u16 pitch; u16 yaw; u16 roll; } Unk8007A260_A0;
-typedef struct { Unk8007A260_A0 *subjectPose; s32 *otherPosition; s32 *subjectDelta; s16 *cameraOffset; } Unk8007A260_A;
+typedef struct { s32 position[3]; char pad0C[4]; u16 pitch; u16 yaw; u16 roll; } ReplaySubjectPose;
+typedef struct {
+    ReplaySubjectPose *subjectPose;
+    s32 *otherPosition;
+    s32 *subjectDelta;
+    s16 *cameraOffset;
+} ReplayCameraSubject;
 
 /* Fixed-position tracking starts at phase zero and advances the frame
    counter in phase one. */
@@ -1541,7 +1591,7 @@ typedef struct { s32 phase; s32 positionX; s32 positionY; s32 positionZ; char pa
 
 /* Kind 1 sends the generated pose through smoothReplayPose before use. */
 typedef struct {
-    s32 (*step)(Unk8007A260_A *, ReplayCameraStepState *, s32);
+    s32 (*step)(ReplayCameraSubject *, ReplayCameraStepState *, s32);
     s16 limit;
     s16 kind;
 } CamMode;
@@ -1554,11 +1604,11 @@ typedef struct {
         u32 word;
     } state;
     s32 poseWords[6];
-} Unk800BD0B8_818;
+} ReplayObjectRecord;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800BD0B8_818) == 0x20, "replay entry stride");
-_Static_assert(__builtin_offsetof(Unk800BD0B8_818, poseWords) == 8, "replay position");
+_Static_assert(sizeof(ReplayObjectRecord) == 0x20, "replay entry stride");
+_Static_assert(__builtin_offsetof(ReplayObjectRecord, poseWords) == 8, "replay position");
 #endif
 
 /* What replayRing points to. */
@@ -1567,10 +1617,10 @@ typedef struct {
     int *bufferBase, *wrapLimit, *writeCursor, *oldestCursor;
     int frameMarkerSeen;
     int records[64][8];
-    Unk800BD0B8_818 objectBaseline[64];
+    ReplayObjectRecord objectBaseline[64];
     int playbackFrame;
     int *readCursor;
-    Unk800BD0B8_818 playback[64];
+    ReplayObjectRecord playback[64];
     int playerDelta[3], pad182C;
     int targetDelta[3], pad183C;
     int requestedTarget, activeTarget, targetDelay;
@@ -1583,13 +1633,13 @@ typedef struct {
 typedef struct {
     s32 point0X, point0Y, point0Z, fC;
     s32 point1X, point1Y, point1Z, f1C;
-} Unk800BD0B0_Msg;
+} NarrowMessageSample;
 
 typedef struct {
     s32 nextSample, oldestSample;
     s32 sampleAges[32], sampleCountdowns[32];
-    Unk800BD0B0_Msg samples[32];
-} Unk800BD0B0_Chan;
+    NarrowMessageSample samples[32];
+} NarrowMessageChannel;
 
 /* Wide trails store the center and three edges. Each fourth word is retained. */
 typedef struct {
@@ -1603,15 +1653,15 @@ typedef struct {
     s32 nextSample, oldestSample;
     s32 sampleAges[32], sampleCountdowns[32];
     WideTrailSample samples[32];
-} Unk800BD0B0_Chan2;
+} WideMessageChannel;
 
 /* Each mask tracks allocated channels. Each object slot holds a channel or -1. */
 typedef struct {
     u32 wideChannelMask;
-    Unk800BD0B0_Chan2 wideChannels[32];
+    WideMessageChannel wideChannels[32];
     s8 wideSlots[32];
     u32 narrowChannelMask;
-    Unk800BD0B0_Chan narrowChannels[32];
+    NarrowMessageChannel narrowChannels[32];
     s8 narrowSlots[32];
 } MessageChannels;
 
@@ -1623,10 +1673,10 @@ _Static_assert(__builtin_offsetof(ReplayRing, targetDelta) == 0x1830, "replay ta
 _Static_assert(__builtin_offsetof(ReplayRing, requestedTarget) == 0x1840, "replay requestedTarget");
 _Static_assert(__builtin_offsetof(ReplayRing, activeTarget) == 0x1844, "replay activeTarget");
 _Static_assert(__builtin_offsetof(ReplayRing, targetDelay) == 0x1848, "replay targetDelay");
-_Static_assert(sizeof(Unk800BD0B0_Msg) == 0x20, "narrow sample");
+_Static_assert(sizeof(NarrowMessageSample) == 0x20, "narrow sample");
 _Static_assert(sizeof(WideTrailSample) == 0x40, "wide sample");
-_Static_assert(sizeof(Unk800BD0B0_Chan) == 0x508, "narrow channel");
-_Static_assert(sizeof(Unk800BD0B0_Chan2) == 0x908, "wide channel");
+_Static_assert(sizeof(NarrowMessageChannel) == 0x508, "narrow channel");
+_Static_assert(sizeof(WideMessageChannel) == 0x908, "wide channel");
 _Static_assert(__builtin_offsetof(MessageChannels, narrowChannelMask) == 0x12124, "narrow mask");
 _Static_assert(__builtin_offsetof(MessageChannels, narrowChannels) == 0x12128, "narrow channels");
 _Static_assert(__builtin_offsetof(MessageChannels, wideSlots) == 0x12104, "wide channel slots");
@@ -1640,7 +1690,7 @@ typedef struct {
     s32 closingDelta;
     u16 listenerAngle;
     s16 blendOffset;
-} Unk8002E8DC;
+} VoiceSourceMotion;
 
 typedef struct {
     u8 width, height, rows;
@@ -1727,7 +1777,7 @@ typedef struct {
     s32 pendingVoiceFlags, preset;
     s32 objectIndex;
     ObjectPose pose;
-    Unk8002E8DC direction;
+    VoiceSourceMotion direction;
     u8 alternate[8];
     EffA firstEffect, thirdEffect;
     VoiceVolume firstVolume, secondVolume, thirdVolume;
@@ -1735,22 +1785,22 @@ typedef struct {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ParticleRequest) == 16, "particle request stride");
-_Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect slot stride");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, positionX) == 0x1C, "effect position");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, normal) == 0x10, "retained projectile normal");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, sourceFlags) == 0x6C, "projectile source");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, targetSlotOrFlags) == 0x70, "projectile target");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, targetPosition) == 0x74, "projectile position pointer");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, targetVelocity) == 0x78, "projectile velocity pointer");
+_Static_assert(sizeof(WeaponProjectile) == 0xA4, "effect slot stride");
+_Static_assert(__builtin_offsetof(WeaponProjectile, positionX) == 0x1C, "effect position");
+_Static_assert(__builtin_offsetof(WeaponProjectile, normal) == 0x10, "retained projectile normal");
+_Static_assert(__builtin_offsetof(WeaponProjectile, sourceFlags) == 0x6C, "projectile source");
+_Static_assert(__builtin_offsetof(WeaponProjectile, targetSlotOrFlags) == 0x70, "projectile target");
+_Static_assert(__builtin_offsetof(WeaponProjectile, targetPosition) == 0x74, "projectile position pointer");
+_Static_assert(__builtin_offsetof(WeaponProjectile, targetVelocity) == 0x78, "projectile velocity pointer");
 _Static_assert(__builtin_offsetof(ParticlePools, weaponProjectiles) == 0xC8, "weapon projectile array");
 _Static_assert(__builtin_offsetof(ParticlePools, weaponProjectileMask) == 0x1548, "weapon projectile mask");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, fA0) == 0xA0, "delay divisor");
+_Static_assert(__builtin_offsetof(WeaponProjectile, fA0) == 0xA0, "delay divisor");
 _Static_assert(__builtin_offsetof(ParticlePools, delayedEffects) == 0x33E4, "delayed effects");
 _Static_assert(__builtin_offsetof(ParticlePools, requestCount) == 0x154C, "request count");
 _Static_assert(__builtin_offsetof(ParticlePools, requests) == 0x1550, "launch queue");
 _Static_assert(__builtin_offsetof(ParticlePools, gunShots) == 0x15D0, "particle pool");
 _Static_assert(sizeof(ParticlePools) == 0x3564, "effects allocation");
-_Static_assert(sizeof(Unk800BCF90_36C4) == 20, "callback slot");
+_Static_assert(sizeof(EffectCallbackSlot) == 20, "callback slot");
 _Static_assert(sizeof(ChannelMap) == 16, "channel map");
 _Static_assert(sizeof(TrackedSlot) == 0x5C, "tracked slot stride");
 _Static_assert(__builtin_offsetof(TrackedSlot, pose) == 0xC, "object pose");

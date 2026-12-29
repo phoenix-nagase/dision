@@ -140,8 +140,8 @@ void linkTitleFrame(void)
     titleFrame->ot = titleFrame->tables[DISPLAY->displayBufferIndex];
     titleFrame->packet = (int)titleFrame->buffers[DISPLAY->displayBufferIndex];
     ClearOTagR(titleFrame->ot, 16);
-    setaddr(titleFrame->ot, getaddr(DISPLAY->f8));
-    setaddr(DISPLAY->f8, &titleFrame->ot[15]);
+    setaddr(titleFrame->ot, getaddr(DISPLAY->sceneOrderingTableSlot));
+    setaddr(DISPLAY->sceneOrderingTableSlot, &titleFrame->ot[15]);
     linkMenuDrawTable(titleFrame->ot + 15);
 }
 

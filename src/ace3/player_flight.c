@@ -123,9 +123,9 @@ AircraftSpec *aircraftSpecForId(int a0)
 
 void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 
-void initPlayerAircraft(Unk800BCE4C *p)
+void initPlayerAircraft(SceneObject *p)
 {
-    Unk800BCE4C *player;
+    SceneObject *player;
     AircraftSpec *spec;
     int i;
 
@@ -204,7 +204,7 @@ void initPlayerAircraft(Unk800BCE4C *p)
 
 void restorePlayerHealthForRetry(void)
 {
-    Unk800BCE4C *s0 = *sceneObjectSlots;
+    SceneObject *s0 = *sceneObjectSlots;
     AircraftSpec *r;
 
     s0->flags |= 0x1C000;
@@ -308,7 +308,7 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
     s32 maxX, maxY, maxZ;
     u32 buttons;
     s32 scaled;
-    Unk800BCE4C *player = sceneObjectSlots[0];
+    SceneObject *player = sceneObjectSlots[0];
 
     if (in->held < 0 && (gameDisplayState->displayBufferIndex || AXIS_ABS(player->rotation.vz) >= 0x223)) {
         if (playerFlightState->flightMode == 0x1000000)
@@ -408,7 +408,7 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
 }
 
 void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
-                   Unk800BCE4C *player, s32 *rates, PlayerFlightState *settings)
+                   SceneObject *player, s32 *rates, PlayerFlightState *settings)
 {
     SVECTOR *rot = &player->rotation;
     s32 x, y, throttle, maxX, maxY;
@@ -855,7 +855,7 @@ extern SVECTOR targetForward[];
 /* Aims a1 at where a0 faces: a0's rotation (transposed) times a1's own gives
    the matrix that turns the constant direction into a1's frame; the two
    angles of the result go to a1 + 0x38 and + 0x3A, and + 0x3C is cleared. */
-void updateRelativeAimAngles(Unk800BCE4C *player, PlayerFlightState *st)
+void updateRelativeAimAngles(SceneObject *player, PlayerFlightState *st)
 {
     MATRIX m1;
     MATRIX m2;
@@ -885,7 +885,7 @@ void playFlightPadEffect(int);
    bank, the nose is drawn toward the aim angles, the stick axes scaled by
    the rate limits feed the running turn rates (clamped, then decayed), and
    thrust from computeWingedThrust plus two drag terms change the velocity. */
-void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFlightState *st)
+void stepWingedFlight(SceneObject *player, AxisOutput *in, s32 *lim, PlayerFlightState *st)
 {
     SVECTOR sv;
     VECTOR acc;
@@ -1377,7 +1377,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
    itself). The throttle gives a thrust along the nose, cut when it would
    push past the speed range; with a drag of 1/256 it changes the velocity,
    which is clamped per axis to 0xB4000. */
-void stepZeroGravityFlight(Unk800BCE4C *body, AxisOutput *in, FlightLimits *lim, PlayerFlightState *st)
+void stepZeroGravityFlight(SceneObject *body, AxisOutput *in, FlightLimits *lim, PlayerFlightState *st)
 {
     SVECTOR sv;
     VECTOR acc;
@@ -1515,15 +1515,15 @@ void stepZeroGravityFlight(Unk800BCE4C *body, AxisOutput *in, FlightLimits *lim,
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(PlayerFlightState, referenceAngles) == 0x40, "reference angles");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, orientationDelta) == 0x30, "turn delta");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, motionAndHitFlags) == 0x54, "orientation requests");
+_Static_assert(__builtin_offsetof(SceneObject, orientationDelta) == 0x30, "turn delta");
+_Static_assert(__builtin_offsetof(SceneObject, motionAndHitFlags) == 0x54, "orientation requests");
 #endif
 
 /* Applies an object's pending orientation requests (the bits of the word at
    +0x54, cleared afterwards except the top byte) when both of bits 14 and 15
    of its first word are set: angle and vector updates from its own rotation
    or from ref's, and last the aim of updateRelativeAimAngles, here inline. */
-void applyPlayerOrientationRequests(Unk800BCE4C *obj, PlayerFlightState *ref)
+void applyPlayerOrientationRequests(SceneObject *obj, PlayerFlightState *ref)
 {
     MATRIX m1;
     MATRIX m2;
@@ -1578,13 +1578,13 @@ void advancePlayerPosition(void *arg)
 
 int castSegmentAgainstObject(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
 
-void checkPlayerObjectContacts(Unk800BCE4C *obj, PlayerFlightState *state)
+void checkPlayerObjectContacts(SceneObject *obj, PlayerFlightState *state)
 {
     s32 dx, dy, dz;
     s32 span, absX;
     s32 motion, motionSq, cx, cy, cz;
     s32 i;
-    Unk800BCE4C *other;
+    SceneObject *other;
     s32 offX, offY, offZ, radius;
 
     dx = obj->velocity.vx;
@@ -1627,7 +1627,7 @@ void checkPlayerObjectContacts(Unk800BCE4C *obj, PlayerFlightState *state)
     }
 }
 
-void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
+void resolvePlayerTerrainContact(SceneObject *obj, PlayerFlightState *p)
 {
     VECTOR next, other;
     s32 side = 0;
@@ -1837,7 +1837,7 @@ s32 probeGroundHeight(V3_800711FC *a0, s16 *a1, s32 *a2) {
 void queuePlayerGunParticle(s32 arg0)
 {
     MATRIX m;
-    Unk800BCE4C *obj = sceneObjectSlots[0];
+    SceneObject *obj = sceneObjectSlots[0];
     SVECTOR *v = &displayScene->secondary.effects->gunParticleOffset;
 
     buildYxzRotationQ12(&obj->rotation, &m);
@@ -1948,7 +1948,7 @@ void fireGun6(void)
     }
 }
 
-void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, ObjectPose *arg1)
+void buildPlayerWeaponLaunchPose(SceneObject *arg0, ObjectPose *arg1)
 {
     MATRIX m;
     SVECTOR *v = &displayScene->secondary.effects->weaponLaunchOffsets[playerFlightOutput->weaponAmmo & 1];
@@ -2007,7 +2007,7 @@ extern void playWeaponLaunchPadEffect(int);
 
 void fireStandardPlayerMissile(char *a0)
 {
-    Unk800BCE4C *r;
+    SceneObject *r;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
@@ -2027,7 +2027,7 @@ void fireStandardPlayerMissile(char *a0)
 
 void firePlayerMissileWithParticleTrail(char *a0)
 {
-    Unk800BCE4C *r;
+    SceneObject *r;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
@@ -2048,7 +2048,7 @@ void firePlayerMissileWithParticleTrail(char *a0)
 void firePlayerQuickLaunchMissile(char *a0)
 {
     ObjectPose buf;
-    Unk800BCE4C *q;
+    SceneObject *q;
 
     if (playerFlightOutput->weaponAmmo != 0) {
         if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->weaponSlotCount, 0x4B) != 0) {
@@ -2065,7 +2065,7 @@ void firePlayerQuickLaunchMissile(char *a0)
 
 void firePlayerTerrainGuidedMissile(char *a0)
 {
-    Unk800BCE4C *s0;
+    SceneObject *s0;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
@@ -2084,7 +2084,7 @@ void firePlayerTerrainGuidedMissile(char *a0)
 void firePlayerSplittingMissile(char *arg)
 {
     ObjectPose buf;
-    Unk800BCE4C *s0;
+    SceneObject *s0;
 
     if (playerFlightOutput->weaponAmmo != 0) {
         if (countFreeAndArmFirstWeaponSlot(arg, playerFlightOutput->weaponSlotCount, 0xFA) != 0) {
@@ -2101,7 +2101,7 @@ void firePlayerSplittingMissile(char *arg)
 
 void firePlayerBoostedAreaProjectile(char *a0)
 {
-    Unk800BCE4C *s;
+    SceneObject *s;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0) {
@@ -2121,7 +2121,7 @@ void firePlayerBoostedAreaProjectile(char *a0)
 
 void firePlayerWideAreaProjectileWithTrail(char *a0)
 {
-    Unk800BCE4C *s;
+    SceneObject *s;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0) {
@@ -2144,8 +2144,8 @@ extern void recordAndStartTerrainStrikeEffect(void *, void *);
 void firePlayerDelayedTargetStrike(char *a0)
 {
     PlayerFlightOutput *a1;
-    Unk800BCE4C *s0;
-    Unk800BCE4C *p;
+    SceneObject *s0;
+    SceneObject *p;
 
     a1 = playerFlightOutput;
     if (a1->weaponAmmo != 0 && a1->lockedTargetSlot != -1) {
@@ -2165,7 +2165,7 @@ void firePlayerDelayedTargetStrike(char *a0)
 
 void firePlayerUnguidedProjectile(char *a0)
 {
-    Unk800BCE4C *s;
+    SceneObject *s;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0) {
@@ -2185,7 +2185,7 @@ void firePlayerUnguidedProjectile(char *a0)
 
 void firePlayerBallisticAreaProjectile(char *arg0)
 {
-    Unk800BCE4C *s0;
+    SceneObject *s0;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
@@ -2203,7 +2203,7 @@ void firePlayerBallisticAreaProjectile(char *arg0)
 
 void firePlayerQuickTargetStrike(char *a0)
 {
-    Unk800BCE4C *s0;
+    SceneObject *s0;
     if (playerFlightOutput->weaponAmmo) {
         if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->weaponSlotCount, 0xB4)) {
             playerFlightState->flightEventFlags |= 0x4000;
@@ -2255,11 +2255,11 @@ void playGunHitPadEffect(void);
 void playWeaponHitPadEffect(void);
 s32 getPlayerGunOverride(void);
 s32 getPlayerWeaponOverride(void);
-void applyPlayerOrientationRequests(Unk800BCE4C *, PlayerFlightState *);
+void applyPlayerOrientationRequests(SceneObject *, PlayerFlightState *);
 
 void updatePlayerDamageContactAndWeapons(s32 flags)
 {
-    Unk800BCE4C *obj = sceneObjectSlots[0];
+    SceneObject *obj = sceneObjectSlots[0];
     AircraftSpec *spec = playerFlightOutput->aircraftSpec;
     s32 damage, ground, capacity, selection;
     s32 gun, weapon, alt;
@@ -2403,7 +2403,7 @@ void resetPlayerFlightAtPose(ObjectPose *pose)
     SVECTOR forward;
     MATRIX m;
     VECTOR velocity;
-    Unk800BCE4C *player = sceneObjectSlots[0];
+    SceneObject *player = sceneObjectSlots[0];
     PlayerFlightState *p = playerFlightState;
     AxisState *state = flightAxisState;
     AxisOutput *out = flightAxisOutput;
@@ -2454,7 +2454,7 @@ void resetPlayerFlightAtPose(ObjectPose *pose)
     updateRelativeAimAngles(player, p);
 }
 
-void selectWingedFlightControls(Unk800BCE4C *player, s32 *rates)
+void selectWingedFlightControls(SceneObject *player, s32 *rates)
 {
     GameDisplayState *p = gameDisplayState;
 
@@ -2468,17 +2468,17 @@ void selectWingedFlightControls(Unk800BCE4C *player, s32 *rates)
 }
 
 extern s32 flightTargetMode;
-extern Unk800B3B94 *selectedTargetSite;
-extern Unk800B3E6C *selectedTargetObject;
-extern Unk800B3EBC *selectedTargetAircraft;
+extern TargetSite *selectedTargetSite;
+extern TargetObjectOffset *selectedTargetObject;
+extern TargetAircraftOffset *selectedTargetAircraft;
 
-s32 isZeroGravityDescentAligned(VECTOR *, Unk800B3B94 *);
-void stepSiteDeceleration(Unk800BCE4C *, PlayerFlightState *, s32);
-s32 stepSiteLaunch(Unk800BCE4C *, PlayerFlightState *, AxisFilter *, Unk800B3B94 *);
-void placePlayerAtTakeoffSite(Unk800BCE4C *, PlayerFlightState *, const Unk800B3B94 *);
-s32 stepTakeoffRoll(Unk800BCE4C *, PlayerFlightState *, AxisOutput *, AxisFilter *, const Unk800B3B94 *, s32);
-int isOutsideTakeoffBounds(const VECTOR *, const Unk800B3B94 *);
-void initAirborneTakeoffPose(Unk800BCE4C *, PlayerFlightState *, AxisOutput *, AxisFilter *, const Unk800B3B94 *, s32);
+s32 isZeroGravityDescentAligned(VECTOR *, TargetSite *);
+void stepSiteDeceleration(SceneObject *, PlayerFlightState *, s32);
+s32 stepSiteLaunch(SceneObject *, PlayerFlightState *, AxisFilter *, TargetSite *);
+void placePlayerAtTakeoffSite(SceneObject *, PlayerFlightState *, const TargetSite *);
+s32 stepTakeoffRoll(SceneObject *, PlayerFlightState *, AxisOutput *, AxisFilter *, const TargetSite *, s32);
+int isOutsideTakeoffBounds(const VECTOR *, const TargetSite *);
+void initAirborneTakeoffPose(SceneObject *, PlayerFlightState *, AxisOutput *, AxisFilter *, const TargetSite *, s32);
 void setCrashCameraPreset(s32);
 
 /* The control block's fields this function reads that PlayerFlightState keeps as padding. */
@@ -2511,7 +2511,7 @@ void updatePlayerFlight(void)
     SVECTOR d;
     VECTOR v;
     TargetView tv;
-    Unk800BCE4C *player = sceneObjectSlots[0];
+    SceneObject *player = sceneObjectSlots[0];
     s32 *rates = playerFlightOutput->aircraftSpec->flight.rates;
 
     switch (playerFlightState->flightMode) {
@@ -2765,7 +2765,7 @@ void updatePlayerFlight(void)
         break;
     case 0x400:
         {
-            Unk800BCE4C *target = sceneObjectSlots[selectedTargetObject->objectIndex];
+            SceneObject *target = sceneObjectSlots[selectedTargetObject->objectIndex];
             s32 r;
 
             checkObjectApproachAlignment(player, selectedTargetObject, selectedTargetAircraft, &aim);
@@ -2827,7 +2827,7 @@ void updatePlayerFlight(void)
         break;
     }
     if (playerFlightState->flightMode & 0x18) {
-        Unk800B3B94 *t = selectedTargetSite;
+        TargetSite *t = selectedTargetSite;
         VECTOR *pos;
         int a, b, c;
         int ta, tb, tc;
@@ -2876,7 +2876,7 @@ void updatePlayerFlight(void)
         playerChaseView->distance = worldDistance(selectedTargetSite, pos);
     }
     if (playerFlightState->flightMode & 0x1F00) {
-        Unk800BCE4C *target = sceneObjectSlots[selectedTargetObject->objectIndex];
+        SceneObject *target = sceneObjectSlots[selectedTargetObject->objectIndex];
         SVECTOR *rot;
         s32 r;
 

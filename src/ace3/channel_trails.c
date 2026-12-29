@@ -5,7 +5,7 @@ MessageChannels *messageChannels;
 int appendWideChannelMessage(int ch, WideTrailSample *m)
 {
     u32 mask = messageChannels->wideChannelMask;
-    Unk800BD0B0_Chan2 *c;
+    WideMessageChannel *c;
     WideTrailSample *e;
     s32 h;
     if (ch == -1) {
@@ -45,7 +45,7 @@ int appendWideChannelMessage(int ch, WideTrailSample *m)
 int updateLastWideChannelMessage(int ch, WideTrailSample *m)
 {
     u32 mask = messageChannels->wideChannelMask;
-    Unk800BD0B0_Chan2 *c;
+    WideMessageChannel *c;
     WideTrailSample *p;
     if (ch < 0 || (~mask & (1U << ch)))
         return -1;
@@ -71,7 +71,7 @@ void tickWideChannels(void)
     int i = 0;
     u32 flags = messageChannels->wideChannelMask;
     int j;
-    Unk800BD0B0_Chan2 *c = messageChannels->wideChannels;
+    WideMessageChannel *c = messageChannels->wideChannels;
 
     for (; i < 32; i++, c++) {
         if (flags & (1U << i)) {
@@ -135,8 +135,8 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
     s32 hidden;
     s32 depthOrEdge; /* FAKE(var): depth and the third edge share sp+0x28. */
     s32 near;
-    Unk800BD0B0_Chan2 *c;
-    Unk800BCE54_28 *view;
+    WideMessageChannel *c;
+    StageCamera *view;
     VECTOR *cam;
     s32 cx;
     s32 cy;
@@ -497,7 +497,7 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
 void updateWideEffectTrails(void)
 {
     s32 i;
-    Unk800BD080_C8 *rec;
+    WeaponProjectile *rec;
     u32 mask;
     MATRIX *m;
     SVECTOR *tbl;
@@ -560,11 +560,11 @@ void updateWideEffectTrails(void)
 
 #undef ROTATE_CHANNEL_OFFSET
 
-int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
+int appendNarrowChannelMessage(int ch, NarrowMessageSample *m)
 {
     u32 mask = messageChannels->narrowChannelMask;
-    Unk800BD0B0_Chan *c;
-    Unk800BD0B0_Msg *e;
+    NarrowMessageChannel *c;
+    NarrowMessageSample *e;
     s32 h;
     if (ch == -1) {
         if (mask == ~0U) return -1;
@@ -596,11 +596,11 @@ int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
     return ch;
 }
 
-int updateLastChannelMessage(int ch, Unk800BD0B0_Msg *m)
+int updateLastChannelMessage(int ch, NarrowMessageSample *m)
 {
     u32 mask = messageChannels->narrowChannelMask;
-    Unk800BD0B0_Chan *c;
-    Unk800BD0B0_Msg *p;
+    NarrowMessageChannel *c;
+    NarrowMessageSample *p;
     if (ch < 0 || (~mask & (1U << ch)))
         return -1;
     c = &messageChannels->narrowChannels[ch];
@@ -619,7 +619,7 @@ void tickNarrowChannels(void)
     int i;
     u32 flags = messageChannels->narrowChannelMask;
     int j;
-    Unk800BD0B0_Chan *c = messageChannels->narrowChannels;
+    NarrowMessageChannel *c = messageChannels->narrowChannels;
 
     for (i = 0; i < 32; i++, c++) {
         if (flags & (1U << i)) {
@@ -639,7 +639,7 @@ void tickNarrowChannels(void)
 /* One cross section of a trail on the scratchpad: its message, the two
    screen points, depth, colour and the shift its coordinates took. */
 typedef struct {
-    Unk800BD0B0_Msg *message;
+    NarrowMessageSample *message;
     s16 x0;
     s16 y0;
     s16 x1;
@@ -687,8 +687,8 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
     s32 nz;
     s32 col;
     s32 nx1; /* FAKE(var): declared early to keep the second X at sp+0x30. */
-    Unk800BD0B0_Chan *c;
-    Unk800BCE54_28 *view;
+    NarrowMessageChannel *c;
+    StageCamera *view;
     VECTOR *cam;
     s32 cz;
     s32 scaleLimit;
@@ -697,7 +697,7 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
     s32 visible;
     s32 j;
     TrailRow *row, *base;
-    Unk800BD0B0_Msg *e;
+    NarrowMessageSample *e;
     VECTOR *q;
     /* FAKE(var): reuse the midpoint deltas for the projected coordinates. */
     s32 dx;
@@ -818,7 +818,7 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
         visible |= (visible >> 1) | ((u32)visible << 1);
         for (j = 0, row = base; j < n; j++, row++) {
             int vx, vy, vz;
-            Unk800BD0B0_Msg *msg;
+            NarrowMessageSample *msg;
             int shift;
 
             if (~visible & (bit << j)) {
@@ -965,7 +965,7 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
 
 typedef struct {
     MATRIX rotation;
-    Unk800BD0B0_Msg sample;
+    NarrowMessageSample sample;
     VECTOR rotated;
 } NarrowTrailScratch;
 
@@ -977,7 +977,7 @@ _Static_assert(__builtin_offsetof(NarrowTrailScratch, rotated) == 0x40, "rotated
 void updateNarrowEffectTrails(void)
 {
     int i;
-    Unk800BCE4C *p;
+    SceneObject *p;
     int s;
     SVECTOR *t;
     u32 x, y, z;

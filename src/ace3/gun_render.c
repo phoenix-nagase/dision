@@ -317,7 +317,7 @@ end:
     sp->packetCursor = prim;
 }
 
-u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
+u_long *drawGun1TracerLines(ProjectedGunTracer *a0, u_long *ot, u_long *prim)
 {
     int s;
     int lim;
@@ -390,7 +390,7 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
 
 #define SPH(i) ((s16)((u16 *)sp)[i])
 
-u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+u_long *drawGun2TracerQuads(ProjectedGunTracer *a0, u_long *ot, POLY_FT4 *prim)
 {
     s32 *sp;
     int s;
@@ -492,7 +492,7 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     return (u_long *)prim;
 }
 
-u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+u_long *drawGun3TracerQuads(ProjectedGunTracer *a0, u_long *ot, POLY_FT4 *prim)
 {
     s32 *sp;
     int s;
@@ -595,7 +595,7 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     return (u_long *)prim;
 }
 
-u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
+u_long *drawGun4ProjectileQuads(ProjectedGunTracer *a0, u_long *ot, u_long *a2)
 {
     POLY_FT4 *prim;
     int s;
@@ -672,7 +672,7 @@ u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
     return (u_long *)prim;
 }
 
-u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+u_long *drawGun6TracerQuads(ProjectedGunTracer *a0, u_long *ot, POLY_FT4 *prim)
 {
     s32 *sp;
     int s;

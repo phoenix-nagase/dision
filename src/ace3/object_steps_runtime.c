@@ -20,7 +20,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     s32 lowSpeed;
     s32 midSpeed;
     s32 highSpeed;
-    Unk800BCE4C *o = sceneObjectSlots[idx];
+    SceneObject *o = sceneObjectSlots[idx];
     ObjectController *a = &objectControllers[idx];
     PrimaryFlightProfile *lim = primaryObjectBindings[idx].flightParams;
     s32 rate;
@@ -54,7 +54,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         tgt = midSpeed;
         break;
     case 4: {
-        Unk800BCE4C *t;
+        SceneObject *t;
 
         n = a->actionTargetSlot;
         t = sceneObjectSlots[n];
@@ -76,7 +76,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         break;
     }
     case 5: {
-        Unk800BCE4C *t;
+        SceneObject *t;
 
         rate = 0x100;
         step = 8;
@@ -99,7 +99,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         break;
     }
     case 6: {
-        Unk800BCE4C *t;
+        SceneObject *t;
 
         t = sceneObjectSlots[a->actionTargetSlot];
         if (a->localGoalDelta.vz < 0) {
@@ -112,7 +112,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         break;
     }
     case 7: {
-        Unk800BCE4C *t;
+        SceneObject *t;
 
         n = a->actionTargetSlot;
         t = sceneObjectSlots[n];
@@ -228,8 +228,8 @@ s32 maxAxisAngle(VECTOR *v)
 }
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE4C, position) == 8, "object position");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) == 24, "object angles");
+_Static_assert(__builtin_offsetof(SceneObject, position) == 8, "object position");
+_Static_assert(__builtin_offsetof(SceneObject, rotation) == 24, "object angles");
 #endif
 s32 transformLocalPoint(ObjectPose *pose, VECTOR *local, VECTOR *out)
 {
@@ -255,12 +255,12 @@ void refreshObjectTargetRanges(void)
 
 int updateTargetRanges(void)
 {
-    Unk800BCE4C *self = sceneObjectSlots[0];
+    SceneObject *self = sceneObjectSlots[0];
     int i;
 
     buildTransposedYxzRotationQ12(&self->rotation, &objectViewState.rotation);
     for (i = 2; i < 64; i++) {
-        Unk800BCE4C *obj = sceneObjectSlots[i];
+        SceneObject *obj = sceneObjectSlots[i];
         ObjectSlotState *target = objectSlotState[i];
 
         obj->flags &= ~0x2000;
@@ -315,7 +315,7 @@ int updateTargetRanges(void)
 s32 updateControllerTargetGeometry(void)
 {
     int i;
-    Unk800BCE4C *plane;
+    SceneObject *plane;
     ObjectController *p;
     VECTOR *target;
 
@@ -353,7 +353,7 @@ s32 updateTargetRangeCounters(void)
 {
     int i;
     PrimaryObjectBinding *q = &primaryObjectBindings[2];
-    Unk800BCE4C **p = &sceneObjectSlots[2];
+    SceneObject **p = &sceneObjectSlots[2];
     ObjectSlotState *a;
 
     for (i = 2; i < 0x40; q++, i++, p++) {
@@ -457,7 +457,7 @@ enum { HIT_SAMPLE = 88 };
 
 void applyObjectHits(void)
 {
-    Unk800BCE4C *o;
+    SceneObject *o;
     s32 i;
     s32 src;
     s32 flags;
@@ -668,7 +668,7 @@ void reconcileObjectLinks(void)
 
 int chooseObjectParent(s32 slot)
 {
-    Unk800BCE4C *child, *candidate;
+    SceneObject *child, *candidate;
     int group, candidateGroup;
     int best, bestDistance;
     int i, distance, flags;
@@ -829,7 +829,7 @@ void handlePrimaryObjectHpDepletion(void)
 #define HIT_MISSION gameDisplayState->missionSlot
 #endif
     int i;
-    Unk800BCE4C *o;
+    SceneObject *o;
 
     for (i = 2; i < 0x20; i++) {
         o = sceneObjectSlots[i];

@@ -604,34 +604,34 @@ s32 updateSoundDirection(void *a0, s32 *a1, VECTOR *a2)
     s32 t;
 
     d = worldDistance(a1, a2);
-    if (((Unk8002E8DC *)a0)->distance == 0 || ((Unk8002E8DC *)a0)->distance == 0x100000) {
-        ((Unk8002E8DC *)a0)->closingDelta = 0;
+    if (((VoiceSourceMotion *)a0)->distance == 0 || ((VoiceSourceMotion *)a0)->distance == 0x100000) {
+        ((VoiceSourceMotion *)a0)->closingDelta = 0;
     } else {
-        ((Unk8002E8DC *)a0)->closingDelta = ((Unk8002E8DC *)a0)->distance - d;
+        ((VoiceSourceMotion *)a0)->closingDelta = ((VoiceSourceMotion *)a0)->distance - d;
     }
-    t = ((Unk8002E8DC *)a0)->closingDelta;
+    t = ((VoiceSourceMotion *)a0)->closingDelta;
     if (t < 0) {
         t = -t;
     }
     if (t >= 0x12D) {
-        ((Unk8002E8DC *)a0)->closingDelta = 0;
+        ((VoiceSourceMotion *)a0)->closingDelta = 0;
     }
-    ((Unk8002E8DC *)a0)->distance = d;
+    ((VoiceSourceMotion *)a0)->distance = d;
     buildTransposedYxzRotationQ12((SVECTOR *)(a1 + 4), &m);
     v.vx = (a2->vx - a1[0]) >> 12;
     v.vy = (a2->vy - a1[1]) >> 12;
     v.vz = (a2->vz - a1[2]) >> 12;
     ApplyMatrixLV(&m, &v, &out);
-    ((Unk8002E8DC *)a0)->listenerAngle = angleAtan2(out.vz, out.vx) & 0x3FFF;
+    ((VoiceSourceMotion *)a0)->listenerAngle = angleAtan2(out.vz, out.vx) & 0x3FFF;
     if (out.vz >= 0) {
-        ((Unk8002E8DC *)a0)->blendOffset += 0x100;
+        ((VoiceSourceMotion *)a0)->blendOffset += 0x100;
     } else {
-        ((Unk8002E8DC *)a0)->blendOffset -= 0x100;
+        ((VoiceSourceMotion *)a0)->blendOffset -= 0x100;
     }
-    if (((Unk8002E8DC *)a0)->blendOffset > 0x400) {
-        ((Unk8002E8DC *)a0)->blendOffset = 0x400;
-    } else if (((Unk8002E8DC *)a0)->blendOffset < -0x400) {
-        ((Unk8002E8DC *)a0)->blendOffset = -0x400;
+    if (((VoiceSourceMotion *)a0)->blendOffset > 0x400) {
+        ((VoiceSourceMotion *)a0)->blendOffset = 0x400;
+    } else if (((VoiceSourceMotion *)a0)->blendOffset < -0x400) {
+        ((VoiceSourceMotion *)a0)->blendOffset = -0x400;
     }
 }
 
@@ -643,7 +643,7 @@ void resetSoundDirection(void *a0)
     *(short *)(a0 + 0xA) = 0;
 }
 
-s32 attenuateGameVoiceByDistance(s32 idx, Unk8002E8DC *src, s32 shift)
+s32 attenuateGameVoiceByDistance(s32 idx, VoiceSourceMotion *src, s32 shift)
 {
     GameVoice *p;
     s32 v, result;
@@ -679,7 +679,7 @@ s32 panGameVoiceByDirection(s32 idx, void *arg)
     p = &gameVoices[idx];
     p->flags |= 0x10;
     x = p->volume.left;
-    a = (((Unk8002E8DC *)arg)->listenerAngle >> 1) & 0x3FFF;
+    a = (((VoiceSourceMotion *)arg)->listenerAngle >> 1) & 0x3FFF;
     px = x * angleSinTable[a];
     py = x * angleSinTable[a + 0x1000];
     p->volume.left = px >> 14;
@@ -690,7 +690,7 @@ s32 panGameVoiceByDirection(s32 idx, void *arg)
     if (p->volume.right < 0) {
         p->volume.right = -p->volume.right;
     }
-    lim = 0x4000 - (((Unk8002E8DC *)arg)->distance << 6);
+    lim = 0x4000 - (((VoiceSourceMotion *)arg)->distance << 6);
     if (lim < 0) {
         lim = 0;
     }
@@ -726,7 +726,7 @@ int invertLeftVolumeForNegativeOffset(int idx, int a1)
     return idx;
 }
 
-s32 mixVoicePair(s32 src, s32 dst, Unk8002E8DC *source)
+s32 mixVoicePair(s32 src, s32 dst, VoiceSourceMotion *source)
 {
     GameVoice *from;
     GameVoice *to;
@@ -808,7 +808,7 @@ void initApproachSound(u8 *p, u8 a, u8 b, s16 c, u8 d)
 
 u8 updateApproachSound(void *a_, void *b_)
 {
-    Unk8002E8DC *a = a_;
+    VoiceSourceMotion *a = a_;
     ApproachVoiceState *b = b_;
     u8 t;
 
@@ -1004,7 +1004,7 @@ void stepSoundQueue(void)
 
 void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 {
-    Unk8002E8DC v;
+    VoiceSourceMotion v;
     int h;
     unsigned char t = a2;
     void *p = a1;
@@ -1021,7 +1021,7 @@ void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 
 void retriggerGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 {
-    Unk8002E8DC v;
+    VoiceSourceMotion v;
     int h;
     unsigned char t = a2;
     void *p = a1;
@@ -1169,7 +1169,7 @@ void updateTrackedVoices(void *arg0)
     TrackedVoicePreset *pre;
     VECTOR *pos;
     u8 first, second, third;
-    Unk8002E8DC *dir;
+    VoiceSourceMotion *dir;
     u8 *alternate;
     u8 *firstEffect;
     u8 *thirdEffect;

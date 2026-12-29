@@ -19,7 +19,7 @@ typedef struct { char pad0[0xC]; s32 fC; s32 f10; s32 forwardAcceleration; } Unk
 void prepareMissionGuidanceActors(void)
 {
     MissionActorGroup *r = &missionActorGroups[missionActorGroupIndex];
-    Unk800BCE4C *o;
+    SceneObject *o;
     ObjectController *q;
     s32 i;
     s32 id;
@@ -64,8 +64,8 @@ void prepareMissionGuidanceActors(void)
         switch (r->mode) {
         case 2:
         case 3: {
-            Unk800BCE4C *a = sceneObjectSlots[id];
-            Unk800BCE4C *pl = sceneObjectSlots[0];
+            SceneObject *a = sceneObjectSlots[id];
+            SceneObject *pl = sceneObjectSlots[0];
 
             a->position = pl->position;
             a->position.vz += 0x1000000;
@@ -89,8 +89,8 @@ void prepareMissionGuidanceActors(void)
             q->requestedActionId = 0x14;
             break;
         case 7: {
-            Unk800BCE4C *a = sceneObjectSlots[id];
-            Unk800BCE4C *pl = sceneObjectSlots[0];
+            SceneObject *a = sceneObjectSlots[id];
+            SceneObject *pl = sceneObjectSlots[0];
 
             a->position = pl->position;
             a->position.vx += pl->velocity.vx * 150;
@@ -134,7 +134,7 @@ void enablePrimaryObjectModel(s32 arg0)
 
 void activatePrimaryObject(s32 arg0)
 {
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
+    SceneObject *o = sceneObjectSlots[arg0];
     PrimaryObjectDef *q = primaryObjectBindings[arg0].definition;
     ObjectKindProfile *c = primaryObjectBindings[arg0].kindParams;
     s32 *f = &objectSlotFlags[arg0];
@@ -196,7 +196,7 @@ void activatePrimaryObject(s32 arg0)
 void initSecondaryObjectSlots(void)
 {
     s32 i;
-    Unk800BCE4C *o;
+    SceneObject *o;
     SecondaryObjectDef *q;
     ObjectKindProfile *c;
     SecondaryObjectBinding *r;
@@ -264,7 +264,7 @@ void applySecondaryObjectEvents(void)
     s32 m = v;
     s32 h = v & 0xF0;
     for (i = 0; i < 0x20; i++) {
-        Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
+        SceneObject *o = sceneObjectSlots[i + 0x20];
         if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
             SecondaryObjectDef *q = secondaryObjectBindings[i].definition;
             if (q->modelEnableEvent == m || q->modelEnableEvent == h) {
@@ -299,7 +299,7 @@ s32 enableGuidanceSecondaryModels(void)
         return 0;
     }
     for (i = 0; i < 0x20; i++) {
-        Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
+        SceneObject *o = sceneObjectSlots[i + 0x20];
         if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
             s32 c = secondaryObjectBindings[i].definition->modelEnableEvent;
             if (c != 0x11) {
@@ -315,7 +315,7 @@ s32 enableGuidanceSecondaryModels(void)
 void enableSecondaryObjectModel(s32 arg0)
 {
     SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
-    Unk800BCE4C *p = sceneObjectSlots[arg0 + 0x20];
+    SceneObject *p = sceneObjectSlots[arg0 + 0x20];
     if (q->modelIndex != 0xFF) {
         p->flags |= 0x10000;
     }
@@ -324,7 +324,7 @@ void enableSecondaryObjectModel(s32 arg0)
 void activateSecondaryObject(s32 arg0)
 {
     s32 *f = &objectSlotFlags[arg0 + 0x20];
-    Unk800BCE4C *o = sceneObjectSlots[arg0 + 0x20];
+    SceneObject *o = sceneObjectSlots[arg0 + 0x20];
     SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
     ObjectKindProfile *c = secondaryObjectBindings[arg0].kindParams;
     *f |= 1;
@@ -382,7 +382,7 @@ void activateSecondaryObject(s32 arg0)
 s32 configureTargetMarker(s32 arg0, ObjectKindProfile *arg1)
 {
     TargetMarkerSlot *q = targetMarkerSlots[arg0];
-    Unk800BCE4C *o;
+    SceneObject *o;
     if (q == 0) {
         return -1;
     }
@@ -440,7 +440,7 @@ s32 configureRadarBlip(s32 arg0, ObjectKindProfile *arg1)
 void stepPredictedTargetAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[p->actionTargetSlot];
+    SceneObject *o = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
@@ -456,8 +456,8 @@ void stepPredictedTargetAction(s32 arg0)
 void stepTargetOffsetAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
-    Unk800BCE4C *t = sceneObjectSlots[p->actionTargetSlot];
+    SceneObject *o = sceneObjectSlots[arg0];
+    SceneObject *t = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
@@ -479,7 +479,7 @@ void stepTargetOffsetAction(s32 arg0)
 void stepFormationOffsetAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[p->actionTargetSlot];
+    SceneObject *o = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
@@ -496,7 +496,7 @@ void stepFormationOffsetAction(s32 arg0)
 void stepDirectTargetAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[p->actionTargetSlot];
+    SceneObject *o = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
@@ -510,8 +510,8 @@ void stepDirectTargetAction(s32 arg0)
 s32 stepPlayerFollowAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
-    Unk800BCE4C *lead = sceneObjectSlots[0];
+    SceneObject *o = sceneObjectSlots[arg0];
+    SceneObject *lead = sceneObjectSlots[0];
     PrimaryBehaviorProfile *k = primaryObjectBindings[arg0].behaviorParams;
     PrimaryFlightProfile *r = primaryObjectBindings[arg0].flightParams;
     s32 clock;
@@ -647,9 +647,9 @@ s32 stepThreatResponseAction(s32 arg0)
 {
     PrimaryBehaviorProfile *w = primaryObjectBindings[arg0].behaviorParams;
     PrimaryFlightProfile *k = primaryObjectBindings[arg0].flightParams;
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
+    SceneObject *o = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BD080_C8 *m = &particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->projectileSlotByTarget[arg0]];
+    WeaponProjectile *m = &particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->projectileSlotByTarget[arg0]];
     s32 lvl;
     s16 ang;
 
@@ -826,7 +826,7 @@ void stepMissionBoundaryAction(s32 arg0)
 void stepDyingObjectAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
+    SceneObject *o = sceneObjectSlots[arg0];
     if (p->actionPhase == 0) {
         s32 k = primaryObjectBindings[arg0].flightParams->flightMode;
         if (k == 1 || k == 3) {
@@ -864,7 +864,7 @@ void stepSpiralDescentAction(s32 arg0)
 void stepVerticalClimbAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
+    SceneObject *o = sceneObjectSlots[arg0];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
         o->position.vy -= 0x1000000;
@@ -876,7 +876,7 @@ void stepVerticalClimbAction(s32 arg0)
 s32 stepSpawnAndClimbAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
+    SceneObject *o = sceneObjectSlots[arg0];
     if (p->actionPhase == 0) {
         s32 k = 0;
         s32 n = findLastColorZeroSlot();
@@ -921,8 +921,8 @@ s32 stepSpawnAndClimbAction(s32 arg0)
 void stepHeadingOscillation(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
-    Unk800BCE4C *t = sceneObjectSlots[p->actionTargetSlot];
+    SceneObject *o = sceneObjectSlots[arg0];
+    SceneObject *t = sceneObjectSlots[p->actionTargetSlot];
 
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
@@ -1332,8 +1332,8 @@ s32 updateScriptedSteeringTask(s32 arg0)
     ObjectController *p = &objectControllers[arg0];
     Unk80050FA8 *tbl = objectSteps[primaryObjectBindings[arg0].activeStep->tableIndex];
     Unk80050FA8 *e;
-    Unk800BCE4C *o;
-    Unk800BCE4C *pl;
+    SceneObject *o;
+    SceneObject *pl;
     if (p->taskPhase == 0) {
         p->taskCounter = 0;
         p->taskPhase = 1;
@@ -1393,7 +1393,7 @@ s32 updateScriptedPathTask(s32 arg0)
 {
     VECTOR v;
     ObjectController *p = &objectControllers[arg0];
-    Unk800BCE4C *o = sceneObjectSlots[arg0];
+    SceneObject *o = sceneObjectSlots[arg0];
     Unk800C6E90 *tbl;
     Unk800C6E90 *a;
     Unk800C6E90 *b;
@@ -1511,7 +1511,7 @@ void refreshSecondaryUpdateFlags(void)
     s32 i;
     for (i = 0; i < 0x20; i++) {
         s32 j = i + 0x20;
-        Unk800BCE4C *o = extendedSceneObjects[i];
+        SceneObject *o = extendedSceneObjects[i];
         o->flags &= ~0x8000;
         if ((~o->flags & 0x4000) == 0) {
             s32 f = objectSlotFlags[j];
@@ -1535,7 +1535,7 @@ void applySecondaryObjectMotion(void)
     s32 i;
     s32 m;
     for (i = 0; i < 0x20; i++) {
-        Unk800BCE4C *o = extendedSceneObjects[i];
+        SceneObject *o = extendedSceneObjects[i];
         if ((~o->flags & 0xC000) == 0 && !(objectSlotFlags[i + 0x20] & 0x400000)) {
             if (o->motionAndHitFlags & 0x80000000) {
                 o->position.vx += o->velocity.vx;
@@ -1548,7 +1548,7 @@ void applySecondaryObjectMotion(void)
     m = CURRENT_MISSION;
     if (m == 8) {
         for (i = 0; i < 0x20; i++) {
-            Unk800BCE4C *o = extendedSceneObjects[i];
+            SceneObject *o = extendedSceneObjects[i];
             if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->objectTypeId == SECONDARY_OBJECT_A) {
                 emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 0);
             }
@@ -1556,7 +1556,7 @@ void applySecondaryObjectMotion(void)
     }
     if (m == 0x30) {
         for (i = 0; i < 0x20; i++) {
-            Unk800BCE4C *o = extendedSceneObjects[i];
+            SceneObject *o = extendedSceneObjects[i];
             if ((~o->flags & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->playerDistance <= 0x3000 && o->objectTypeId == SECONDARY_OBJECT_B) {
                 emitPositionEffect(&o->position, gameDisplayState->frameCounter + i * 8, 1);
             }

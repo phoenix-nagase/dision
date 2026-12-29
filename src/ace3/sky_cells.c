@@ -191,7 +191,7 @@ int exceedsQuadSpanLimit(int p0, int p1, int p2, int p3)
     (((((a) & 0xFF00FF) + ((b) & 0xFF00FF)) >> 1 & 0xFF00FF) | \
      ((((a) & ~0xFF00FF) + ((b) & ~0xFF00FF)) >> 1 & ~0xFF00FF))
 
-void interpolateCellMidpoint(Unk80096518 *a0, Unk80096518 *a1, Unk80096518 *a2)
+void interpolateCellMidpoint(CellVertex *a0, CellVertex *a1, CellVertex *a2)
 {
     a0->x = (a1->x + a2->x) >> 1;
     a0->y = (a1->y + a2->y) >> 1;
@@ -240,9 +240,9 @@ typedef struct {
 /* Split a quad in four around its edge and centre points, and draw or split
    again each quarter. q holds the four corners and receives the quarter's
    own four after them. */
-void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int depth)
+void subdivideAndDrawCellQuad(CellVertex **q, CellVertex *buf, Unk80096630_c *ctx, int depth)
 {
-    Unk80096518 *v;
+    CellVertex *v;
     u_long *p;
     u_long *n;
     s32 i;
@@ -315,11 +315,11 @@ void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *
                 }
                 else if (k < 3)
                 {
-                    q[a + 4] = (Unk80096518 *)((char *)buf + (k * 0x14 - 0x14));
+                    q[a + 4] = (CellVertex *)((char *)buf + (k * 0x14 - 0x14));
                 }
                 else
                 {
-                    q[a + 4] = (Unk80096518 *)((char *)buf + (k * 0x14 - 0x28));
+                    q[a + 4] = (CellVertex *)((char *)buf + (k * 0x14 - 0x28));
                 }
             }
             v = q[a + 4];
@@ -446,9 +446,9 @@ typedef struct {
     CellEdge rowHeightIndices;
     CellEdge columnHeightIndices;
     s16 relativeHeights[4];
-    Unk80096518 *corners[24]; /* root and five subdivision levels */
-    Unk80096518 edge[4];
-    Unk80096518 subdivision[25];
+    CellVertex *corners[24]; /* root and five subdivision levels */
+    CellVertex edge[4];
+    CellVertex subdivision[25];
 } CellScratch;
 
 #define XY_96A48(p) (*(s32 *)&(p))
@@ -473,8 +473,8 @@ typedef struct {
 u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
 {
     CellScratch *sp;
-    Unk80096518 *v;
-    Unk80096518 *q;
+    CellVertex *v;
+    CellVertex *q;
     MATRIX *m;
     s32 a;
     s32 b;

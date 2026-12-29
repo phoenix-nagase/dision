@@ -731,7 +731,7 @@ void drawActiveLineEffects(u16 *a0)
 
 void stepTerrainStrikeEffect(TerrainStrike *a0)
 {
-    Unk800BCF90_1098 *e;
+    StageParticle *e;
     RECT *r;
     int t;
     int s;
@@ -768,7 +768,7 @@ void stepTerrainStrikeEffect(TerrainStrike *a0)
         }
         if (t == 9)
         {
-            e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
+            e = (StageParticle *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
             if (e != 0)
             {
                 e->age = 0;

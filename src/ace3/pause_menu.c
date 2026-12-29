@@ -706,9 +706,9 @@ int stepStageLoading(void)
         initStageLoadDisplay();
     }
     if ((unsigned short)(stageFadePtr->loadTicks - 1) < 2) {
-        gameDisplayState->f14 =
+        gameDisplayState->framePacketCursor =
             queueFadeTile(gameDisplayState->frameOrderingTable,
-                          gameDisplayState->f14, 0);
+                          gameDisplayState->framePacketCursor, 0);
     }
     if (stageFadePtr->loadTicks >= 3) {
         drawStageLoadDisplay();

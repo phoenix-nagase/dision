@@ -272,7 +272,7 @@ void stepGunEffect(GunEffect *p)
 {
     s32 x;
     s32 y;
-    Unk800BCE4C *q;
+    SceneObject *q;
 
     x = p->tick;
     if (x <= 0)

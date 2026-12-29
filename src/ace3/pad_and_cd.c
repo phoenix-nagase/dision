@@ -58,22 +58,22 @@ short padMapMode16[32] = {
 };
 
 /* Four low, center, high and dead-zone tuples followed by eight mapping bytes. */
-Unk800287E4 padAxesNarrow = {{
+PadAxisOptions padAxesNarrow = {{
     0, 127, 255, 32, 0, 127, 255, 32,
     0, 127, 255, 32, 0, 127, 255, 32,
     0, 0, 2, 3, 255, 255, 0, 1,
 }};
-Unk800287E4 padAxesWide = {{
+PadAxisOptions padAxesWide = {{
     0, 127, 255, 76, 0, 127, 255, 76,
     0, 127, 255, 76, 0, 127, 255, 76,
     0, 0, 2, 3, 255, 255, 0, 1,
 }};
-Unk800287E4 padAxesAlternate = {{
+PadAxisOptions padAxesAlternate = {{
     0, 127, 255, 32, 0, 127, 255, 32,
     0, 127, 255, 32, 0, 127, 255, 32,
     8, 0, 0, 1, 3, 2, 255, 255,
 }};
-Unk800287E4 padAxesUnipolar = {{
+PadAxisOptions padAxesUnipolar = {{
     0, 0, 255, 32, 0, 127, 255, 32,
     0, 0, 255, 32, 0, 0, 255, 32,
     0, 0, 255, 1, 255, 255, 255, 255,
@@ -98,22 +98,22 @@ void initPadProfile(int mode, PadProfile *profile)
         break;
     case 1:
         copyPadButtonMap((short *)profile->buttons, padMapModes2And4);
-        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesNarrow);
+        copyPadAxisOptions((PadAxisOptions *)&profile->options, &padAxesNarrow);
         profile->flags |= 0x18;
         break;
     case 3:
         copyPadButtonMap((short *)profile->buttons, padMapModes2And4);
-        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesWide);
+        copyPadAxisOptions((PadAxisOptions *)&profile->options, &padAxesWide);
         profile->flags |= 0x18;
         break;
     case 7:
         copyPadButtonMap((short *)profile->buttons, padMapMode8);
-        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesAlternate);
+        copyPadAxisOptions((PadAxisOptions *)&profile->options, &padAxesAlternate);
         profile->flags |= 0x18;
         break;
     case 15:
         copyPadButtonMap((short *)profile->buttons, padMapMode16);
-        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesUnipolar);
+        copyPadAxisOptions((PadAxisOptions *)&profile->options, &padAxesUnipolar);
         profile->flags |= 0x18;
         break;
     default:
