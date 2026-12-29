@@ -44,17 +44,17 @@ segments:
       # The overlay ID precedes 34 track labels in reverse order, then six captions.
       - [0x0, .rodata, overlay_tag]
       - [0x4, rodata]
-      - [0x16C, .rodata, game_800CD734]
+      - [0x16C, .rodata, console_audio]
       # The pointer at 800D0D94 starts a separate string block. Retain it raw.
       - [0x204, rodata]
-      - [0x1674, .rodata, game_800CE0C0]
+      - [0x1674, .rodata, console_script]
 
-      - [0x174C, c, game_800CD734]
-      - [0x20D8, c, game_800CE0C0]
+      - [0x174C, c, console_audio]
+      - [0x20D8, c, console_script]
 
       # Keep the TIM, the script and the string payloads in the input.
       - [0x32D8, .data, scene_handlers]
-      - [0x32E0, .data, game_800CD734]
+      - [0x32E0, .data, console_audio]
       - [0x3500, data]
       - [0x4D40, .data, console_lines]
       - [0x4D80, data]
@@ -67,6 +67,6 @@ segments:
       - [0x554C, data]
       - [0x5550, .data, console_state]
       - [0x555C, data]
-      - [0x5560, .data, game_800CE0C0]
+      - [0x5560, .data, console_script]
 
   - [0x557C]

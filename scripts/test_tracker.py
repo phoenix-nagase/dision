@@ -334,7 +334,7 @@ class TrackerTest(unittest.TestCase):
         # linker fill precede the next object at 0x80010014.
         rodata = {u["name"]: part["size"] for u in self.raw["units"]
                   for part in u["sections"] if part["name"] == ".rodata"}
-        self.assertEqual(rodata["ace3/game_800257E8"], 17)
+        self.assertEqual(rodata["ace3/resident_startup"], 17)
         # Three bytes of linker fill follow each CD fallback and two
         # follow each SDK notice. Neither object owns that alignment.
         for program in ("main", "ace3"):
@@ -354,7 +354,7 @@ class TrackerTest(unittest.TestCase):
             for k in ("total_code", "matched_code", "total_data", "matched_data", "complete_units"):
                 self.assertEqual(c["measures"][k], sum(u["measures"][k] for u in units))
         self.assertFalse(any(u["name"] == "main/data/16618.data" for u in view["units"]))
-        ovl = next(u for u in view["units"] if u["name"] == "ovl3/game_8011B328")
+        ovl = next(u for u in view["units"] if u["name"] == "ovl3/credits_images")
         original = next(u for u in self.raw["units"] if u["name"] == ovl["name"])
         self.assertEqual(original["measures"]["total_data"] - ovl["measures"]["total_data"], 319424)
         self.assertEqual(original["measures"]["matched_data"], ovl["measures"]["matched_data"])
@@ -404,7 +404,9 @@ class TrackerTest(unittest.TestCase):
         for start, size in (("800CD230", 19), ("800CD66C", 9), ("800CD688", 7)):
             asset = units[f"ovl2/assets/{start}"]["measures"]
             self.assertEqual((asset["total_data"], asset["matched_data"]), (size, 0))
-        self.assertEqual(sections("ovl2/game_800F5CA4")[".rodata (assembly)"], 321 + 3 + 1)
+        self.assertEqual(sections("ovl2/mission_results")[".rodata (assembly)"], 321)
+        self.assertEqual(sections("ovl2/stat_panel")[".rodata (assembly)"], 3)
+        self.assertEqual(sections("ovl2/menu_loading")[".rodata (assembly)"], 1)
         self.assertEqual(sections("ovl2/card_io")[".rodata (assembly)"], 12)
         self.assertEqual(sections("ovl2/menu_viewer")[".rodata (assembly)"], 28)
         # C directories retain their own credit, including aliases and nulls.
@@ -413,7 +415,7 @@ class TrackerTest(unittest.TestCase):
             m = units[unit]["measures"]
             self.assertGreater(m["total_data"], 0)
             self.assertEqual(m["matched_data"], m["total_data"])
-        self.assertEqual(sections("ovl4/game_800CD734")[".data"], 34 * (12 + 4))
+        self.assertEqual(sections("ovl4/console_audio")[".data"], 34 * (12 + 4))
 
     def test_overlap(self):
         group = next(iter(self.spans.values()))

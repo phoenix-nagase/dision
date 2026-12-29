@@ -61,8 +61,10 @@ segments:
       # linker fill separate, even though the terminator and fill are zero.
       - [0x1C, rodatabin, title_difficulty]
       - [0x21, pad]
-      - [0x24, .rodata, game_800D181C]
-      - [0x550, .rodata, game_800D5F6C]
+      - [0x24, .rodata, title_pages]
+      - [0x488, .rodata, title_accounts]
+      - [0x550, .rodata, title_card_io]
+      - [0x5A4, .rodata, title_transitions]
 
       # Code, 0x800CC5D8-0x800DCB00. Psy-Q objects are units of their own, named
       # <library>_<object> from the signature that matched them (Psy-Q 4.5
@@ -71,9 +73,14 @@ segments:
       # signature matched. The game's code is game_<address>, cut where the
       # first function reaching a new piece of read-only data begins: first
       # guesses at its objects.
-      - [0x5F0, c, game_800CC5D8]
-      - [0x5834, c, game_800D181C]
-      - [0x9F84, c, game_800D5F6C]
+      - [0x5F0, c, title_scene]
+      - [0x240C, c, account_setup]
+      - [0x3C50, c, account_prompts]
+      - [0x5834, c, title_pages]
+      - [0x7D78, c, title_accounts]
+      - [0x9F84, c, title_card_io]
+      - [0xC0AC, c, title_text]
+      - [0xE0F8, c, title_transitions]
 
       # Dispatch tables and arena words are part of the loaded overlay.
       - [0x10B18, .data, scene_handlers]
@@ -83,9 +90,9 @@ segments:
       - [0x10E80, data]
       - [0x112A0, .data, menu_advances]
       - [0x112FC, data]
-      - [0x114C8, .data, game_800CC5D8]
-      - [0x11608, .data, game_800D181C]
-      - [0x11820, .data, game_800D5F6C]
+      - [0x114C8, .data, account_prompts]
+      - [0x11608, .data, title_accounts]
+      - [0x11820, .data, title_transitions]
       - [0x11828, .data, menu_tables]
       - [0x119E8, .data, menu_state_ptr]
       - [0x119EC, data]

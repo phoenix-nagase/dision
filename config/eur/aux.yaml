@@ -63,7 +63,7 @@ segments:
       - [0x6708, asm, after_libetc_intr]
       - [0x67F8, c, libetc_intr_vb]
       - [0x6918, c, libetc_intr_dma]
-      - [0x6BB8, c, obj_8012D4A8]
+      - [0x6BB8, c, libetc_vmode]
       - [0x6BE8, asm, aux_startup]
       - [0x6D78, data]
       - [0x2C5B8, .data, international/aux/display]
@@ -89,7 +89,7 @@ segments:
       - [0x2D998, .data, libetc_intr_dma]
       - [0x2D9B8, .data, intr_madr]
       - [0x2D9BC, data]
-      - [0x2D9C4, .data, obj_8012D4A8]
+      - [0x2D9C4, .data, libetc_vmode]
       - [0x2D9D4, data]
       - {start: 0x2DA00, type: .sdata, name: international/aux/display, linker_section_order: .data}
       - [0x2DA0C, data]

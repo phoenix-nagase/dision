@@ -50,12 +50,19 @@ segments:
       # linker fill separate, even though the terminator and fill are zero.
       - [0x1C, rodatabin, title_difficulty]
       - [0x21, pad]
-      - [0x24, .rodata, game_800D181C]
-      - [0x538, .rodata, game_800D5F6C]
+      - [0x24, .rodata, title_pages]
+      - [0x488, .rodata, title_accounts]
+      - [0x538, .rodata, title_card_io]
+      - [0x58C, .rodata, title_transitions]
 
-      - [0x5D8, c, game_800CC5D8]
-      - [0x5850, c, game_800D181C]
-      - [0x9F70, c, game_800D5F6C]
+      - [0x5D8, c, title_scene]
+      - [0x23F4, c, account_setup]
+      - [0x3C6C, c, account_prompts]
+      - [0x5850, c, title_pages]
+      - [0x7D98, c, title_accounts]
+      - [0x9F70, c, title_card_io]
+      - [0xC098, c, title_text]
+      - [0xE0E4, c, title_transitions]
 
       # Dispatch tables and arena words are part of the loaded overlay.
       - [0x10B04, .data, scene_handlers]
@@ -65,9 +72,9 @@ segments:
       - [0x10E6C, data]
       - [0x1128C, .data, menu_advances]
       - [0x112E8, data]
-      - [0x114B4, .data, game_800CC5D8]
-      - [0x115F4, .data, game_800D181C]
-      - [0x1180C, .data, game_800D5F6C]
+      - [0x114B4, .data, account_prompts]
+      - [0x115F4, .data, title_accounts]
+      - [0x1180C, .data, title_transitions]
       - [0x11814, .data, menu_tables]
       # Retain the extra word before the title menu pointer.
       - [0x119D4, data]

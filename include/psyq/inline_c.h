@@ -140,7 +140,7 @@
     : : "r"(r0) : "$2", "$3")
 #define gte_strgbo(r0, o) __asm__ volatile("swc2 $22, " #o "(%0)" : : "r"(r0) : "memory")
 
-/* More of the same, from the second half of game_80090210. */
+/* Vector stores and rotations used in terrain and effects rendering. */
 #define gte_stsv(r0) __asm__ volatile( \
     "mfc2 $12, $9\n\tmfc2 $13, $10\n\tmfc2 $14, $11\n\t" \
     "sh $12, 0(%0)\n\tsh $13, 2(%0)\n\tsh $14, 4(%0)" \

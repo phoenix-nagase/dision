@@ -3481,7 +3481,7 @@ it into the source rectangle on return. The 16 × 1 sample at (1008,
 
 At 80079564 the three camera preset indices select mode bits 0x10,
 0x20 and 0x40 from 8002474C. All three use the first object slot.
-The caller in game_8006CCE0 supplies only indices 0 through 2.
+The caller in player_flight supplies only indices 0 through 2.
 
 ### Mission cues and menu stream records
 

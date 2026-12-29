@@ -743,7 +743,7 @@ menuFadeSteps = 0x80112C9C;
 previewEntries = 0x80112CAC;
 previewSteps = 0x80112E2C;
 D_80112E2C = 0x80112ED0; // size:0x2
-// A halfword inside a word boundary, supplied by game_800FE1E8.c.
+// A halfword inside a word boundary, supplied by menu_effects.c.
 D_80112E2E = 0x80112ED2; // size:0x2 defined:True
 previewWorkBuffer = 0x80112ED4; // size:0x4
 

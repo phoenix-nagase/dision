@@ -159,13 +159,13 @@ split: $(CONFIG)
 # the game's 0x800BCE60 with lui). Named this way round so that splitting a game unit
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
-$(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
+$(BUILD)/src/boot_menu.c.o: SDATA_G := 8
 # ACE.EXE addresses the clear rectangle and scroll offset through $gp.
 $(BUILD)/src/international/aux/display.c.o: SDATA_G := 8
 # Include the two bytes of SUBALIGN(4) after the stripe seed in the input section.
-$(BUILD)/src/game_801233E8.c.o: SDATA_ALIGN := 4
+$(BUILD)/src/boot_menu.c.o: SDATA_ALIGN := 4
 # The International entry point shares the Japanese boot implementation.
-$(BUILD)/src/international/boot.c.o: src/game_801233E8.c src/international/psy.inc src/international/boot_end.inc
+$(BUILD)/src/international/boot.c.o: src/boot_menu.c src/international/psy.inc src/international/boot_end.inc
 # Finish the small-data fallback string at the next word boundary.
 $(BUILD)/src/ace3/format_fallback.c.o: SDATA_ALIGN := 4
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
@@ -193,12 +193,12 @@ ACE3_G0 := cd_fallback psyq_stamp_02 psyq_stamp_03 psyq_stamp_04 psyq_stamp_06 \
            libspu_s_sav libspu_s_crwa libspu_s_rdd libspu_s_sk libspu_s_r libspu_s_w0 \
            libspu_s_stsa libspu_s_stm libspu_s_itc libspu_s_sca libspu_sr_gaks \
            libspu_s_sva libspu_s_n2p libetc_vsync libetc_intr libetc_intr_vb \
-           libetc_intr_dma obj_800A2D28 libcd_event libcd_sys libcd_bios libcd_iso9660 \
+           libetc_intr_dma libetc_vmode libcd_event libcd_sys libcd_bios libcd_iso9660 \
            libcd_cdread libcd_s_002 libgte_geo_00 libgte_geo_01 libgte_mtx_07 \
            libgte_mtx_08 libgte_fgo_00 libgte_fgo_01 libgte_fgo_02 libgte_ratan \
            libgpu_sys libgpu_tmd libgpu_e03 libgpu_e04 libgpu_p00 libgpu_p01 libgpu_p08 \
            libgpu_p33 libgpu_p35 libgpu_p41 libpress_libpress libpress_build \
-           obj_800AD398 libcard_card libcard_init libcard_end libcard_format libc2_bzero \
+           libpress_dct_size libcard_card libcard_init libcard_end libcard_format libc2_bzero \
            libc2_ctype libc2_memchr libc2_memcpy libc2_memset libc2_rand libc2_strcat \
            libc2_strcmp libc2_strcpy libc2_strlen libc2_strncmp libc2_printf libc2_prnt \
            libc2_putchar libc2_sprintf libc_memmove libc2_puts libc2_setjmp \
@@ -237,11 +237,11 @@ ACE3_BSS := $(filter $(ACE3_G0),$(ACE3_STORAGE))
 $(ACE3_BSS:%=$(BUILD)/src/ace3/%.c.o): BSS_ALIGN := 4
 
 MAIN_SDK    := international/libspu_s_gnv international/libspu_s_gav international/libspu_s_grv \
-               libsnd_vm_f libsnd_vm_aloc2 libsnd_tempo libspu_s_sav libc2_printf libc2_prnt libc2_strlen libsnd_ssinit libsnd_vm_n2p libsnd_sscall libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libsnd_midiread libspu_s_sca libspu_s_m_m libspu_s_m_int libspu_s_m_f libspu_s_w0 libspu_s_crwa libspu_s_m_init libspu_s_m_util libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libsnd_vm_init libsnd_vm_no1 libsnd_vm_nowon libspu_s_it libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
-               libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libspu_s_gvex libsnd_next libsnd_pause libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry libapi_counter
+               libsnd_vm_f libsnd_vm_aloc2 libsnd_tempo libspu_s_sav libc2_printf libc2_prnt libc2_strlen libsnd_ssinit libsnd_vm_n2p libsnd_sscall libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libsnd_midiread libspu_s_sca libspu_s_m_m libspu_s_m_int libspu_s_m_f libspu_s_w0 libspu_s_crwa libspu_s_m_init libspu_s_m_util libsnd_ut_keyv libsnd_release_offset libsnd_sequence_tick libsnd_vm_nowof libsnd_vm_seq libsnd_vm_init libsnd_vm_no1 libsnd_vm_nowon libspu_s_it libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
+               libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libspu_s_gvex libsnd_next libsnd_pause libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r libetc_vmode libspu_init libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry libapi_counter
 ACE3_SDK    := libcard_format libspu_s_srmp libspu_s_sav libgte_ratan libc2_sprintf libspu_s_rdd libc2_printf libc2_prnt libc2_strlen libc2_strcat libspu_s_sra libspu_s_sca libspu_s_srd libspu_s_w0 libspu_s_crwa libspu_s_m_util libpad_padportd libpad_padif libpress_build libpad_padmain libpad_padseqd libpad_waitrc2 libspu_s_sr libspu_s_srv libspu_s_stm libspu_s_stsa \
                libgte_reg10 libgte_reg12 libgte_smp_02 libgte_smp_04 \
-               libc2_bzero libc2_strcpy libc_memmove libsn_divdi3 libsn_udivdi3 libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p33 libgpu_p41 libapi_first libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry libapi_counter libspu_sr_gaks
+               libc2_bzero libc2_strcpy libc_memmove libsn_divdi3 libsn_udivdi3 libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p33 libgpu_p41 libapi_first libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r libetc_vmode libpress_dct_size libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry libapi_counter libspu_sr_gaks
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
 $(SDK_OBJS): ASSEMBLER := gas
@@ -255,7 +255,7 @@ $(SDK_OBJS): ASSEMBLER := gas
 CDK_SDK     := libcd_iso9660 libspu_s_sav libc2_printf libc2_prnt libspu_s_sca libspu_spu libspu_s_sk libspu_s_ini libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
                libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts
 CDK_ACE3    := libcard_format libspu_s_srmp libgte_ratan libc2_sprintf libspu_s_rdd libcd_cdread libspu_s_sra libspu_sr_gaks libpad_padportd libpad_padif libpress_build libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_divdi3 libsn_udivdi3
-CDK_MAIN    := libsnd_vm_f libsnd_vm_aloc2 libsnd_tempo libsnd_ssinit libsnd_vm_n2p libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libsnd_midiread libspu_s_m_int libspu_s_m_f libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libsnd_vm_init libsnd_vm_no1 libsnd_vm_nowon libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
+CDK_MAIN    := libsnd_vm_f libsnd_vm_aloc2 libsnd_tempo libsnd_ssinit libsnd_vm_n2p libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libsnd_midiread libspu_s_m_int libspu_s_m_f libsnd_ut_keyv libsnd_release_offset libsnd_sequence_tick libsnd_vm_nowof libsnd_vm_seq libsnd_vm_init libsnd_vm_no1 libsnd_vm_nowon libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
 # The pitch converters use CDK with ASPSX division checks.
 PITCH_OBJS  := $(BUILD)/src/ace3/libspu_s_n2p.c.o $(BUILD)/src/libspu_s_n2p.c.o
 CDK_OBJS    := $(PITCH_OBJS) $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
@@ -335,7 +335,7 @@ $(BUILD)/%.s.o: %.s
 	$(AS) $(ASFLAGS) -o $@ $<
 
 # The fixed-point lookup tables live in this unit's read-only data.
-$(BUILD)/src/ace3/game_8002A2C0.c.o: $(BUILD)/angle_tables.inc
+$(BUILD)/src/ace3/game_sound.c.o: $(BUILD)/angle_tables.inc
 $(BUILD)/angle_tables.inc: scripts/angle_tables.py
 	@mkdir -p $(dir $@)
 	$(PYTHON) $< > $@.tmp && mv $@.tmp $@

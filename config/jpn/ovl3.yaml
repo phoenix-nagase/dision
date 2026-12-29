@@ -39,17 +39,17 @@ segments:
     vram: 0x800CC018
     subsegments:
       - [0x0, .rodata, overlay_tag]
-      - [0x4, .rodata, game_8011B328]
-      - [0x4F2E0, .rodata, game_8011BB7C]
-      - [0x4F2E8, .rodata, game_8011BD94]
+      - [0x4, .rodata, credits_images]
+      - [0x4F2E0, .rodata, credits_setup]
+      - [0x4F2E8, .rodata, credits_playback]
 
-      - [0x4F340, c, game_8011B328]
-      - [0x4FB94, c, game_8011BB7C]
-      - [0x4FDAC, c, game_8011BD94]
+      - [0x4F340, c, credits_images]
+      - [0x4FB94, c, credits_setup]
+      - [0x4FDAC, c, credits_playback]
 
       - [0x5286C, .data, scene_handlers]
-      - [0x52874, .data, game_8011B328]
-      - [0x529A4, .data, game_8011BD94]
+      - [0x52874, .data, credits_images]
+      - [0x529A4, .data, credits_playback]
       - [0x529B4, .data, upload_rects]
       - [0x52A4C, data]
       - [0x52A54, .data, page_uploads]

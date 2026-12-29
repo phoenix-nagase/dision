@@ -107,7 +107,7 @@ segments:
       - [0x1B95C, c, international/ovl2/menu_bars]
       - [0x1BED8, c, international/ovl2/menu_settings]
       - [0x1CF84, c, international/ovl2/menu_sound]
-      - [0x1DC14, c, ovl2/game_800FE1E8]
+      - [0x1DC14, c, ovl2/menu_effects]
       - [0x21328, c, international/ovl2/menu_page1_commands]
       - [0x217A4, c, international/ovl2/menu_page1_reset]
       - [0x21894, c, international/ovl2/menu_map]

@@ -55,10 +55,10 @@ segments:
       # The overlay ID precedes 34 track labels in reverse order, then six captions.
       - [0x0, .rodata, overlay_tag]
       - [0x4, rodata]
-      - [0x16C, .rodata, game_800CD734]
+      - [0x16C, .rodata, console_audio]
       # The pointer at 800D0D4C starts a separate string block. Retain it raw.
       - [0x204, rodata]
-      - [0x1674, .rodata, game_800CE0C0]
+      - [0x1674, .rodata, console_script]
 
       # Code, 0x800CD734-0x800CF2A8. Psy-Q objects are units of their own, named
       # <library>_<object> from the signature that matched them (Psy-Q 4.5
@@ -67,12 +67,12 @@ segments:
       # signature matched. The game's code is game_<address>, cut where the
       # first function reaching a new piece of read-only data begins: first
       # guesses at its objects.
-      - [0x174C, c, game_800CD734]
-      - [0x20D8, c, game_800CE0C0]
+      - [0x174C, c, console_audio]
+      - [0x20D8, c, console_script]
 
       # Keep the TIM, the script and the string payloads in the input.
       - [0x32C0, .data, scene_handlers]
-      - [0x32C8, .data, game_800CD734]
+      - [0x32C8, .data, console_audio]
       - [0x34E8, data]
       - [0x4D28, .data, console_lines]
       - [0x4D68, data]
@@ -85,6 +85,6 @@ segments:
       - [0x5534, data]
       - [0x5538, .data, console_state]
       - [0x5544, data]
-      - [0x5548, .data, game_800CE0C0]
+      - [0x5548, .data, console_script]
 
   - [0x5564]

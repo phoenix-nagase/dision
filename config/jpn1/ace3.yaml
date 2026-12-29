@@ -68,32 +68,45 @@ segments:
       # above an earlier function's stub. Those need
       # the unit cut at its objects (a run of constants, then tables) and
       # the literals moved ahead of the tables in the compiler's output.
-      - [0x0, .rodata, game_800257E8]
-      - [0x14, .rodata, game_80026694]
-      - [0x340, .rodata, game_80028848]
-      - [0x38C, .rodata, game_8002A2C0]
-      - [0x134F8, .rodata, game_80032518]
-      - [0x139E4, .rodata, game_80039230]
-      - [0x13BC8, .rodata, game_800399D4]
-      - [0x13E04, .rodata, game_80044C28]
-      - [0x13E30, .rodata, game_800469EC]
+      - [0x0, .rodata, resident_startup]
+      - [0x14, .rodata, pad_and_format]
+      - [0x340, .rodata, pad_and_cd]
+      - [0x38C, .rodata, cd_requests]
+      - [0x4AC, .rodata, game_sound]
+      - [0x134B8, .rodata, fixed_geometry]
+      - [0x134F8, .rodata, scene_dispatch]
+      - [0x135F4, .rodata, pause_menu]
+      - [0x13638, .rodata, stage_loading]
+      - [0x139E4, .rodata, movie_commands]
+      - [0x13BC8, .rodata, target_selection]
+      - [0x13DEC, .rodata, radar]
+      - [0x13E04, .rodata, object_steps_runtime]
+      - [0x13E30, .rodata, object_tasks]
       - [0x13FF8, .rodata, object_steering]
       # displayText00 through displayText30 are referenced by mission_tables.
       # Their original rodata owner is unknown.
       - [0x1403C, rodata]
-      - [0x141BC, .rodata, game_8004DC38]
+      - [0x141BC, .rodata, scripted_actions]
+      - [0x141D4, .rodata, secondary_objects]
       - [0x1423C, .rodata, mission_runtime]
       # The movie player's table is 8-aligned relative to the GMV strings.
       # Use the first movie routine as the provisional object boundary.
-      - [0x14370, .rodata, game_80056AC8]
+      - [0x14370, .rodata, movie_decode]
       - [0x143CC, pad]  # align the following object to eight bytes
-      - [0x143D0, .rodata, game_800581C4]
-      - [0x14598, .rodata, game_8005F124]
-      - [0x145C8, .rodata, game_80068454]
-      - [0x14630, .rodata, game_8006CCE0]
-      - [0x146E0, .rodata, game_80073928]
-      - [0x1479C, .rodata, game_8007F9E8]
-      - [0x148C8, .rodata, game_80090210]
+      - [0x143D0, .rodata, stream_pictures]
+      - [0x14548, .rodata, mission_hud]
+      - [0x14598, .rodata, terrain_grid]
+      - [0x145BC, .rodata, avionics_hud]
+      - [0x145C8, .rodata, projectiles]
+      - [0x14600, .rodata, gun_shots]
+      - [0x14630, .rodata, player_flight]
+      - [0x146E0, .rodata, flight_sites]
+      - [0x1474C, .rodata, flight_camera]
+      - [0x14758, .rodata, replay_events]
+      - [0x1479C, .rodata, effect_impacts]
+      - [0x14874, .rodata, explosion_effects]
+      - [0x148C8, .rodata, gun_render]
+      - [0x148E0, .rodata, movie_effects]
       - [0x148F4, .rodata, libpad_padentry]
       - [0x14914, .rodata, libsn_udivmod]
       - [0x14A14, .rodata, libspu_spu]
@@ -125,28 +138,71 @@ segments:
       # first function reaching a new piece of read-only data begins: first
       # guesses at its objects.
       - [0x15724, asm, crt0]                  # Psy-Q's crt0, 2MBYTE.OBJ
-      - [0x157E8, c, game_800257E8]
-      - [0x16694, c, game_80026694]
-      - [0x18848, c, game_80028848]
-      - [0x1A2C0, c, game_8002A2C0]
-      - [0x22518, c, game_80032518]
-      - [0x29230, c, game_80039230]
-      - [0x299D4, c, game_800399D4]
-      - [0x34C28, c, game_80044C28]
-      - [0x369EC, c, game_800469EC]
+      - [0x157E8, c, resident_startup]
+      - [0x16694, c, pad_and_format]
+      - [0x18848, c, pad_and_cd]
+      - [0x1A2C0, c, cd_requests]
+      - [0x1B6D0, c, stream_playback]
+      - [0x1D71C, c, game_sound]
+      - [0x20778, c, fixed_geometry]
+      - [0x21E64, c, mission_phase]
+      - [0x22518, c, scene_dispatch]
+      - [0x24360, c, pause_menu]
+      - [0x25A38, c, stage_loading]
+      - [0x27E50, c, mission_scenes]
+      - [0x29230, c, movie_commands]
+      - [0x299D4, c, target_selection]
+      - [0x2B924, c, radar]
+      - [0x2ECBC, c, target_hud]
+      - [0x31120, c, message_panel]
+      - [0x32938, c, chase_guidance]
+      - [0x3409C, c, object_turns]
+      - [0x34C28, c, object_steps_runtime]
+      - [0x369EC, c, object_tasks]
       - [0x3960C, c, object_steering]
-      - [0x3DC38, c, game_8004DC38]
+      - [0x3BE34, c, mission_links]
+      - [0x3DC38, c, scripted_actions]
+      - [0x417F4, c, secondary_objects]
       - [0x43BAC, c, mission_runtime]
-      - [0x46AC8, c, game_80056AC8]
-      - [0x481C4, c, game_800581C4]
+      - [0x46AC8, c, movie_decode]
+      - [0x481C4, c, stream_pictures]
+      - [0x4AE8C, c, mission_hud]
       # Grid code owns the two small-data origins. Earlier submission
       # code addresses both externally. The exact object edge is provisional.
-      - [0x4F124, c, game_8005F124]
-      - [0x58454, c, game_80068454]
-      - [0x5CCE0, c, game_8006CCE0]
-      - [0x63928, c, game_80073928]
-      - [0x6F9E8, c, game_8007F9E8]
-      - [0x80210, c, game_80090210]
+      - [0x4F124, c, terrain_grid]
+      - [0x519E0, c, terrain_quads]
+      - [0x526E0, c, model_render]
+      - [0x53AF0, c, avionics_hud]
+      - [0x56A9C, c, scene_models]
+      - [0x58454, c, projectiles]
+      - [0x5AF58, c, gun_shots]
+      - [0x5CCE0, c, player_flight]
+      - [0x63928, c, flight_sites]
+      - [0x67004, c, flight_camera]
+      - [0x696B8, c, replay_camera]
+      - [0x6BC88, c, channel_trails]
+      - [0x6DB30, c, replay_events]
+      - [0x6F9E8, c, effect_impacts]
+      - [0x7136C, c, effect_trails]
+      - [0x72FF0, c, effect_lines]
+      - [0x73D88, c, effect_projection]
+      - [0x749EC, c, stage_effects]
+      - [0x754B8, c, point_effects]
+      - [0x76320, c, particle_render]
+      - [0x77168, c, explosion_effects]
+      - [0x79E48, c, burst_render]
+      - [0x7B178, c, stage_flare]
+      - [0x7C0A0, c, aircraft_effects]
+      - [0x7D9F4, c, stage_streaks]
+      - [0x7F950, c, frame_effects]
+      - [0x80210, c, gun_render]
+      - [0x81654, c, line_render]
+      - [0x82AB8, c, movie_effects]
+      - [0x84718, c, sky_gradient]
+      - [0x85FA0, c, sky_cells]
+      - [0x8757C, c, sky_rings]
+      - [0x88C68, c, terrain_cast]
+      - [0x8B6AC, c, overlay_read]
       - [0x8B910, c, libpad_padmain]          # LIBPAD PADMAIN.OBJ
       - [0x8C6E0, c, libpad_padif]            # LIBPAD PADIF.OBJ
       - [0x8CD10, c, libpad_padentry]         # LIBPAD PADENTRY.OBJ
@@ -185,7 +241,7 @@ segments:
       - [0x922A8, c, libetc_intr]             # LIBETC INTR.OBJ
       - [0x92968, c, libetc_intr_vb]          # LIBETC INTR_VB.OBJ
       - [0x92A88, c, libetc_intr_dma]         # LIBETC INTR_DMA.OBJ
-      - [0x92D28, c, obj_800A2D28]            # no signature matched
+      - [0x92D28, c, libetc_vmode]            # no signature matched
       - [0x92D58, c, libcd_event]             # LIBCD EVENT.OBJ
       - [0x92EA8, c, libcd_sys]               # LIBCD SYS.OBJ
       - [0x934B8, c, libcd_bios]              # LIBCD BIOS.OBJ
@@ -239,7 +295,7 @@ segments:
       - [0x9C898, c, libpress_libpress]       # LIBPRESS LIBPRESS.OBJ, Psy-Q 4.6
       - [0x9CF28, asm, libpress_vlc_c]        # LIBPRESS VLC_C.OBJ
       - [0x9D2A8, c, libpress_build]          # LIBPRESS BUILD.OBJ
-      - [0x9D398, c, obj_800AD398]            # no signature matched
+      - [0x9D398, c, libpress_dct_size]            # no signature matched
       - [0x9D3A8, asm, libapi_c112]           # LIBAPI C112.OBJ
       - [0x9D3B8, asm, libcard_c171]          # LIBCARD C171.OBJ
       - [0x9D3C8, asm, libcard_c172]          # LIBCARD C172.OBJ
@@ -315,8 +371,8 @@ segments:
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0xA0130, .data, game_scenes]
       - [0xA01C4, .data, game_pad]
-      - [0xA01E0, .data, game_80028848]
-      - [0xA0380, .data, game_8002A2C0]
+      - [0xA01E0, .data, pad_and_cd]
+      - [0xA0380, .data, cd_requests]
       - [0xA0390, .data, stream_handlers]
       - [0xA03AC, .data, input_layouts]
       - [0xA0500, .data, audio_pitch_curve]
@@ -326,13 +382,13 @@ segments:
       - [0xA0A58, .data, pause_sprites]
       - [0xA0AFC, data]
       - [0xA0B08, .data, stage_files]
-      - [0xA0CA0, .data, game_80032518]
+      - [0xA0CA0, .data, mission_scenes]
       # Sixty stage rows. Keep the four trailing bytes of each range separate.
       - [0xA0DA0, .data, stage_movies]
       - [0xA0E90, data]
       - [0xA0E94, .data, stage_streams]
       - [0xA0F0C, data]
-      - [0xA0F10, .data, game_80039230]
+      - [0xA0F10, .data, movie_commands]
       - [0xA1054, .data, hud_tables]
       - [0xA1518, .data, mission_tables]
       - [0xA1FC4, .data, mission_groups]
@@ -341,16 +397,17 @@ segments:
       - [0xA20D4, .data, actor_presets]
       - [0xA2124, .data, mission_runtime]
       - [0xA2418, .data, mission_cues]
-      - [0xA2C18, .data, game_8005F124]
+      - [0xA2C18, .data, avionics_hud]
       - [0xA2C6C, data]
-      - [0xA2C80, .data, game_80068454]
+      - [0xA2C80, .data, gun_shots]
       - [0xA2D1C, .data, aircraft_specs]
       - [0xA3B28, .data, weapon_handlers]
       - [0xA3B94, .data, target_views]
       - [0xA40AC, .data, replay_modes]
-      - [0xA4124, .data, game_80073928]
-      - [0xA4388, .data, game_8007F9E8]
-      - [0xA445C, .data, game_80090210]
+      - [0xA4124, .data, flight_sites]
+      - [0xA4388, .data, effect_impacts]
+      - [0xA445C, .data, movie_effects]
+      - [0xA45F4, .data, sky_cells]
       - {start: 0xA4674, type: .sdata, name: overlay_load_steps, linker_section_order: .data}
       - [0xA467C, .data, psyq_stamp_0c]
       - [0xA4684, .data, pad_dispatch]
@@ -396,7 +453,7 @@ segments:
       - [0xA6188, .data, libetc_intr_dma]
       - [0xA61A8, .data, intr_madr]
       - [0xA61AC, data]
-      - [0xA61B4, .data, obj_800A2D28]
+      - [0xA61B4, .data, libetc_vmode]
       - [0xA61C4, .data, cd_read_callbacks]
       - [0xA61CC, data]
       - [0xA61D4, .data, cd_setloc]
@@ -448,26 +505,26 @@ segments:
       - [0xACB34, .data, pad_patch]
       - [0xACB40, data]
       - {start: 0xACB74, type: .sdata, name: game_pad, linker_section_order: .data}
-      - {start: 0xACB88, type: .sdata, name: game_80026694, linker_section_order: .data}
+      - {start: 0xACB88, type: .sdata, name: pad_and_format, linker_section_order: .data}
       - {start: 0xACB9C, type: .sdata, name: format_fallback, linker_section_order: .data}
       - {start: 0xACBA4, type: .sdata, name: pad_cd_state, linker_section_order: .data}
       - {start: 0xACBB4, type: .sdata, name: cd_buffers, linker_section_order: .data}
       - {start: 0xACBC0, type: .sdata, name: pause_rects, linker_section_order: .data}
-      - {start: 0xACBE0, type: .sdata, name: game_80032518, linker_section_order: .data}
+      - {start: 0xACBE0, type: .sdata, name: mission_scenes, linker_section_order: .data}
       - {start: 0xACBE4, type: sdata, linker_section_order: .data}
       - {start: 0xACC10, type: .sdata, name: movie_transition, linker_section_order: .data}
       # The two score labels are displayed verbatim.
       - {start: 0xACC1C, type: sdata, linker_section_order: .data}
-      - {start: 0xACC2C, type: .sdata, name: game_800399D4, linker_section_order: .data}
+      - {start: 0xACC2C, type: .sdata, name: radar, linker_section_order: .data}
       - [0xACC90, data]
       - {start: 0xACD8C, type: .sdata, name: movie_defaults, linker_section_order: .data}
-      - {start: 0xACDA4, type: .sdata, name: game_800581C4, linker_section_order: .data}
-      - {start: 0xACDCC, type: .sdata, name: game_8005F124, linker_section_order: .data}
-      - {start: 0xACDDC, type: .sdata, name: game_80068454, linker_section_order: .data}
+      - {start: 0xACDA4, type: .sdata, name: mission_hud, linker_section_order: .data}
+      - {start: 0xACDCC, type: .sdata, name: avionics_hud, linker_section_order: .data}
+      - {start: 0xACDDC, type: .sdata, name: projectiles, linker_section_order: .data}
       - {start: 0xACE0C, type: .sdata, name: target_state, linker_section_order: .data}
       - {start: 0xACE24, type: .sdata, name: camera_label, linker_section_order: .data}
-      - {start: 0xACE28, type: .sdata, name: game_80073928, linker_section_order: .data}
-      - {start: 0xACE30, type: .sdata, name: game_80090210, linker_section_order: .data}
+      - {start: 0xACE28, type: .sdata, name: replay_camera, linker_section_order: .data}
+      - {start: 0xACE30, type: .sdata, name: overlay_read, linker_section_order: .data}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE40, name: startup_return}
       - {start: 0xACE40, type: bss, vram: 0x800BCE44, name: after_startup_return}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE48, name: display_control}
@@ -478,9 +535,9 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800BCE5C, name: object_table}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE60, name: display_state}
       - {start: 0xACE40, type: bss, vram: 0x800BCE64, name: after_display_state}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCE68, name: game_80026694, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCE68, name: pad_and_format, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCE6C, name: after_text_cursor}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCE70, name: game_8002A2C0, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCE70, name: cd_requests, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE80, name: deferred_sector}
       - {start: 0xACE40, type: bss, vram: 0x800BCE84, name: after_deferred_sector}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE88, name: input_pointer}
@@ -494,7 +551,7 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800BCEC0, name: object_slots}
       - {start: 0xACE40, type: bss, vram: 0x800BCEC4, name: after_object_slots}
       - {start: 0xACE40, type: .bss, vram: 0x800BCEC8, name: lock_reticle}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCED0, name: game_80032518, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCED0, name: stage_loading, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BCEDC, name: mission_events}
       - {start: 0xACE40, type: bss, vram: 0x800BCEE4, name: after_mission_events}
       - {start: 0xACE40, type: .bss, vram: 0x800BCEE8, name: object_groups}
@@ -514,7 +571,7 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800BCF60, name: movie_playback}
       - {start: 0xACE40, type: bss, vram: 0x800BCF7C, name: after_movie_playback}
       - {start: 0xACE40, type: .bss, vram: 0x800BCF80, name: movie_chunk}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCF88, name: game_80039230, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCF88, name: movie_commands, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BCF90, name: effect_pool}
       - {start: 0xACE40, type: bss, vram: 0x800BCF94, name: after_effect_pool}
       - {start: 0xACE40, type: .bss, vram: 0x800BCF98, name: target_delay}
@@ -525,31 +582,31 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800BCFB8, name: panel_buffers}
       - {start: 0xACE40, type: bss, vram: 0x800BCFCC, name: after_panel_buffers}
       - {start: 0xACE40, type: .bss, vram: 0x800BCFD0, name: panel_indicator}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE0, name: game_800399D4, linker_section_order: .bss}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE8, name: object_steering, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE0, name: chase_guidance, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE8, name: mission_links, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BCFF0, name: source_effects}
       - {start: 0xACE40, type: .bss, vram: 0x800BCFFC, name: formation_effects}
       - {start: 0xACE40, type: bss, vram: 0x800BD00C, name: after_formation_effects}
       - {start: 0xACE40, type: .sbss, vram: 0x800BD010, name: mission_runtime, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BD018, name: scene_cues}
       - {start: 0xACE40, type: .bss, vram: 0x800BD038, name: movie_rect}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BD040, name: game_80056AC8, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD040, name: movie_decode, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BD044, name: movie_decoder}
       - {start: 0xACE40, type: bss, vram: 0x800BD04C, name: after_movie_decoder}
       - {start: 0xACE40, type: .bss, vram: 0x800BD050, name: movie_pointers}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BD058, name: game_800581C4, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD058, name: mission_hud, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BD064, name: after_flight_hud_slots}
       - {start: 0xACE40, type: .bss, vram: 0x800BD068, name: grid_origin}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BD070, name: game_8005F124, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD070, name: avionics_hud, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BD07C, name: after_avi_packets}
       - {start: 0xACE40, type: .bss, vram: 0x800BD080, name: particle_pools}
       - {start: 0xACE40, type: bss, vram: 0x800BD084, name: after_particle_pools}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BD088, name: game_8006CCE0, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD088, name: player_flight, linker_section_order: .bss}
       - {start: 0xACE40, type: .bss, vram: 0x800BD090, name: flight_controls}
       - {start: 0xACE40, type: bss, vram: 0x800BD09C, name: after_flight_controls}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0A0, name: chase_view}
       - {start: 0xACE40, type: bss, vram: 0x800BD0A4, name: after_chase_view}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BD0A8, name: game_80073928, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD0A8, name: replay_camera, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BD0AC, name: after_replay_mode}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0B0, name: message_channels}
       - {start: 0xACE40, type: bss, vram: 0x800BD0B4, name: after_message_channels}
@@ -558,9 +615,9 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800BD0C0, name: collision_result}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0C8, name: overlay_pending}
       - {start: 0xACE40, type: bss, vram: 0x800BD0CC, name: after_overlay_pending}
-      - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
+      - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: resident_startup}
       - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}
-      - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}
+      - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: pad_and_format}
       - {start: 0xACE40, type: .bss, vram: 0x800C1350, name: pad_effects}
       - {start: 0xACE40, type: .bss, vram: 0x800C1368, name: pad_cd_state}
       - {start: 0xACE40, type: .bss, vram: 0x800C1408, name: cd_buffers}
@@ -574,7 +631,7 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800C5800, name: spu_common}
       - {start: 0xACE40, type: bss, vram: 0x800C5828, name: after_spu_common}
       - {start: 0xACE40, type: .bss, vram: 0x800C5830, name: game_voices}
-      - {start: 0xACE40, type: .bss, vram: 0x800C5A10, name: game_8002A2C0}
+      - {start: 0xACE40, type: .bss, vram: 0x800C5A10, name: game_sound}
       - {start: 0xACE40, type: .bss, vram: 0x800C6550, name: sound_timers}
       - {start: 0xACE40, type: bss, vram: 0x800C65FC, name: after_reverb}
       - {start: 0xACE40, type: .bss, vram: 0x800C6610, name: slot_channels}
