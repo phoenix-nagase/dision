@@ -25,7 +25,7 @@ typedef struct {
     u8 stageOptionBits[2], stageEntryBits[8];
     u16 bestFrames[4][60];
     u8 packedRanks[4][30];
-    u32 f274, f278, menuCrashTotal;
+    u32 savedMissionFrames, totalDebriefEvents, menuCrashTotal;
     MenuSavedProfile profiles[6];
     u8 audioFlags, voiceVolume, cdVolume, pad41B;
     s16 screenX, screenY;
@@ -84,7 +84,7 @@ typedef struct {
     u8 bestRank[4][60], lastRank[60];
     int lastDebriefEventCount[60], missionCrashes[60];
     int totalMissionFrames;
-    u32 f610, menuCrashTotal, f618;
+    u32 totalDebriefEvents, menuCrashTotal, savedMissionFrames;
 } MenuRecords;
 
 #define MENU_RECORDS ((MenuRecords *)(gameDisplayState + 0x960))
@@ -94,6 +94,10 @@ _Static_assert(0x960 + __builtin_offsetof(MenuRecords, lastRank) ==
                __builtin_offsetof(GameDisplayState, missionRanks), "mission rank row");
 _Static_assert(0x960 + __builtin_offsetof(MenuRecords, missionCrashes) ==
                __builtin_offsetof(GameDisplayState, missionCrashes), "mission crash row");
+_Static_assert(0x960 + __builtin_offsetof(MenuRecords, totalDebriefEvents) ==
+               __builtin_offsetof(GameDisplayState, totalDebriefEvents), "total debrief events");
+_Static_assert(0x960 + __builtin_offsetof(MenuRecords, savedMissionFrames) ==
+               __builtin_offsetof(GameDisplayState, savedMissionFrames), "saved mission frames");
 _Static_assert(0x960 + __builtin_offsetof(MenuRecords, menuCrashTotal) ==
                __builtin_offsetof(GameDisplayState, menuCrashTotal), "accumulated crashes");
 _Static_assert(sizeof(MenuRecords) == 0x61C, "International menu records");

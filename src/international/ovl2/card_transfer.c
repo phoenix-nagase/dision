@@ -255,10 +255,10 @@ void mergeMenuSaveRecords(void)
         r->bestRank[1][i] = betterMenuRank(r->bestRank[1], m->packedRanks[1], i);
         r->bestRank[2][i] = betterMenuRank(r->bestRank[2], m->packedRanks[2], i);
     }
-    if (r->f618 < m->f274)
-        r->f618 = m->f274;
-    if (r->f610 < m->f278)
-        r->f610 = m->f278;
+    if (r->savedMissionFrames < m->savedMissionFrames)
+        r->savedMissionFrames = m->savedMissionFrames;
+    if (r->totalDebriefEvents < m->totalDebriefEvents)
+        r->totalDebriefEvents = m->totalDebriefEvents;
     if (r->menuCrashTotal > m->menuCrashTotal)
         r->menuCrashTotal = m->menuCrashTotal;
 }

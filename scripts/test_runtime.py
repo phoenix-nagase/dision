@@ -947,12 +947,115 @@ int main(void) {
 }
 """, flags=("-DREGION_" + tag, f"-DDELTA={delta}"))
 
+    def test_international_opening_menu(self):
+        src = (ROOT / "src/international/ovl2/menu_opening.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c('#include "ovl2/international_menu.h"', src[src.index("extern void setMenuDrawOffset"):], """
+static MenuPage0 page;
+static MenuFrame frame;
+MenuPage0 *menuPage0 = &page;
+MenuFrame *menuFrame = &frame;
+static int retracted, layer2, layer3;
+void retractMenuPathSprites(void) { retracted++; }
+void setMenuDrawOffset(int layer, int x, int y) {
+    if (layer == 2) layer2 = x;
+    if (layer == 3) layer3 = x;
+}
+void setMenuDrawValue(int i, int v) {}
+void setMenuEntryValue(int i, int v) { assert(i == 1 && v == 10); }
+void setMenuClearColor(int r, int g, int b) { assert(r == 143 && g == 135 && b == 83); }
+int playGameSample(int i) { return i; }
+int main(void) {
+    page.frames = SLIDE_FRAMES;
+    page.flags = 1;
+    context.input.pressed = 4;
+    assert(slideInMenuPage0() == 0 && page.selection == 3);
+    assert(layer2 == -SLIDE_FRAMES * SLIDE_FRAMES);
+    context.input.pressed = 16;
+    assert(slideInMenuPage0() == 1 && page.flags == 4 && layer2 == 0);
+    context.input.pressed = 8;
+    assert(revealMenuPage0() == 1 && page.flags == 0 && page.selection == 0);
+    assert(page.revealFrame == 120);
+    context.input.pressed = 16;
+    context.menuModeFlags = 16;
+    frame.selection = 3;
+    assert(chooseMenuPage0() == 1 && frame.selection == 0 && page.flags == 0);
+#ifdef REGION_USA
+    assert(retracted == 1);
+#else
+    assert(retracted == 0);
+#endif
+    assert(slideOutMenuPage0() == 0 && layer2 == 0 && layer3 == -1);
+    page.flags = 2;
+    page.frames = SLIDE_FRAMES - 1;
+    assert(slideOutMenuPage0() == 0 && layer2 == -SLIDE_FRAMES * SLIDE_FRAMES);
+    assert(slideOutMenuPage0() == 2 && page.flags == 0);
+}
+""", flags=("-DREGION_" + tag,))
+
+    def test_international_debrief_records(self):
+        src = (ROOT / "src/international/ovl2/menu_result_events.c").read_text()
+        for tag in ("USA", "EUR"):
+            with self.subTest(tag=tag):
+                run_c("""
+#include <string.h>
+#undef strcpy
+#include "ovl2/international_card.h"
+#include "ovl2/international_menu.h"
+#undef MENU_RECORDS
+static MenuRecords history;
+#define MENU_RECORDS (&history)
+""", src[src.index("extern int menuMissionIndex"):src.index("int setMenuResultClip(")], """
+static MenuResultPage page;
+MenuResultPage *menuResultPage = &page;
+ReplayData *menuResultReplay = &context.replay;
+char *menuResultAircraft[] = {"unit"};
+char *menuResultObjects[] = {"item"};
+int menuMissionIndex(int mission) { return 3; }
+int playGameSample(int id) { return id; }
+int func_800ADD48(void) { return 0; }
+int drawMenuText(int mode, char *s, u_long *ot, int p, int x, int y, int color) {
+#ifdef REGION_USA
+    assert(!strcmp(s, "00:30.50") && y == 329);
+#else
+    assert(!strcmp(s, "00:36.60") && y == 335);
+#endif
+    return p + 1;
+}
+int main(void) {
+    context.replay.frames.ticks = 915;
+    context.replay.rank = 2;
+    context.replay.count = 3;
+    context.difficulty = 2;
+    context.stageCrashCount = 1;
+    saveMenuResult();
+    assert(history.bestFrames[2][3] == 915 && history.bestRank[2][3] == 2);
+    assert(context.missionCrashes[3] == 1 && context.stageCrashCount == 0);
+    context.replay.frames.ticks = 0;
+    context.replay.rank = 1;
+    saveMenuResult();
+    assert(history.lastFrames[3] == 915 && history.savedMissionFrames == 915);
+    assert(history.bestRank[2][3] == 1 && context.lastDebriefEventCount[3] == 3);
+    assert(context.totalDebriefEvents == 6);
+    context.replay.frames.ticks = 915;
+    context.replay.samples = 12;
+    context.replay.events[2].id = 112;
+    context.replay.events[2].time = 10;
+    assert(updateMenuResultMarkers() && page.event == 2 && page.aircraftCount == 1);
+    assert(page.aircraft[0].count == 2 && !strcmp(page.aircraft[0].name, "unit"));
+    page.seconds = 30;
+    assert(updateMenuResultMarkers() && page.objectCount == 1 && page.markers[2].active);
+    assert(!updateMenuResultMarkers() && drawMenuResultClock(4, 0) == 5);
+}
+""", flags=("-DREGION_" + tag,))
+
     def test_international_result_page(self):
         src = (ROOT / "src/international/ovl2/menu_result.c").read_text()
         for tag in ("USA", "EUR"):
             with self.subTest(tag=tag):
                 run_c('#include "ovl2/international_menu.h"',
-                      src[src.index("typedef struct"):src.index("extern void func_800D2138")],
+                      src[src.index("typedef int (*MenuLoadStep"):src.index("extern int updateMenuResultMarkers")],
                       "int drawMenuResult(int, u_long *);",
                       definition(src, "int stepMenuResultPage("),
                       definition(src, "int finishMenuResultPage("), """
@@ -1627,6 +1730,8 @@ static DisplayControl control, *displayControl = &control;
 static MenuRecords records;
 #undef MENU_RECORDS
 #define MENU_RECORDS (&records)
+#undef strcpy
+#undef sprintf
 #define DISPLAY (&display)
 static int mono, mixes, pending, resets, writes, reads, closes;
 void setStreamMono(s32 value) { mono = value; }
@@ -1990,6 +2095,8 @@ int main(void) {
 static MenuRecords records;
 #undef MENU_RECORDS
 #define MENU_RECORDS (&records)
+#undef strcpy
+#undef sprintf
 static MenuPage2 state;
 MenuPage2 *menuPage2 = &state;
 static MenuWeapon menuGuns[7], menuMissiles[8];

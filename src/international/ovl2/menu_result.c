@@ -2,21 +2,13 @@
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 
-typedef struct {
-    int flags, ticks, count, line;
-    short phase, step;
-    int seconds, fade;
-} MenuResultPage;
-
 typedef int (*MenuLoadStep)(void);
 extern MenuLoadStep *menuLoadSteps[];
-extern MenuResultPage *menuResultPage;
-extern ReplayData *menuResultReplay;
 extern void setMenuLoadList(int);
 extern void setMenuDrawValue(int, int);
 extern int menuMissionIndex(int);
 extern int menuMissionSlot(int);
-extern void func_800D1EB0(void);
+extern void saveMenuResult(void);
 extern void clearMenuLabels(void);
 extern void enableMenuLabel(int, int);
 extern int menuResultLineCount(int, s32 *);
@@ -35,25 +27,25 @@ extern int drawMenuText(int, char *, u_long *, int, int, int, int);
 #define HEADING_Y 30
 #endif
 
-extern void func_800D2138(void);
-extern int func_800D24BC(int, u_long *);
-extern int func_800D2708(int, u_long *);
-extern int func_800D28D0(int, int);
-extern int func_800D29A4(int, u_long *);
-extern int func_800D2D64(int, u_long *);
-extern int func_800D2F6C(int, u_long *);
+extern int updateMenuResultMarkers(void);
+extern int drawMenuResultTallies(int, u_long *);
+extern int drawMenuResultClock(int, u_long *);
+extern int setMenuResultClip(int, int);
+extern int drawMenuResultMarkers(int, u_long *);
+extern int drawMenuResultTrail(int, u_long *);
+extern int drawMenuResultMap(int, u_long *);
 extern char *menuResultHeading[];
 
 int drawMenuResult(int packet, u_long *ot)
 {
-    func_800D2138();
-    packet = func_800D24BC(packet, ot);
-    packet = func_800D2708(packet, ot);
-    packet = func_800D28D0(packet, 0);
-    packet = func_800D29A4(packet, ot);
-    packet = func_800D2D64(packet, ot);
-    packet = func_800D2F6C(packet, ot);
-    packet = func_800D28D0(packet, 1);
+    updateMenuResultMarkers();
+    packet = drawMenuResultTallies(packet, ot);
+    packet = drawMenuResultClock(packet, ot);
+    packet = setMenuResultClip(packet, 0);
+    packet = drawMenuResultMarkers(packet, ot);
+    packet = drawMenuResultTrail(packet, ot);
+    packet = drawMenuResultMap(packet, ot);
+    packet = setMenuResultClip(packet, 1);
     return drawMenuText(18, menuResultHeading[DISPLAY->languageId], ot, packet,
                          20, HEADING_Y, 0x808080);
 }
@@ -78,7 +70,7 @@ int initMenuResultPage(void)
         DISPLAY->missionSlot = DISPLAY->replay.nextMissionSlot;
     else
         DISPLAY->missionSlot = menuMissionSlot(menuMissionIndex(DISPLAY->missionSlot));
-    func_800D1EB0();
+    saveMenuResult();
     {
         RECT image = {320, 0, 34, 132};
         RECT palette = {320, 348, 16, 1};

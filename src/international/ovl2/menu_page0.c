@@ -2,18 +2,6 @@
 #include "ovl2/variables.h"
 #include "ovl2/international_menu.h"
 
-typedef struct {
-    short row, bit;
-} MenuStageBit;
-
-typedef struct {
-    int flags, selection, previous, step, frames, f14;
-    u32 f18[32], mask[32];
-    MenuStageBit stage;
-    int f11C;
-} MenuPage0;
-
-extern MenuPage0 *menuPage0;
 extern MenuStageBit menuStageBits[];
 extern int (*menuPage0Handlers[])(void);
 extern int drawMenuPanel(int, int, int);
@@ -54,9 +42,9 @@ int initMenuPage0(void)
             menuPage0->flags |= 1;
     } else if (menuPage0->selection != 3)
         menuPage0->flags |= 1;
-    menuPage0->f14 = 0;
+    menuPage0->revealFrame = 0;
     for (i = 0; i < 32; i++)
-        menuPage0->f18[i] = menuPage0->mask[i] = 0;
+        menuPage0->spread[i] = menuPage0->mask[i] = 0;
     if (DISPLAY->menuModeFlags & 0x10)
         stage = 59;
     else
@@ -67,7 +55,7 @@ int initMenuPage0(void)
         menuPage0->stage.row = row;
         menuPage0->stage.bit = col;
     }
-    menuPage0->f11C = 0;
+    menuPage0->scrollX = 0;
     menuPage0->frames = SLIDE_FRAMES;
     frame = menuPage0->frames;
     if (menuPage0->selection == 2 || (flags & 0x40))
@@ -112,8 +100,8 @@ int stepMenuPage0(void)
     clearMenuLabels();
     enableMenuLabel(menuPage0->selection + 185, 1);
     func_800D4288();
-    menuFrame->packet = func_800D3F40(menuFrame->packet, menuFrame->ot + 14, menuPage0->f14);
-    menuFrame->packet = func_800D4414(menuFrame->packet, menuFrame->ot, menuPage0->f14);
+    menuFrame->packet = func_800D3F40(menuFrame->packet, menuFrame->ot + 14, menuPage0->revealFrame);
+    menuFrame->packet = func_800D4414(menuFrame->packet, menuFrame->ot, menuPage0->revealFrame);
     return 0;
 }
 

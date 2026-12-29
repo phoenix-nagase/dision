@@ -356,11 +356,12 @@ typedef struct {
     s32 menuModeFlags;
     u8 pad974[0xD50 - 0x974];
     u8 missionRanks[60]; /* The rank-set branch checks slots 1 through 34. */
-    u8 padD8C[0xE7C - 0xD8C];
+    int lastDebriefEventCount[60];
     int missionCrashes[60];
-    u8 padF6C[8];
+    int totalMissionFrames;
+    u32 totalDebriefEvents;
     u32 menuCrashTotal;
-    u8 padF78[4];
+    u32 savedMissionFrames;
 #else
     ReplayData replay;
     char playerName[12];
