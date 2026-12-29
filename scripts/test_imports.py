@@ -44,7 +44,7 @@ class OverlayImports(unittest.TestCase):
     def test_international_menu_imports(self):
         for tag in ("usa", "eur"):
             folder = CONFIG.parent / tag
-            for overlay in ("ovl1", "ovl2", "ovl3", "ovl4"):
+            for overlay in ("ovl1", "ovl2", "ovl3", "ovl4", "ovl5"):
                 linked = bindings(folder / f"code_labels.{overlay}.txt", "")
                 named = bindings(folder / f"symbol_addrs.{overlay}.txt", r" // (?:type:func )?absolute:True")
                 resident = bindings(folder / "symbol_addrs.ace3.txt", "")

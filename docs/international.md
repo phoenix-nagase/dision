@@ -395,3 +395,15 @@ bank. It selects one of five languages and one of 33 files, with the last
 three slots reserved for extra, network and title messages. Both paths
 continue to read and close after logging a failed open. These simulator
 paths alone do not establish that players can enter the console.
+
+### Music player
+
+Overlay 5 dispatches through the resident stage scene until it reaches
+step 9, then drives the music player. The 39 requests use zero-based
+indices. The separate display table reserves slot zero for idle and uses
+slots 1 through 39 for the track labels. The European IDs are seven lower
+throughout, just as in overlay 4.
+
+Previous restarts an active stream at 30 ticks or later. Earlier input
+selects the preceding entry. Stop clears playback first. A subsequent
+exit counts down for 20 updates including the triggering frame.
