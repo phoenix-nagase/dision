@@ -10,7 +10,7 @@
 u8 objectGroupCount;
 GroupState *objectGroupStates;
 ObjectGroupDef *objectGroupDefs;
-void resetPlayerFlightAtPose(ObjectPose *arg0);
+void resetPlayerFlightAtPose(ObjectPose *pose);
 s32 initMissionTerrainTiles(void);
 
 void buildAndStepMessageGlyphs(void);

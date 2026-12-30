@@ -316,17 +316,17 @@ void initSmallRadarPackets(void)
     }
 }
 
-void drawRadarHud(MissionHudFrame *arg0)
+void drawRadarHud(MissionHudFrame *hudFrame)
 {
     beginRadarPackets();
-    prepareRadarView(arg0);
+    prepareRadarView(hudFrame);
     updateRadarDistances();
     updateRadarRange();
     prepareSmallRadarOverlay();
 #ifdef REGION_INTERNATIONAL
     mapRadarQuad();
 #else
-    mapRadarQuad(arg0);
+    mapRadarQuad(hudFrame);
 #endif
     projectRadarBlips();
     drawSmallRadarBlips();
@@ -449,26 +449,26 @@ void linkRadarMapPackets(void)
     ADD_MODE(ot, &PKT->mapMaskModes[0]);
 }
 
-void prepareRadarView(MissionHudFrame *arg0)
+void prepareRadarView(MissionHudFrame *hudFrame)
 {
     RadarTransform *out;
     s32 *p;
     u16 *q;
 
-    p = (s32 *)arg0->position;
+    p = (s32 *)hudFrame->position;
     out = (RadarTransform *)0x1F800100;
     out->worldX = p[0] >> 12;
 
-    p = (s32 *)arg0->position;
+    p = (s32 *)hudFrame->position;
     out->worldZ = p[2] >> 12;
 
-    q = (u16 *)arg0->angles;
+    q = (u16 *)hudFrame->angles;
     out->sinHeading = ((s16)angleSinTable[q[1] & 0x3FFF]) >> 2;
 
-    q = (u16 *)arg0->angles;
+    q = (u16 *)hudFrame->angles;
     out->cosHeading = ((s16)angleSinTable[(q[1] & 0x3FFF) + 0x1000]) >> 2;
 
-    q = (u16 *)arg0->angles;
+    q = (u16 *)hudFrame->angles;
     out->heading = *(s16 *)(q + 1);
     radarTransform = out;
 }
@@ -601,7 +601,7 @@ void mapRadarQuad(
 #ifdef REGION_INTERNATIONAL
     void
 #else
-    MissionHudFrame *arg0
+    MissionHudFrame *hudFrame
 #endif
 )
 {

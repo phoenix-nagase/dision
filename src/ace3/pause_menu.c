@@ -207,7 +207,7 @@ extern s32 pauseRows[];
 /* Keep the frame and highlight references absolute. */
 extern RECT pauseFrame[];
 extern RECT pauseHighlight[];
-u_long *emitPausePanel(u32 ot, u_long *prim, RECT *rect, s32 arg3);
+u_long *emitPausePanel(u32 ot, u_long *prim, RECT *rect, s32 mode);
 
 #ifndef REGION_INTERNATIONAL
 u_long *drawPauseMenu(u32 a0, u_long *a1)
@@ -331,7 +331,7 @@ u_long *drawPauseMenu(u32 ot, u_long *p)
 }
 #endif
 
-void updateMissionConfirmInput(void *arg0, void *arg1)
+void updateMissionConfirmInput(void *unusedFirst, void *unusedSecond)
 {
     StageMenuRows *p;
 
@@ -589,9 +589,9 @@ u_long *drawPromptText(u_long *ot, u_long *p, int x, int y, int color, char *tex
     return (u_long *)emitPauseDrawMode((u32 *)ot, (u32 *)p, 0x36);
 }
 
-void setStageHudVisible(s32 arg0)
+void setStageHudVisible(s32 visible)
 {
-    if (arg0 == 0 ||
+    if (visible == 0 ||
         ((PadX *)gameDisplayState)->hudHidden != 0 ||
         (stageScene->activeCamera->mode & 0x800)) {
         stageScene->flags |= 1;

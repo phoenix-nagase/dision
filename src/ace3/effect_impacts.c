@@ -293,7 +293,7 @@ EffectBurstSlot *reserveEffectPoolSlot(s32 *p, int n, int stride)
     return 0;
 }
 
-void emitShotImpact(void *arg0, int type)
+void emitShotImpact(void *position, int type)
 {
     EffectPoint *e;
     StageParticle *q;
@@ -305,9 +305,9 @@ void emitShotImpact(void *arg0, int type)
     if ((u32)type > 5) {
         return;
     }
-    x = ((s32 *)arg0)[0];
-    y = ((s32 *)arg0)[1];
-    z = ((s32 *)arg0)[2];
+    x = ((s32 *)position)[0];
+    y = ((s32 *)position)[1];
+    z = ((s32 *)position)[2];
     e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (e != 0) {
         e->packedAgeLifetime = 0x8FFFF;
@@ -401,7 +401,7 @@ void recordAndEmitShotImpact(void *a0, int a1)
     emitShotImpact(a0, a1);
 }
 
-void emitSurfaceShotImpact(void *arg0, int kind, int type)
+void emitSurfaceShotImpact(void *position, int kind, int type)
 {
     EffectPoint *e;
     StageParticle *q;
@@ -413,9 +413,9 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
     if ((u32)type > 5) {
         return;
     }
-    x = ((s32 *)arg0)[0];
-    y = ((s32 *)arg0)[1];
-    z = ((s32 *)arg0)[2];
+    x = ((s32 *)position)[0];
+    y = ((s32 *)position)[1];
+    z = ((s32 *)position)[2];
     if ((u32)type >= 3) {
         q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {
@@ -613,7 +613,7 @@ void recordAndEmitProjectileImpact(void *a, void *b, int c)
     emitProjectileImpact(a, b);
 }
 
-void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
+void emitOrientedProjectileImpact(void *position, void *velocity, int burstPitch)
 {
     EffectPoint *e;
     /* The 0x33C0 slot is written through the 0x1098 slot layout here. */
@@ -622,9 +622,9 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
     s32 vx, vy, vz;
     s32 i;
 
-    x = ((s32 *)arg0)[0];
-    y = ((s32 *)arg0)[1];
-    z = ((s32 *)arg0)[2];
+    x = ((s32 *)position)[0];
+    y = ((s32 *)position)[1];
+    z = ((s32 *)position)[2];
     e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (e != 0) {
         e->packedAgeLifetime = 0xEFFFF;
@@ -643,13 +643,13 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
         q->x = x;
         q->y = y;
         q->z = z;
-        *(s32 *)&q->velocityXOrBurstPitch = arg2;
+        *(s32 *)&q->velocityXOrBurstPitch = burstPitch;
         q->velocityZOrBurstKind = 1;
         q->motionFlagsOrBurstSize = (n & 0x3F) + 0x190;
     }
-    vx = -((s32 *)arg1)[0] >> 11;
-    vy = -((s32 *)arg1)[1] >> 11;
-    vz = -((s32 *)arg1)[2] >> 11;
+    vx = -((s32 *)velocity)[0] >> 11;
+    vy = -((s32 *)velocity)[1] >> 11;
+    vz = -((s32 *)velocity)[2] >> 11;
     for (i = 0; i < 8; i++) {
         s32 r;
         s32 t;
@@ -828,7 +828,7 @@ void recordAndDispatchProjectileExplosion(void *a0, int a1)
     dispatchProjectileExplosion(a0, a1);
 }
 
-void emitAircraftExplosion(void *arg0, void *arg1, int flag)
+void emitAircraftExplosion(void *position, void *velocity, int flag)
 {
     extern void emitMovingFlashExplosion(s32, s32, s32);
     EffectPoint *e;
@@ -843,9 +843,9 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
     s32 r;
     s32 i;
 
-    x = ((s32 *)arg0)[0];
-    y = ((s32 *)arg0)[1];
-    z = ((s32 *)arg0)[2];
+    x = ((s32 *)position)[0];
+    y = ((s32 *)position)[1];
+    z = ((s32 *)position)[2];
     if (flag == 1) {
         emitMovingFlashExplosion(x, y, z);
         return;
@@ -894,9 +894,9 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
         q->velocityZOrBurstKind = 0;
         q->motionFlagsOrBurstSize = (m & 0xFF) + 0x640;
     }
-    dx = ((s32 *)arg1)[0] >> 9;
-    dy = ((s32 *)arg1)[1] >> 9;
-    dz = (((s32 *)arg1)[2] >> 9) - 0x80;
+    dx = ((s32 *)velocity)[0] >> 9;
+    dy = ((s32 *)velocity)[1] >> 9;
+    dz = (((s32 *)velocity)[2] >> 9) - 0x80;
     for (i = 0; i < 16; i++) {
         q = (StageParticle *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
         if (q == 0) {

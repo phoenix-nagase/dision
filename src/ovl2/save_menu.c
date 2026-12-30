@@ -187,8 +187,8 @@ void beginSaveMenuPrompt(void)
     setMenuRamp(1, 1, 0, 0x14);
     saveMenuState[3] = 0;
     saveMenuState[8] = 1;
-    ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[8] = 0;
-    ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x1E] = 0;
+    MENU_SELECTION_BYTES[8] = 0;
+    MENU_SELECTION_BYTES[0x1E] = 0;
     saveMenuState[1] = saveMenuState[1] + 1;
 }
 
@@ -256,7 +256,7 @@ void waitForSaveCardStatuses(void)
             saveMenuState[1] = 0;
         }
     } else {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x2F;
+        MENU_SELECTION_BYTES[1] = 0x2F;
     }
 }
 
@@ -273,7 +273,7 @@ void beginSaveNoCardPrompt(void)
         p = saveMenuState;
         p[1] = p[1] + 1;
         setMenuRamp(4, 1, 0, 0x14);
-        q = *(char **)((char *)menuGridState + 0x5C);
+        q = (char *)OVL2_DC0->selection;
         q[1] = 0x2C;
     } else {
         *(unsigned char *)saveMenuState = 3;
@@ -440,7 +440,7 @@ void checkSelectedCardAvailability(void)
         setMenuRamp(4, 1, 0, 0x14);
         setActiveDrawSlotMask(1, 0xC01);
         resetDrawSlotOffset(1, 0);
-        p = (unsigned char *)menuGridState[0x5C / 4];
+        p = (unsigned char *)MENU_GRID_SELECTION;
         p[1] = 0x2C;
     }
     else
@@ -522,7 +522,7 @@ void checkSelectedCardError(void)
     if (getMenuCardPortStatus(saveMenuState[4]) == 1) {
         setActiveDrawSlotMask(1, 0xC01);
         resetDrawSlotOffset(1, 0);
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x31;
+        MENU_SELECTION_BYTES[1] = 0x31;
         saveMenuState[1] = saveMenuState[1] + 1;
     } else {
         saveMenuState[0] = 7;
@@ -649,7 +649,7 @@ int formatSelectedCard(void)
                 setMenuRamp(3, 3, -1, -1);
                 saveMenuState[1] = saveMenuState[1] + 2;
                 setActiveDrawSlotMask(1, 0xC01);
-                ((unsigned char *)menuGridState[0x17])[1] = 0x50;
+                MENU_GRID_SELECTION->f1 = 0x50;
             }
         }
     }
@@ -698,11 +698,11 @@ void readMenuAccountIndex(void)
     int r = stepAccountIndexRead(saveMenuState[4], 0);
 
     if (r == -1) {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x50;
+        MENU_SELECTION_BYTES[1] = 0x50;
         saveMenuState[1] = 6;
     }
     if (r == 2) {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x51;
+        MENU_SELECTION_BYTES[1] = 0x51;
         saveMenuState[1] = 6;
     }
     if (r == 1) {
@@ -715,11 +715,11 @@ void readOccupiedMenuAccounts(void)
     int r = stepAccountReads(saveMenuState[4], 1);
 
     if (r == -1) {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x50;
+        MENU_SELECTION_BYTES[1] = 0x50;
         saveMenuState[1] = 6;
     }
     if (r == 2) {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x51;
+        MENU_SELECTION_BYTES[1] = 0x51;
         saveMenuState[1] = 6;
     }
     if (r == 1) {
@@ -750,7 +750,7 @@ void prepareMatchingMenuAccount(void)
         packAccountRecord();
         saveMenuState[0] = 0xC;
         saveMenuState[1] = 6;
-        p = (unsigned char *)menuGridState[0x17];
+        p = (unsigned char *)MENU_GRID_SELECTION;
         p[1] = 0x3B;
     } else {
         p = saveMenuState;
@@ -764,11 +764,11 @@ void readMenuAccountSaveSlots(void)
 
     if (r == -1) {
         saveMenuState[1] = 6;
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x50;
+        MENU_SELECTION_BYTES[1] = 0x50;
     }
     if (r == 2) {
         saveMenuState[1] = 6;
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x51;
+        MENU_SELECTION_BYTES[1] = 0x51;
     }
     if (r == 1) {
         saveMenuState[0] = 0xD;
@@ -797,7 +797,7 @@ void showNewAccountPrompt(void)
     resetDrawSlotOffset(1, 1);
     setMenuRamp(2, 0, 0, 0);
     setMenuRamp(3, 1, 0, 0x14);
-    ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x37;
+    MENU_SELECTION_BYTES[1] = 0x37;
     saveMenuState[9] = 1;
     saveMenuState[3] = 0;
     saveMenuState[1] = saveMenuState[1] + 1;
@@ -870,7 +870,7 @@ int checkSaveFileSpace(void)
     if (r != -1) {
         if (r < 2) {
             saveMenuState[1] = saveMenuState[1] + 1;
-            ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x38;
+            MENU_SELECTION_BYTES[1] = 0x38;
             setActiveDrawSlotMask(1, 0xC01);
             resetMenuCardPorts();
         } else {
@@ -994,7 +994,7 @@ void showAccountSlotMenu(void)
     resetDrawSlotOffset(1, 4);
     setMenuRamp(1, 1, 0, 0x3C);
 
-    p = *(char **)(*(int *)&menuGridState + 0x5C);
+    p = (char *)OVL2_DC0->selection;
     p[1] = 0x39;
 
     *(char *)(*(int *)&saveMenuState + 9) = 1;
@@ -1009,20 +1009,20 @@ int updateAccountSlotMenu(void)
 
     r = getMenuCardPortStatus(saveMenuState[4]);
     if (r == 0) {
-        ((char *)menuGridState[0x17])[1] = 0x2F;
+        ((char *)MENU_GRID_SELECTION)[1] = 0x2F;
     } else {
-        ((char *)menuGridState[0x17])[1] = 0x39;
+        ((char *)MENU_GRID_SELECTION)[1] = 0x39;
     }
     saveMenuState[0xA] = 0;
     for (i = 0; i < 3; i++) {
         if (saveMenuState[5] == i) {
             if (OVL2_CX->deviceKind & 0x10) {
-                *(char *)(i + menuGridState[0x17] + 2) = 3;
+                ((char *)MENU_GRID_SELECTION)[i + 2] = 3;
             } else {
-                *(char *)(i + menuGridState[0x17] + 2) = 0;
+                ((char *)MENU_GRID_SELECTION)[i + 2] = 0;
             }
         } else {
-            *(char *)(i + menuGridState[0x17] + 2) = 1;
+            ((char *)MENU_GRID_SELECTION)[i + 2] = 1;
         }
     }
     if (r == 2 || r == 6) {
@@ -1072,18 +1072,18 @@ void checkAccountSlotForOverwrite(void)
         for (i = 0; i < 3; i++) {
             if (saveMenuState[5] == i) {
                 if (OVL2_CX->deviceKind & 0x10) {
-                    *(char *)(i + menuGridState[0x17] + 2) = 3;
+                    ((char *)MENU_GRID_SELECTION)[i + 2] = 3;
                 } else {
-                    *(char *)(i + menuGridState[0x17] + 2) = 0;
+                    ((char *)MENU_GRID_SELECTION)[i + 2] = 0;
                 }
             } else {
-                *(char *)(i + menuGridState[0x17] + 2) = 1;
+                ((char *)MENU_GRID_SELECTION)[i + 2] = 1;
             }
         }
         setActiveDrawSlotMask(1, 0xC20);
         resetDrawSlotOffset(1, 5);
         setMenuRamp(1, 1, 0, 0x3C);
-        ((char *)menuGridState[0x17])[1] = 0x3A;
+        ((char *)MENU_GRID_SELECTION)[1] = 0x3A;
     } else {
         saveMenuState[1] += 2;
         SAVE_MENU->accountNameLayout = 0;
@@ -1101,12 +1101,12 @@ int handleAccountOverwriteInput(void)
     for (i = 0; i < 3; i++) {
         if (saveMenuState[5] == i) {
             if (OVL2_CX->deviceKind & 0x10) {
-                *(char *)(i + menuGridState[0x17] + 2) = 3;
+                ((char *)MENU_GRID_SELECTION)[i + 2] = 3;
             } else {
-                *(char *)(i + menuGridState[0x17] + 2) = 0;
+                ((char *)MENU_GRID_SELECTION)[i + 2] = 0;
             }
         } else {
-            *(char *)(i + menuGridState[0x17] + 2) = 1;
+            ((char *)MENU_GRID_SELECTION)[i + 2] = 1;
         }
     }
     if (r == 2 || r == 6) {
@@ -1138,7 +1138,7 @@ void checkSaveFileBeforeAccountWrite(void)
     drawAccountSlotNames(saveMenuState[0xA], SAVE_MENU->accountNameLayout);
     if (r == 4) {
         saveMenuState[1] = saveMenuState[1] + 1;
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x3B;
+        MENU_SELECTION_BYTES[1] = 0x3B;
     } else {
         saveMenuState[1] = saveMenuState[1] + 3;
     }
@@ -1278,13 +1278,13 @@ int updateSaveSlotMenu(void)
     r = getMenuCardPortStatus(saveMenuState[4]);
     for (i = 0; i < 6; i++) {
         if (saveMenuState[6] == i) {
-            *(char *)(i + menuGridState[0x17] + 2) = 0;
+            ((char *)MENU_GRID_SELECTION)[i + 2] = 0;
         } else {
-            *(char *)(i + menuGridState[0x17] + 2) = 1;
+            ((char *)MENU_GRID_SELECTION)[i + 2] = 1;
         }
     }
     drawSaveSlotDetails(saveMenuState[6], saveMenuState[5], saveMenuState[0xA]);
-    ((char *)menuGridState[0x17])[0x1E] = 0;
+    ((char *)MENU_GRID_SELECTION)[0x1E] = 0;
     if (r == 2 || r == 6) {
         saveMenuState[0] = 3;
         saveMenuState[1] = 0;
@@ -1379,20 +1379,20 @@ int handleEmptySaveSlotInput(void)
     r = getMenuCardPortStatus(saveMenuState[4]);
     drawSaveSlotDetails(saveMenuState[6], saveMenuState[5], saveMenuState[0xA]);
     m = getMenuRampState(2);
-    ((char *)menuGridState[0x17])[1] = 0x3F;
+    ((char *)MENU_GRID_SELECTION)[1] = 0x3F;
     for (i = 0; i < 6; i++) {
         if (saveMenuState[6] == i) {
             if (OVL2_CX->deviceKind & 0x10) {
-                *(char *)(i + menuGridState[0x17] + 2) = 3;
+                ((char *)MENU_GRID_SELECTION)[i + 2] = 3;
             } else {
-                *(char *)(i + menuGridState[0x17] + 2) = 0;
+                ((char *)MENU_GRID_SELECTION)[i + 2] = 0;
             }
         } else {
-            *(char *)(i + menuGridState[0x17] + 2) = 1;
+            ((char *)MENU_GRID_SELECTION)[i + 2] = 1;
         }
     }
-    ((char *)menuGridState[0x17])[9] = saveMenuState[6] + 1;
-    ((char *)menuGridState[0x17])[0x1E] = saveMenuState[6] + 1;
+    ((char *)MENU_GRID_SELECTION)[9] = saveMenuState[6] + 1;
+    ((char *)MENU_GRID_SELECTION)[0x1E] = saveMenuState[6] + 1;
     if (r == 2 || r == 6) {
         saveMenuState[0] = 3;
         saveMenuState[1] = 0;
@@ -1596,8 +1596,8 @@ void showSaveCompletion(void)
     saveMenuState[1] = saveMenuState[1] + 1;
     saveMenuState[7] = 0;
     saveMenuState[9] = 0;
-    ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x44;
-    ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x1E] = 0;
+    MENU_SELECTION_BYTES[1] = 0x44;
+    MENU_SELECTION_BYTES[0x1E] = 0;
     OVL2_CX->selectedSaveSlot = saveMenuState[6];
 }
 
@@ -1623,7 +1623,7 @@ void showSaveMenuDiscCheckPrompt(void)
     resetDrawSlotOffset(1, 0);
     setMenuRamp(2, 1, 0, 0x14);
     saveMenuState[1] = saveMenuState[1] + 1;
-    ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x45;
+    MENU_SELECTION_BYTES[1] = 0x45;
 }
 
 void updateSaveMenuDiscCheckPrompt(void)
@@ -1668,17 +1668,17 @@ int checkStageDisc(void)
     if (stopMenuCardPollingAndCheckIdle()) {
         disc = getDiscStatus();
         if (disc == 0) {
-            ((u8 *)menuGridState[0x17])[1] = 0x49;
+            MENU_GRID_SELECTION->f1 = 0x49;
         } else {
             mask = stageDiscMask[OVL2_CX->missionSlot];
             if (mask == 3 || disc == 3) {
                 saveMenuState[2] = 1;
             } else if (disc == 4 || disc == -1) {
                 if (mask == 1)
-                    ((u8 *)menuGridState[0x17])[1] = saveMenuState[0x18] + 0x46;
+                    MENU_GRID_SELECTION->f1 = saveMenuState[0x18] + 0x46;
                 mask = stageDiscMask[OVL2_CX->missionSlot];
                 if (mask == 2)
-                    ((u8 *)menuGridState[0x17])[1] = saveMenuState[0x18] + 0x47;
+                    MENU_GRID_SELECTION->f1 = saveMenuState[0x18] + 0x47;
                 beginCdStop();
                 SAVE_MENU->discPromptOffset = 0x1F;
                 saveMenuState[1]++;
@@ -1686,7 +1686,7 @@ int checkStageDisc(void)
                 saveMenuState[2] = disc;
             } else {
                 if (disc == 1) {
-                    ((u8 *)menuGridState[0x17])[1] = saveMenuState[0x18] + 0x47;
+                    MENU_GRID_SELECTION->f1 = saveMenuState[0x18] + 0x47;
                     beginCdStop();
                     SAVE_MENU->discPromptOffset = 0x1F;
                     saveMenuState[1]++;
@@ -1695,7 +1695,7 @@ int checkStageDisc(void)
                     if (stageDiscMask[OVL2_CX->missionSlot] == disc) {
                         saveMenuState[2] = 1;
                     } else {
-                        ((u8 *)menuGridState[0x17])[1] = saveMenuState[0x18] + 0x46;
+                        MENU_GRID_SELECTION->f1 = saveMenuState[0x18] + 0x46;
                         beginCdStop();
                         SAVE_MENU->discPromptOffset = 0x1F;
                         saveMenuState[1]++;
@@ -1722,7 +1722,7 @@ int waitForSaveMenuDiscLidOpen(void)
 int retrySaveMenuDiscCheck(void)
 {
     if (getCdRecoveryPhase() == 1) {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[1] = 0x49;
+        MENU_SELECTION_BYTES[1] = 0x49;
         saveMenuState[1] -= 2;
     }
 }

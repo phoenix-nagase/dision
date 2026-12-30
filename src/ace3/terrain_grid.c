@@ -143,7 +143,7 @@ VECTOR *unprojectTerrainEndpoint(SVECTOR *v, VECTOR *out, VECTOR *unused, int d)
     return ApplyRotMatrixLV(&t, out);
 }
 
-void projectTerrainPlanePoint(VECTOR *arg0, DVECTOR *out)
+void projectTerrainPlanePoint(VECTOR *point, DVECTOR *out)
 {
     VECTOR v;
     long ofx;
@@ -151,7 +151,7 @@ void projectTerrainPlanePoint(VECTOR *arg0, DVECTOR *out)
     s32 h = func_800A70E8();
 
     ReadGeomOffset(&ofx, &ofy);
-    ApplyRotMatrixLV(arg0, &v);
+    ApplyRotMatrixLV(point, &v);
     if (v.vz == 0) {
         v.vz = 1;
     }

@@ -17,15 +17,15 @@ s32 unpackStageBlock(void)
 
     h = relocateOffsetList((void *)sys->streamReadSlot);
     loadSampleBank(h[16]);
-    unpackAndUploadTimList((s32)h[15], h[16]);
+    unpackAndUploadTimList(h[15], h[16]);
     DrawSync(0);
-    unpackAndUploadTimList((s32)h[14], h[15]);
+    unpackAndUploadTimList(h[14], h[15]);
     DrawSync(0);
-    unpackAndUploadTimList((s32)h[13], h[14]);
+    unpackAndUploadTimList(h[13], h[14]);
     DrawSync(0);
-    unpackAndUploadTimList((s32)h[12], h[13]);
+    unpackAndUploadTimList(h[12], h[13]);
     DrawSync(0);
-    unpackAndUploadTimList((s32)h[11], h[12]);
+    unpackAndUploadTimList(h[11], h[12]);
     DrawSync(0);
     /* Move the packed prefix out of the way before expanding it in place. */
     n = (s32)((u32)h[11] - (u32)h) >> 2;
@@ -130,7 +130,7 @@ int unpackSecondaryStageBlock(void)
 
     block = relocateOffsetList((void *)state->streamReadSlot);
     loadSampleBank(block[3]);
-    unpackAndUploadTimList((int)block[2], block[3]);
+    unpackAndUploadTimList(block[2], block[3]);
     DrawSync(0);
     words = (s32)((u32)block[2] - (u32)block) >> 2;
     copy = (s32 **)((u32)0x801FB700 - ((u32)words << 2));
@@ -690,7 +690,7 @@ void setNeutralOrLevelFlightControl(int arg);
 int resetTrackedSounds(void);
 void resetPanelSelection(void);
 void flushPendingObjectRemovals(void);
-void queueRadioCue(s32 arg0, s32 arg1);
+void queueRadioCue(s32 cueId, s32 delay);
 
 #ifdef REGION_EUR
 void queueSinglePlayTrack(void);

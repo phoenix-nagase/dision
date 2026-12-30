@@ -41,14 +41,14 @@ the callback runs hit and link processing at `80045898` before
 1. `updateLinkedObjectFlags` (`80038100`) clears object bit `0x8000` for
    slots 2–31. To regain it a slot must be present with status `0x400000`
    clear. If active, it needs at least one of the following.
-   - Status `0x10` or range flag `objectSlotState[i]->f0 & 0x80`
+   - Status `0x10` or range flag `objectSlotState[i]->trackingFlags & 0x80`
    - HP at or below zero or controller byte +0x60 equal to zero
    - A nonempty child link (`objectLinks[i].c` or `.d` other than `0xFF`)
      to an object with bit `0x40`
 
    If inactive, status `0x2` enables the update instead.
 2. `updatePrimaryObjectBehavior` (`8003809C`) clears bit 0 of
-   `objectViewState.f2C` and calls `handlePrimaryObjectHpDepletion` (`80046600`).
+   `objectViewState.warningFlags` and calls `handlePrimaryObjectHpDepletion` (`80046600`).
    This checks active slots with nonpositive HP even when object bit
    `0x8000` is clear. Status `0x80000` restores HP. Otherwise
    `markObjectDying` (`800382D4`) clears active and sets status `0x2`

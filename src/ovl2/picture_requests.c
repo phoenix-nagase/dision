@@ -369,10 +369,10 @@ int prepareLoadedPicture(void)
     }
     {
         PictureViewer *db = pictureViewer;
-        volatile int *dc = menuGridState;
+        volatile MenuGridPrefix *grid = (MenuGridPrefix *)menuGridState;
 
         *(int *)((char *)db + 0xF34) = file[0];
-        *(u8 *)(dc[0x17] + 0x33) = pictureRecords[*((PictureState *)db)->current].icon;
+        ((u8 *)grid->selection)[0x33] = pictureRecords[*((PictureState *)db)->current].icon;
     }
     count = *(int *)file[1];
     {
@@ -444,7 +444,7 @@ void queuePictureIntroStream(void *arg)
     if (queuePictureRequest() != 0) {
         setActiveDrawSlotMask(0, ((PictureState *)pictureViewer)->baseDrawSlotMask | 0x800000);
         setMenuRamp(3, 1, 0, 0xA);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x32) = 0;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x32] = 0;
     }
     if (OVL2_PIC->streamEnabled != 0)
         playGameSample(0x37);
@@ -490,9 +490,9 @@ int stepPictureIntroStream(void)
         playGameSample(100);
         v = pictureRecords[*((PictureState *)pictureViewer)->current].category;
         if (v == 0) {
-            *(char *)(menuGridState[0x17] + 0x32) = 0;
+            ((char *)MENU_GRID_SELECTION)[0x32] = 0;
         } else if (v == 1) {
-            *(char *)(menuGridState[0x17] + 0x32) = v;
+            ((char *)MENU_GRID_SELECTION)[0x32] = v;
         }
         OVL2_GS->menuStep = 8;
     }
@@ -708,7 +708,7 @@ int queuePreviousPictureRequest(void *arg)
         if (queuePictureRequest() != 0) {
             setActiveDrawSlotMask(0, 0x808000);
             setMenuRamp(3, 1, 0, 0xA);
-            *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x32) = 1;
+            ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x32] = 1;
         } else {
             setMenuRamp(3, 0, 0, 0);
         }
@@ -920,12 +920,12 @@ void startPictureDiscChange(void)
     if (v == 1 || v == 3) {
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = 0;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = 0;
         OVL2_GS->menuStep += 1;
     } else if (v == 2) {
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = 1;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = 1;
         OVL2_GS->menuStep += 1;
     }
 }
@@ -959,7 +959,7 @@ void pollPictureDiscChange(void) {
         p = (char *)menuGraphics;
         *(unsigned short *)(p + 0x86) += 1;
     } else if (a == 1) {
-        *(u8 *)((char *)menuGridState[0x17] + 0x3D) = 4;
+        ((u8 *)MENU_GRID_SELECTION)[0x3D] = 4;
     }
     if ((OVL2_CX->pressed & 0x20) && a != 1) {
         a = tryCdStandby();
@@ -997,12 +997,12 @@ void retryPictureDiscChange(void) {
     if (r == 1 || r == 3) {
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = 2;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = 2;
         OVL2_GS->menuStep = 2;
     } else if (r == 2) {
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = 3;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = 3;
         OVL2_GS->menuStep = r;
     }
 }
@@ -1019,7 +1019,7 @@ void checkStageDiscMask(void)
             goto A; /* FAKE(goto): the t == 1 and r == 2 tests share the call block A; the labels sit inside later blocks */
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = r;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = r;
         goto bump;
     } else if (r == 2) {
         if ((unsigned)(stageDiscMask[OVL2_CX->missionSlot] - 2) < 2) {
@@ -1038,7 +1038,7 @@ A:
 C:
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = 0;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = 0;
 bump:
         OVL2_GS->menuStep++;
     }
@@ -1061,7 +1061,7 @@ void pollStageDiscChange(void)
     if (r == 0 || r == 2) {
         (*(unsigned short *)((char *)menuGraphics + 0x86))++;
     } else if (r == 1) {
-        *(unsigned char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = 4;
+        ((unsigned char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = 4;
     }
 }
 
@@ -1103,7 +1103,7 @@ A:
 B:
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
-        *(char *)(*(int *)((char *)menuGridState + 0x5C) + 0x3D) = x;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[0x3D] = x;
         OVL2_GS->menuStep = one;
     }
 }
@@ -1165,9 +1165,9 @@ void setOverlayTextBlend(short mode)
     FONT.tpage = getTPage(0, FONT.abr, FONT.tx, FONT.ty);
 }
 
-void setOverlayTextTweenTime(int arg0)
+void setOverlayTextTweenTime(int tweenTime)
 {
-    FONT.t = arg0;
+    FONT.t = tweenTime;
 }
 
 void configureOverlayTextTween(int a0, int a1, int a2)

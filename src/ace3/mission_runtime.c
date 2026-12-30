@@ -242,7 +242,7 @@ static s32 mission13EventTicks;
 #ifndef REGION_INTERNATIONAL
 static s32 screenNoiseLevel;
 #endif
-void selectPanelMessagePair(s32 arg0);
+void selectPanelMessagePair(s32 choiceIndex);
 void updateRadioCueQueue(void);
 void queueSinglePlayTrack(void);
 
@@ -557,19 +557,19 @@ void resetPlayerFlightAtPose(ObjectPose *);
 void enableMissionObjectLink(s32);
 void disableMissionObjectLink(s32);
 short readMissionScriptS16(char *p);
-void queueRadioCue(s32 arg0, s32 arg1);
-u8 *runMissionClockBranch(u8 *arg0, s32 arg1);
-u8 *runMissionPointsBranch(u8 *arg0);
-u8 *runMissionCounterBranch(u8 *arg0);
-u8 *runMissionSecondGoalAtMostBranch(u8 *arg0);
-u8 *runMissionFirstGoalAtLeastBranch(u8 *arg0);
-u8 *runMissionMode7ResultBranch(u8 *arg0);
-u8 *runMissionPlayerLeadBranch(u8 *arg0);
-u8 *runMissionLastRankBranch(u8 *arg0);
-u8 *runMissionRandomBitBranch(u8 *arg0);
-u8 *runMissionObjectHpBranch(u8 *arg0);
-u8 *runMissionSceneArgBranch(u8 *arg0);
-u8 *runMissionDifficultyBranch(u8 *arg0);
+void queueRadioCue(s32 cueId, s32 delay);
+u8 *runMissionClockBranch(u8 *cursor, s32 currentFrame);
+u8 *runMissionPointsBranch(u8 *cursor);
+u8 *runMissionCounterBranch(u8 *cursor);
+u8 *runMissionSecondGoalAtMostBranch(u8 *cursor);
+u8 *runMissionFirstGoalAtLeastBranch(u8 *cursor);
+u8 *runMissionMode7ResultBranch(u8 *cursor);
+u8 *runMissionPlayerLeadBranch(u8 *cursor);
+u8 *runMissionLastRankBranch(u8 *cursor);
+u8 *runMissionRandomBitBranch(u8 *cursor);
+u8 *runMissionObjectHpBranch(u8 *cursor);
+u8 *runMissionSceneArgBranch(u8 *cursor);
+u8 *runMissionDifficultyBranch(u8 *cursor);
 
 #ifndef REGION_INTERNATIONAL
 /* The two Japanese display bytes written by the mission interpreter. */
@@ -1003,166 +1003,166 @@ u8 *runMissionScript(u8 *p)
     return p;
 }
 
-u8 *runMissionClockBranch(u8 *arg0, s32 arg1)
+u8 *runMissionClockBranch(u8 *cursor, s32 currentFrame)
 {
-    s32 v = readMissionScriptS32(arg0);
+    s32 v = readMissionScriptS32(cursor);
     u8 *end;
-    arg0 += 4;
-    end = arg0 + *arg0;
-    arg0++;
-    if (v >= arg1) {
-        runMissionScript(arg0 + 1);
+    cursor += 4;
+    end = cursor + *cursor;
+    cursor++;
+    if (v >= currentFrame) {
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionPointsBranch(u8 *arg0)
+u8 *runMissionPointsBranch(u8 *cursor)
 {
-    s32 v = readMissionScriptS32(arg0);
+    s32 v = readMissionScriptS32(cursor);
     u8 *end;
-    arg0 += 4;
-    end = arg0 + *arg0;
-    arg0++;
+    cursor += 4;
+    end = cursor + *cursor;
+    cursor++;
     if (missionPhaseState->points >= v) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionCounterBranch(u8 *arg0)
+u8 *runMissionCounterBranch(u8 *cursor)
 {
-    s32 a = *arg0++;
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    s32 a = *cursor++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (missionPhaseState->scriptCounter >= a) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionSecondGoalAtMostBranch(u8 *arg0)
+u8 *runMissionSecondGoalAtMostBranch(u8 *cursor)
 {
-    s32 a = *arg0++;
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    s32 a = *cursor++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (a >= missionPhaseState->secondGoalCount) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionFirstGoalAtLeastBranch(u8 *arg0)
+u8 *runMissionFirstGoalAtLeastBranch(u8 *cursor)
 {
-    s32 a = *arg0++;
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    s32 a = *cursor++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (missionPhaseState->firstGoalCount >= a) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionMode7ResultBranch(u8 *arg0)
+u8 *runMissionMode7ResultBranch(u8 *cursor)
 {
     u8 *end;
-    readMissionScriptS32(arg0);
-    arg0 += 4;
-    end = arg0 + *arg0;
-    arg0++;
+    readMissionScriptS32(cursor);
+    cursor += 4;
+    end = cursor + *cursor;
+    cursor++;
     if (missionPhaseState->mode7Result == 1) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionPlayerLeadBranch(u8 *arg0)
+u8 *runMissionPlayerLeadBranch(u8 *cursor)
 {
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (missionPhaseState->playerScore > missionPhaseState->opponentScore) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionLastRankBranch(u8 *arg0)
+u8 *runMissionLastRankBranch(u8 *cursor)
 {
-    u8 a = *arg0++;
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    u8 a = *cursor++;
+    u8 *end = cursor + *cursor;
+    cursor++;
 #ifdef REGION_INTERNATIONAL
     if (gameDisplayState->missionRanks[a] != 0) {
 #else
     if (gameDisplayState->menuRecordBlock.lastRank[a] != 0) {
 #endif
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionRandomBitBranch(u8 *arg0)
+u8 *runMissionRandomBitBranch(u8 *cursor)
 {
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (rand() & 1) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionObjectHpBranch(u8 *arg0)
+u8 *runMissionObjectHpBranch(u8 *cursor)
 {
-    s32 a = *arg0++; s32 b = *arg0++;
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    s32 a = *cursor++; s32 b = *cursor++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (sceneObjectSlots[a]->hitPoints >= b) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionSceneArgBranch(u8 *arg0)
+u8 *runMissionSceneArgBranch(u8 *cursor)
 {
-    s32 a = *arg0++;
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    s32 a = *cursor++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (a == (u8)stageScene->sceneArgument) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
 
-u8 *runMissionDifficultyBranch(u8 *arg0)
+u8 *runMissionDifficultyBranch(u8 *cursor)
 {
-    s32 a = *arg0++;
-    u8 *end = arg0 + *arg0;
-    arg0++;
+    s32 a = *cursor++;
+    u8 *end = cursor + *cursor;
+    cursor++;
     if (a == (u8)gameDisplayState->difficulty) {
-        runMissionScript(arg0 + 1);
+        runMissionScript(cursor + 1);
     } else {
-        runMissionScript(arg0 + *arg0);
+        runMissionScript(cursor + *cursor);
     }
     return end;
 }
@@ -1270,13 +1270,13 @@ void initRadioCueQueue(void)
 }
 #endif
 
-void queueRadioCue(s32 arg0, s32 arg1)
+void queueRadioCue(s32 cueId, s32 delay)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
         if (radioCueQueue->queuedCue[i] == 0xFF) {
-            radioCueQueue->queuedCue[i] = arg0;
-            radioCueQueue->delay[i] = arg1;
+            radioCueQueue->queuedCue[i] = cueId;
+            radioCueQueue->delay[i] = delay;
             radioCueQueue->elapsed[i] = 0;
             return;
         }
@@ -1362,7 +1362,7 @@ void updateRadioCueQueue(void)
                         if (radioCueDirectory[k].kind == 0) {
                             startRadioStream(radioCueDirectory[k].streamIndex);
                         } else {
-                            setRadioScript((s32)&radioCueSteps[radioCueDirectory[k].firstStepIndex]);
+                            setRadioScript(&radioCueSteps[radioCueDirectory[k].firstStepIndex]);
                         }
                         gameDisplayState->flags |= 0x10000000;
                         radioCueQueue->activeCue = k;
@@ -1485,11 +1485,11 @@ s32 cancelRadioCues(void)
 }
 
 #ifndef REGION_INTERNATIONAL
-void startRadioStream(s32 arg0)
+void startRadioStream(s32 cueId)
 {
     radioCueState = RADIO_STREAM;
     radioStreamPhase = 2;
-    queueMissionCueStream(gameDisplayState->missionSlot, arg0);
+    queueMissionCueStream(gameDisplayState->missionSlot, cueId);
     setInputSpriteLayout(0, 0, 0);
 }
 
@@ -1520,9 +1520,9 @@ void initRadioScriptState(void)
     setRadioScript(0);
 }
 
-void setRadioScript(s32 arg0)
+void setRadioScript(RadioCueStep *nextStep)
 {
-    radioScriptState->nextStep = (RadioCueStep *)arg0;
+    radioScriptState->nextStep = nextStep;
     radioScriptState->frame = 0;
     radioScriptState->sampleId = radioScriptState->voiceSlot = 0xFF;
     radioScriptState->firstSpriteCode = radioScriptState->secondSpriteCode = 0;
@@ -1586,17 +1586,17 @@ int missionTrackIndex(int mission)
     return missionTrackIndices[mission];
 }
 
-s32 selectMissionTrackList(s32 arg0)
+s32 selectMissionTrackList(s32 listIndex)
 {
-    if (arg0 == 0xFF) {
+    if (listIndex == 0xFF) {
         requestStreamFadeOut(0);
         return 0xFF;
     }
-    if ((missionTrackLists[arg0]->id & 0x7FF) != (getActiveStreamId() & 0x7FF)) {
+    if ((missionTrackLists[listIndex]->id & 0x7FF) != (getActiveStreamId() & 0x7FF)) {
         requestStreamFadeOut(0);
-        enqueueStreamTrackList(missionTrackLists[arg0], 0, 0);
+        enqueueStreamTrackList(missionTrackLists[listIndex], 0, 0);
     }
-    return arg0;
+    return listIndex;
 }
 
 #ifndef REGION_USA
@@ -1612,16 +1612,16 @@ void onRadioStreamComplete(s32 result)
     radioStreamPhase = 1;
 }
 
-s32 queueMissionCueStream(s32 arg0, s32 arg1)
+s32 queueMissionCueStream(s32 missionSlot, s32 cueIndex)
 {
 #ifdef REGION_INTERNATIONAL
     return 0xFF;
 #else
     requestStreamFadeOut(0);
-    if (arg1 != 0xFF) {
-        Track *p = missionCueLists[arg0];
-        enqueueStreamTrackList(&p[arg1], 1, onRadioStreamComplete);
-        return arg1;
+    if (cueIndex != 0xFF) {
+        Track *p = missionCueLists[missionSlot];
+        enqueueStreamTrackList(&p[cueIndex], 1, onRadioStreamComplete);
+        return cueIndex;
     }
 #endif
 }

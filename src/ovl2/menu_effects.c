@@ -36,16 +36,16 @@ void updateRecordDiscPrompt(void)
         setActiveDrawSlotMask(0, 0xA000003);
     switch (r) {
     case 1:
-        *(char *)(menuGridState[0x17] + 0x3D) = 4;
+        ((char *)MENU_GRID_SELECTION)[0x3D] = 4;
         return;
     case 2:
-        *(char *)(menuGridState[0x17] + 0x3D) = 0;
+        ((char *)MENU_GRID_SELECTION)[0x3D] = 0;
         goto chk; /* FAKE(goto): lays the shared tail between cases 5 and 6, as retail does */
     case 3:
-        *(char *)(menuGridState[0x17] + 0x3D) = 1;
+        ((char *)MENU_GRID_SELECTION)[0x3D] = 1;
         goto chk;
     case 4:
-        *(char *)(menuGridState[0x17] + 0x3D) = 2;
+        ((char *)MENU_GRID_SELECTION)[0x3D] = 2;
         if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F) && s1 != 4 && s1 != -1) {
             if (tryCdStandby() != 0)
                 recordPageState[1] = 2;
@@ -53,7 +53,7 @@ void updateRecordDiscPrompt(void)
         }
         return;
     case 5:
-        *(char *)(menuGridState[0x17] + 0x3D) = 3;
+        ((char *)MENU_GRID_SELECTION)[0x3D] = 3;
         goto chk;
     case 6:
         goto c6;
@@ -68,7 +68,7 @@ chk:
     }
     return;
 c6:
-    *(char *)(menuGridState[0x17] + 0x3D) = 5;
+    ((char *)MENU_GRID_SELECTION)[0x3D] = 5;
 }
 
 #define RECORD_PAGE ((RecordPage *)recordPageState)

@@ -78,15 +78,15 @@ typedef struct {
 } DrawCam;
 extern AxisFilter *flightAxisFilter;
 
-#define EN ((DrawEntry *)arg1)
-#define TB ((DrawTables *)arg0)
-#define O1 ((DrawPlain *)arg2)
-#define O2 ((DrawParts *)arg3)
-#define O3 ((DrawParts *)arg4)
-#define O4 ((DrawFar *)arg5)
-#define MK ((DrawMarks *)arg6)
+#define EN ((DrawEntry *)entry)
+#define TB ((DrawTables *)drawTables)
+#define O1 ((DrawPlain *)plainList)
+#define O2 ((DrawParts *)partList)
+#define O3 ((DrawParts *)alternatePartList)
+#define O4 ((DrawFar *)farList)
+#define MK ((DrawMarks *)drawMarks)
 
-void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, int *arg6)
+void buildPreviewDrawLists(int drawTables, void *entry, void *plainList, void *partList, void *alternatePartList, void *farList, int *drawMarks)
 {
     MATRIX m;
     SVECTOR ang;
@@ -112,7 +112,7 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
     rot2 = (MATRIX *)(stageScene + 0x6C);
     halfw = (s16)cam->screenWidth >> 1;
     halfh = (s16)cam->screenHeight >> 1;
-    for (; EN->modelIndex != 0xFF; arg1 = EN + 1) {
+    for (; EN->modelIndex != 0xFF; entry = EN + 1) {
         VECTOR *pos = EN->position;
         int dx = pos->vx - eye->vx;
         int dy = pos->vy - eye->vy;
@@ -304,7 +304,7 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
                 gte_ldclmv((char *)&m + 4);
                 gte_rtir();
                 gte_stclmv((char *)&O1->m + 4);
-                arg2 = O1 + 1;
+                plainList = O1 + 1;
             } else if (EN->drawFlags & 2) {
                 if (EN->isSelected != 0) {
                     int ax = cam->viewAngleX;
@@ -348,7 +348,7 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
                 gte_ldclmv((char *)&m + 4);
                 gte_rtir();
                 gte_stclmv((char *)&O2->m2 + 4);
-                arg3 = O2 + 1;
+                partList = O2 + 1;
             } else {
                 gte_ldclmv(&m);
                 gte_rtir();
@@ -369,7 +369,7 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
                 gte_ldclmv((char *)&m + 4);
                 gte_rtir();
                 gte_stclmv((char *)&O3->m2 + 4);
-                arg4 = O3 + 1;
+                alternatePartList = O3 + 1;
             }
         }
     }

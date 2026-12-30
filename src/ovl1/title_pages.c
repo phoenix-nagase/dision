@@ -64,7 +64,7 @@ void beginLoadCardScanWait(void)
     setMenuTransition(2, 1, 0, 0x3C);
     setMenuTransition(4, 1, 0, 0x3C);
     setMenuTransition(9, 1, 0, 0x3C);
-    p = (unsigned short *)((char *)titleMenuState + 0x4E);
+    p = (unsigned short *)&titleMenuState->pageStep;
     *p = *p + 1;
     setMenuScriptCondition(1, 7);
     setMenuScriptCondition(4, 5);
@@ -81,8 +81,8 @@ void waitForLoadCardStatuses(void)
     if (a != 0 && b != 0)
     {
         p = (short *)titleMenuState;
-        p[0x26] = 1;
-        p[0x27] = 0;
+        ((TitleMenuState *)p)->page = 1;
+        ((TitleMenuState *)p)->pageStep = 0;
     }
 }
 
@@ -471,7 +471,7 @@ void updateAccountSelection(void)
 
 void beginSelectedAccountLoad(void)
 {
-    u16 *p = (u16 *)((char *)titleMenuState + 0x4E);
+    u16 *p = (u16 *)&titleMenuState->pageStep;
 
     *p = *p + 1;
     setMenuScriptCondition(1, 12);
@@ -780,9 +780,9 @@ void initNewFileDifficulty(void)
 {
     unsigned short v;
 
-    v = *(unsigned short *)((char *)titleMenuState + 0x4E);
+    v = *(unsigned short *)&titleMenuState->pageStep;
     v = v + 1;
-    *(unsigned short *)((char *)titleMenuState + 0x4E) = v;
+    *(unsigned short *)&titleMenuState->pageStep = v;
 
     setMenuPageMask(0x43E);
     setMenuTransition(0xF, 1, 0, 0x3C);

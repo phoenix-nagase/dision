@@ -56,10 +56,10 @@ void composeGteRotation(MATRIX *);
 #define P_MID(a) (((a) << 11) >> 21)
 #define P_HI(a) ((a) >> 21)
 
-void drawParticleShard(ParticleDrawSlot *e, void *arg1, MATRIX *arg2)
+void drawParticleShard(ParticleDrawSlot *e, void *context, MATRIX *drawWork)
 {
-    ParticleDrawContext *sp = (ParticleDrawContext *)arg1;
-    ParticleDrawWork *w = (ParticleDrawWork *)arg2;
+    ParticleDrawContext *sp = (ParticleDrawContext *)context;
+    ParticleDrawWork *w = (ParticleDrawWork *)drawWork;
     s32 a; /* FAKE(var): retail keeps s2 for the x offset, the packed xy, the table word, the size, the first translation word and the packet length in turn; apart they spread over other registers */
     s32 b; /* FAKE(var): likewise s1: the y offset, the depth, the second translation word and the winding */
     s32 c; /* FAKE(var): likewise s3: the z offset, the screen point, the third translation word and the colour word */
@@ -355,10 +355,10 @@ void composeGteRotation(MATRIX *m)
     gte_ctc2(r22, 4);
 }
 
-void drawParticleDotCluster(ParticleDrawSlot *e, void *arg1, MATRIX *arg2)
+void drawParticleDotCluster(ParticleDrawSlot *e, void *context, MATRIX *drawWork)
 {
-    ParticleDrawContext *sp = (ParticleDrawContext *)arg1;
-    ParticleDrawWork *w = (ParticleDrawWork *)arg2;
+    ParticleDrawContext *sp = (ParticleDrawContext *)context;
+    ParticleDrawWork *w = (ParticleDrawWork *)drawWork;
     s32 *tbl;
     s32 *q;
     u_long *p;

@@ -1,6 +1,6 @@
 #include "ace3/sound_stream.h"
 
-void buildYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
+void buildYxzRotationQ12(SVECTOR *angles, MATRIX *matrix)
 {
     int x;
     int y;
@@ -27,9 +27,9 @@ void buildYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
     int w;
     int k;
 
-    x = (u16)arg0->vx;
-    z = (u16)arg0->vz;
-    y = (u16)arg0->vy;
+    x = (u16)angles->vx;
+    z = (u16)angles->vz;
+    y = (u16)angles->vy;
     cx = angleSinTable[(x & 0x3FFF) + 0x1000];
     cz = angleSinTable[(z & 0x3FFF) + 0x1000];
     sy = angleSinTable[y & 0x3FFF];
@@ -48,22 +48,22 @@ void buildYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
     gte_mtc2(sz, 9);
     gte_mtc2(cz, 10);
     gte_mtc2(cx, 11);
-    arg1->m[0][2] = m02 >> 16;
+    matrix->m[0][2] = m02 >> 16;
     gte_gpf0_b();
     m10 >>= 16;
     m11 >>= 16;
-    arg1->m[1][0] = m10;
-    arg1->m[1][1] = m11;
+    matrix->m[1][0] = m10;
+    matrix->m[1][1] = m11;
     gte_mfc2(cysz, 25);
     gte_mfc2(cycz, 26);
     gte_mfc2(m22, 27);
     gte_mtc2(sy, 8);
     gte_mtc2(cz, 9);
     gte_mtc2(sz, 10);
-    arg1->m[2][2] = m22 >> 16;
+    matrix->m[2][2] = m22 >> 16;
     gte_gpf0_b();
     q = cycz >> 14;
-    arg1->m[1][2] = -sx >> 2;
+    matrix->m[1][2] = -sx >> 2;
     p = cysz >> 14;
     gte_mfc2(sycz, 25);
     gte_mfc2(sysz, 26);
@@ -79,15 +79,15 @@ void buildYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
     gte_mtc2(sx, 8);
     r = sysz >> 14;
     gte_mtc2(r, 9);
-    arg1->m[0][1] = (u - cysz) >> 16;
+    matrix->m[0][1] = (u - cysz) >> 16;
     gte_gpf0_b();
-    arg1->m[2][0] = (v - sycz) >> 16;
-    arg1->m[2][1] = (sysz + w) >> 16;
+    matrix->m[2][0] = (v - sycz) >> 16;
+    matrix->m[2][1] = (sysz + w) >> 16;
     gte_mfc2_n(k, 25);
-    arg1->m[0][0] = (cycz + k) >> 16;
+    matrix->m[0][0] = (cycz + k) >> 16;
 }
 
-void buildTransposedYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
+void buildTransposedYxzRotationQ12(SVECTOR *angles, MATRIX *matrix)
 {
     int x;
     int y;
@@ -114,9 +114,9 @@ void buildTransposedYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
     int w;
     int k;
 
-    x = (u16)arg0->vx;
-    z = (u16)arg0->vz;
-    y = (u16)arg0->vy;
+    x = (u16)angles->vx;
+    z = (u16)angles->vz;
+    y = (u16)angles->vy;
     cx = angleSinTable[(x & 0x3FFF) + 0x1000];
     cz = angleSinTable[(z & 0x3FFF) + 0x1000];
     sy = angleSinTable[y & 0x3FFF];
@@ -135,22 +135,22 @@ void buildTransposedYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
     gte_mtc2(sz, 9);
     gte_mtc2(cz, 10);
     gte_mtc2(cx, 11);
-    arg1->m[2][0] = m02 >> 16;
+    matrix->m[2][0] = m02 >> 16;
     gte_gpf0_b();
     m10 >>= 16;
     m11 >>= 16;
-    arg1->m[0][1] = m10;
-    arg1->m[1][1] = m11;
+    matrix->m[0][1] = m10;
+    matrix->m[1][1] = m11;
     gte_mfc2(cysz, 25);
     gte_mfc2(cycz, 26);
     gte_mfc2(m22, 27);
     gte_mtc2(sy, 8);
     gte_mtc2(cz, 9);
     gte_mtc2(sz, 10);
-    arg1->m[2][2] = m22 >> 16;
+    matrix->m[2][2] = m22 >> 16;
     gte_gpf0_b();
     q = cycz >> 14;
-    arg1->m[2][1] = -sx >> 2;
+    matrix->m[2][1] = -sx >> 2;
     p = cysz >> 14;
     gte_mfc2(sycz, 25);
     gte_mfc2(sysz, 26);
@@ -166,15 +166,15 @@ void buildTransposedYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
     gte_mtc2(sx, 8);
     r = sysz >> 14;
     gte_mtc2(r, 9);
-    arg1->m[1][0] = (u - cysz) >> 16;
+    matrix->m[1][0] = (u - cysz) >> 16;
     gte_gpf0_b();
-    arg1->m[0][2] = (v - sycz) >> 16;
-    arg1->m[1][2] = (sysz + w) >> 16;
+    matrix->m[0][2] = (v - sycz) >> 16;
+    matrix->m[1][2] = (sysz + w) >> 16;
     gte_mfc2_n(k, 25);
-    arg1->m[0][0] = (cycz + k) >> 16;
+    matrix->m[0][0] = (cycz + k) >> 16;
 }
 
-void buildYxzRotationQ14(SVECTOR *arg0, MATRIX *arg1)
+void buildYxzRotationQ14(SVECTOR *angles, MATRIX *matrix)
 {
     int x;
     int y;
@@ -201,9 +201,9 @@ void buildYxzRotationQ14(SVECTOR *arg0, MATRIX *arg1)
     int w;
     int k;
 
-    x = (u16)arg0->vx;
-    z = (u16)arg0->vz;
-    y = (u16)arg0->vy;
+    x = (u16)angles->vx;
+    z = (u16)angles->vz;
+    y = (u16)angles->vy;
     cx = angleSinTable[(x & 0x3FFF) + 0x1000];
     cz = angleSinTable[(z & 0x3FFF) + 0x1000];
     sy = angleSinTable[y & 0x3FFF];
@@ -222,22 +222,22 @@ void buildYxzRotationQ14(SVECTOR *arg0, MATRIX *arg1)
     gte_mtc2(sz, 9);
     gte_mtc2(cz, 10);
     gte_mtc2(cx, 11);
-    arg1->m[0][2] = m02 >> 14;
+    matrix->m[0][2] = m02 >> 14;
     gte_gpf0_b();
     m10 >>= 14;
     m11 >>= 14;
-    arg1->m[1][0] = m10;
-    arg1->m[1][1] = m11;
+    matrix->m[1][0] = m10;
+    matrix->m[1][1] = m11;
     gte_mfc2(cysz, 25);
     gte_mfc2(cycz, 26);
     gte_mfc2(m22, 27);
     gte_mtc2(sy, 8);
     gte_mtc2(cz, 9);
     gte_mtc2(sz, 10);
-    arg1->m[2][2] = m22 >> 14;
+    matrix->m[2][2] = m22 >> 14;
     gte_gpf0_b();
     q = cycz >> 14;
-    arg1->m[1][2] = -sx;
+    matrix->m[1][2] = -sx;
     p = cysz >> 14;
     gte_mfc2(sycz, 25);
     gte_mfc2(sysz, 26);
@@ -253,15 +253,15 @@ void buildYxzRotationQ14(SVECTOR *arg0, MATRIX *arg1)
     gte_mtc2(sx, 8);
     r = sysz >> 14;
     gte_mtc2(r, 9);
-    arg1->m[0][1] = (u - cysz) >> 14;
+    matrix->m[0][1] = (u - cysz) >> 14;
     gte_gpf0_b();
-    arg1->m[2][0] = (v - sycz) >> 14;
-    arg1->m[2][1] = (sysz + w) >> 14;
+    matrix->m[2][0] = (v - sycz) >> 14;
+    matrix->m[2][1] = (sysz + w) >> 14;
     gte_mfc2_n(k, 25);
-    arg1->m[0][0] = (cycz + k) >> 14;
+    matrix->m[0][0] = (cycz + k) >> 14;
 }
 
-void buildZxyRotationQ14(SVECTOR *arg0, MATRIX *arg1)
+void buildZxyRotationQ14(SVECTOR *angles, MATRIX *matrix)
 {
     int x;
     int y;
@@ -288,9 +288,9 @@ void buildZxyRotationQ14(SVECTOR *arg0, MATRIX *arg1)
     int w;
     int k;
 
-    x = (u16)arg0->vx;
-    y = (u16)arg0->vy;
-    z = (u16)arg0->vz;
+    x = (u16)angles->vx;
+    y = (u16)angles->vy;
+    z = (u16)angles->vz;
     cx = angleSinTable[(x & 0x3FFF) + 0x1000];
     cy = angleSinTable[(y & 0x3FFF) + 0x1000];
     sy = angleSinTable[y & 0x3FFF];
@@ -309,22 +309,22 @@ void buildZxyRotationQ14(SVECTOR *arg0, MATRIX *arg1)
     gte_mtc2(cx, 9);
     gte_mtc2(cy, 10);
     gte_mtc2(sy, 11);
-    arg1->m[0][1] = -cxsz >> 14;
+    matrix->m[0][1] = -cxsz >> 14;
     gte_gpf0_b();
-    arg1->m[2][0] = -cxsy >> 14;
-    arg1->m[2][1] = sx;
+    matrix->m[2][0] = -cxsy >> 14;
+    matrix->m[2][1] = sx;
     gte_mfc2(czcx, 25);
     gte_mfc2(czcy, 26);
     gte_mfc2(czsy, 27);
     gte_mtc2(sz, 8);
     gte_mtc2(cy, 9);
     gte_mtc2(sy, 10);
-    arg1->m[2][2] = cxcy >> 14;
+    matrix->m[2][2] = cxcy >> 14;
     gte_gpf0_b();
     r = czsy >> 14;
     czcx >>= 14;
     p = czcy >> 14;
-    arg1->m[1][1] = czcx;
+    matrix->m[1][1] = czcx;
     gte_mfc2(szsy, 26);
     gte_mfc2(szcy, 25);
     q = szsy >> 14;
@@ -339,12 +339,12 @@ void buildZxyRotationQ14(SVECTOR *arg0, MATRIX *arg1)
     gte_mfc2(w, 27);
     gte_mtc2(sx, 8);
     gte_mtc2(r, 9);
-    arg1->m[0][0] = (czcy - w) >> 14;
+    matrix->m[0][0] = (czcy - w) >> 14;
     gte_gpf0_b();
-    arg1->m[1][0] = (szcy + u) >> 14;
-    arg1->m[1][2] = (szsy - v) >> 14;
+    matrix->m[1][0] = (szcy + u) >> 14;
+    matrix->m[1][2] = (szsy - v) >> 14;
     gte_mfc2_n(k, 25);
-    arg1->m[0][2] = (czsy + k) >> 14;
+    matrix->m[0][2] = (czsy + k) >> 14;
 }
 
 int angleAtan2(int a0, int a1)

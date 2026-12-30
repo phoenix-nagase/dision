@@ -264,24 +264,24 @@ void uppercaseHudName(void)
 }
 #endif
 
-void drawMissionHud(MissionHudFrame *arg0)
+void drawMissionHud(MissionHudFrame *hudFrame)
 {
-    updateHudWarningColors(arg0);
-    drawMissionScore(arg0);
-    drawHudPanel(arg0);
-    drawRadarHud(arg0);
-    drawTargetHud(arg0);
-    drawAvionicsHud(arg0);
-    drawFlightHud(arg0);
+    updateHudWarningColors(hudFrame);
+    drawMissionScore(hudFrame);
+    drawHudPanel(hudFrame);
+    drawRadarHud(hudFrame);
+    drawTargetHud(hudFrame);
+    drawAvionicsHud(hudFrame);
+    drawFlightHud(hudFrame);
     if (stageScene->sceneState & 0x800)
-        drawGuidanceHud(arg0);
+        drawGuidanceHud(hudFrame);
 }
 
-void updateHudWarningColors(MissionHudFrame *arg0)
+void updateHudWarningColors(MissionHudFrame *hudFrame)
 {
     SharedHudState *p = &sharedHudState;
 
-    if (arg0->damageAndAuthorityFlags & 7)
+    if (hudFrame->damageAndAuthorityFlags & 7)
         p->warningTicks = 0xF;
     if (objectViewState.warningFlags & 2) {
         p->warningState = 1;
@@ -449,7 +449,7 @@ s32 getPlayerWeaponOverride(void)
 
 extern char scoreOpponent[], scorePoint[];
 
-void drawMissionScore(MissionHudFrame *arg0)
+void drawMissionScore(MissionHudFrame *hudFrame)
 {
 #ifdef REGION_INTERNATIONAL
     int color, value, x;
@@ -647,11 +647,11 @@ void updateApproachWarning(void)
 
 s32 targetCycleScore(s32);
 
-s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
+s32 cycleTarget(s32 currentTarget, s32 dir, s32 filter)
 {
     int scores[64];
     int i;
-    u8 current = arg0;
+    u8 current = currentTarget;
     int score;
     u8 priority;
     int lower, higher;
@@ -745,7 +745,7 @@ s32 targetCycleScore(s32 index)
     return index;
 }
 
-s32 targetMarkerSizeFromDepth(s32 arg0);
+s32 targetMarkerSizeFromDepth(s32 depth);
 
 s32 projectTargetMarkers(void)
 {
@@ -844,15 +844,15 @@ s32 projectTargetMarkers(void)
     return 0;
 }
 
-s32 targetMarkerSizeFromDepth(s32 arg0)
+s32 targetMarkerSizeFromDepth(s32 depth)
 {
     s32 v;
 
-    if (arg0 > 0x1000)
+    if (depth > 0x1000)
         return 2;
-    arg0 = 0x1000 - arg0;
-    arg0 = arg0 * arg0 >> 12;
-    v = arg0 * 3 >> 9;
+    depth = 0x1000 - depth;
+    depth = depth * depth >> 12;
+    v = depth * 3 >> 9;
     if (v < 2)
         v = 2;
     if (v >= 0x19)
@@ -860,63 +860,63 @@ s32 targetMarkerSizeFromDepth(s32 arg0)
     return v;
 }
 
-void setHudDigitSprite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, SPRT *arg4, s32 arg5)
+void setHudDigitSprite(s32 digit, s32 x, s32 y, s32 stripIndex, SPRT *sprite, s32 colorIndex)
 {
     HudDigitStrip *t;
     s32 ten;
 
-    if (arg3 == 0) {
+    if (stripIndex == 0) {
         t = digitStrip0;
-    } else if (arg3 == 1) {
+    } else if (stripIndex == 1) {
         t = digitStrip1;
     } else {
         t = digitStrip2;
     }
-    if (arg5 == 0) {
-        arg4->r0 = 0;
-        arg4->g0 = 0x83;
-        arg4->b0 = 0;
-    } else if (arg5 == 1) {
-        arg4->r0 = 0x83;
-        arg4->g0 = 0;
-        arg4->b0 = 0;
-    } else if (arg5 == 2) {
-        arg4->r0 = 0x83;
-        arg4->g0 = 0x83;
-        arg4->b0 = 0;
-    } else if (arg5 == 3) {
-        arg4->r0 = 0x83;
-        arg4->g0 = 0x83;
-        arg4->b0 = 0x83;
+    if (colorIndex == 0) {
+        sprite->r0 = 0;
+        sprite->g0 = 0x83;
+        sprite->b0 = 0;
+    } else if (colorIndex == 1) {
+        sprite->r0 = 0x83;
+        sprite->g0 = 0;
+        sprite->b0 = 0;
+    } else if (colorIndex == 2) {
+        sprite->r0 = 0x83;
+        sprite->g0 = 0x83;
+        sprite->b0 = 0;
+    } else if (colorIndex == 3) {
+        sprite->r0 = 0x83;
+        sprite->g0 = 0x83;
+        sprite->b0 = 0x83;
     }
     ten = 10;
-    if (arg0 == ten) {
-        arg4->y0 = arg2 + 3;
-        arg4->w = 4;
-        arg4->x0 = arg1;
-        arg4->h = 3;
-        arg4->u0 = 0;
-        arg4->v0 = 0;
-    } else if (arg0 == 11) {
-        arg4->y0 = arg2 + 2;
-        arg4->w = 6;
-        arg4->h = 2;
-        arg4->x0 = arg1;
-        arg4->u0 = 0x2C;
-        arg4->v0 = ten;
-    } else if (arg0 == -1) {
-        arg4->w = 4;
-        arg4->x0 = arg1;
-        arg4->y0 = arg2;
-        arg4->h = 6;
-        arg4->u0 = 0x28;
-        arg4->v0 = 6;
+    if (digit == ten) {
+        sprite->y0 = y + 3;
+        sprite->w = 4;
+        sprite->x0 = x;
+        sprite->h = 3;
+        sprite->u0 = 0;
+        sprite->v0 = 0;
+    } else if (digit == 11) {
+        sprite->y0 = y + 2;
+        sprite->w = 6;
+        sprite->h = 2;
+        sprite->x0 = x;
+        sprite->u0 = 0x2C;
+        sprite->v0 = ten;
+    } else if (digit == -1) {
+        sprite->w = 4;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        sprite->h = 6;
+        sprite->u0 = 0x28;
+        sprite->v0 = 6;
     } else {
-        arg4->x0 = arg1;
-        arg4->y0 = arg2;
-        arg4->w = t->digitWidth;
-        arg4->h = t->digitHeight;
-        arg4->u0 = t->baseU + arg0 * t->digitWidth;
-        arg4->v0 = t->baseV;
+        sprite->x0 = x;
+        sprite->y0 = y;
+        sprite->w = t->digitWidth;
+        sprite->h = t->digitHeight;
+        sprite->u0 = t->baseU + digit * t->digitWidth;
+        sprite->v0 = t->baseV;
     }
 }

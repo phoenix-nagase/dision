@@ -224,9 +224,9 @@ void initStreamQueue(void) {
     v[0x5E] = 0;
 }
 
-void setStreamMono(s32 arg0)
+void setStreamMono(s32 mono)
 {
-    streamQueuePtr->mono = arg0;
+    streamQueuePtr->mono = mono;
 }
 
 void setStreamVolume(int a0)
@@ -253,10 +253,10 @@ int getStreamVolume(void) {
     return streamQueuePtr->volume;
 }
 
-void recordStreamReadResult(int arg0)
+void recordStreamReadResult(int result)
 {
     streamQueuePtr->readDone = 1;
-    streamQueuePtr->readResult = arg0;
+    streamQueuePtr->readResult = result;
 }
 
 s32 stepStreamNoOp(StreamCommand *cmd)
@@ -633,7 +633,7 @@ void enqueueOverlayRead(int a0, int a1, void (*fn)(s32))
     enqueueStreamRead(a0, (void *)a1, fn);
 }
 
-void enqueueStreamTrackList(void *data, int arg1, void (*done)(s32))
+void enqueueStreamTrackList(void *data, int allowChannel0Read, void (*done)(s32))
 {
     StreamQueue *p = streamQueuePtr;
     StreamCommand *cmd;
@@ -645,12 +645,12 @@ void enqueueStreamTrackList(void *data, int arg1, void (*done)(s32))
     cmd->opcode = 3;
     cmd->entryId = 0;
     cmd->data = data;
-    cmd->f8 = arg1;
+    cmd->f8 = allowChannel0Read;
     cmd->complete = done;
     cmd->stage = 0;
 }
 
-void enqueueStreamPlayback(int id, int data, int arg2, int flags, void (*callback)(s32))
+void enqueueStreamPlayback(int id, int data, int ringBytes, int flags, void (*callback)(s32))
 {
     StreamQueue *p = streamQueuePtr;
     StreamCommand *cmd;
@@ -662,7 +662,7 @@ void enqueueStreamPlayback(int id, int data, int arg2, int flags, void (*callbac
     cmd->opcode = 4;
     cmd->entryId = id;
     cmd->data = (void *)data;
-    cmd->f8 = arg2;
+    cmd->f8 = ringBytes;
     cmd->playbackFlags = flags;
     cmd->stage = 0;
     cmd->complete = callback;
@@ -685,7 +685,7 @@ int peekStreamSlot(s32 *out, s32 *id)
     return 0;
 }
 
-s32 getStreamReadProgress(u32 *arg0)
+s32 getStreamReadProgress(u32 *cursor)
 {
     u32 base = streamQueuePtr->readBase;
     u32 end = streamQueuePtr->readEnd;
@@ -694,8 +694,8 @@ s32 getStreamReadProgress(u32 *arg0)
     u32 len;
     s32 ret;
 
-    if (arg0 != 0) {
-        *arg0 = cur;
+    if (cursor != 0) {
+        *cursor = cur;
     }
     pos = cur - base;
     len = end - base;
@@ -955,7 +955,7 @@ u_long *appendInputVramCopy(u_long *p, u_long *buf)
     return buf + 6;
 }
 
-u_long *updateAndDrawInputSprites(u_long *arg0, u_long *arg1)
+u_long *updateAndDrawInputSprites(u_long *ot, u_long *prim)
 {
     s32 v;
     u32 m;
@@ -974,18 +974,18 @@ u_long *updateAndDrawInputSprites(u_long *arg0, u_long *arg1)
     m = inputSpriteState->layoutId;
     if (m < 2 || m == 7 || m == 10 || m == 9) {
         if (gameDisplayState->inputPanelEnabled != 1) {
-            return arg1;
+            return prim;
         }
     }
     if (inputSpritesEnabled != 1) {
-        return arg1;
+        return prim;
     }
     if (inputSpriteState->layoutId == 9) {
-        return appendInputVramCopy(arg0, arg1);
+        return appendInputVramCopy(ot, prim);
     } else if (inputSpriteState->layoutId != 10) {
-        return queueHeldInputSprites(arg0, arg1);
+        return queueHeldInputSprites(ot, prim);
     } else {
-        return queueInputSpriteQuads(arg0, arg1);
+        return queueInputSpriteQuads(ot, prim);
     }
 }
 

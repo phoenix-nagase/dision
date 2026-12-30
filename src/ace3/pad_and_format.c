@@ -31,11 +31,11 @@ static u32 textCursor;
 
 int printf(const char *fmt, ...);
 
-s32 mapPadIdToDevice(s32 arg0)
+s32 mapPadIdToDevice(s32 padId)
 {
     s32 r = -1;
 
-    switch (arg0) {
+    switch (padId) {
     case 1:
         r = 3;
         break;
@@ -61,23 +61,23 @@ s32 mapPadIdToDevice(s32 arg0)
     return r;
 }
 
-s32 lookupPadMainMode(s32 arg0)
+s32 lookupPadMainMode(s32 device)
 {
     s32 i;
 
     for (i = 0; i < gamePadState->modeMapCount; i++) {
-        if (gamePadState->modeMap[i].device == arg0)
+        if (gamePadState->modeMap[i].device == device)
             return gamePadState->modeMap[i].mainMode;
     }
     return 0;
 }
 
-s32 lookupPadModeLock(s32 arg0)
+s32 lookupPadModeLock(s32 device)
 {
     s32 i;
 
     for (i = 0; i < gamePadState->modeMapCount; i++) {
-        if (gamePadState->modeMap[i].device == arg0)
+        if (gamePadState->modeMap[i].device == device)
             return gamePadState->modeMap[i].lock;
     }
     return 0;
@@ -90,13 +90,13 @@ int padActuatorTriplesDiffer(unsigned char *a0, unsigned char *a1)
     return 1;
 }
 
-s32 lookupPadMotorBit(u8 *arg0)
+s32 lookupPadMotorBit(u8 *actuator)
 {
     u32 i;
     PadMotorRecord *p;
 
     for (i = 0, p = padMotorRecords; i < 3; i++, p++) {
-        if (padActuatorTriplesDiffer(arg0, p->actuator) == 0)
+        if (padActuatorTriplesDiffer(actuator, p->actuator) == 0)
             return p->motorBit;
     }
     return 0;
@@ -420,35 +420,35 @@ void uploadTim(void *tim)
         LoadImage(ti.crect, ti.caddr);
 }
 
-void uploadTimList(void *arg0, s32 n)
+void uploadTimList(void *timList, s32 n)
 {
     TIM_IMAGE ti;
     s32 i;
 
     for (i = 0; i < n; i++) {
-        if (OpenTIM(*(u_long **)arg0))
-            printf(timOpenError, *(u_long **)arg0);
+        if (OpenTIM(*(u_long **)timList))
+            printf(timOpenError, *(u_long **)timList);
         if (!ReadTIM(&ti))
-            printf(timReadError, *(u_long **)arg0);
+            printf(timReadError, *(u_long **)timList);
         if (ti.paddr)
             LoadImage(ti.prect, ti.paddr);
         if (ti.caddr)
             LoadImage(ti.crect, ti.caddr);
-        arg0 = (u_long **)arg0 + 1;
+        timList = (u_long **)timList + 1;
     }
 }
 
-s32 unpackAndUploadTimList(s32 sourceAddress, s32 *scratch)
+void *unpackAndUploadTimList(const void *source, s32 *scratch)
 {
-    void *end = decodeUlz((void *)sourceAddress, scratch);
+    void *end = decodeUlz(source, scratch);
 
     uploadTimList((void *)relocateOffsetList(scratch), *scratch);
-    return (s32)end;
+    return end;
 }
 
-s32 **relocateOffsetList(void *arg0)
+s32 **relocateOffsetList(void *base)
 {
-    int *a0 = arg0;
+    int *a0 = base;
     int *p;
     int n;
     int i;
@@ -495,15 +495,15 @@ int computeStridedByteSum(unsigned char *p, int n, int a2) {
     return sum - a2;
 }
 
-void resetResidentArena(s32 arg0)
+void resetResidentArena(s32 base)
 {
-    gameDisplayState->residentArenaCursor = arg0;
-    gameDisplayState->residentArenaBase = arg0;
+    gameDisplayState->residentArenaCursor = base;
+    gameDisplayState->residentArenaBase = base;
 }
 
-void *allocResidentBytes(s32 arg0)
+void *allocResidentBytes(s32 bytes)
 {
-    u32 size = arg0;
+    u32 size = bytes;
     u32 old;
     u32 new;
 
@@ -519,9 +519,9 @@ void *allocResidentBytes(s32 arg0)
     return (void *)old;
 }
 
-int peekResidentArena(int arg0)
+int peekResidentArena(int bytes)
 {
-    u32 size = arg0;
+    u32 size = bytes;
     u32 new;
 
     size += 3;
@@ -551,13 +551,13 @@ u32 probeResidentArenaLowerBound(u32 size)
     return gameDisplayState->residentArenaCursor;
 }
 
-u32 setResidentArenaCursor(u32 arg0)
+u32 setResidentArenaCursor(u32 cursor)
 {
-    u32 p = arg0; /* FAKE(var): set again below; arg0 then stays in $a0 up to the branch */
+    u32 p = cursor; /* FAKE(var): set again below; cursor then stays in $a0 up to the branch */
     u32 t = gameDisplayState->residentArenaBase;
 
     gameDisplayState->residentArenaCursor = p;
-    p = arg0;
+    p = cursor;
     if (p < t) {
         printf("Error: MemSet: Underflow %d bytes\n", t - p);
         return 0;
@@ -591,9 +591,9 @@ void initTextQueue(void)
     g->paletteIndex = 0;
 }
 
-void setTextPalette(s32 arg0)
+void setTextPalette(s32 paletteIndex)
 {
-    textQueue->paletteIndex = arg0;
+    textQueue->paletteIndex = paletteIndex;
 }
 
 int queueText(int x, int y, char *str)

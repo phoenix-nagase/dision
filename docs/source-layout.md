@@ -30,7 +30,7 @@ copies at the head of that traversal and fades at the end.
 | Type | What to look for |
 |---|---|
 | [SceneObject](../include/ace3/structs.h) | The slot index determines how much storage is present. Only slots 32–63 have the full tail. |
-| [StageCamera](../include/structs.h) | The active camera, its saved poses and the target slot used by [flight views](../src/ace3/flight_camera.c). |
+| [StageCamera](../include/stage_camera.h) | The active camera, its saved poses and the target slot used by [flight views](../src/ace3/flight_camera.c). |
 | [TargetingFrame](../src/ace3/target_selection.c) | Four input words followed by the camera and lock outputs. |
 | [MissionHudFrame](../src/ace3/mission_hud.c) | The values used by the HUD, including angles and clearance. |
 | [TargetSite](../src/ace3/target_views.c) | View bounds, position and rotation for the selected site. |

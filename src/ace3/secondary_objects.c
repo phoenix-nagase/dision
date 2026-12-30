@@ -63,40 +63,40 @@ void updateNearestSecondaryVoice(void)
     }
 }
 
-s32 updateSecondaryObjectSlot(s32 arg0)
+s32 updateSecondaryObjectSlot(s32 secondaryIndex)
 {
-    SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
-    s32 i = arg0 + 0x20;
+    SecondaryObjectBinding *r = &secondaryObjectBindings[secondaryIndex];
+    s32 i = secondaryIndex + 0x20;
     SecondaryFrameSequence *q = r->sequenceParams;
     if (objectSlotFlags[i] & 0x20000) {
-        advanceSecondaryFrameSequence(arg0);
+        advanceSecondaryFrameSequence(secondaryIndex);
     }
     if (~objectSlotFlags[i] & 1) {
-        checkInactiveSecondaryRemoval(arg0);
+        checkInactiveSecondaryRemoval(secondaryIndex);
         return 0;
     }
     if (q != 0 && q->startTrigger == 1 && q->frameCount != 0) {
         objectSlotFlags[i] |= 0x20000;
     }
-    handleSecondaryObjectHpDepletion(arg0);
+    handleSecondaryObjectHpDepletion(secondaryIndex);
     if (~objectSlotFlags[i] & 1) {
         return 0;
     }
-    updateSecondaryMovement(arg0);
+    updateSecondaryMovement(secondaryIndex);
     if (stageScene->sceneState == 4 && r->attackParams != 0) {
-        updateSecondaryAttack(arg0);
+        updateSecondaryAttack(secondaryIndex);
     }
 #ifdef REGION_INTERNATIONAL
     return 0;
 #endif
 }
 
-SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
+SecondaryUpdateResult advanceSecondaryFrameSequence(s32 secondaryIndex)
 {
-    SceneObject *o = extendedSceneObjects[arg0];
-    SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
+    SecondaryObjectBinding *r = &secondaryObjectBindings[secondaryIndex];
     SecondaryFrameSequence *q = r->sequenceParams;
-    s32 i = arg0 + 0x20;
+    s32 i = secondaryIndex + 0x20;
     if (q == 0 && q->endMode == 0) {
 #ifdef REGION_INTERNATIONAL
         return;
@@ -121,7 +121,7 @@ SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
             objectSlotFlags[i] &= ~0x20000;
         } else if (q->endMode == 2) {
             objectSlotFlags[i] &= ~0x20000;
-            startSecondaryRemovalCountdown(arg0);
+            startSecondaryRemovalCountdown(secondaryIndex);
         } else if (q->endMode == 3) {
             o->sequenceFrame = 0;
             o->frameTicks = 0;
@@ -138,7 +138,7 @@ SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
         }
         if (q->endMode == 5) {
             objectSlotFlags[i] &= ~0x20000;
-            startSecondaryRemovalCountdown(arg0);
+            startSecondaryRemovalCountdown(secondaryIndex);
         } else {
             o->sequenceFrame = 0;
             o->frameTicks = 0;
@@ -147,16 +147,16 @@ SecondaryUpdateResult advanceSecondaryFrameSequence(s32 arg0)
     }
 }
 
-SecondaryUpdateResult applySecondaryDestruction(s32 arg0)
+SecondaryUpdateResult applySecondaryDestruction(s32 secondaryIndex)
 {
-    SceneObject *o = extendedSceneObjects[arg0];
-    s32 i = arg0 + 0x20;
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
+    s32 i = secondaryIndex + 0x20;
     SecondaryFrameSequence *q;
     objectSlotFlags[i] &= ~0x20000;
     o->modelFrameQ12 = 0;
     o->modelFlags &= ~4;
     o->motionAndHitFlags &= ~0x80000000;
-    q = secondaryObjectBindings[arg0].sequenceParams;
+    q = secondaryObjectBindings[secondaryIndex].sequenceParams;
     if (q == 0) {
 #ifdef REGION_INTERNATIONAL
         return;
@@ -165,7 +165,7 @@ SecondaryUpdateResult applySecondaryDestruction(s32 arg0)
 #endif
     }
     if (q->replacementOrRemoval == 0xFE) {
-        startSecondaryRemovalCountdown(arg0);
+        startSecondaryRemovalCountdown(secondaryIndex);
     } else if (q->replacementOrRemoval != 0xFF) {
         o->flags |= 0x10000;
         o->modelIndex = q->replacementOrRemoval;
@@ -176,25 +176,25 @@ SecondaryUpdateResult applySecondaryDestruction(s32 arg0)
     if (q->startTrigger == 3 && q->frameCount != 0) {
         objectSlotFlags[i] |= 0x20000;
     }
-    emitSecondaryDestructionEffect(arg0);
+    emitSecondaryDestructionEffect(secondaryIndex);
 }
 
-void startSecondaryRemovalCountdown(s32 arg0)
+void startSecondaryRemovalCountdown(s32 secondaryIndex)
 {
-    SceneObject *o = extendedSceneObjects[arg0];
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
     s32 i;
     o->flags &= ~0x10000;
-    i = arg0 + 0x20;
+    i = secondaryIndex + 0x20;
     o->flags &= ~0x8000;
     o->flags &= ~0x400;
     objectSlotFlags[i] = (objectSlotFlags[i] & 0xFF000000) | 4;
     objectCountdowns[i] = 0x96;
 }
 
-SecondaryUpdateResult emitSecondaryDestructionEffect(s32 arg0)
+SecondaryUpdateResult emitSecondaryDestructionEffect(s32 secondaryIndex)
 {
-    SceneObject *o = extendedSceneObjects[arg0];
-    SecondaryFrameSequence *q = secondaryObjectBindings[arg0].sequenceParams;
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
+    SecondaryFrameSequence *q = secondaryObjectBindings[secondaryIndex].sequenceParams;
     if (q != 0) {
         VECTOR *v = &o->position;
         s32 n = q->destructionEffectCode;
@@ -211,19 +211,19 @@ SecondaryUpdateResult emitSecondaryDestructionEffect(s32 arg0)
 #endif
 }
 
-void checkInactiveSecondaryRemoval(s32 arg0)
+void checkInactiveSecondaryRemoval(s32 secondaryIndex)
 {
-    SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
-    SceneObject *o = extendedSceneObjects[arg0];
+    SecondaryObjectBinding *r = &secondaryObjectBindings[secondaryIndex];
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
     if (r->movementParams->movementKind == 6 && o->movementPhase == 0) {
-        startSecondaryRemovalCountdown(arg0);
+        startSecondaryRemovalCountdown(secondaryIndex);
     }
 }
 
-SecondaryUpdateResult handleSecondaryObjectHpDepletion(s32 arg0)
+SecondaryUpdateResult handleSecondaryObjectHpDepletion(s32 secondaryIndex)
 {
-    SceneObject *o = extendedSceneObjects[arg0];
-    s32 i = arg0 + 0x20;
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
+    s32 i = secondaryIndex + 0x20;
     if (~objectSlotFlags[i] & 1) {
 #ifdef REGION_INTERNATIONAL
         return;
@@ -255,9 +255,9 @@ SecondaryUpdateResult handleSecondaryObjectHpDepletion(s32 arg0)
         }
         recordDebriefEvent(i);
         objectSlotFlags[i] = (objectSlotFlags[i] & 0xFF000000) | 2;
-        applySecondaryDestruction(arg0);
-        if (secondaryObjectBindings[arg0].destructionScript != 0) {
-            runMissionScript((u8 *)secondaryObjectBindings[arg0].destructionScript);
+        applySecondaryDestruction(secondaryIndex);
+        if (secondaryObjectBindings[secondaryIndex].destructionScript != 0) {
+            runMissionScript((u8 *)secondaryObjectBindings[secondaryIndex].destructionScript);
         }
     }
 }
@@ -280,10 +280,10 @@ typedef struct {
 } SecondaryMovementParams;
 
 /* PROTO: Japanese builds return zero on early exit only. The caller ignores the result. */
-SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
+SecondaryUpdateResult updateSecondaryMovement(s32 secondaryIndex)
 {
-    SecondaryObjectBinding *e = &secondaryObjectBindings[arg0];
-    SceneObject *o = extendedSceneObjects[arg0];
+    SecondaryObjectBinding *e = &secondaryObjectBindings[secondaryIndex];
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
     SecondaryMovementParams *q = (SecondaryMovementParams *)e->movementParams;
     VECTOR a;
     VECTOR b;
@@ -298,7 +298,7 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
     s32 best;
     SceneObject *p;
 
-    if (objectSlotFlags[arg0 + 0x20] & 0x400000) {
+    if (objectSlotFlags[secondaryIndex + 0x20] & 0x400000) {
 #ifdef REGION_INTERNATIONAL
         return;
 #else
@@ -455,20 +455,20 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
         v.vz = sceneObjectSlots[0]->position.vz >> 12;
         if (v.vx > -0x5000 && v.vx < -0x4800 && v.vy > -0x400 && v.vz < -0x1800 && v.vz > -0x5800) {
             if (~o->modelFlags & 4) {
-                objectSlotFlags[arg0 + 0x20] |= 0x20000;
+                objectSlotFlags[secondaryIndex + 0x20] |= 0x20000;
             }
         }
         break;
     case 8:
         if (o->position.vz - sceneObjectSlots[0]->position.vz < q->firstWaypointOrDepthThreshold[0]) {
             if (~o->modelFlags & 4) {
-                objectSlotFlags[arg0 + 0x20] |= 0x20000;
+                objectSlotFlags[secondaryIndex + 0x20] |= 0x20000;
             }
         }
         break;
     case 9:
         p = sceneObjectSlots[0];
-        if (arg0 == 0) {
+        if (secondaryIndex == 0) {
             best = 0x7FFFFFFF;
             for (i = 0; i < 3; i++) {
                 s32 d = worldDistance(&actorFormationCenters[i], &p->position);
@@ -514,31 +514,31 @@ SecondaryUpdateResult updateSecondaryMovement(s32 arg0)
             }
         }
         o->modelFlags |= 4;
-        o->modelIndex = secondaryObjectBindings[arg0].definition->modelIndex + (3 - (formationCounters[selectedFormation] >> 12)) * 2;
+        o->modelIndex = secondaryObjectBindings[secondaryIndex].definition->modelIndex + (3 - (formationCounters[selectedFormation] >> 12)) * 2;
         o->modelFrameQ12 = formationCounters[selectedFormation] & 0xFFF;
-        o->position.vx = actorFormationCenters[selectedFormation].vx + ((arg0 & 1) << 24) - 0x800000;
+        o->position.vx = actorFormationCenters[selectedFormation].vx + ((secondaryIndex & 1) << 24) - 0x800000;
         o->position.vy = actorFormationCenters[selectedFormation].vy;
-        o->position.vz = actorFormationCenters[selectedFormation].vz - ((arg0 >> 1) << 24) + 0x800000;
+        o->position.vz = actorFormationCenters[selectedFormation].vz - ((secondaryIndex >> 1) << 24) + 0x800000;
         break;
     }
 }
 
-s32 computeWaypointDirectionAndDistance(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2)
+s32 computeWaypointDirectionAndDistance(VECTOR *origin, VECTOR *destination, VECTOR *direction)
 {
     VECTOR d;
     VECTOR m;
     s32 sh = 0;
     s32 len;
-    d.vx = arg1->vx - arg0->vx;
-    d.vy = arg1->vy - arg0->vy;
-    d.vz = arg1->vz - arg0->vz;
+    d.vx = destination->vx - origin->vx;
+    d.vy = destination->vy - origin->vy;
+    d.vz = destination->vz - origin->vz;
     m.vx = abs(d.vx);
     m.vy = abs(d.vy);
     m.vz = abs(d.vz);
     if (m.vx < 0x1000 && m.vy < 0x1000 && m.vz < 0x1000) {
-        arg2->vx = 0;
-        arg2->vy = 0;
-        arg2->vz = 0;
+        direction->vx = 0;
+        direction->vy = 0;
+        direction->vz = 0;
         return 0;
     }
     while (1) {
@@ -554,16 +554,16 @@ s32 computeWaypointDirectionAndDistance(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2
     d.vx >>= sh;
     d.vy >>= sh;
     d.vz >>= sh;
-    arg2->vx = (d.vx << 14) / len;
-    arg2->vy = (d.vy << 14) / len;
-    arg2->vz = (d.vz << 14) / len;
+    direction->vx = (d.vx << 14) / len;
+    direction->vy = (d.vy << 14) / len;
+    direction->vz = (d.vz << 14) / len;
     return len << sh;
 }
 
-s32 updateSecondaryAttack(s32 arg0)
+s32 updateSecondaryAttack(s32 secondaryIndex)
 {
-    SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
-    SceneObject *o = extendedSceneObjects[arg0];
+    SecondaryAttackProfile *c = secondaryObjectBindings[secondaryIndex].attackParams;
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
     s32 i;
     s32 k;
     u32 d;
@@ -587,7 +587,7 @@ s32 updateSecondaryAttack(s32 arg0)
         }
     }
     k = o->attackTargetSlot;
-    i = arg0 + 0x20;
+    i = secondaryIndex + 0x20;
     if (k == 0xFF) {
         o->attackTargetSlot = chooseObjectParent(i);
         if (o->attackTargetSlot == k) {
@@ -613,9 +613,9 @@ s32 updateSecondaryAttack(s32 arg0)
         return 0;
     }
     if (c->weaponKind & 0x10) {
-        r = updateSecondaryLauncher(arg0, d);
+        r = updateSecondaryLauncher(secondaryIndex, d);
     } else {
-        r = updateSecondaryGun(arg0, d);
+        r = updateSecondaryGun(secondaryIndex, d);
     }
     if (r != 0) {
         o->attackTargetSlot = detachObjectLink(i);
@@ -623,18 +623,18 @@ s32 updateSecondaryAttack(s32 arg0)
     return r;
 }
 
-s32 updateSecondaryGun(s32 arg0, s32 arg1)
+s32 updateSecondaryGun(s32 secondaryIndex, s32 distance)
 {
     VECTOR d;
-    SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
-    SceneObject *o = extendedSceneObjects[arg0];
+    SecondaryAttackProfile *c = secondaryObjectBindings[secondaryIndex].attackParams;
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
     SceneObject *t = sceneObjectSlots[o->attackTargetSlot];
     s32 n;
     s32 spread;
     s32 a;
     o->aimPose.position = o->position;
     o->predictedTarget = t->position;
-    n = arg1 / 144;
+    n = distance / 144;
     o->predictedTarget.vx += t->velocity.vx * n;
     o->predictedTarget.vy += t->velocity.vy * n;
     o->predictedTarget.vz += t->velocity.vz * n;
@@ -694,11 +694,11 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
 extern ParticlePools *particlePools;
 extern VECTOR effectZeroVelocity;
 
-s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
+s32 updateSecondaryLauncher(s32 secondaryIndex, u32 distance)
 {
     VECTOR d;
-    SecondaryAttackProfile *c = secondaryObjectBindings[arg0].attackParams;
-    SceneObject *o = extendedSceneObjects[arg0];
+    SecondaryAttackProfile *c = secondaryObjectBindings[secondaryIndex].attackParams;
+    SceneObject *o = extendedSceneObjects[secondaryIndex];
     u32 id = o->attackTargetSlot;
     SceneObject *t = sceneObjectSlots[id];
     s32 phase;
@@ -842,11 +842,11 @@ void shuffleSecondarySequenceRecords(void)
     }
 }
 
-void swapSecondarySequenceRecords(s32 arg0, s32 arg1)
+void swapSecondarySequenceRecords(s32 firstIndex, s32 secondIndex)
 {
-    SecondaryFrameSequence *t = secondaryObjectBindings[arg0].sequenceParams;
-    secondaryObjectBindings[arg0].sequenceParams = secondaryObjectBindings[arg1].sequenceParams;
-    secondaryObjectBindings[arg1].sequenceParams = t;
+    SecondaryFrameSequence *t = secondaryObjectBindings[firstIndex].sequenceParams;
+    secondaryObjectBindings[firstIndex].sequenceParams = secondaryObjectBindings[secondIndex].sequenceParams;
+    secondaryObjectBindings[secondIndex].sequenceParams = t;
 }
 
 void resetFormationCounters(void)

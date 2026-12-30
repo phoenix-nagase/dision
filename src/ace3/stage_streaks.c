@@ -283,9 +283,9 @@ typedef struct {
     s32 endHalfWidth;
 } ScreenSegment;
 
-void setSegmentQuadVertices(POLY_FT4 *p, s32 *arg1)
+void setSegmentQuadVertices(POLY_FT4 *p, s32 *segment)
 {
-    ScreenSegment *s = (ScreenSegment *)arg1;
+    ScreenSegment *s = (ScreenSegment *)segment;
     int n;
     int a1, b1, x1;
     int a2, b2, x2;

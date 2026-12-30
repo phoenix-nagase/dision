@@ -310,7 +310,7 @@ struct FlareFanSource;
 struct PointEffectPoolView;
 struct ParticleDrawPool;
 
-u_long *drawStageEffects(u_long *arg0, u_long *arg1)
+u_long *drawStageEffects(u_long *orderingTable, u_long *packets)
 {
     /* The scratchpad header the effect routines share: the ordering table,
      * the packet cursor, the viewer's position and angles. */
@@ -341,8 +341,8 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     StageEnvironment *environment;
     s32 v, y, z;
 
-    sp->orderingTable = arg0;
-    sp->packetCursor = arg1;
+    sp->orderingTable = orderingTable;
+    sp->packetCursor = packets;
     /* Group the camera loads before the scratchpad writes. The two
      * adjacent 16-bit angles travel together as one PSX word. */
     v = camera->positionX;
@@ -378,8 +378,8 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
 #else
     s32 v;
 
-    sp->orderingTable = arg0;
-    sp->packetCursor = arg1;
+    sp->orderingTable = orderingTable;
+    sp->packetCursor = packets;
     sp->cameraX = g->activeCamera->positionX;
     sp->cameraY = g->activeCamera->positionY;
     sp->cameraZ = g->activeCamera->positionZ;

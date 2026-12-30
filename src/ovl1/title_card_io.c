@@ -163,7 +163,7 @@ void updateCardPortPolling(void)
     }
 }
 
-s32 scanCardDirectory(s32 arg0)
+s32 scanCardDirectory(s32 port)
 {
     char name[16];
     struct DIRENTRY ent;
@@ -173,21 +173,21 @@ s32 scanCardDirectory(s32 arg0)
         return -1;
     }
     n = 0;
-    cardState->freeBlocks[arg0] = 15;
-    sprintf(name, "bu%1d0:*.*", arg0);
+    cardState->freeBlocks[port] = 15;
+    sprintf(name, "bu%1d0:*.*", port);
     if (firstfile(name, &ent) != 0) {
         do {
-            strcpy(cardState->fileNames[arg0][n], ent.name);
-            cardState->freeBlocks[arg0] -= (ent.size + 0x1FFF) / 0x2000;
+            strcpy(cardState->fileNames[port][n], ent.name);
+            cardState->freeBlocks[port] -= (ent.size + 0x1FFF) / 0x2000;
             n++;
         } while (nextfile(&ent) != 0);
     }
-    cardState->fileCount[arg0] = n;
+    cardState->fileCount[port] = n;
     resetCardPorts();
-    return cardState->freeBlocks[arg0];
+    return cardState->freeBlocks[port];
 }
 
-s32 stepCardIndexRead(s32 arg0, s32 arg1)
+s32 stepCardIndexRead(s32 port, s32 resetPortsOnSuccess)
 {
     s32 fd;
     s32 r;
@@ -203,7 +203,7 @@ s32 stepCardIndexRead(s32 arg0, s32 arg1)
         cardState->retryCount = 0;
     }
     if (cardState->transferPending == 0) {
-        fd = open(cardState->saveFilePaths[arg0], 0x8001);
+        fd = open(cardState->saveFilePaths[port], 0x8001);
         cardState->fileDescriptor = fd;
         if (fd == -1) {
             if (cardState->retryCount < 3) {
@@ -218,7 +218,7 @@ s32 stepCardIndexRead(s32 arg0, s32 arg1)
         read(cardState->fileDescriptor, cardState->accountIndex, sizeof(McAccountIndex));
         cardState->transferPending = 1;
     }
-    r = pollCardEvent(arg0, 0);
+    r = pollCardEvent(port, 0);
     if (r == -1) {
         return 0;
     }
@@ -245,13 +245,13 @@ s32 stepCardIndexRead(s32 arg0, s32 arg1)
         return -1;
     }
     cardState->retryCountInitialized = 0;
-    if (arg1 == 1) {
+    if (resetPortsOnSuccess == 1) {
         resetCardPorts();
     }
     return 1;
 }
 
-s32 stepCardAccountReads(s32 arg0, s32 arg1)
+s32 stepCardAccountReads(s32 port, s32 resetPortsOnSuccess)
 {
     s32 fd;
     s32 r;
@@ -271,7 +271,7 @@ s32 stepCardAccountReads(s32 arg0, s32 arg1)
             cardState->retryCount = 0;
         }
         if (cardState->transferPending == 0) {
-            fd = open(cardState->saveFilePaths[arg0], 0x8001);
+            fd = open(cardState->saveFilePaths[port], 0x8001);
             cardState->fileDescriptor = fd;
             if (fd == -1) {
                 if (cardState->retryCount < 3) {
@@ -287,7 +287,7 @@ s32 stepCardAccountReads(s32 arg0, s32 arg1)
             read(cardState->fileDescriptor, cardState->accounts[cardState->readSlot], 0x480);
             cardState->transferPending = 1;
         }
-        r = pollCardEvent(arg0, 0);
+        r = pollCardEvent(port, 0);
         if (r == -1) {
             return 0;
         }
@@ -321,13 +321,13 @@ s32 stepCardAccountReads(s32 arg0, s32 arg1)
         return 0;
     }
     cardState->readSlot = 0;
-    if (arg1 == 1) {
+    if (resetPortsOnSuccess == 1) {
         resetCardPorts();
     }
     return 1;
 }
 
-s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
+s32 stepCardSaveReads(s32 port, s32 accountSlot, s32 resetPortsOnSuccess)
 {
     s32 fd;
     s32 r;
@@ -338,7 +338,7 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (((s16)((TitleSaveSlot *)cardState->accounts[arg1])->saveMask >> cardState->readSlot) & 1) {
+    if (((s16)((TitleSaveSlot *)cardState->accounts[accountSlot])->saveMask >> cardState->readSlot) & 1) {
         if (requestCardPollingStop() == 0) {
             return 0;
         }
@@ -347,7 +347,7 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
             cardState->retryCount = 0;
         }
         if (cardState->transferPending == 0) {
-            fd = open(cardState->saveFilePaths[arg0], 0x8001);
+            fd = open(cardState->saveFilePaths[port], 0x8001);
             cardState->fileDescriptor = fd;
             if (fd == -1) {
                 if (cardState->retryCount < 3) {
@@ -359,11 +359,11 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
                 cardState->readSlot = 0;
                 return -1;
             }
-            lseek(fd, cardState->readSlot * 0x180 + 0x1080 + arg1 * 0x900, 0);
+            lseek(fd, cardState->readSlot * 0x180 + 0x1080 + accountSlot * 0x900, 0);
             read(cardState->fileDescriptor, cardState->saveRecords[cardState->readSlot], 0x180);
             cardState->transferPending = 1;
         }
-        r = pollCardEvent(arg0, 0);
+        r = pollCardEvent(port, 0);
         if (r == -1) {
             return 0;
         }
@@ -396,7 +396,7 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
         cardState->readSlot++;
         return 0;
     }
-    if (arg2 == 1) {
+    if (resetPortsOnSuccess == 1) {
         resetCardPorts();
     }
     cardState->retryCountInitialized = 0;
@@ -404,7 +404,7 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-s32 stepCardHeaderWrite(s32 arg0, s32 arg1)
+s32 stepCardHeaderWrite(s32 port, s32 resetPortsOnSuccess)
 {
     s32 fd;
     s32 r;
@@ -417,7 +417,7 @@ s32 stepCardHeaderWrite(s32 arg0, s32 arg1)
         cardState->retryCount = 0;
     }
     if (cardState->transferPending == 0) {
-        fd = open(cardState->saveFilePaths[arg0], 0x8002);
+        fd = open(cardState->saveFilePaths[port], 0x8002);
         cardState->fileDescriptor = fd;
         if (fd == -1) {
             if (cardState->retryCount < 3) {
@@ -431,7 +431,7 @@ s32 stepCardHeaderWrite(s32 arg0, s32 arg1)
         write(fd, cardHeader, 0x280);
         cardState->transferPending = 1;
     }
-    r = pollCardEvent(arg0, 0);
+    r = pollCardEvent(port, 0);
     if (r == -1) {
         return 0;
     }
@@ -446,7 +446,7 @@ s32 stepCardHeaderWrite(s32 arg0, s32 arg1)
         resetCardPorts();
         return -1;
     }
-    if (arg1 == 1) {
+    if (resetPortsOnSuccess == 1) {
         resetCardPorts();
     }
     return 1;
@@ -454,7 +454,7 @@ s32 stepCardHeaderWrite(s32 arg0, s32 arg1)
 
 /* The index and account writes share the retry count across success.
  * Both return 0 while waiting or retrying, 1 on success and -1 on exhaustion. */
-s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
+s32 stepCardIndexWrite(s32 port, s32 accountSlot, s32 resetPortsOnSuccess)
 {
     s32 fd;
     s32 r;
@@ -470,8 +470,8 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
         cardState->retryCount = 0;
     }
     if (cardState->transferPending == 0) {
-        if (arg1 >= 0) {
-            cardState->accountIndex->fields.occupied |= 1 << arg1;
+        if (accountSlot >= 0) {
+            cardState->accountIndex->fields.occupied |= 1 << accountSlot;
             cardState->accountIndex->fields.writeCount++;
         } else {
             cardState->accountIndex->fields.occupied = 0;
@@ -483,7 +483,7 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
         for (i = 0x1E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(cardState->saveFilePaths[arg0], (cardState->accountIndex->fields.checksum = sum, 0x8002));
+        fd = open(cardState->saveFilePaths[port], (cardState->accountIndex->fields.checksum = sum, 0x8002));
         cardState->fileDescriptor = fd;
         if (fd == -1) {
             if (cardState->retryCount < 3) {
@@ -498,7 +498,7 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
         write(cardState->fileDescriptor, cardState->accountIndex, sizeof(McAccountIndex));
         cardState->transferPending = 1;
     }
-    r = pollCardEvent(arg0, 0);
+    r = pollCardEvent(port, 0);
     if (r == -1) {
         return 0;
     }
@@ -513,13 +513,13 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
         cardState->retryCountInitialized = 0;
         return -1;
     }
-    if (arg2 == 1) {
+    if (resetPortsOnSuccess == 1) {
         resetCardPorts();
     }
     return 1;
 }
 
-s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
+s32 stepCardAccountWrite(s32 port, s32 accountSlot, u32 saveSlot, s32 resetPortsOnSuccess)
 {
     s32 fd;
     s32 r;
@@ -534,11 +534,12 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         cardState->retryCountInitialized = 1;
         cardState->retryCount = 0;
     }
-    if (arg2 < 6) {
-        ((TitleSaveSlot *)cardState->workingAccount)->fileCursor = arg2;
-        ((TitleSaveSlot *)cardState->workingAccount)->saveMask = ((TitleSaveSlot *)cardState->accounts[arg1])->saveMask;
-        ((TitleSaveSlot *)cardState->workingAccount)->saveMask |= 1 << arg2;
-    } else if (arg2 == 6) {
+    if (saveSlot < 6) {
+        ((TitleSaveSlot *)cardState->workingAccount)->fileCursor = saveSlot;
+        ((TitleSaveSlot *)cardState->workingAccount)->saveMask =
+            ((TitleSaveSlot *)cardState->accounts[accountSlot])->saveMask;
+        ((TitleSaveSlot *)cardState->workingAccount)->saveMask |= 1 << saveSlot;
+    } else if (saveSlot == 6) {
         ((TitleSaveSlot *)cardState->workingAccount)->fileCursor = 0;
         ((TitleSaveSlot *)cardState->workingAccount)->saveMask = 0;
     }
@@ -549,7 +550,7 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         for (i = 0x11E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(cardState->saveFilePaths[arg0], (*(s32 *)cardState->workingAccount = sum, 0x8002));
+        fd = open(cardState->saveFilePaths[port], (*(s32 *)cardState->workingAccount = sum, 0x8002));
         cardState->fileDescriptor = fd;
         if (fd == -1) {
             if (cardState->retryCount < 3) {
@@ -560,11 +561,11 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
             cardState->retryCountInitialized = 0;
             return -1;
         }
-        lseek(fd, arg1 * 0x480 + 0x300, 0);
+        lseek(fd, accountSlot * 0x480 + 0x300, 0);
         write(cardState->fileDescriptor, cardState->workingAccount, 0x480);
         cardState->transferPending = 1;
     }
-    r = pollCardEvent(arg0, 0);
+    r = pollCardEvent(port, 0);
     if (r == -1) {
         return 0;
     }
@@ -579,13 +580,13 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         resetCardPorts();
         return -1;
     }
-    if (arg3 == 1) {
+    if (resetPortsOnSuccess == 1) {
         resetCardPorts();
     }
     return 1;
 }
 
-s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+s32 stepCardSaveWrite(s32 port, s32 accountSlot, s32 saveSlot, s32 resetPortsOnSuccess)
 {
     s32 fd;
     s32 r;
@@ -607,7 +608,7 @@ s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
         for (i = 0x5E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(cardState->saveFilePaths[arg0], (*(s32 *)cardState->workingSave = sum, 0x8002));
+        fd = open(cardState->saveFilePaths[port], (*(s32 *)cardState->workingSave = sum, 0x8002));
         cardState->fileDescriptor = fd;
         if (fd == -1) {
             if (cardState->retryCount < 3) {
@@ -618,11 +619,11 @@ s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             cardState->retryCountInitialized = 0;
             return -1;
         }
-        lseek(fd, arg2 * 0x180 + 0x1080 + arg1 * 0x900, 0);
+        lseek(fd, saveSlot * 0x180 + 0x1080 + accountSlot * 0x900, 0);
         write(cardState->fileDescriptor, cardState->workingSave, 0x180);
         cardState->transferPending = 1;
     }
-    r = pollCardEvent(arg0, 0);
+    r = pollCardEvent(port, 0);
     if (r == -1) {
         return 0;
     }
@@ -637,14 +638,14 @@ s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
         cardState->retryCountInitialized = 0;
         return -1;
     }
-    if (arg3 == 1) {
+    if (resetPortsOnSuccess == 1) {
         resetCardPorts();
     }
     return 1;
 }
 
-void setWorkingAccountName(char *arg) {
-    strcpy(cardState->workingAccount + 8, arg);
+void setWorkingAccountName(char *name) {
+    strcpy(cardState->workingAccount + 8, name);
 }
 
 void beginMenuExit(void)
@@ -793,21 +794,21 @@ void setMenuTextColor(s32 a, s32 b, s32 c)
     menuTextState->blue = c;
 }
 
-void setMenuTextBlendMode(arg)
-    s16 arg;
+void setMenuTextBlendMode(blendMode)
+    s16 blendMode;
 {
-    if (arg == -1) {
+    if (blendMode == -1) {
         menuTextState->semiTransparent = 0;
         menuTextState->blendMode = 0;
     } else {
         menuTextState->semiTransparent = 1;
-        menuTextState->blendMode = arg;
+        menuTextState->blendMode = blendMode;
     }
 }
 
-void setMenuTextRevealTick(s32 arg0)
+void setMenuTextRevealTick(s32 tick)
 {
-    menuTextState->revealTick = (u16)arg0;
+    menuTextState->revealTick = (u16)tick;
 }
 
 void setMenuTextReveal(s32 a, s32 b, s32 c)
@@ -817,9 +818,9 @@ void setMenuTextReveal(s32 a, s32 b, s32 c)
     menuTextState->revealEndTick = c;
 }
 
-s32 selectMenuFont(s32 arg0)
+s32 selectMenuFont(s32 fontId)
 {
-    switch (arg0) {
+    switch (fontId) {
     case 1:
         menuTextState->cellWidth = 6;
         menuTextState->cellHeight = 6;

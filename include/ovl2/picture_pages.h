@@ -150,6 +150,6 @@ void stepBriefingToPenultimatePage(void);
 void stepBriefingToLastPage(void);
 int pictureDrawSlotForCategory(short arg);
 int usesRectangularPictureFrame(int category);
-int resetAndSelectPictureRamp(int arg0);
+int resetAndSelectPictureRamp(int category);
 
 #endif

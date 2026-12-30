@@ -678,11 +678,11 @@ void mixPadEffects(u8 *out)
     out[1] = max2;
 }
 
-int getCdIndexEntryAddress(s32 arg0)
+int getCdIndexEntryAddress(s32 packedIndex)
 {
-    s32 i = arg0 & 0x7FF;
+    s32 i = packedIndex & 0x7FF;
 
-    if (arg0 & 0x800)
+    if (packedIndex & 0x800)
         return cdDriveStatePtr->streamIndexBase + i * 8;
     else
         return cdDriveStatePtr->gameIndexBase + i * 8;

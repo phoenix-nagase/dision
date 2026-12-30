@@ -206,7 +206,7 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
     return ret;
 }
 
-void initStageDrawBuffersAndReplay(s32 arg0)
+void initStageDrawBuffersAndReplay(s32 arenaCursor)
 {
     int i;
     int off;
@@ -214,7 +214,7 @@ void initStageDrawBuffersAndReplay(s32 arg0)
     SceneObject *q;
     s32 v;
 
-    setResidentArenaCursor(arg0);
+    setResidentArenaCursor(arenaCursor);
     i = 0;
     do {
         *(void **)((char *)stageScene + (off = i * 4) + 0x18) = allocResidentBytes(0x4000);
@@ -236,11 +236,11 @@ void initStageDrawBuffersAndReplay(s32 arg0)
     initReplayRing();
 }
 
-void allocateStageDrawBuffers(u32 arg0)
+void allocateStageDrawBuffers(u32 arenaCursor)
 {
     int i;
 
-    setResidentArenaCursor(arg0);
+    setResidentArenaCursor(arenaCursor);
     i = 0;
     do {
         int o = i << 2;

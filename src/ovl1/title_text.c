@@ -129,22 +129,22 @@ void printMenuText(__builtin_va_alist)
     drawMenuTextBuffer(buf);
 }
 
-s32 readMenuFileIntoArena(char *arg0, char *arg1, s32 arg2, s32 *arg3)
+s32 readMenuFileIntoArena(char *pathPrefix, char *pathSuffix, s32 byteCount, s32 *readResult)
 {
     char buf[0x50];
     char *p;
     void *ret;
     s32 q;
 
-    strcpy(buf, arg0);
-    p = buf + strlen(arg0);
-    strcpy(p, arg1);
-    ret = allocResidentBytes(arg2);
+    strcpy(buf, pathPrefix);
+    p = buf + strlen(pathPrefix);
+    strcpy(p, pathSuffix);
+    ret = allocResidentBytes(byteCount);
     q = open(buf, 1);
     if (q != -1) {
-        *arg3 = read(q, ret, arg2);
+        *readResult = read(q, ret, byteCount);
     } else {
-        *arg3 = q;
+        *readResult = q;
         ret = 0;
     }
     close(q);
@@ -201,19 +201,19 @@ void uploadMenuTimList(int *list)
     setResidentArenaCursor(scratch);
 }
 
-void uploadTitleMenuTim(s32 arg)
+void uploadTitleMenuTim(s32 timAddress)
 {
     s32 r;
 
     r = (s32)allocResidentBytes(0x10000);
-    if (*(s32 *)arg == 0x1A7A6C55)
+    if (*(s32 *)timAddress == 0x1A7A6C55)
     {
-        decodeUlz((void *)arg, (void *)r);
+        decodeUlz((void *)timAddress, (void *)r);
         uploadTim((void *)r);
     }
     else
     {
-        uploadTim((void *)arg);
+        uploadTim((void *)timAddress);
     }
     DrawSync(0);
     setResidentArenaCursor(r);
@@ -317,7 +317,7 @@ void *emitTitleMenuLinePair(LineQ *q, void *p, u_long *ot)
     return emitTitleMenuLine(q, r, ot);
 }
 
-u8 *emitTitleMenuThreePointLine(u8 *src, u8 *dest, u32 *arg)
+u8 *emitTitleMenuThreePointLine(u8 *src, u8 *dest, u32 *ot)
 {
     u8 *p;
     u32 v;
@@ -345,8 +345,8 @@ u8 *emitTitleMenuThreePointLine(u8 *src, u8 *dest, u32 *arg)
     *(u16 *)(p + 0xE) = *(u16 *)(src + 0x6);
     *(u16 *)(p + 0x10) = *(u16 *)(src + 0x8);
     *(u16 *)(p + 0x12) = *(u16 *)(src + 0xA);
-    *(u32 *)p = (v & 0xFF000000) | (*arg & 0xFFFFFF);
-    *arg = (*arg & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    *(u32 *)p = (v & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
     return dest;
 }
 

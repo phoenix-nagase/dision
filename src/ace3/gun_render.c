@@ -4,16 +4,16 @@
 
 /* Rotate the light direction into the player frame and interpolate the
    selected colour. Cases 0 and 1 share both colour and attenuation. */
-void applyGunFlashLighting(int arg0, unsigned arg1, char *arg2)
+void applyGunFlashLighting(int intensity, unsigned preset, char *buffers)
 {
     MATRIX *m;
     MATRIX *save;
     int y, z, a, b, u;
-    if (arg0 < 0 || arg1 >= 6) return;
-    save = (MATRIX *)(arg2 + 0x50);
+    if (intensity < 0 || preset >= 6) return;
+    save = (MATRIX *)(buffers + 0x50);
     gte_ReadRotMatrix(save);
     gte_ReadRotMatrix_tr(save);
-    m = (MATRIX *)(arg2 + 0x70);
+    m = (MATRIX *)(buffers + 0x70);
     buildYxzRotationQ12(&sceneObjectSlots[0]->rotation, m);
     gte_SetRotMatrix(m);
     gte_mtc2(0xFF9C0000, 0);
@@ -26,27 +26,27 @@ void applyGunFlashLighting(int arg0, unsigned arg1, char *arg2)
     stageScene->lightMatrix.m[2][1] = y;
     stageScene->lightMatrix.m[2][2] = z;
     gte_SetRotMatrix(save);
-    switch (arg1) {
+    switch (preset) {
     case 0:
     case 1:
         SET_LIGHT_IR(0xA00, 0x600, 0x300);
-        u = arg0 << 11;
+        u = intensity << 11;
         break;
     case 2:
         SET_LIGHT_IR(0xE00, 0x800, 0x200);
-        u = arg0 << 11;
+        u = intensity << 11;
         break;
     case 3:
         SET_LIGHT_IR(0x800, 0x600, 0xA00);
-        u = arg0 << 10;
+        u = intensity << 10;
         break;
     case 4:
         SET_LIGHT_IR(0x200, 0x400, 0xE00);
-        u = arg0 << 10;
+        u = intensity << 10;
         break;
     case 5:
         SET_LIGHT_IR(0x200, 0xC00, 0x200);
-        u = arg0 << 8;
+        u = intensity << 8;
         break;
     }
     gte_lddp(u);
@@ -85,7 +85,7 @@ typedef struct {
     s32 corner3XY;
 } GunFlashWork;
 
-void drawGunFlash(GunEffect *arg0)
+void drawGunFlash(GunEffect *effect)
 {
     GunFlashWork *r;
     SkyEffectDrawHeader *sp;
@@ -98,8 +98,8 @@ void drawGunFlash(GunEffect *arg0)
     s32 kind;
 
     r = (GunFlashWork *)0x1F80001C;
-    a = arg0->command.parts.kind;
-    b = arg0->tick - 2;
+    a = effect->command.parts.kind;
+    b = effect->tick - 2;
     r->kind = a;
     r->flashStep = b;
     sp = (SkyEffectDrawHeader *)0x1F800000;
@@ -115,7 +115,7 @@ void drawGunFlash(GunEffect *arg0)
     {
         return;
     }
-    if (stageScene->activeCamera->flagsAndSlot & 0x200)
+    if (stageScene->activeCamera->flagsAndSlot & CAMERA_LOOK_OFFSET)
     {
         return;
     }
@@ -133,11 +133,11 @@ void drawGunFlash(GunEffect *arg0)
         }
         prim[0] = sp->orderingTable[2] | 0x09000000;
         sp->orderingTable[2] = (u_long)prim << 8 >> 8;
-        PKT_UH(r, 12) = arg0->params.draw.streakX0;
-        PKT_UH(r, 13) = arg0->params.draw.streakY0;
-        PKT_UH(r, 14) = arg0->params.draw.streakX1;
+        PKT_UH(r, 12) = effect->params.draw.streakX0;
+        PKT_UH(r, 13) = effect->params.draw.streakY0;
+        PKT_UH(r, 14) = effect->params.draw.streakX1;
         q = (POLY_FT4 *)prim;
-        PKT_UH(r, 15) = arg0->params.draw.streakY1;
+        PKT_UH(r, 15) = effect->params.draw.streakY1;
         prim += 10;
         switch (r->kind)
         {
@@ -222,8 +222,8 @@ void drawGunFlash(GunEffect *arg0)
             p[5] = (b + 0x1F) | 0x00386000;
             PKT_H(p, 14) = b | 0x9F00;
             PKT_H(p, 18) = (b + 0x1F) | 0x9F00;
-            a = arg0->params.draw.flashStartXY;
-            b = arg0->params.draw.flashEndXY;
+            a = effect->params.draw.flashStartXY;
+            b = effect->params.draw.flashEndXY;
             r->segmentEndpointsXY[0] = a;
             r->segmentEndpointsXY[1] = b;
             gte_swc2o(p, 22, 4);
@@ -260,7 +260,7 @@ void drawGunFlash(GunEffect *arg0)
                 gte_mtc2(0x2E332313, 6);
             }
             p = prim;
-            c = arg0->params.draw.flashCenterXY;
+            c = effect->params.draw.flashCenterXY;
             gte_dpcs_b();
             a = 100 - ((r->variationBits >> 7) & 7);
             b = 90 - ((r->variationBits >> 7) & 7);

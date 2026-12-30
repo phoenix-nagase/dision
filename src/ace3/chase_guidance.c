@@ -49,7 +49,7 @@ void initGuidancePackets(void)
 }
 #undef HUD_PRIMS
 
-void drawGuidanceHud(MissionHudFrame *arg0)
+void drawGuidanceHud(MissionHudFrame *hudFrame)
 {
     MissionActorGroup *r = &missionActorGroups[missionActorGroupIndex];
     u8 m;
@@ -58,15 +58,15 @@ void drawGuidanceHud(MissionHudFrame *arg0)
     if (!(getPlayerControlFlags() & 0x240)) {
         m = r->mode;
         if (m == 0 || m == 1) {
-            drawChasePathAndOffsets(arg0);
+            drawChasePathAndOffsets(hudFrame);
         } else if (m == 2 || m == 3) {
-            drawChaseBarsAndDiamonds(arg0);
+            drawChaseBarsAndDiamonds(hudFrame);
         } else if (m == 5 || m == 6) {
 #ifndef REGION_INTERNATIONAL
-            guidanceHudNoOp(arg0);
+            guidanceHudNoOp(hudFrame);
 #endif
         } else if (m == 4) {
-            drawRollAndPitchGuidance(arg0);
+            drawRollAndPitchGuidance(hudFrame);
         }
     }
     linkGuidancePackets();
@@ -100,11 +100,11 @@ void linkGuidancePackets(void)
         addPrim(ot, &((GuidanceArrowBuffer *)guidancePacketBase)->arrowTriangles[i]);
 }
 
-void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2);
+void appendChasePathCorner(s32 firstXY, s32 secondXY, s32 thirdXY, s32 segmentIndex);
+void appendChasePathCenter(s32 firstXY, s32 secondXY, s32 thirdXY, s32 fourthXY);
+void appendGuidanceArrow(s32 markerIndex, s16 x, s16 y);
 
-void drawChasePathAndOffsets(MissionHudFrame *arg0)
+void drawChasePathAndOffsets(MissionHudFrame *hudFrame)
 {
     MATRIX m;
     SVECTOR sv;
@@ -125,7 +125,7 @@ void drawChasePathAndOffsets(MissionHudFrame *arg0)
     s32 y;
     s16 *py;
 
-    view = arg0->chaseView;
+    view = hudFrame->chaseView;
     e = sceneObjectSlots[0];
     v.vx = (view->pose.position.vx - stageScene->activeCamera->positionX) >> 12;
     v.vy = (view->pose.position.vy - stageScene->activeCamera->positionY) >> 12;
@@ -215,7 +215,7 @@ void drawChasePathAndOffsets(MissionHudFrame *arg0)
                     startHudCueMessage(0xB);
             }
             appendGuidanceArrow(3, 0xA0, 0xB4);
-        } else if (arg0->groundClearance <= 0xFFFFF || d < -0x200) {
+        } else if (hudFrame->groundClearance <= 0xFFFFF || d < -0x200) {
             if ((stageScene->sceneTicks & 0x7F) == 0x40)
                 startHudCueMessage(0xA);
             appendGuidanceArrow(2, 0xA0, 0x3C);
@@ -267,9 +267,9 @@ void drawChasePathAndOffsets(MissionHudFrame *arg0)
 
 /* Distance gates the cues. The two bars and diamond still track the
  * relative X, Y and Z offsets at close range. */
-s32 drawChaseBarsAndDiamonds(MissionHudFrame *arg0)
+s32 drawChaseBarsAndDiamonds(MissionHudFrame *hudFrame)
 {
-    ChaseView *view = arg0->chaseView;
+    ChaseView *view = hudFrame->chaseView;
     SceneObject *e = sceneObjectSlots[0];
     HudLineOrTile *l;
     s32 t;
@@ -487,13 +487,13 @@ s32 drawChaseBarsAndDiamonds(MissionHudFrame *arg0)
 }
 
 #ifndef REGION_INTERNATIONAL
-void guidanceHudNoOp(MissionHudFrame *arg0)
+void guidanceHudNoOp(MissionHudFrame *hudFrame)
 {
 }
 #endif
 
 /* Mode 4 compares roll and pitch against separate limits. */
-void drawRollAndPitchGuidance(MissionHudFrame *arg0)
+void drawRollAndPitchGuidance(MissionHudFrame *hudFrame)
 {
     SceneObject *plane = *sceneObjectSlots;
     int angle = plane->rotation.vz;
@@ -562,7 +562,7 @@ void drawRollAndPitchGuidance(MissionHudFrame *arg0)
     guidancePacketLists[3]++;
 }
 
-void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+void appendChasePathCorner(s32 firstXY, s32 secondXY, s32 thirdXY, s32 segmentIndex)
 {
     ChasePathPacket *p = &((ChasePathPacket *)guidancePacketBase)[guidancePacketLists[2]];
     s32 t = *(s32 *)&stageScene->sceneTicks; /* FAKE(var): read as a word before the stores; in place it is read as a byte after them */
@@ -572,15 +572,15 @@ void appendChasePathCorner(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 
     p->r0 = 0;
     p->b0 = 0;
-    p->g0 = ((t + arg3) & 0xF) << 4;
+    p->g0 = ((t + segmentIndex) & 0xF) << 4;
     q = p->packedScreenPoints;
-    *q++ = arg0;
-    *q++ = arg1;
-    *q = arg2;
+    *q++ = firstXY;
+    *q++ = secondXY;
+    *q = thirdXY;
     guidancePacketLists[2]++;
 }
 
-void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+void appendChasePathCenter(s32 firstXY, s32 secondXY, s32 thirdXY, s32 fourthXY)
 {
     ChasePathPacket *p = &((ChasePathPacket *)guidancePacketBase)[guidancePacketLists[2]];
     s32 *q;
@@ -589,49 +589,49 @@ void appendChasePathCenter(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     p->g0 = 0xFF;
     p->b0 = 0;
     q = p->packedScreenPoints;
-    *q++ = arg0;
-    *q++ = arg1;
-    *q = arg3;
+    *q++ = firstXY;
+    *q++ = secondXY;
+    *q = fourthXY;
     guidancePacketLists[2]++;
     p++;
     p->r0 = 0;
     p->g0 = 0xFF;
     p->b0 = 0;
     q = p->packedScreenPoints;
-    *q++ = arg0;
-    *q++ = arg2;
-    *q = arg3;
+    *q++ = firstXY;
+    *q++ = thirdXY;
+    *q = fourthXY;
     guidancePacketLists[2]++;
 }
 
-void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2)
+void appendGuidanceArrow(s32 markerIndex, s16 x, s16 y)
 {
-    s8 *t = hudMarkerOffsets[arg0];
+    s8 *t = hudMarkerOffsets[markerIndex];
     GuidanceArrowTriangle *p = (GuidanceArrowTriangle *)(guidancePacketBase + 0x1400 + guidancePacketLists[4] * 20);
     HudLineOrTile *q;
 
-    p->x0 = arg1;
-    p->y0 = arg2;
-    p->x1 = arg1 + t[0];
-    p->y1 = arg2 + t[1];
-    p->x2 = arg1 + t[2];
-    p->y2 = arg2 + t[3];
+    p->x0 = x;
+    p->y0 = y;
+    p->x1 = x + t[0];
+    p->y1 = y + t[1];
+    p->x2 = x + t[2];
+    p->y2 = y + t[3];
     guidancePacketLists[4]++;
     q = (HudLineOrTile *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
     q->r0 = 0;
     q->g0 = 0xFF;
     q->b0 = 0;
-    q->x0 = arg1 + t[4];
-    q->y0 = arg2 + t[5];
-    q->x1OrWidth = arg1 + t[6];
-    q->y1OrHeight = arg2 + t[7];
+    q->x0 = x + t[4];
+    q->y0 = y + t[5];
+    q->x1OrWidth = x + t[6];
+    q->y1OrHeight = y + t[7];
     guidancePacketLists[3]++;
 }
 
-s32 requestObjectLeveling(s32 arg0)
+s32 requestObjectLeveling(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
 
     p->pendingTurn.vz = -e->rotation.vz;
     if (p->pendingTurn.vz != 0)

@@ -6,7 +6,7 @@ Addresses are scoped to a program. Overlays reuse the same RAM, so include the o
 | --- | --- |
 | Boot and loading | [Startup and tasks](#boot-startup-and-task-scheduling) · [CD loader](#boot-cd-loader) · [Executable transfer](#boot-executable-transfer) · [Overlay loading](#loading-overlays-and-selecting-guidance-presets) |
 | Resident game | [Scene changes](#resident-startup-and-scene-changes) · [Shared state](#shared-resident-game-state) · [Overlay calls](#resident-calls-from-the-overlays) · [ULZ decompression](#resident-ulz-decompression) |
-| Flight and targeting | [Frame inputs](#targeting-inputs-on-flight-guidance-and-radio-frames) · [Angles](#ace3-fixed-point-angles) · [Controls, terrain and rotations](flight.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Effects and particles](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
+| Flight and targeting | [Frame inputs](#targeting-inputs-on-flight-guidance-and-radio-frames) · [Angles](#ace3-fixed-point-angles) · [Controls, terrain and rotations](flight.md) · [Stage camera](camera.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Effects and particles](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
 | Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Stages 42 and 49](special-stages.md) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) · [Postflight playback](mission-events.md#replay-entry-restart-and-restoration) |
 | Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Goal checks and interludes](mission-events.md) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Stage 3 cue release](mission-events.md#radio-sprite-timing-in-stage-3) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
 | Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [Account menu](account-menu.md) · [2. Menu and capture](#overlay-2-menu-and-capture) · [Results and saves](campaign-results.md) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
@@ -1387,7 +1387,7 @@ IDs. Indices 31–37 map to 4, 6, 16, 20, 22, 23 and 0 respectively.
 The full copy includes index 37. Its use in gameplay is unconfirmed.
 The result goes into the halfword at player offset 0x48.
 
-The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
+See [camera commands and pose records](camera.md#movie-commands).
 
 ### Targeting inputs on flight, guidance and radio frames
 
@@ -1451,24 +1451,8 @@ Local point transforms take a position immediately followed by the rotation angl
 
 ## Camera, messages and effect dispatch
 
-`setPlayerCameraMode` ignores requests while mode bit 0x800 is set. Otherwise zero selects mode 1 and a nonzero request selects mode 2. Both views follow a subject. Holding 0x2000 starts the look angles from the selected target if its slot index is positive and its flags include 0x4000. Otherwise they start at zero. Analog pitch subtracts and yaw adds before the digital offsets. Pressing or releasing 0x100000 snaps the look and requests zero pose differences for this update.
-
-For absolute angle error `d`, mode 1 steps by `(d >> 2) + 2` and mode 2 by `(d + 2) >> 2`. A one-unit error can persist in mode 2. Both handlers store rotation differences relative to the subject. Mode 2 also rotates the local camera offset using the subject and look rotations and shifts each result left six bits.
-
-`updateCameraPose` tests the previous look for flag 0x200 before running the handler. A 0x4000 press then switches modes, keeping the updated look but clearing both offsets. The switch frame therefore uses the subject pose and records zero differences. The new handler runs on the next update.
-
-The camera stores the final pose minus the entry pose in `delta` at
-+0x9C. Position uses signed words. Rotation uses the low 16 bits of each
-difference. A reset clears all six components and preserves the padding
-in both vectors. On a host with wider pointers, access the field by name.
-
-Stage effect 1 uses the position change to decide whether to draw.
-Effects 2 and 4 subtract the rotation changes from the current angles
-to reconstruct the previous orientation. They also shift the position
-changes right by 8 and 9 bits respectively. Effect 2 subtracts a further
-0x80 from Y.
-
-Both callers of `aimCameraAtTarget` reuse the position as the output pose. Compute the target minus position before writing the three rotation halfwords at byte 16. Preserve the fourth position word. The terrain correction subtracts 0x84000 and the current Y coordinate from the sampled height and caps the result at zero.
+See [flight views](camera.md#flight-views), [pose updates and motion deltas](camera.md#frame-update)
+and [position limits](camera.md#position-limits).
 
 Channel numbers must be below 32. A negative or inactive channel rejects the update. The previous message wraps from index 0 to 31 and retains its words at bytes 12 and 28. Object message dispatch selects a handler with bits 4 through 6 and reads the low nibble after the handler returns.
 
@@ -1531,13 +1515,7 @@ The sound slot origin occupies 16 bytes at 800C6620. Initialization clears the t
 
 The particle queue at 800BD080 (pointer) holds eight requests. Both launch routines scan four 32-bit occupancy words in order and reserve the lowest clear bit before returning 1. A full queue or pool returns 0 without reserving anything. Kind zero is the default. The queue stores pointers to the pose and velocity, so keep them live until 8006B110 drains the requests. Draining clears the request count. Expiration releases slots separately. On a wider host, distinguish the two native pointers from the 16-byte console request layout.
 
-The camera adjustment at 8006CB44 runs when either low camera flag is set.
-The low three bits of frameCounter select a row in each table. Mode 0
-uses cameraZeroOffsets. Mode 1 adds cameraBonusOffsets first, then uses
-cameraNonzeroOffsets like every other nonzero mode. Each addition updates
-both signed XY pairs, the draw origin at 0x28C and the center at 0x290.
-Keep the low 16 bits of each sum. Only after all additions, clamp each
-signed component to a maximum of six. Negative values remain negative.
+See [camera shake and draw offsets](camera.md#projection-and-shake).
 
 Effect callbacks at 80089C40 and 80089CD8 run every eighth tick and alternate phase on bit 3. The distance check applies only on the path through 80083CA4. The direct position dispatcher skips it.
 
@@ -2894,10 +2872,7 @@ advances only above zero on the Y axis. Mode 0x4000000 writes -1 to
 the player's +0x4E after 300 counts. Mode 0x8000000 sets state bit
 0x200 after 30 counts. Both comparisons are strict.
 
-`stepReplayBankOffset` reads the low four bits at gameDisplayState + 0x24
-on entry. It uses the subject's roll and pitch for the camera offset, then
-optionally copies or negates the roll. A zero duration suppresses the
-completion signal while the frame counter continues to advance.
+See [replay bank offsets](camera.md#replay-shots).
 
 `initAltitudePackets` initializes 13 sprites. It links 0 to 1 and 2
 through 6 as separate chains. The final six sprites get the same packet
@@ -2920,15 +2895,8 @@ indices. Tables 3 through 5 start at the first item. Table 4's entries
 also populate table 3 from index 96. Treat all these addresses as guest
 words when inspecting the format on a wider host.
 
-`stepReplaySweep` uses the low byte at +0x24 in gameDisplayState. Bits 7 and 5
-enable the two sweep axes and bits 6 and 4 select their signs. A duration
-of zero repeats a 320-frame sweep. Positive durations need at least two
-frames because half the duration is the divisor. The mode table uses
-270 and 450 frames, subject to the caller's time limit.
+See [replay sweeps and rotation smoothing](camera.md#replay-shots).
 
-For kind 1 the camera copies position and eases rotation separately.
-Only Y and Z wrap by 0x4000. The final comparisons in `smoothReplayPose`
-store the step itself. The site check has different yaw arithmetic.
 `classifySitePose` compares against positive 0x2000 twice. It returns
 0 outside the allowed limits, 1 for the preferred region and heading,
 and 2 for other accepted poses. The player passes adjacent position and
@@ -3478,14 +3446,14 @@ while submission uses full addresses. Splitting before the grid tests at
 8005F124 reproduces both forms and places the grid diagnostic string
 after the strip packet. The exact original object boundary remains open.
 
-Camera flag 0x04 queues sixteen copies of the same 16 × 24 VRAM strip
+Stage flag 0x04 queues sixteen copies of the same 16 × 24 VRAM strip
 from (320, 280) to (320, 256). At 8005EFF0, `queueStripMoves` consumes
 the first sixteen entries produced by `buildRangeThresholds`. The caller
 passes the ordering table starting at slot 1. The final 0xFFE sentinel
 does not get a packet. Equal thresholds prepend multiple moves at
 the same depth. The packet cursor advances by 96 words in either case.
 
-When camera flag 0x200 is clear, `queueRangeCopies` at 800943A8
+When stage flag 0x200 is clear, `queueRangeCopies` at 800943A8
 uses the same depths. Even entries copy a 16 × 64 strip. Odd entries
 chain two packets of two 16 × 16 copies into the same destination
 at (320, 256) through (335, 319). Each packet disables mask writes
@@ -3504,9 +3472,7 @@ The picture viewer stores the backup from the destination and reloads
 it into the source rectangle on return. The 16 × 1 sample at (1008,
 209) is a separate read into the palette buffer at offset 0xBC.
 
-At 80079564 the three camera preset indices select mode bits 0x10,
-0x20 and 0x40 from 8002474C. All three use the first object slot.
-The caller in player_flight supplies only indices 0 through 2.
+See [crash camera presets](camera.md#flight-views).
 
 ### Mission cues and menu stream records
 
@@ -3869,11 +3835,11 @@ signatures still differ and need review before native dispatch.
 
 The frame path calls `submitStageHud` at 80033814 when stage flag 1 is clear. It builds the argument to 8003A0B4 at stack offset 10. The store at 8003391C passes the view pose pointer from 800BD0A0 in the last word at offset 38. The zero sight offset used for the fallback sits separately at stack offset 50. The pointer at offset 34 identifies the camera block. Keep these pointers distinct when reading the HUD fields.
 
-With camera mode bit `0x100` set, the low six bits select an object.
-Slots 0 and 1 use the control sight offset and pitch. Later slots take
-pitch from the selected object and use a zero sight offset. Camera-only
-mode uses the camera pose with zero pitch. The temporary zero vector
-belongs to the caller and remains valid only through the HUD call.
+With `CAMERA_USE_SOURCE_POSE` set in [flagsAndSlot](camera.md#frame-update),
+the low six bits select an object. Slots 0 and 1 use the player sight offset
+and speed. Later slots use the object's `localVelocity.vz` and a zero sight
+offset. With the flag clear, the HUD uses the camera pose, zero speed and
+a zero sight offset. The temporary zero vector lives through the HUD call.
 
 `updateLinkedObjectFlags` scans slots 2–31. It clears object bit
 `0x8000` before testing eligibility. For an active entry, either child
@@ -6039,18 +6005,8 @@ an object approach for 2 and 3, zero-gravity descent for 4 and takeoff for
 On exit from takeoff, the game enters armed flight, sets flags 0x280 and
 then writes control mode 4. The resulting flags are 0x281.
 
-`setCrashCameraPreset` selects one of three views of the player. Mode 0x10
-starts half a turn from the current camera yaw. Mode 0x20 starts at the
-current yaw and increases the orbit radius twice as fast once the ramp
-reaches full speed. Mode 0x40 pulls back at a fixed yaw. The latter two
-reduce roll in steps of 16, leaving an exact roll of +16 or −16 unchanged.
-All three stop advancing while game flag 0x20000000 is set.
-
-After site deceleration, mode 0x100 sweeps from a half turn toward the
-player's heading. Its sine inputs stop changing after 128 updates, but
-the camera continues to follow changes in the player's yaw. Replay mode
-0x200 uses a separate copy of the player's pose and position delta so
-the replay camera can swap subjects with its target.
+See [crash orbits and the site sweep](camera.md#flight-views) and
+[replay subject selection](camera.md#replay-shots).
 
 ## Stage loading and mission prompts
 
@@ -6089,7 +6045,7 @@ Draw scripts select a segment transform and an ordering table bucket. For tiles,
 
 `drawMissionHud` updates the warning colors before drawing the score, panel, radar and target markers. Damage reloads a 15-tick flash. An approach warning takes priority and holds the countdown while the HUD stays red. When the countdown runs, the HUD flashes red for four ticks out of each six on the mission clock.
 
-`projectTargetMarkers` accepts screen coordinates from (0, 0) through (320, 240), including both edges. During active tracking, a visible object normally qualifies for its first script after 90 counted updates. A second script can qualify on the same update when `stageScene->f8` is positive. Each has its own one-shot flag. Losing visibility resets the counter and leaves those flags intact.
+`projectTargetMarkers` accepts screen coordinates from (0, 0) through (320, 240), including both edges. During active tracking, a visible object normally qualifies for its first script after 90 counted updates. A second script can qualify on the same update when `stageScene->sceneArgument` is positive. Each has its own one-shot flag. Losing visibility resets the counter and leaves those flags intact.
 
 `drawRadarHud` links the small radar first. Holding button mask `0x8000` with `gameDisplayState->radarMapDisabled` clear adds the larger map using the same packet page.
 
@@ -6330,17 +6286,8 @@ The panel returns to mode 0 when that ramp finishes.
 
 ## Replay camera timing and trail sampling
 
-The first two ordinary replay views predict the subject's position once.
-`stepReplayFixedPose` also keeps the initial rotation and starts counting
-on the next update. `stepReplayFixedPositionTracking` aims at the moving
-subject and counts the setup frame. With the table limits of 90 and 150,
-they finish on calls 79 and 120 respectively. `stepReplayFrontOrRearView`
-recomputes its position along the subject's local Z axis on every call.
-A zero duration lets it continue past its stored 240-frame limit.
-
-`probeCameraGroundHeight` returns zero for both an empty terrain cell and
-a missed cast. Both paths supply the same default normal. An empty cell
-leaves the caller's surface value untouched. A missed cast clears it.
+See [replay shot timing](camera.md#replay-shots) and the
+[camera ground probe](camera.md#position-limits).
 
 `updateWideEffectTrails` appends the first sample immediately. Once an
 effect has a channel, it appends when the low two bits of the scene tick
@@ -6535,7 +6482,7 @@ The resident scene and the overlay preview both use a 64-entry object pointer ta
 | 0x18 | `SVECTOR rotation` | Object angles used to rotate local vectors and orient the rendered model. |
 | 0x38 | `VECTOR velocity` in the resident object | World displacement per update. Both primary and extended motion passes add the three components to position when movement is requested. The preview has no confirmed use of this vector. |
 
-In `StageScene` and `Ovl2Cam`, `activeCamera` at 0x28 points to the camera used for view updates. Both initializers set it to the embedded `camera` at 0xB8. The two fields remain separate, and consumers read the pointer.
+See [the active camera pointer and pose layout](camera.md#frame-update).
 
 ## Overlay 2 picture commands and briefing pages
 
@@ -6563,7 +6510,7 @@ Flight and movie playback each initialize two tracked sound slots. When the near
 
 The first flight audio update tries to start three engine voices. Later updates adjust their notes and stereo levels from the sample defaults. Stopping the engine voices clears their handles but leaves the start flag set. The next start requires another initialization. Movie shutdown stops all game voices before it resets the tracked slots.
 
-The camera can compose a rotation into a separate result or update the original angles in place. Both paths amplify small pitch and yaw steps near vertical. Target angles include the camera's roll. The camera caller clears the third output angle after the calculation. Replay aiming converts a Q12 displacement directly to pitch and yaw with zero roll.
+See [flight camera angles](camera.md#flight-views) and [replay aiming](camera.md#replay-shots).
 
 ## Display scene and save-menu storage
 
@@ -6887,9 +6834,7 @@ bit set until the next step. Guns 1 through 6 use shot kinds 0 through 5.
 Guns 5 and 6 use flash kinds 5 and 4 respectively. The shot renderer
 projects all six lists and draws guns 1, 2, 3, 4 and 6 in order.
 
-`addCameraShake` adds the same displacement to the stage draw origin and
-center when either low camera flag is set. Mode 1 adds the bonus pattern
-before the nonzero pattern. Each component has an upper limit of six.
+See [camera shake patterns](camera.md#projection-and-shake).
 
 ## Resident pad response and CD callbacks
 
@@ -7925,6 +7870,8 @@ as world coordinates. The screen flash leaves those words untouched.
 
 ## Active camera pose and projection
 
+See [active camera pose](camera.md#frame-update) and [projection and shake](camera.md#projection-and-shake).
+
 The terrain view at scene +0x244 starts with pointers to the
 environment, tile map and cell models. Terrain queries use the low nine
 bits of a tile to choose its model. The model renderer also reads beyond
@@ -7938,19 +7885,6 @@ The environment stores sky flags at +2 and signed depth cue thresholds
 at +0x0C and +0x0E. A separate pair of menu rows starts at scene
 +0x29C. Its second halfword at +0x29E selects the confirmation prompt.
 
-The pointer at scene +0x28 selects the 0x18C-byte camera in both layouts.
-The position words at camera +0x04 have 12 fractional bits. The three
-angle halfwords at +0x14 use 0x4000 units per turn. The stage builds a
-YXZ rotation in `cameraMatrix` at scene +0x2C and transposes it into
-`viewMatrix` at +0x4C.
-Overlay setup also halves rows X and Z of the transpose.
-
-The renderer clears two pairs of offsets at +0x28C and +0x290 before
-calling the frame setup function. It adds the first pair to the drawing
-origin and the second pair to the unshifted center of the clip area.
-The resulting coordinates occupy +0x294 through +0x29B. Some effects
-move only the center, so the two offsets can differ.
-
 Stage initialization fills two rows of `lightMatrix` (+0x6C) from
 the two sets of light angles. It clears the third row. Gun flash
 lighting rotates a direction by the player rotation and writes the
@@ -7958,16 +7892,6 @@ three halfwords at +0x78 through +0x7C, which form that third row.
 The light colors occupy columns of `lightColorMatrix` (+0x8C).
 `drawStageTrailsAndEffects` installs this matrix and the three
 background color words starting at +0xAC.
-
-When bit 0x100 of `flagsAndSlot` is set, the HUD takes the object slot
-from the low six bits. In that case the camera copies the pose from
-`sourcePose`, adds its offsets, then normalizes the angles.
-The separate `mode` word at +0x50 selects the camera update.
-
-Both draw lists use half the screen width and height at camera +0x20
-and +0x22 for culling. The preview writes 320 × 480 and a projection
-scale of 250. The resident scale setter also uses the depth cue limits
-at +0x28 and +0x2A to update the fog ramp.
 
 ## Video mode storage
 
@@ -8484,28 +8408,7 @@ or consist of the marker alone.
 
 ### First replay camera delta
 
-On entry to an automatic replay, `resetReplayPlayback` at 8007F298 computes
-the player's motion before restoring the retained poses. It reads the
-rotation in `playback[0]` at ring offset 0x1038, rotates (0, 0, 0x4800)
-and multiplies each result by eight. It then copies `records` into both
-`playback` and the live slots. The camera receives the restored pose and
-the earlier motion together.
-
-`initReplayRing` leaves that playback storage untouched. The first use
-can therefore depend on a previous allocation at the same guest address.
-For example, the two 52-byte packets per glyph from overlay 2's
-`uploadViewerGlyphs` can leave pixel and cache-flush words there. The
-aircraft allocation size changes which bytes overlap. Preserve the
-guest bytes explicitly on a host. Later resets within that allocation use
-the rotation left by playback itself.
-
-The first camera update runs at playback frame zero. Mode 5 sends
-the signed low halfwords of motion to `gteVectorLength` at `80083F40`,
-multiplies the result by eight and applies a minimum of 0x4000 on odd
-presentations or 0x31000 on even ones. The lookup matters. In a
-stage 3 trace the inputs (19112, 11232, 29752) gave 296704 after
-scaling. An integer square root would give 296816. The distance
-stays fixed for the step even if the first marker yields zero motion.
+See [the initial motion and frame-zero distance](camera.md#first-replay-camera-delta).
 
 ### Where the initial rotation comes from
 
@@ -8755,12 +8658,7 @@ history slot before replacing that slot with the lead object's current pose.
 Replay particle messages pack each position component with its angle.
 Playback multiplies the signed position by 4096 and the angle by four.
 
-In camera mode 0x200 the replay step receives a pointer to its 44-byte
-state (`ReplayCameraStepState`) at camera offset 0x160. Within the state, X, Y
-and Z occupy offsets 4, 8 and 12. The three angles start at 0x14.
-The caller reads the resulting `CamPose` at camera offset 0x164 and
-smooths it for kind 1. The fixed pose starts counting on the next call.
-Fixed-position tracking aims and counts on the first call.
+See [replay camera step state and smoothing](camera.md#replay-shots).
 
 ## Pad dispatch and boot voice state
 
@@ -9603,10 +9501,7 @@ angle table and substitute −0x1000 for a zero result.
 
 ## Replay camera inputs
 
-When the replay camera swaps subjects, the target pose and its motion delta
-replace the player's pair. The player then supplies the other position for
-the distance and aiming calculations. The camera offset stays the same.
-Target mode 2 suppresses the swap even when presentation bit 0x100 is set.
+See [replay camera inputs and subject swaps](camera.md#replay-shots).
 
 ## Scene draw list entries
 

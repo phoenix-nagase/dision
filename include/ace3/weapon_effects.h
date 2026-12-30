@@ -16,7 +16,7 @@ ParticlePools *particlePools;
 extern EffectHandler effectPhase0[5], effectPhase1[5], effectPhase2[5];
 int castSegmentAgainstObject(VECTOR *, VECTOR *, CastObjectView *, VECTOR *, u_long *);
 
-void updateNearMissileLaunch(WeaponProjectile *arg0);
+void updateNearMissileLaunch(WeaponProjectile *projectile);
 void updateFarMissileLaunch(WeaponProjectile *r);
 void updateMissileLeadSlot1(WeaponProjectile *p);
 void updateTerrainMissileGuidance(WeaponProjectile *p);

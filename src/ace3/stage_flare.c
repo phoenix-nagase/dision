@@ -14,9 +14,9 @@ typedef struct {
     FlareDirectionWords f30;
 } FlareGeometry;
 
-void initStageFlareGeometry(void *arg0)
+void initStageFlareGeometry(void *geometry)
 {
-    FlareGeometry *out = arg0;
+    FlareGeometry *out = geometry;
     SVECTOR *sv = (SVECTOR *)0x1F80001C;
     MATRIX *m;
     SVECTOR *o;

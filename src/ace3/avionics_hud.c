@@ -102,33 +102,33 @@ void initAvionicsHudPackets(void)
     }
 }
 
-void drawAvionicsHud(MissionHudFrame *arg0)
+void drawAvionicsHud(MissionHudFrame *hudFrame)
 {
     s32 h;
     s32 idx;
 
     beginAvionicsHudPackets();
-    if (arg0->activeCamera->mode & 0x401) {
-        drawOrientationMarkerForLookOffset(arg0, 0);
+    if (hudFrame->activeCamera->mode & 0x401) {
+        drawOrientationMarkerForLookOffset(hudFrame, 0);
         drawHorizonLines(0);
         h = func_800A70E8();
-        projectSight(arg0, 0);
-        drawPitchLadder(arg0, 0);
+        projectSight(hudFrame, 0);
+        drawPitchLadder(hudFrame, 0);
         SetGeomScreen(0x78);
-        drawCompassRing(arg0, 0);
+        drawCompassRing(hudFrame, 0);
         SetGeomScreen(h);
-        drawSightCorners(arg0, 0);
+        drawSightCorners(hudFrame, 0);
     }
     if (stageScene->sceneState & 4) {
         idx = sharedHudState.targetSlot;
-        drawTargetDirectionPointer(arg0, 0);
+        drawTargetDirectionPointer(hudFrame, 0);
         if (idx != 0xFF) {
             if (~sceneObjectSlots[idx]->flags & 0x40) {
                 drawPredictedAimPoint();
             }
         }
         if (sharedHudState.showBallisticImpact == 1) {
-            drawBallisticImpactMarker(arg0);
+            drawBallisticImpactMarker(hudFrame);
         }
     }
     linkAvionicsHudPackets();
@@ -185,16 +185,16 @@ void linkAvionicsHudPackets(void)
     addPrim(ot, &aviPackets->page);
 }
 
-void drawOrientationMarkerForLookOffset(MissionHudFrame *arg0, s32 arg1)
+void drawOrientationMarkerForLookOffset(MissionHudFrame *hudFrame, s32 unused)
 {
-    unsigned short *p = (unsigned short *)arg0->lookAngles;
+    unsigned short *p = (unsigned short *)hudFrame->lookAngles;
 
     if ((unsigned short)(p[0] + 2) < 5 &&
         (unsigned short)(p[1] + 2) < 5 &&
         (unsigned short)(p[2] + 2) < 5)
         return;
 
-    drawPlayerOrientationMarker(arg0, 0);
+    drawPlayerOrientationMarker(hudFrame, 0);
 }
 
 s32 projectSight(MissionHudFrame *ctx, int unused)
@@ -465,7 +465,7 @@ void drawOrientationMarkerMesh(s32 x, s32 y)
     }
 }
 
-void drawHorizonLines(s32 arg0)
+void drawHorizonLines(s32 unused)
 {
     LINE_F2 *line = &aviPackets->lines[aviDisplay->lines];
     u8 r = sharedHudState.brightRed >> 1;
@@ -499,7 +499,7 @@ void drawHorizonLines(s32 arg0)
     aviDisplay->lines++;
 }
 
-s32 drawPitchLadder(MissionHudFrame *ctx, s32 arg1)
+s32 drawPitchLadder(MissionHudFrame *ctx, s32 unused)
 {
     MATRIX rotation;
     DVECTOR left, right;
@@ -635,7 +635,7 @@ s32 drawPitchLadder(MissionHudFrame *ctx, s32 arg1)
 
 s32 drawCompassLabel(MissionHudFrame *, s32);
 
-s32 drawCompassRing(MissionHudFrame *ctx, s32 arg1)
+s32 drawCompassRing(MissionHudFrame *ctx, s32 unused)
 {
     MATRIX m;
     long depth, flag;
@@ -779,7 +779,7 @@ s32 drawCompassLabel(MissionHudFrame *ctx, s32 angle)
 
 #undef COMPASS_QUAD
 
-s32 drawTargetDirectionPointer(MissionHudFrame *arg0, s32 arg1)
+s32 drawTargetDirectionPointer(MissionHudFrame *hudFrame, s32 unused)
 {
     union {
         struct { DVECTOR pad[2]; VECTOR local; } view;

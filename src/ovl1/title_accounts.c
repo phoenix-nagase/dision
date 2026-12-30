@@ -47,22 +47,22 @@ s32 getCardPortStatus(s32 i)
     return -1;
 }
 
-s32 pollCardEvent(s32 arg0, s32 arg1)
+s32 pollCardEvent(s32 port, s32 nextPollStep)
 {
     if (TestEvent(cardState->events[0]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 0;
     }
     if (TestEvent(cardState->events[1]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 1;
     }
     if (TestEvent(cardState->events[2]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 2;
     }
     if (TestEvent(cardState->events[3]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 3;
     }
     return -1;
@@ -94,22 +94,22 @@ void drainCardClearEvents(void)
     TestEvent(p->events[7]);
 }
 
-s32 pollCardClearEvent(s32 arg0, s32 arg1)
+s32 pollCardClearEvent(s32 port, s32 nextPollStep)
 {
     if (TestEvent(cardState->events[4]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 0;
     }
     if (TestEvent(cardState->events[5]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 1;
     }
     if (TestEvent(cardState->events[6]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 2;
     }
     if (TestEvent(cardState->events[7]) == 1) {
-        ((u8 *)cardState + arg0)[0x34C] = arg1;
+        ((u8 *)cardState + port)[0x34C] = nextPollStep;
         return 3;
     }
     return -1;
@@ -278,13 +278,13 @@ void packWorkingSaveRecord(void)
     }
 }
 
-void copyTitleAccountToWorkingAccount(int arg0)
+void copyTitleAccountToWorkingAccount(int accountSlot)
 {
-    *(TitleSaveSlot *)cardState->workingAccount = *(TitleSaveSlot *)cardState->accounts[arg0];
+    *(TitleSaveSlot *)cardState->workingAccount = *(TitleSaveSlot *)cardState->accounts[accountSlot];
 }
 
 /* Unpack the loaded memory-card slot into the game context. */
-void unpackWorkingAccount(u8 *arg0)
+void unpackWorkingAccount(u8 *fileCursorOut)
 {
     TitleSaveSlot *slot = (TitleSaveSlot *)cardState->workingAccount;
     GameDisplayState *ctx = gameDisplayState;
@@ -292,7 +292,7 @@ void unpackWorkingAccount(u8 *arg0)
     s32 i;
     s32 j;
 
-    *arg0 = slot->fileCursor;
+    *fileCursorOut = slot->fileCursor;
     strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
     gameDisplayState->menuRecordBlock.saveId = ((TitleSaveSlot *)cardState->workingAccount)->saveId;
     for (i = 0; i < 0x3C; i++) {
@@ -403,13 +403,13 @@ void setTitleAccountNameAndClearSaveMask(int idx)
     }
 }
 
-void unpackTitleSaveRecord(u8 arg0)
+void unpackTitleSaveRecord(u8 saveSlot)
 {
     s32 i;
-    McSaveRecord *src = cardState->saveRecords[arg0];
+    McSaveRecord *src = cardState->saveRecords[saveSlot];
     MenuRecordBlock *q = &gameDisplayState->menuRecordBlock;
 
-    q->selectedSaveSlot = arg0;
+    q->selectedSaveSlot = saveSlot;
     q->totalMissionFrames = src->frames;
     gameDisplayState->missionSlot = src->missionSlot;
     gameDisplayState->difficulty = src->difficulty;
@@ -693,15 +693,15 @@ void closeMenuCardEvents(void) {
 void func_800D5968(void) {
 }
 
-char *getAccountDisplayName(s32 arg0)
+char *getAccountDisplayName(s32 nameIndex)
 {
-    if (arg0 == 0) {
+    if (nameIndex == 0) {
         return cardState->workingAccount + 8;
     }
-    if (arg0 >= 4) {
+    if (nameIndex >= 4) {
         return "";
     }
-    return cardState->accounts[arg0 - 1] + 8;
+    return cardState->accounts[nameIndex - 1] + 8;
 }
 
 extern const char veryHardLabel[], hardLabel[], normalLabel[];
@@ -747,9 +747,9 @@ int workingTitleSaveDifficulty(void)
 
 /* PERFRAME(timer): frames is a count of steps, 30 to the second, written as
    hours, minutes and seconds and held below 1000 hours. */
-char *formatSaveTime(u8 arg0)
+char *formatSaveTime(u8 saveSlot)
 {
-    s32 t = cardState->saveRecords[arg0]->frames;
+    s32 t = cardState->saveRecords[saveSlot]->frames;
     s32 i;
 
     if (t > 30 * 60 * 60 * 1000 - 1) {
@@ -767,9 +767,9 @@ char *formatSaveTime(u8 arg0)
     return saveClock;
 }
 
-char *saveMissionName(unsigned char arg)
+char *saveMissionName(unsigned char saveSlot)
 {
-    return (char *)saveMissionNames[cardState->saveRecords[arg]->missionSlot];
+    return (char *)saveMissionNames[cardState->saveRecords[saveSlot]->missionSlot];
 }
 
 extern u8 missionUnits[];
@@ -795,9 +795,9 @@ int workingTitleAccountSaveMask(void) {
     return ((TitleSaveSlot *)cardState->workingAccount)->saveMask;
 }
 
-char *saveControlName(int arg0)
+char *saveControlName(int accountSlot)
 {
-    return (char *)saveControlNames[(u8)cardState->accounts[arg0][0x464]];
+    return (char *)saveControlNames[(u8)cardState->accounts[accountSlot][0x464]];
 }
 
 int workingTitleAccountAudioFlagsAddress(void)
@@ -820,14 +820,14 @@ char *workingTitleAccountScreenXAddress(void)
     return cardState->workingAccount + 0x460;
 }
 
-void setWorkingTitleSaveDifficulty(char arg0)
+void setWorkingTitleSaveDifficulty(char difficulty)
 {
-    cardState->workingSave->difficulty = (u8)arg0;
+    cardState->workingSave->difficulty = (u8)difficulty;
 }
 
-void setWorkingTitleAccountAudioFlags(char arg0)
+void setWorkingTitleAccountAudioFlags(char audioFlags)
 {
-    cardState->workingAccount[0x45C] = arg0;
+    cardState->workingAccount[0x45C] = audioFlags;
 }
 
 void setWorkingTitleAccountVoiceVolume(char value)
@@ -835,9 +835,9 @@ void setWorkingTitleAccountVoiceVolume(char value)
     cardState->workingAccount[0x45D] = value;
 }
 
-void setWorkingTitleAccountCdVolume(int arg)
+void setWorkingTitleAccountCdVolume(int volume)
 {
-    *(char *)((*(int *)((char *)cardState + 0x2F8)) + 0x45E) = (char)arg;
+    *(char *)((*(int *)((char *)cardState + 0x2F8)) + 0x45E) = (char)volume;
 }
 
 s32 findCurrentPlayerTitleAccount(void)
@@ -863,14 +863,14 @@ int stepTitleCardFormat(int a0) {
     return -1;
 }
 
-s32 stepTitleSaveFileCreation(s32 arg0)
+s32 stepTitleSaveFileCreation(s32 port)
 {
     s32 fd;
 
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    fd = open(cardState->saveFilePaths[arg0], 0x20200);
+    fd = open(cardState->saveFilePaths[port], 0x20200);
     cardState->fileDescriptor = fd;
     if (fd == -1) {
         close(-1);

@@ -48,7 +48,7 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
     }
 }
 
-void tryStartTargetTrackingCamera(s32 arg0)
+void tryStartTargetTrackingCamera(s32 targetId)
 {
     SceneObject **tbl;
     StageCamera *p;
@@ -56,9 +56,9 @@ void tryStartTargetTrackingCamera(s32 arg0)
 
     if (~playerFlightState->controlFlags & 1)
         return;
-    if (arg0 < 0)
+    if (targetId < 0)
         return;
-    idx = arg0 & 0x3F;
+    idx = targetId & 0x3F;
     if (gameDisplayState->targetTrackingEnabled == 0)
         return;
     tbl = sceneObjectSlots;
@@ -775,7 +775,7 @@ static CamMode *selectedReplayMode;
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 
-void updateReplayCameraPose(StageCamera *arg0)
+void updateReplayCameraPose(StageCamera *camera)
 {
     CamInput input;
     ReplayCameraSubject args;
@@ -794,10 +794,10 @@ void updateReplayCameraPose(StageCamera *arg0)
     held = gameDisplayState->input.held;
     if (gameDisplayState->replayCycleMode == 3)
         pressed = held = 0;
-    input.p0 = &arg0->replayPlayerX;
-    input.p2 = &arg0->replayPlayerDeltaX;
-    input.p1 = &arg0->replayTargetX;
-    input.p3 = &arg0->replayTargetDeltaX;
+    input.p0 = &camera->replayPlayerX;
+    input.p2 = &camera->replayPlayerDeltaX;
+    input.p1 = &camera->replayTargetX;
+    input.p3 = &camera->replayTargetDeltaX;
     input.pressed = (pressed & 0x209B80) != 0;
     input.time = 0x2EE;
     input.pick = -1;
@@ -815,12 +815,12 @@ void updateReplayCameraPose(StageCamera *arg0)
         input.pick = 4;
     if (held & 0x200000)
         input.pick = 5;
-    if (arg0->replayTargetMode != 0 && (gameDisplayState->presentationCount & 0x200))
+    if (camera->replayTargetMode != 0 && (gameDisplayState->presentationCount & 0x200))
 #else
-    input.p0 = &arg0->replayPlayerX;
-    input.p2 = &arg0->replayPlayerDeltaX;
-    input.p1 = &arg0->replayTargetX;
-    input.p3 = &arg0->replayTargetDeltaX;
+    input.p0 = &camera->replayPlayerX;
+    input.p2 = &camera->replayPlayerDeltaX;
+    input.p1 = &camera->replayTargetX;
+    input.p3 = &camera->replayTargetDeltaX;
     pressed = gameDisplayState->input.pressed;
     input.time = 0x1C2;
     input.pick = -1;
@@ -840,14 +840,14 @@ void updateReplayCameraPose(StageCamera *arg0)
         input.pick = 4;
     if (gameDisplayState->input.held & 0x200000)
         input.pick = 5;
-    if (arg0->replayTargetMode != 0 && (gameDisplayState->presentationCount & 0x100))
+    if (camera->replayTargetMode != 0 && (gameDisplayState->presentationCount & 0x100))
 #endif
         input.swap = 1;
     else
         input.swap = 0;
-    if (arg0->replayTargetMode == 2)
+    if (camera->replayTargetMode == 2)
         input.swap = 0;
-    args.cameraOffset = &arg0->boomX;
+    args.cameraOffset = &camera->boomX;
     switch (in->swap) {
     case 0:
         args.subjectPose = (ReplaySubjectPose *)in->p0;
@@ -860,61 +860,61 @@ void updateReplayCameraPose(StageCamera *arg0)
         args.otherPosition = in->p0;
         break;
     }
-    switch (arg0->replayPhase) {
+    switch (camera->replayPhase) {
     case 0:
-        requestCameraDeltaReset(arg0);
-        x = arg0->positionX;
-        y = arg0->positionY;
-        z = arg0->positionZ;
-        rx = arg0->angleX;
-        ry = arg0->angleY;
-        rz = arg0->angleZ;
-        arg0->f160 = 0;
-        arg0->replayPose.pos.vx = x;
-        arg0->replayPose.pos.vy = y;
-        arg0->replayPose.pos.vz = z;
-        arg0->replayPose.rot.vx = rx;
-        arg0->replayPose.rot.vy = ry;
-        arg0->replayPose.rot.vz = rz;
+        requestCameraDeltaReset(camera);
+        x = camera->positionX;
+        y = camera->positionY;
+        z = camera->positionZ;
+        rx = camera->angleX;
+        ry = camera->angleY;
+        rz = camera->angleZ;
+        camera->f160 = 0;
+        camera->replayPose.pos.vx = x;
+        camera->replayPose.pos.vy = y;
+        camera->replayPose.pos.vz = z;
+        camera->replayPose.rot.vx = rx;
+        camera->replayPose.rot.vy = ry;
+        camera->replayPose.rot.vz = rz;
         if (in->pick < 0)
-            arg0->replayModeIndex = replayModeOrder[arg0->replayOrderCursor++ & 0x1F];
+            camera->replayModeIndex = replayModeOrder[camera->replayOrderCursor++ & 0x1F];
         else
-            arg0->replayModeIndex = in->pick;
+            camera->replayModeIndex = in->pick;
         if (~stageScene->flags & 0x10) {
-            if (arg0->replayTargetMode == 0)
-                selectedReplayMode = &replayModes[arg0->replayModeIndex % 6];
+            if (camera->replayTargetMode == 0)
+                selectedReplayMode = &replayModes[camera->replayModeIndex % 6];
             else
-                selectedReplayMode = &replayTargetModes[arg0->replayModeIndex % 2];
+                selectedReplayMode = &replayTargetModes[camera->replayModeIndex % 2];
         } else {
-            if (arg0->replayTargetMode == 0)
-                selectedReplayMode = &replayAltModes[arg0->replayModeIndex % 3];
+            if (camera->replayTargetMode == 0)
+                selectedReplayMode = &replayAltModes[camera->replayModeIndex % 3];
             else
                 selectedReplayMode = &pairedReplayMode;
         }
-        arg0->replayPhase = 1;
+        camera->replayPhase = 1;
     case 1:
         mode = selectedReplayMode;
-        done = mode->step(&args, (ReplayCameraStepState *)&arg0->f160, lesser(mode->limit, in->time));
+        done = mode->step(&args, (ReplayCameraStepState *)&camera->f160, lesser(mode->limit, in->time));
         if (selectedReplayMode->kind == 1) {
-            smoothReplayPose(&arg0->smoothedReplayPose, &arg0->replayPose);
-            arg0->sourcePose = &arg0->replayPose;
+            smoothReplayPose(&camera->smoothedReplayPose, &camera->replayPose);
+            camera->sourcePose = &camera->replayPose;
         } else {
-            arg0->sourcePose = &arg0->smoothedReplayPose;
+            camera->sourcePose = &camera->smoothedReplayPose;
         }
-        if (done || in->pressed || arg0->restartReplayShot) {
-            arg0->restartReplayShot = 0;
+        if (done || in->pressed || camera->restartReplayShot) {
+            camera->restartReplayShot = 0;
             in->pressed = 0;
-            arg0->replayPhase = 0;
+            camera->replayPhase = 0;
         }
         break;
     }
-    *(CamPose *)&arg0->positionX = *(CamPose *)arg0->sourcePose;
+    *(CamPose *)&camera->positionX = *(CamPose *)camera->sourcePose;
 }
 
 /* The pad word at 0x5E of the game state, still padding in GameDisplayState. */
 #define PAD_WORD() (*(u16 *)((char *)gameDisplayState + 0x5E))
 
-void updateCameraPose(StageCamera *arg0)
+void updateCameraPose(StageCamera *camera)
 {
     CamPose old;
     s32 mode;
@@ -924,92 +924,92 @@ void updateCameraPose(StageCamera *arg0)
     CamPose *pose;
     CamPose *src;
 
-    old.pos.vx = arg0->positionX;
-    old.pos.vy = arg0->positionY;
-    old.pos.vz = arg0->positionZ;
-    old.rot.vx = arg0->angleX;
-    old.rot.vy = arg0->angleY;
-    old.rot.vz = arg0->angleZ;
-    if (AXIS_ABS(arg0->lookAngleX) >= 0x31 || AXIS_ABS(arg0->lookAngleY) >= 0x31 || AXIS_ABS(arg0->lookAngleZ) >= 0x31)
-        arg0->flagsAndSlot |= 0x200;
+    old.pos.vx = camera->positionX;
+    old.pos.vy = camera->positionY;
+    old.pos.vz = camera->positionZ;
+    old.rot.vx = camera->angleX;
+    old.rot.vy = camera->angleY;
+    old.rot.vz = camera->angleZ;
+    if (AXIS_ABS(camera->lookAngleX) >= 0x31 || AXIS_ABS(camera->lookAngleY) >= 0x31 || AXIS_ABS(camera->lookAngleZ) >= 0x31)
+        camera->flagsAndSlot |= CAMERA_LOOK_OFFSET;
     else
-        arg0->flagsAndSlot &= ~0x200;
+        camera->flagsAndSlot &= ~CAMERA_LOOK_OFFSET;
     if (stageScene->flags & 0x40) {
         stageScene->flags &= ~0x40;
         gameDisplayState->input.held &= 0xFFF0FFFF;
         gameDisplayState->input.pressed &= 0xFFF0FFFF;
         gameDisplayState->input.pressedOrRepeat &= 0xFFF0FFFF;
     }
-    mode = arg0->mode;
+    mode = camera->mode;
     switch (mode) {
     case 1:
-        updateCameraLookRotation(arg0);
+        updateCameraLookRotation(camera);
         if (gameDisplayState->input.pressed & 0x4000) {
-            setCameraMode(arg0, 2, sceneObjectSlots[arg0->flagsAndSlot & 0x3F]);
+            setCameraMode(camera, 2, sceneObjectSlots[camera->flagsAndSlot & CAMERA_SLOT_MASK]);
             gameDisplayState->playerCameraChoice = mode;
         }
         break;
     case 2:
-        updateCameraBoomAndRotation(arg0);
+        updateCameraBoomAndRotation(camera);
         if (gameDisplayState->input.pressed & 0x4000) {
-            setCameraMode(arg0, 1, sceneObjectSlots[0]);
+            setCameraMode(camera, 1, sceneObjectSlots[0]);
             gameDisplayState->playerCameraChoice = 0;
         }
         break;
     case 0x400:
-        updateCameraLookRotation(arg0);
+        updateCameraLookRotation(camera);
         break;
     case 0x800:
-        updateTargetTrackingCamera(arg0, arg0->trackingSlot);
+        updateTargetTrackingCamera(camera, camera->trackingSlot);
         pressed = gameDisplayState->input.pressed & 0x60F800;
         if (~gameDisplayState->flags & 0x20000000) {
-            arg0->modeFrame++;
-            if (arg0->modeFrame >= 0xB5 || pressed) {
+            camera->modeFrame++;
+            if (camera->modeFrame >= 0xB5 || pressed) {
                 n = 1;
                 if (gameDisplayState->playerCameraChoice != 0)
                     n = 2;
-                setCameraMode(arg0, n, sceneObjectSlots[0]);
+                setCameraMode(camera, n, sceneObjectSlots[0]);
                 setStageHudVisible(1);
             }
         }
         break;
     case 0x200:
-        updateReplayCameraPose(arg0);
+        updateReplayCameraPose(camera);
 #ifdef REGION_INTERNATIONAL
         if (gameDisplayState->replayCycleMode != 3)
-            applyCameraInput(arg0);
+            applyCameraInput(camera);
 #else
-        applyCameraInput(arg0);
+        applyCameraInput(camera);
 #endif
         if (gameDisplayState->replayCycleMode == 0)
-            arg0->flagsAndSlot |= 0x800;
+            camera->flagsAndSlot |= CAMERA_CORRECT_POSITION;
         break;
     case 4:
-        updateOscillatingCameraBoom(arg0);
+        updateOscillatingCameraBoom(camera);
         break;
     case 0x10:
-        stepReverseYawCrashOrbit(arg0);
+        stepReverseYawCrashOrbit(camera);
         break;
     case 0x20:
-        stepRollDampedCrashOrbit(arg0);
+        stepRollDampedCrashOrbit(camera);
         break;
     case 0x40:
-        stepCrashPullback(arg0);
+        stepCrashPullback(camera);
         break;
     case 0x100:
-        stepSiteCameraSweep(arg0);
+        stepSiteCameraSweep(camera);
         break;
     case 0x80:
     case 0x1000:
     case 0x2000:
         break;
     case 0x40000000:
-        moveFreeCameraFromPad((TargetSite *)&arg0->positionX, (TargetSite *)((char *)arg0 + 0x64),
-                              (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
+        moveFreeCameraFromPad((TargetSite *)&camera->positionX, (TargetSite *)((char *)camera + 0x64),
+                              (VECTOR *)((char *)camera + 0x54), PAD_WORD());
         if (gameDisplayState->input.pressed & 0x4000) {
-            for (i = (arg0->flagsAndSlot & 0x3F) + 1; i < 0x40; i++) {
+            for (i = (camera->flagsAndSlot & CAMERA_SLOT_MASK) + 1; i < 0x40; i++) {
                 if (!(~sceneObjectSlots[i]->flags & 0x4000)) {
-                    setCameraMode(arg0, 0x20000000, sceneObjectSlots[i]);
+                    setCameraMode(camera, 0x20000000, sceneObjectSlots[i]);
                     break;
                 }
             }
@@ -1017,38 +1017,38 @@ void updateCameraPose(StageCamera *arg0)
         break;
     case 0x20000000:
         if (PAD_WORD() & 0x8000)
-            adjustCameraOrbitFromPad(arg0, PAD_WORD());
+            adjustCameraOrbitFromPad(camera, PAD_WORD());
         else
-            updateCameraBoomAndRotation(arg0);
+            updateCameraBoomAndRotation(camera);
         if (gameDisplayState->input.pressed & 0x4000) {
-            for (mode = (arg0->flagsAndSlot & 0x3F) + 1; mode < 0x40; mode++) {
+            for (mode = (camera->flagsAndSlot & CAMERA_SLOT_MASK) + 1; mode < 0x40; mode++) {
                 if (!(~sceneObjectSlots[mode]->flags & 0x4000)) {
-                    setCameraMode(arg0, arg0->mode, sceneObjectSlots[mode]);
+                    setCameraMode(camera, camera->mode, sceneObjectSlots[mode]);
                     break;
                 }
             }
             if (mode == 0x40) {
-                setCameraMode(arg0, 1, sceneObjectSlots[0]);
+                setCameraMode(camera, 1, sceneObjectSlots[0]);
                 setStageHudVisible(1);
             }
         }
         break;
     }
-    if (arg0->flagsAndSlot & 0x100) {
-        pose = (CamPose *)&arg0->positionX;
-        src = arg0->sourcePose;
+    if (camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE) {
+        pose = (CamPose *)&camera->positionX;
+        src = camera->sourcePose;
         pose->pos.vx = src->pos.vx;
         pose->pos.vy = src->pos.vy;
         pose->pos.vz = src->pos.vz;
-        pose->pos.vx += arg0->positionOffsetX;
-        pose->pos.vy += arg0->positionOffsetY;
-        pose->pos.vz += arg0->positionOffsetZ;
+        pose->pos.vx += camera->positionOffsetX;
+        pose->pos.vy += camera->positionOffsetY;
+        pose->pos.vz += camera->positionOffsetZ;
         pose->rot.vx = src->rot.vx;
         pose->rot.vy = src->rot.vy;
         pose->rot.vz = src->rot.vz;
-        pose->rot.vx += arg0->angleOffsetX;
-        pose->rot.vy += arg0->angleOffsetY;
-        pose->rot.vz += arg0->angleOffsetZ;
+        pose->rot.vx += camera->angleOffsetX;
+        pose->rot.vy += camera->angleOffsetY;
+        pose->rot.vz += camera->angleOffsetZ;
         if (pose->rot.vx > 0x1000) {
             pose->rot.vx = 0x2000 - pose->rot.vx;
             pose->rot.vy += 0x2000;
@@ -1068,29 +1068,29 @@ void updateCameraPose(StageCamera *arg0)
         if (pose->rot.vz < -0x2000)
             pose->rot.vz += 0x4000;
     }
-    if ((arg0->flagsAndSlot & 0x800) && (~arg0->flagsAndSlot & 0x1000)) {
-        arg0->flagsAndSlot &= ~0x800;
+    if ((camera->flagsAndSlot & CAMERA_CORRECT_POSITION) && (~camera->flagsAndSlot & CAMERA_DEFER_CORRECTION)) {
+        camera->flagsAndSlot &= ~CAMERA_CORRECT_POSITION;
         if (~stageScene->flags & 0x10)
-            arg0->positionY += terrainHeightCorrection(&arg0->positionX);
+            camera->positionY += terrainHeightCorrection(&camera->positionX);
         else
-            clampCameraPosition((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->positionX);
+            clampCameraPosition(camera->positionMin, camera->positionMax, &camera->positionX);
     }
-    if (~arg0->flagsAndSlot & 0x400) {
-        arg0->delta.pos.vx = arg0->positionX - old.pos.vx;
-        arg0->delta.pos.vy = arg0->positionY - old.pos.vy;
-        arg0->delta.pos.vz = arg0->positionZ - old.pos.vz;
-        arg0->delta.rot.vx = arg0->angleX - old.rot.vx;
-        arg0->delta.rot.vy = arg0->angleY - old.rot.vy;
-        arg0->delta.rot.vz = arg0->angleZ - old.rot.vz;
+    if (~camera->flagsAndSlot & CAMERA_RESET_DELTA) {
+        camera->delta.pos.vx = camera->positionX - old.pos.vx;
+        camera->delta.pos.vy = camera->positionY - old.pos.vy;
+        camera->delta.pos.vz = camera->positionZ - old.pos.vz;
+        camera->delta.rot.vx = camera->angleX - old.rot.vx;
+        camera->delta.rot.vy = camera->angleY - old.rot.vy;
+        camera->delta.rot.vz = camera->angleZ - old.rot.vz;
     } else {
-        arg0->flagsAndSlot &= ~0x400;
-        arg0->delta.pos.vx = 0;
-        arg0->delta.pos.vy = 0;
-        arg0->delta.pos.vz = 0;
-        arg0->delta.rot.vx = 0;
-        arg0->delta.rot.vy = 0;
-        arg0->delta.rot.vz = 0;
+        camera->flagsAndSlot &= ~CAMERA_RESET_DELTA;
+        camera->delta.pos.vx = 0;
+        camera->delta.pos.vy = 0;
+        camera->delta.pos.vz = 0;
+        camera->delta.rot.vx = 0;
+        camera->delta.rot.vy = 0;
+        camera->delta.rot.vz = 0;
     }
     if (gameDisplayState->flags & 1)
-        queueCameraDebugValues((char *)arg0);
+        queueCameraDebugValues((char *)camera);
 }

@@ -710,8 +710,10 @@ void initResultsList(void)
     setActiveDrawSlotMask(2, 0x60000);
 
     ((MenuDrawSelection *)MENU_SELECTION_BYTES)->view.results.lastRank = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[resultsList->missionSlots[resultsList->selectedIndex]];
-    ((MenuDrawSelection *)menuGridState[0x17])->view.results.difficulty = (u8)((GameDisplayState *)gameDisplayState)->difficulty;
-    ((MenuDrawSelection *)menuGridState[0x17])->view.results.selectedSaveSlot = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.selectedSaveSlot;
+    MENU_GRID_SELECTION->view.results.difficulty =
+        (u8)((GameDisplayState *)gameDisplayState)->difficulty;
+    MENU_GRID_SELECTION->view.results.selectedSaveSlot =
+        ((GameDisplayState *)gameDisplayState)->menuRecordBlock.selectedSaveSlot;
 }
 
 void stepResultsList(void)

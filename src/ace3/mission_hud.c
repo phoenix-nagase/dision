@@ -951,9 +951,9 @@ void drawHudAltitude(HudState *h, u_long *ot, AltitudePackets *p)
     addPrims(ot, p->sprites, restore);
 }
 
-void initHudTimerPackets(SPRT *arg0)
+void initHudTimerPackets(SPRT *sprites)
 {
-    SPRT *p = arg0;
+    SPRT *p = sprites;
     s32 i = 2;
 
     setSprt(p);
@@ -982,7 +982,7 @@ void initHudTimerPackets(SPRT *arg0)
         setSemiTrans(p, 1);
         p++;
     }
-    p = arg0;
+    p = sprites;
     for (i = 0; i < 6; i++) {
         setaddr(p, p + 1);
         p++;
@@ -1050,46 +1050,46 @@ void drawHudTimer(HudState *h, u_long *ot, SPRT *p)
     addPrims(ot, p, &p[6]);
 }
 
-void initHudDamagePackets(SPRT *arg0)
+void initHudDamagePackets(SPRT *sprites)
 {
     s32 i;
 
-    setSprt(arg0);
-    setSemiTrans(arg0, 1);
-    arg0->clut = 0x7F98;
-    arg0->u0 = 0xDC;
-    arg0->v0 = 0;
-    arg0->w = 0x24;
-    arg0->h = 0x11;
-    arg0->x0 = 0xEE;
-    arg0->y0 = 0xD2 + HUD_BOTTOM_OFFSET;
-    setaddr(arg0, arg0 + 1);
-    arg0++;
-    setSprt(arg0);
-    setSemiTrans(arg0, 1);
-    arg0->clut = 0x7E18;
-    arg0->u0 = 0xD8;
-    arg0->v0 = 0xA0;
-    arg0->w = 0x25;
-    arg0->h = 0x30;
-    arg0->x0 = 0x112;
-    arg0->y0 = 0xB6 + HUD_BOTTOM_OFFSET;
-    arg0++;
-    setSprt(arg0);
-    setSemiTrans(arg0, 1);
-    arg0->clut = 0x7F5B;
-    arg0->u0 = 0xD8;
-    arg0->v0 = 0xD0;
-    arg0->w = 0x28;
-    arg0->h = 0x28;
-    arg0->x0 = 0x107;
-    arg0->y0 = 0xAC + HUD_BOTTOM_OFFSET;
-    arg0++;
+    setSprt(sprites);
+    setSemiTrans(sprites, 1);
+    sprites->clut = 0x7F98;
+    sprites->u0 = 0xDC;
+    sprites->v0 = 0;
+    sprites->w = 0x24;
+    sprites->h = 0x11;
+    sprites->x0 = 0xEE;
+    sprites->y0 = 0xD2 + HUD_BOTTOM_OFFSET;
+    setaddr(sprites, sprites + 1);
+    sprites++;
+    setSprt(sprites);
+    setSemiTrans(sprites, 1);
+    sprites->clut = 0x7E18;
+    sprites->u0 = 0xD8;
+    sprites->v0 = 0xA0;
+    sprites->w = 0x25;
+    sprites->h = 0x30;
+    sprites->x0 = 0x112;
+    sprites->y0 = 0xB6 + HUD_BOTTOM_OFFSET;
+    sprites++;
+    setSprt(sprites);
+    setSemiTrans(sprites, 1);
+    sprites->clut = 0x7F5B;
+    sprites->u0 = 0xD8;
+    sprites->v0 = 0xD0;
+    sprites->w = 0x28;
+    sprites->h = 0x28;
+    sprites->x0 = 0x107;
+    sprites->y0 = 0xAC + HUD_BOTTOM_OFFSET;
+    sprites++;
     for (i = 3; i < 6; i++) {
-        setSprt(arg0);
-        setSemiTrans(arg0, 1);
-        arg0->clut = 0x7F98;
-        arg0++;
+        setSprt(sprites);
+        setSemiTrans(sprites, 1);
+        sprites->clut = 0x7F98;
+        sprites++;
     }
 }
 
@@ -1219,10 +1219,10 @@ void initHudAmmoPackets(AmmoSpritePacket *p)
 
 /* The marks row and the count under it: the base sprite, one sprite per
  * mark (dimmed below dim or below marks - count), then up to three digits. */
-void drawHudAmmo(HudState *h, u_long *ot, void *arg2)
+void drawHudAmmo(HudState *h, u_long *ot, void *packets)
 {
-    SPRT *base = arg2;
-    SPRT *sprite = arg2;
+    SPRT *base = packets;
+    SPRT *sprite = packets;
     s32 i;
     s32 used;
 
@@ -1260,21 +1260,21 @@ void drawHudAmmo(HudState *h, u_long *ot, void *arg2)
     addPrim(ot, sprite);
 }
 
-void initHudLowerRightFrame(LowerRightHudFrame *arg0)
+void initHudLowerRightFrame(LowerRightHudFrame *frame)
 {
     LINE_F2 *line;
     SPRT *sprt;
 
-    setSprt(&arg0->frameSprite);
-    arg0->frameSprite.clut = 0x7F18;
-    arg0->frameSprite.u0 = 0xDA;
-    arg0->frameSprite.v0 = 0x11;
-    arg0->frameSprite.w = 0x26;
-    arg0->frameSprite.h = 0x27;
-    arg0->frameSprite.x0 = 0xE6;
-    arg0->frameSprite.y0 = 0xA4;
-    setSemiTrans(&arg0->frameSprite, 1);
-    sprt = &arg0->cornerSprite;
+    setSprt(&frame->frameSprite);
+    frame->frameSprite.clut = 0x7F18;
+    frame->frameSprite.u0 = 0xDA;
+    frame->frameSprite.v0 = 0x11;
+    frame->frameSprite.w = 0x26;
+    frame->frameSprite.h = 0x27;
+    frame->frameSprite.x0 = 0xE6;
+    frame->frameSprite.y0 = 0xA4;
+    setSemiTrans(&frame->frameSprite, 1);
+    sprt = &frame->cornerSprite;
     sprt->u0 = 0x2A;
     sprt->v0 = 0x2F;
     sprt->w = 8;
@@ -1284,93 +1284,93 @@ void initHudLowerRightFrame(LowerRightHudFrame *arg0)
     sprt->x0 = 0xDF;
     sprt->y0 = 0xDB + HUD_BOTTOM_OFFSET;
     setSemiTrans(sprt, 1);
-    line = &arg0->bottomLine;
+    line = &frame->bottomLine;
     setLineF2(line);
     line->x0 = 0;
     line->y0 = 0xE2 + HUD_BOTTOM_OFFSET;
     line->x1 = 0xDE;
     line->y1 = 0xE2 + HUD_BOTTOM_OFFSET;
     setSemiTrans(line, 1);
-    line = &arg0->verticalLine;
+    line = &frame->verticalLine;
     setLineF2(line);
     line->x0 = 0xE6;
     line->y0 = 0xDA + HUD_BOTTOM_OFFSET;
     line->x1 = 0xE6;
     line->y1 = 0xCB;
     setSemiTrans(line, 1);
-    line = &arg0->rightLine;
+    line = &frame->rightLine;
     setLineF2(line);
     line->x0 = 0x10C;
     line->y0 = 0xA4;
     line->x1 = 0x140;
     line->y1 = 0xA4;
     setSemiTrans(line, 1);
-    CatPrim(&arg0->frameSprite, sprt);
-    CatPrim(sprt, &arg0->bottomLine);
-    CatPrim(&arg0->bottomLine, &arg0->verticalLine);
-    CatPrim(&arg0->verticalLine, line);
+    CatPrim(&frame->frameSprite, sprt);
+    CatPrim(sprt, &frame->bottomLine);
+    CatPrim(&frame->bottomLine, &frame->verticalLine);
+    CatPrim(&frame->verticalLine, line);
 }
 
-void drawHudLowerRightFrame(HudState *arg0, u_long *arg1, void *arg2)
+void drawHudLowerRightFrame(HudState *hud, u_long *orderingTable, void *packets)
 {
     u_long *ot;
     char *d;
     int i;
 
-    ot = arg1;
+    ot = orderingTable;
     i = 0;
-    d = (char *)arg2 + 6;
+    d = (char *)packets + 6;
 loop1:
-    d[-2] = arg0->r;
-    d[-1] = arg0->g;
-    d[0] = arg0->b;
+    d[-2] = hud->r;
+    d[-1] = hud->g;
+    d[0] = hud->b;
     i = i + 1;
     d += 0x14;
     if (i < 2) goto loop1; /* FAKE(goto): closes the first copy loop; a do-while here does not match */
 
     i = 0;
-    d = (char *)arg2 + 0x2E;
+    d = (char *)packets + 0x2E;
 loop2:
-    d[-2] = arg0->lineR >> 1;
-    d[-1] = arg0->lineG >> 1;
-    d[0] = arg0->lineB >> 1;
+    d[-2] = hud->lineR >> 1;
+    d[-1] = hud->lineG >> 1;
+    d[0] = hud->lineB >> 1;
     i = i + 1;
     d += 0x10;
     if (i < 3) goto loop2;
 
-    *(u32 *)((char *)arg2 + 0x48) = (*(u32 *)((char *)arg2 + 0x48) & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)arg2 & 0xFFFFFF);
+    *(u32 *)((char *)packets + 0x48) = (*(u32 *)((char *)packets + 0x48) & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)packets & 0xFFFFFF);
 }
 
-void initHudUpperLeftFrame(UpperLeftHudFrame *arg0)
+void initHudUpperLeftFrame(UpperLeftHudFrame *frame)
 {
     LINE_F2 *line;
     SPRT *sprt;
 
-    line = &arg0->leftLine;
+    line = &frame->leftLine;
     setLineF2(line);
     setSemiTrans(line, 1);
     line->x0 = 0;
     line->y0 = RADAR_CENTER_Y - 1;
     line->x1 = 4;
     line->y1 = RADAR_CENTER_Y - 1;
-    line = &arg0->topLine;
+    line = &frame->topLine;
     setLineF2(line);
     setSemiTrans(line, 1);
     line->x0 = 0x55;
     line->y0 = PANEL_TOP_Y;
     line->x1 = 0x140;
     line->y1 = PANEL_TOP_Y;
-    setSprt(&arg0->frameSprite);
-    setSemiTrans(&arg0->frameSprite, 1);
-    arg0->frameSprite.clut = 0x7F98;
-    arg0->frameSprite.x0 = 5;
-    arg0->frameSprite.y0 = PANEL_TOP_Y - 2;
-    arg0->frameSprite.u0 = 0;
-    arg0->frameSprite.v0 = 0x37;
-    arg0->frameSprite.w = 0x50;
-    arg0->frameSprite.h = 0x49;
-    sprt = &arg0->overlaySprite;
+    setSprt(&frame->frameSprite);
+    setSemiTrans(&frame->frameSprite, 1);
+    frame->frameSprite.clut = 0x7F98;
+    frame->frameSprite.x0 = 5;
+    frame->frameSprite.y0 = PANEL_TOP_Y - 2;
+    frame->frameSprite.u0 = 0;
+    frame->frameSprite.v0 = 0x37;
+    frame->frameSprite.w = 0x50;
+    frame->frameSprite.h = 0x49;
+    sprt = &frame->overlaySprite;
     setSprt(sprt);
     setSemiTrans(sprt, 1);
     sprt->clut = 0x7F98;
@@ -1380,39 +1380,39 @@ void initHudUpperLeftFrame(UpperLeftHudFrame *arg0)
     sprt->v0 = 0x2D;
     sprt->w = 0xC;
     sprt->h = 0xA;
-    CatPrim(&arg0->leftLine, line);
-    CatPrim(line, &arg0->frameSprite);
-    CatPrim(&arg0->frameSprite, sprt);
+    CatPrim(&frame->leftLine, line);
+    CatPrim(line, &frame->frameSprite);
+    CatPrim(&frame->frameSprite, sprt);
 }
 
-void drawHudUpperLeftFrame(HudState *arg0, u_long *arg1, void *arg2)
+void drawHudUpperLeftFrame(HudState *hud, u_long *orderingTable, void *packets)
 {
-    u8 *d = (u8 *)arg2;
+    u8 *d = (u8 *)packets;
     u8 *p;
 
     p = d + 0x28;
-    p[4] = arg0->lineR >> 1;
-    p[5] = arg0->lineG >> 1;
-    p[6] = arg0->lineB >> 1;
+    p[4] = hud->lineR >> 1;
+    p[5] = hud->lineG >> 1;
+    p[6] = hud->lineB >> 1;
 
     p = d + 0x38;
-    p[4] = arg0->lineR >> 1;
-    p[5] = arg0->lineG >> 1;
-    p[6] = arg0->lineB >> 1;
+    p[4] = hud->lineR >> 1;
+    p[5] = hud->lineG >> 1;
+    p[6] = hud->lineB >> 1;
 
-    d[4] = arg0->r >> 1;
-    d[5] = arg0->g >> 1;
-    d[6] = arg0->b >> 1;
+    d[4] = hud->r >> 1;
+    d[5] = hud->g >> 1;
+    d[6] = hud->b >> 1;
 
     p = d + 0x14;
-    p[4] = arg0->r >> 1;
-    p[5] = arg0->g >> 1;
-    p[6] = arg0->b >> 1;
+    p[4] = hud->r >> 1;
+    p[5] = hud->g >> 1;
+    p[6] = hud->b >> 1;
 
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*(u32 *)arg1 & 0xFFFFFF);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*(u32 *)orderingTable & 0xFFFFFF);
 
     d += 0x28;
-    *(u32 *)arg1 = (*(u32 *)arg1 & 0xFF000000) | ((u32)d & 0xFFFFFF);
+    *(u32 *)orderingTable = (*(u32 *)orderingTable & 0xFF000000) | ((u32)d & 0xFFFFFF);
 }
 
 void initHudInstrumentPackets(void *arg)
@@ -1428,30 +1428,30 @@ void initHudInstrumentPackets(void *arg)
     SetDrawTPage(&p->page, 0, 1, 0x36);
 }
 
-void drawHudInstruments(HudState *arg0, u_long *arg1, HudInstrumentPackets *arg2)
+void drawHudInstruments(HudState *hud, u_long *orderingTable, HudInstrumentPackets *packets)
 {
-    if (arg0->flags & 1) {
-        drawHudSpeed(arg0, arg1, &arg2->speed);
+    if (hud->flags & 1) {
+        drawHudSpeed(hud, orderingTable, &packets->speed);
     }
-    if (arg0->flags & 2) {
-        drawHudAltitude(arg0, arg1, &arg2->altitude);
+    if (hud->flags & 2) {
+        drawHudAltitude(hud, orderingTable, &packets->altitude);
     }
-    if (arg0->flags & 4) {
-        drawHudTimer(arg0, arg1, arg2->timer);
+    if (hud->flags & 4) {
+        drawHudTimer(hud, orderingTable, packets->timer);
     }
-    if (arg0->flags & 0x10) {
-        drawHudDamage(arg0, arg1, arg2->damage);
+    if (hud->flags & 0x10) {
+        drawHudDamage(hud, orderingTable, packets->damage);
     }
-    if (arg0->flags & 8) {
-        drawHudAmmo(arg0, arg1, arg2->ammo);
+    if (hud->flags & 8) {
+        drawHudAmmo(hud, orderingTable, packets->ammo);
     }
-    if (arg0->flags & 0x40) {
-        drawHudLowerRightFrame(arg0, arg1, &arg2->lowerRightFrame);
+    if (hud->flags & 0x40) {
+        drawHudLowerRightFrame(hud, orderingTable, &packets->lowerRightFrame);
     }
-    if (arg0->flags & 0x80) {
-        drawHudUpperLeftFrame(arg0, arg1, &arg2->upperLeftFrame);
+    if (hud->flags & 0x80) {
+        drawHudUpperLeftFrame(hud, orderingTable, &packets->upperLeftFrame);
     }
-    addPrim(arg1, &arg2->page);
+    addPrim(orderingTable, &packets->page);
 }
 
 static HudInstrumentPackets **flightHudSlots;
@@ -1679,14 +1679,14 @@ void buildRangeThresholds(int a0, int a1, s16 *a2) {
 }
 
 /* Fades `count` 15-bit colours from src into dst towards the far colour (the
-   three bytes at arg3, scaled by 16) by the factor val, keeping bit 15. A
+   three bytes at farColorAddress, scaled by 16) by the factor val, keeping bit 15. A
    zero colour stays zero. */
-void fadePaletteToFarColor(unsigned short *dst, unsigned short *src, int count, int arg3, int val)
+void fadePaletteToFarColor(unsigned short *dst, unsigned short *src, int count, int farColorAddress, int val)
 {
     int i;
     unsigned int v;
     unsigned int r;
-    unsigned char *p = (unsigned char *)arg3;
+    unsigned char *p = (unsigned char *)farColorAddress;
     unsigned int a, b, c;
 
     a = p[0] << 4;
@@ -1724,7 +1724,7 @@ const char storeImageError[] = "StoreImage is -1\n";
 extern RECT stripSourceRect[];
 extern int printf(const char *fmt, ...);
 
-void initStageDepthPalettes(int arg0, short *p, int n)
+void initStageDepthPalettes(int farColorAddress, short *p, int n)
 {
     unsigned short a[0x400];
     unsigned short b[0x400];
@@ -1748,7 +1748,7 @@ void initStageDepthPalettes(int arg0, short *p, int n)
 #endif
     i = 0;
     do {
-        fadePaletteToFarColor(b, a, 0x400, arg0, rsin(i << 6));
+        fadePaletteToFarColor(b, a, 0x400, farColorAddress, rsin(i << 6));
 #ifdef REGION_EUR
         if (!(i & 1)) {
 #else
