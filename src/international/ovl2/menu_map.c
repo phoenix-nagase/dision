@@ -176,7 +176,7 @@ void setMenuMapView(void)
     offset.vy = 0;
     offset.vz = PAGE->distance;
     RotMatrixYXZ(&rot, &camera);
-    func_800A6ED8(&camera, (VECTOR *)&PAGE->x);
+    TransMatrix(&camera, (VECTOR *)&PAGE->x);
     gte_SetRotMatrix(&camera);
     gte_SetTransMatrix(&camera);
     gte_ldv0(&offset);
@@ -193,11 +193,11 @@ void setMenuMapView(void)
     trans.vx = -eye.vx;
     trans.vy = -eye.vy;
     trans.vz = -eye.vz;
-    func_800A6ED8(&aim, &trans);
+    TransMatrix(&aim, &trans);
     TransposeMatrix(&aim, &view);
     doubleMenuMatrixY(&view);
     ApplyMatrixLV(&view, &trans, &origin);
-    func_800A6ED8(&view, &origin);
+    TransMatrix(&view, &origin);
     gte_SetRotMatrix(&view);
     gte_SetTransMatrix(&view);
     PAGE->view = view;
@@ -432,7 +432,7 @@ int drawMenuMapMarkers(int packet, u_long *ot)
         pos.vx = m->x;
         pos.vy = m->y;
         pos.vz = m->z;
-        func_800A6ED8(&local, &pos);
+        TransMatrix(&local, &pos);
         gte_MulMatrix0(&PAGE->view, &local, &screen);
         gte_SetTransMatrix(&PAGE->view);
         gte_ldlv0((char *)&local + 20);

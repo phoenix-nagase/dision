@@ -214,7 +214,7 @@ s32 stepCardIndexRead(s32 arg0, s32 arg1)
             cardState->retryCountInitialized = 0;
             return -1;
         }
-        func_800AF3E8(fd, 0x280, 0);
+        lseek(fd, 0x280, 0);
         read(cardState->fileDescriptor, cardState->accountIndex, sizeof(McAccountIndex));
         cardState->transferPending = 1;
     }
@@ -283,7 +283,7 @@ s32 stepCardAccountReads(s32 arg0, s32 arg1)
                 cardState->readSlot = 0;
                 return -1;
             }
-            func_800AF3E8(fd, cardState->readSlot * 0x480 + 0x300, 0);
+            lseek(fd, cardState->readSlot * 0x480 + 0x300, 0);
             read(cardState->fileDescriptor, cardState->accounts[cardState->readSlot], 0x480);
             cardState->transferPending = 1;
         }
@@ -359,7 +359,7 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
                 cardState->readSlot = 0;
                 return -1;
             }
-            func_800AF3E8(fd, cardState->readSlot * 0x180 + 0x1080 + arg1 * 0x900, 0);
+            lseek(fd, cardState->readSlot * 0x180 + 0x1080 + arg1 * 0x900, 0);
             read(cardState->fileDescriptor, cardState->saveRecords[cardState->readSlot], 0x180);
             cardState->transferPending = 1;
         }
@@ -494,7 +494,7 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
             cardState->retryCountInitialized = 0;
             return -1;
         }
-        func_800AF3E8(fd, 0x280, 0);
+        lseek(fd, 0x280, 0);
         write(cardState->fileDescriptor, cardState->accountIndex, sizeof(McAccountIndex));
         cardState->transferPending = 1;
     }
@@ -560,7 +560,7 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
             cardState->retryCountInitialized = 0;
             return -1;
         }
-        func_800AF3E8(fd, arg1 * 0x480 + 0x300, 0);
+        lseek(fd, arg1 * 0x480 + 0x300, 0);
         write(cardState->fileDescriptor, cardState->workingAccount, 0x480);
         cardState->transferPending = 1;
     }
@@ -618,7 +618,7 @@ s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             cardState->retryCountInitialized = 0;
             return -1;
         }
-        func_800AF3E8(fd, arg2 * 0x180 + 0x1080 + arg1 * 0x900, 0);
+        lseek(fd, arg2 * 0x180 + 0x1080 + arg1 * 0x900, 0);
         write(cardState->fileDescriptor, cardState->workingSave, 0x180);
         cardState->transferPending = 1;
     }

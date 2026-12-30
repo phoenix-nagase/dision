@@ -464,10 +464,10 @@ void drawMenuGridScanEffect(void)
     emitMenuGridBlendMode(3);
     menuGridState[0x18] += 1;
     for (i = 0; i < 0x14; i++) {
-        r = func_800ADD48();
+        r = rand();
         rec = OVL2_GS->records[0];
         x = (short)((u16)rec[1].offsetX + (unsigned)(r % 128 + 14));
-        drawMenuTile(x, (short)(OVL2_GS->records[0][1].offsetY + func_800ADD48() % 156 + 0xFC), 1, 2, 1);
+        drawMenuTile(x, (short)(OVL2_GS->records[0][1].offsetY + rand() % 156 + 0xFC), 1, 2, 1);
     }
     emitMenuGridBlendMode(2);
     expandMenuGrid();

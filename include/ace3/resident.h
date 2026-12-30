@@ -5,6 +5,12 @@
 #include "../structs.h"
 
 /* Entry points in ACE3.BIN also called from the overlay slot. */
+/* Return the first byte past the output. Chained stage blocks do not
+ * round this address between streams. */
+void *decodeUlz(const void *source, void *destination);
+int _card_format(int channel);
+int lseek(int fd, int offset, int whence);
+int rand(void);
 int sprintf(char *dst, const char *fmt, ...);
 void resetPadProfiles(PadProfile *profiles);
 void uploadTimList(void *images, s32 count);

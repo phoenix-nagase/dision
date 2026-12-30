@@ -34,13 +34,6 @@ def shared_slots(overlay):
 
 
 class OverlayImports(unittest.TestCase):
-    # Overlay callers retain six Rev 1 address aliases for named SDK entries.
-    aliases = {
-        "func_800A6748": "CompMatrix", "func_800A6ED8": "TransMatrix",
-        "func_800A79A8": "RotMatrix_gte", "func_800AD808": "_card_format",
-        "func_800ADD48": "rand", "func_800AF3E8": "lseek",
-    }
-
     def test_international_menu_imports(self):
         for tag in ("usa", "eur"):
             folder = CONFIG.parent / tag
@@ -56,7 +49,7 @@ class OverlayImports(unittest.TestCase):
                                      {"usa": 0x800F7108, "eur": 0x800F6748}[tag])
                 for name, address in linked.items():
                     with self.subTest(tag=tag, overlay=overlay, symbol=name):
-                        self.assertEqual(address, resident[self.aliases.get(name, name)])
+                        self.assertEqual(address, resident[name])
 
     def test_original_resident_addresses(self):
         other = CONFIG.parent / "jpn"
@@ -66,17 +59,11 @@ class OverlayImports(unittest.TestCase):
             self.assertTrue(imports)
             for name, address in imports.items():
                 with self.subTest(overlay=overlay, symbol=name):
-                    self.assertEqual(resident.get(self.aliases.get(name, name)), address)
+                    self.assertEqual(resident.get(name), address)
 
     def test_original_menu_imports(self):
         other = CONFIG.parent / "jpn"
-        # These callers still use address aliases from the reference source.
-        aliases = {"func_800AD808", "func_800AF3E8", "func_800AFD08"}
-        extra = {
-            "ovl1": aliases | {"resetPadProfiles"},
-            "ovl2": aliases | {"func_800A6748", "func_800A6ED8", "func_800A7138",
-                               "func_800A79A8", "func_800ADD48"},
-        }
+        extra = {"ovl1": {"resetPadProfiles"}, "ovl2": set()}
         resident = {}
         for overlay in ("ovl1", "ovl2", "ovl3", "ovl4"):
             labels = f"code_labels.{overlay}.txt"

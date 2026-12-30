@@ -59,3 +59,6 @@ gameDisplayState = 0x800BCE60;
 displayScene = 0x800BCE50;
 displayControl = 0x800BCE48;
 formatTextBuffer = 0x8002877C;
+_card_format = 0x800AD808;
+lseek = 0x800AF3E8;
+decodeUlz = 0x800AFD08;

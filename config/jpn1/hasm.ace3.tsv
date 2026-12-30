@@ -25,7 +25,7 @@ address	name	size	evidence
 0x800A70A8	SetTransMatrix	32	GTE register sequence (ctc2)
 0x800A70C8	ReadGeomOffset	32	GTE register sequence (cfc2)
 0x800A70E8	func_800A70E8	12	GTE register sequence (cfc2)
-0x800A7138	func_800A7138	12	GTE register sequence (ctc2)
+0x800A7138	SetGeomScreen	12	GTE register sequence (ctc2)
 0x800A7148	LightColor	40	GTE register sequence (lwc2, mvmva, swc2)
 0x800A7170	DpqColorLight	40	GTE register sequence (lwc2, mtc2, swc2)
 0x800A7198	DpqColor3	60	GTE register sequence (lwc2, mtc2, swc2)
@@ -99,4 +99,4 @@ address	name	size	evidence
 0x800AFC10	_patch_pad	112	Firmware patch group in libapi_patch (installer, payload or trampoline)
 0x800AFC88	_remove_ChgclrPAD	104	Firmware patch group in libapi_chclrpad (installer, payload or trampoline)
 0x800AFCF8	func_800AFCF8	16	ULZ prefix with discarded zero and delay-slot return, see docs/assembly.md
-0x800AFD08	func_800AFD08	1064	ULZ register dispatch, embedded table and trapping arithmetic
+0x800AFD08	decodeUlz	1064	ULZ register dispatch, embedded table and trapping arithmetic

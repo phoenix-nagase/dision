@@ -349,7 +349,7 @@ void applyDisplayRequests(void)
 void initDisplayAndRootCounter(void)
 {
     SetGeomOffset(0, 0);
-    func_800A7138(0x115);
+    SetGeomScreen(0x115);
     displayControl->requestFlags = 11;
     applyDisplayRequests();
     SetRCnt(0xF2000001, 0x1E00, 0x2000);

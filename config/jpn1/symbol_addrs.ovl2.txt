@@ -1225,3 +1225,11 @@ debriefHeading = 0x800CD224; // type:u8 size:0xC force_not_migration:True
 
 overlayTag = 0x800CBFE8; // size:0x4
 stepPictureMoviePlayback = 0x800FD028; // type:func
+_card_format = 0x800AD808; // type:func absolute:True
+lseek = 0x800AF3E8; // type:func absolute:True
+decodeUlz = 0x800AFD08; // type:func absolute:True
+CompMatrix = 0x800A6748; // type:func absolute:True
+TransMatrix = 0x800A6ED8; // type:func absolute:True
+RotMatrix_gte = 0x800A79A8; // type:func absolute:True
+rand = 0x800ADD48; // type:func absolute:True
+SetGeomScreen = 0x800A7138; // type:func absolute:True

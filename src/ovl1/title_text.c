@@ -159,7 +159,7 @@ int uploadTitleMenuTimList(int *list)
     int **items;
 
     if (count == 0x1A7A6C55) {
-        func_800AFD08(list, (int)scratch);
+        decodeUlz(list, scratch);
         source = scratch;
         count = *scratch;
     } else {
@@ -192,7 +192,7 @@ void uploadMenuTimList(int *list)
     for (i = 0; i < n; i++) {
         e = items[i];
         if (*e == 0x1A7A6C55) {
-            func_800AFD08(e, scratch);
+            decodeUlz(e, (void *)scratch);
             e = (int *)scratch;
         }
         uploadTim(e);
@@ -208,7 +208,7 @@ void uploadTitleMenuTim(s32 arg)
     r = (s32)allocResidentBytes(0x10000);
     if (*(s32 *)arg == 0x1A7A6C55)
     {
-        func_800AFD08((void *)arg, r);
+        decodeUlz((void *)arg, (void *)r);
         uploadTim((void *)r);
     }
     else
@@ -226,7 +226,7 @@ void uploadTitleMenuTimAt(void *a0, short a1, short a2, short a3, short a4)
     x = (s32)allocResidentBytes(0x10000);
     if (*(int *)a0 == 0x1A7A6C55)
     {
-        func_800AFD08(a0, x);
+        decodeUlz(a0, (void *)x);
         a0 = (void *)x;
         uploadTimAt(a0, a1, a2, a3, a4);
     }
@@ -251,7 +251,7 @@ void uploadMenuTimPalette(s32 *src, s32 *saved, s32 *gray)
     rect.h = 8;
     scratch = (int)allocResidentBytes(0x10000);
     if (*src == 0x1A7A6C55) {
-        func_800AFD08(src, scratch);
+        decodeUlz(src, (void *)scratch);
         tim = (s32 *)scratch;
         uploadTim(tim);
     } else {

@@ -175,7 +175,7 @@ void adjustCameraOrbitFromPad(StageCamera *p, int flags)
 void setCameraScale(StageCamera *view, int scale)
 {
     view->projectionScale = (short)scale;
-    func_800A7138(scale);
+    SetGeomScreen(scale);
     setDepthCueRange(view->depthCueNear, view->depthCueFar, scale);
 }
 

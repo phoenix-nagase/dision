@@ -55,7 +55,7 @@ int stepAccountIndexRead(int a, int b)
             OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
-        func_800AF3E8(r, 0x280, 0);
+        lseek(r, 0x280, 0);
         read(OVL2_DF0->fileDescriptor, OVL2_DF0->accountIndex, sizeof(McAccountIndex));
         OVL2_DF0->transferPending = 1;
     }
@@ -122,7 +122,7 @@ int stepAccountReads(int a, int b)
                 OVL2_DF0->readSlot = 0;
                 return -1;
             }
-            func_800AF3E8(r, OVL2_DF0->readSlot * 0x480 + 0x300, 0);
+            lseek(r, OVL2_DF0->readSlot * 0x480 + 0x300, 0);
             read(OVL2_DF0->fileDescriptor, OVL2_DF0->accounts[OVL2_DF0->readSlot], 0x480);
             OVL2_DF0->transferPending = 1;
         }
@@ -198,7 +198,7 @@ int stepSaveRecordReads(int a, int b, int c)
             }
             u = OVL2_DF0->readSlot * 0x180;
             t = b * 0x900 + 0x1080;
-            func_800AF3E8(r, u + t, 0);
+            lseek(r, u + t, 0);
             read(OVL2_DF0->fileDescriptor, OVL2_DF0->saveRecords[OVL2_DF0->readSlot], 0x180);
             OVL2_DF0->transferPending = 1;
         }
@@ -329,7 +329,7 @@ int stepAccountIndexWrite(int a, int b, int c)
             OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
-        func_800AF3E8(r, 0x280, 0);
+        lseek(r, 0x280, 0);
         write(OVL2_DF0->fileDescriptor, OVL2_DF0->accountIndex, sizeof(McAccountIndex));
         OVL2_DF0->transferPending = 1;
     }
@@ -393,7 +393,7 @@ int stepAccountWrite(int a, int b, int c, int d)
             OVL2_DF0->retryCountInitialized = 0;
             return -1;
         }
-        func_800AF3E8(r, b * 0x480 + 0x300, 0);
+        lseek(r, b * 0x480 + 0x300, 0);
         write(OVL2_DF0->fileDescriptor, OVL2_DF0->workingAccount, 0x480);
         OVL2_DF0->transferPending = 1;
     }
@@ -451,7 +451,7 @@ int stepSaveRecordWrite(int a, int b, int c, int d)
         }
         u = c * 0x180;
         t = b * 0x900 + 0x1080;
-        func_800AF3E8(r, u + t, 0);
+        lseek(r, u + t, 0);
         write(OVL2_DF0->fileDescriptor, OVL2_DF0->workingSave, 0x180);
         OVL2_DF0->transferPending = 1;
     }

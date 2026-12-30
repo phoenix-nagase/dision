@@ -36642,7 +36642,7 @@
 }
 },
 {
-"name": "func_800A7138",
+"name": "SetGeomScreen",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -37234,7 +37234,7 @@
 }
 },
 {
-"name": "func_800AFD08",
+"name": "decodeUlz",
 "size": 1064,
 "fuzzy_match_percent": 100.0,
 "metadata": {

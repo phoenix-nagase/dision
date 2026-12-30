@@ -246,7 +246,7 @@ int initStageScene(void)
     CAM->cameraTranslationX = CAM->cameraTranslationY = CAM->cameraTranslationZ = 0;
     CAM->viewTranslationX = CAM->viewTranslationY = CAM->viewTranslationZ = 0;
     SetGeomOffset(0, 0);
-    func_800A7138(CAM->activeCamera->projectionScale);
+    SetGeomScreen(CAM->activeCamera->projectionScale);
     setDepthCueRange(CAM->activeCamera->depthCueNear, CAM->activeCamera->depthCueFar, CAM->activeCamera->projectionScale);
     CAM->rangeThresholds = allocResidentBytes(0x24);
     buildRangeThresholds(CAM->stageResources.stageHeader->depthCueNear, CAM->stageResources.stageHeader->depthCueFar, CAM->rangeThresholds);
