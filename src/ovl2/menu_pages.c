@@ -436,7 +436,7 @@ int uploadMenuTimBundle(int arg)
 
     p = (int *)allocResidentBytes(0x30000);
     if (*(int *)arg == 0x1A7A6C55) {
-        func_800AFD08(arg, (int)p);
+        decodeUlz((void *)arg, p);
         q = relocateOffsetList(p);
         val = *p;
         uploadTimList(q, val);
@@ -458,7 +458,7 @@ int uploadMenuTimBundleWithScratchSize(int arg, int a1)
     r = (int)allocResidentBytes(a1);
     if (*(int *)arg == 0x1A7A6C55)
     {
-        func_800AFD08(arg, r);
+        decodeUlz((void *)arg, (void *)r);
         images = relocateOffsetList((void *)r);
         a1 = *(int *)r;
     }
@@ -487,7 +487,7 @@ int uploadMenuTimsIndividually(int *p)
     for (i = 0; i < n; i++) {
         a = list[i];
         if (*(int *)a == 0x1A7A6C55) {
-            func_800AFD08(a, s);
+            decodeUlz((void *)a, (void *)s);
             a = s;
         }
         uploadTim((void *)a);
@@ -504,7 +504,7 @@ void uploadMenuTim(int arg)
     s0 = (int)allocResidentBytes(0x9000);
     if (*(int *)arg == 0x1A7A6C55)
     {
-        func_800AFD08(arg, s0);
+        decodeUlz((void *)arg, (void *)s0);
         uploadTim((void *)s0);
     }
     else
@@ -521,7 +521,7 @@ void uploadMenuTimAt(int a0, int a1, int a2, int a3, short arg4)
 
     s1 = (int)allocResidentBytes(0x9000);
     if (*(int *)a0 == 0x1A7A6C55) {
-        func_800AFD08(a0, s1);
+        decodeUlz((void *)a0, (void *)s1);
         uploadTimAt((u_long *)s1, (short)a1, (short)a2, (short)a3, arg4);
     } else {
         uploadTimAt((u_long *)a0, (short)a1, (short)a2, (short)a3, arg4);

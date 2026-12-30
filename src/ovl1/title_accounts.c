@@ -857,7 +857,7 @@ s32 findCurrentPlayerTitleAccount(void)
 int stepTitleCardFormat(int a0) {
     int s;
     if (requestCardPollingStop() == 0) return 0;
-    s = func_800AD808(a0 << 4);
+    s = _card_format(a0 << 4);
     resetCardPorts();
     if (s == 1) return 1;
     return -1;

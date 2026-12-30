@@ -69,7 +69,7 @@ void updateGroundViewCamera(void)
     sv.vy = 0;
     sv.vz = MAP_VIEW->orbitDistance;
     RotMatrixYXZ(&MAP_VIEW->orbitAngles, &m);
-    func_800A6ED8(&m, (VECTOR *)&MAP_VIEW->targetX);
+    TransMatrix(&m, (VECTOR *)&MAP_VIEW->targetX);
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
     gte_ldv0(&sv);
@@ -86,12 +86,12 @@ void updateGroundViewCamera(void)
     neg.vx = -MAP_VIEW->eye.vx;
     neg.vy = -MAP_VIEW->eye.vy;
     neg.vz = -MAP_VIEW->eye.vz;
-    func_800A6ED8(&MAP_VIEW->cameraMatrix, &neg);
+    TransMatrix(&MAP_VIEW->cameraMatrix, &neg);
     MAP_VIEW->viewMatrix = MAP_VIEW->cameraMatrix;
     TransposeMatrix(&MAP_VIEW->cameraMatrix, &MAP_VIEW->viewMatrix);
     halveGroundMatrixRowsXZ(&MAP_VIEW->viewMatrix);
     ApplyMatrixLV(&MAP_VIEW->viewMatrix, &neg, &out);
-    func_800A6ED8(&MAP_VIEW->viewMatrix, &out);
+    TransMatrix(&MAP_VIEW->viewMatrix, &out);
 }
 
 void initGroundShadeColors(void)
@@ -370,11 +370,11 @@ void drawGroundMarkers(void)
             sv[3].vy = 0;
             sv[3].vz = -0x80;
         }
-        func_800A79A8(&m->angles, &local);
+        RotMatrix_gte(&m->angles, &local);
         pos.vx = m->x;
         pos.vy = m->y;
         pos.vz = m->z;
-        func_800A6ED8(&local, &pos);
+        TransMatrix(&local, &pos);
         gte_MulMatrix0(&MAP_VIEW->viewMatrix, &local, &screen);
         gte_SetTransMatrix(&MAP_VIEW->viewMatrix);
         gte_ldlv0((char *)&local + 20);

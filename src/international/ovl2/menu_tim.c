@@ -6,7 +6,6 @@
 
 #define ULZ_MAGIC 0x1A7A6C55
 
-extern s32 func_800AFD08(s32, s32 *);
 extern void uploadTimAt(u_long *, short, short, short, short);
 
 #if defined(__clang__) && defined(__mips__)
@@ -54,7 +53,7 @@ int stepMenuTimBatch(void)
             return finishMenuTimBatch();
         src = menuTimBatch->images[i];
         if (*src == ULZ_MAGIC) {
-            s32 *end = (s32 *)func_800AFD08((s32)src, p);
+            s32 *end = decodeUlz(src, p);
 
             uploadTim(p);
             p = end;
@@ -81,7 +80,7 @@ void uploadMenuTim(s32 **list, int index, int bytes, RECT *clear, int sync)
         ClearImage2(clear, 0, 0, 0);
     if (*tim == ULZ_MAGIC) {
         menuTimBatch->buffer = allocResidentBytes(bytes);
-        func_800AFD08((s32)tim, menuTimBatch->buffer);
+        decodeUlz(tim, menuTimBatch->buffer);
         uploadTim(menuTimBatch->buffer);
     } else {
         uploadTim(tim);
@@ -100,7 +99,7 @@ void uploadMenuTimAt(s32 **list, int index, int bytes, RECT *clear,
         ClearImage2(clear, 0, 0, 0);
     if (*tim == ULZ_MAGIC) {
         menuTimBatch->buffer = allocResidentBytes(bytes);
-        func_800AFD08((s32)tim, menuTimBatch->buffer);
+        decodeUlz(tim, menuTimBatch->buffer);
         uploadTimAt((u_long *)menuTimBatch->buffer, x, y, clutX, clutY);
     } else {
         uploadTimAt((u_long *)tim, x, y, clutX, clutY);

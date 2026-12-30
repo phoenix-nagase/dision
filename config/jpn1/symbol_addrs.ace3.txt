@@ -2719,3 +2719,5 @@ gpuReadVramRect = 0x800A9B98; // type:func
 gpuSubmitCommand = 0x800A9F2C; // type:func
 gpuDrainQueue = 0x800AA1DC; // type:func
 unpackTmdPacket = 0x800AB330; // type:func
+SetGeomScreen = 0x800A7138; // type:func
+decodeUlz = 0x800AFD08; // type:func

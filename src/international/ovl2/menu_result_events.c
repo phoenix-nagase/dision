@@ -8,7 +8,7 @@ extern int playGameSample(int);
 extern char *menuResultAircraft[], *menuResultObjects[];
 extern char *strcpy(char *, const char *);
 extern int sprintf(char *, const char *, ...);
-extern int func_800ADD48(void); /* Resident rand on both releases. */
+extern int rand(void); /* Resident rand on both releases. */
 
 #define DISPLAY ((GameDisplayState *)gameDisplayState)
 #define PAGE menuResultPage
@@ -184,7 +184,7 @@ int drawMenuResultClock(int packet, u_long *ot)
     u16 ticks = DISPLAY->replay.frames.ticks;
 
     if (PAGE->seconds < (u16)(ticks / 30))
-        fraction = func_800ADD48() % 100;
+        fraction = rand() % 100;
     else {
 #ifdef REGION_USA
         fraction = (u16)(ticks % 30) * 100 / 30;

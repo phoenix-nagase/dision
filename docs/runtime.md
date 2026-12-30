@@ -1674,7 +1674,7 @@ The queue holds a completion callback. markStreamComplete sets the completion by
 
 The normal path draws a fade on ordering-table slot 3 from tick 30 through 210 inclusive. The shade drops from 4096 to zero in steps of 64, stays zero through tick 146 and returns to 4096 at tick 210. Preserve the packet cursor returned by each draw. The menu clears five slots and submits from slot 4 on unfinished frames. Full restoration uploads the 320 by 16 strip and a 256 by 284 texture. Menu restoration uploads only the strip.
 
-Overlay 2 keeps the 12-byte picture request in the view at offset 0x169C. The queue retains its address. Keep that storage alive through consumption. The menu timer scales the remainder of a 30 Hz counter to hundredths with integer division. A disabled fraction prints zero. If the stored seconds trail the counter, the display substitutes a value from func_800ADD48 instead.
+Overlay 2 keeps the 12-byte picture request in the view at offset 0x169C. The queue retains its address. Keep that storage alive through consumption. The menu timer scales the remainder of a 30 Hz counter to hundredths with integer division. A disabled fraction prints zero. If the stored seconds trail the counter, the display substitutes a value from rand instead.
 
 ### Shared text and menu labels
 
@@ -2283,7 +2283,7 @@ That resident function ignores the word and returns zero in jpn1.
 
 ## Resident ULZ decompression
 
-`func_800AFD08(source, destination)` returns the address immediately after
+`decodeUlz(source, destination)` returns the address immediately after
 the expanded bytes, without rounding. `unpackStageBlock` chains eleven
 expansions and `unpackSecondaryStageBlock` chains two. Overlay callers can
 ignore the result and read scratch directly. The decoder does not validate

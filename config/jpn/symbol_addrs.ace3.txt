@@ -2726,7 +2726,7 @@ func_800A26E4 = 0x800A26D8; // type:func
 func_800A6268 = 0x800A625C; // type:func
 func_800A6488 = 0x800A647C; // type:func
 func_800A70E8 = 0x800A70DC; // type:func
-func_800A7138 = 0x800A712C; // type:func
+SetGeomScreen = 0x800A712C; // type:func
 func_800A7DE4 = 0x800A7DD8; // type:func
 func_800A81FC = 0x800A81F0; // type:func
 func_800AD5AC = 0x800AD5A0; // type:func
@@ -2734,6 +2734,6 @@ func_800AD5D8 = 0x800AD5CC; // type:func
 func_800AD61C = 0x800AD610; // type:func
 func_800AF2F8 = 0x800AF2EC; // type:func
 func_800AFCF8 = 0x800AFCEC; // type:func
-func_800AFD08 = 0x800AFCFC; // type:func
+decodeUlz = 0x800AFCFC; // type:func
 // Preserve this gap name to avoid colliding with the Rev 1 SPU variable.
 D_800B47B8 = 0x800B47E4; // size:0xC

@@ -48,7 +48,7 @@ int initMenuScene(void)
     OVL2_GS->sceneResult = 0;
     *(short *)(menuEffects + 0x6E) = 0;
     SetGeomOffset(0xA0, 0xF0);
-    func_800A7138(0xFA);
+    SetGeomScreen(0xFA);
     OVL2_GS->f30 = 0;
     OVL2_GS->f32 = 0;
     OVL2_GS->f144 = 0;

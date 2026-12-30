@@ -523,7 +523,6 @@ extern int VSync(int mode);
 extern int rcos(int a0);
 extern int SquareRoot0(int);
 s32 func_800A70E8(void);
-void func_800A7138(s32 arg0);
 void OuterProduct0(VECTOR *v0, VECTOR *v1, VECTOR *v2);
 extern void InitCARD2(int);
 extern void StartCARD2(void);
@@ -533,7 +532,6 @@ extern void _patch_card(void);
 extern void _patch_card2(void);
 extern void _copy_memcard_patch(void);
 extern void _ExitCard(void);
-int rand(void);
 int abs(int);
 extern void srand(unsigned int value);
 extern int DrawSync(int);
@@ -699,6 +697,5 @@ extern int StartPAD2(void);
 extern void PAD_init2(int, int, int, int);
 extern void _patch_pad(void);
 extern void _remove_ChgclrPAD(void);
-s32 func_800AFD08(s32, s32 *);
 
 #endif /* ACE3_FUNCTIONS_H */

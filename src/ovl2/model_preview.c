@@ -442,7 +442,7 @@ int tryInstallPreviewModel(void)
             s1 = displayScene->streamReadSlot;
             t = (int *)relocateOffsetList(*relocateOffsetList((void *)s1));
             uploadMenuTimsAndPreparePaletteFade(t[0]);
-            func_800AFD08(t[1], (int)previewWorkBuffer);
+            decodeUlz((void *)t[1], previewWorkBuffer);
             *(char **)(*(char **)(stageScene + 0x250) + 0x20) = previewWorkBuffer;
             p = *(char **)(*(char **)(stageScene + 0x250) + 0x20);
             relocateOffsets((int)p, (int *)(p + 4), 6);
@@ -811,7 +811,7 @@ void installPreviewSelection(void)
         uploadMenuTimBundleWithScratchSize(rec[2], 0x10000);
         setResidentArenaCursor(rec[2]);
         t = (int *)allocResidentBytes(0x10000);
-        func_800AFD08(rec[0], (int)t);
+        decodeUlz((void *)rec[0], t);
         tables = &state->secondary;
         tables->records = relocateOffsetList(t);
         for (; i < *t; i++) {

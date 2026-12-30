@@ -438,12 +438,12 @@ void uploadTimList(void *arg0, s32 n)
     }
 }
 
-s32 unpackAndUploadTimList(s32 arg0, s32 *arg1)
+s32 unpackAndUploadTimList(s32 sourceAddress, s32 *scratch)
 {
-    s32 r = func_800AFD08(arg0, arg1);
+    void *end = decodeUlz((void *)sourceAddress, scratch);
 
-    uploadTimList((void *)relocateOffsetList(arg1), *arg1);
-    return r;
+    uploadTimList((void *)relocateOffsetList(scratch), *scratch);
+    return (s32)end;
 }
 
 s32 **relocateOffsetList(void *arg0)

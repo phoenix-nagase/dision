@@ -52,6 +52,9 @@ extern int RotTransPers3(SVECTOR *, SVECTOR *, SVECTOR *, int *, int *, int *, l
 extern void SetBackColor(int rbk, int gbk, int bbk);
 extern void SetColorMatrix(MATRIX *m);
 extern void SetGeomOffset(int ofx, int ofy);
+extern MATRIX *CompMatrix(MATRIX *left, MATRIX *right, MATRIX *out);
+extern MATRIX *TransMatrix(MATRIX *matrix, VECTOR *translation);
+extern MATRIX *RotMatrix_gte(SVECTOR *angles, MATRIX *out);
 extern void SetGeomScreen(int h);
 extern void SetLightMatrix(MATRIX *m);
 extern MATRIX *SetMulMatrix(MATRIX *m0, MATRIX *m1);

@@ -94,7 +94,7 @@ int placeMenuQuad(POLY_FT4 *p, MenuDrawRect *r, MenuEntry8 *e, int index)
     trans.vy = e->originY;
     trans.vz = 0;
     RotMatrix(&rot, &m);
-    func_800A6ED8(&m, &trans);
+    TransMatrix(&m, &trans);
     doubleMenuMatrixY(&m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);

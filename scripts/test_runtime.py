@@ -130,7 +130,8 @@ typedef struct {
 } MenuEffectState;
 #define TRAIL_A ((MenuEffectState *)arg)
 static int side, draws;
-static int func_800ADD48(void) {
+#define rand nextTrailRandom
+static int nextTrailRandom(void) {
     int values[] = {2500, side, 511, 0, 0};
     assert(draws < 5);
     return values[draws++];
@@ -1894,7 +1895,7 @@ char *menuResultAircraft[] = {"unit"};
 char *menuResultObjects[] = {"item"};
 int menuMissionIndex(int mission) { return 3; }
 int playGameSample(int id) { return id; }
-int func_800ADD48(void) { return 0; }
+int rand(void) { return 0; }
 int drawMenuText(int mode, char *s, u_long *ot, int p, int x, int y, int color) {
 #ifdef REGION_USA
     assert(!strcmp(s, "00:30.50") && y == 329);
@@ -2237,7 +2238,7 @@ MATRIX *RotMatrix(SVECTOR *v, MATRIX *m) {
     m->m[1][2] = 3;
     return m;
 }
-MATRIX *func_800A6ED8(MATRIX *m, VECTOR *v) {
+MATRIX *TransMatrix(MATRIX *m, VECTOR *v) {
     assert(v->vx == 10 && v->vy == 20 && v->vz == 0);
     return m;
 }
@@ -2669,9 +2670,9 @@ static void uploadTim(void *p) {
     assert(p == (uploads < 2 ? &scratch[uploads] : &raw));
     uploads++;
 }
-s32 func_800AFD08(s32 src, s32 *p) {
-    assert(src == (s32)&packed);
-    return (s32)(p + 1);
+void *decodeUlz(const void *src, void *p) {
+    assert(src == &packed);
+    return (s32 *)p + 1;
 }
 int ClearImage2(RECT *r, u_char red, u_char g, u_char b) {
     assert(r && !red && !g && !b);

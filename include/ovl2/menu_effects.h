@@ -22,6 +22,5 @@ extern PreviewEntry previewEntries[];
 extern short D_80112E2C;
 extern short D_80112E2E;
 extern char *previewWorkBuffer;
-extern void func_800A79A8(SVECTOR *, MATRIX *);
 
 #endif

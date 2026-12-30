@@ -57,7 +57,7 @@ int stepStatPanelPreviewLoad(int a)
     s = getStageEntryResourceIndex(OVL2_CX->missionSlot, OVL2_GS->stageEntryIndex, OVL2_GS->stageGroup);
     e = (int *)relocateOffsetList(((s32 **)OVL2_GS->previewResources)[s]);
     uploadMenuTimsAndPreparePaletteFade(e[0], OVL2_GS->paletteTo, OVL2_GS->paletteFrom);
-    func_800AFD08(e[1], OVL2_MN->previewBuffer);
+    decodeUlz((void *)e[1], (void *)OVL2_MN->previewBuffer);
     stageScene->nearModels[8] = OVL2_MN->previewBuffer;
     relocateOffsets(stageScene->nearModels[8], (int *)(stageScene->nearModels[8] + 4), 6);
     sceneObjectSlots[0]->flags = 0;

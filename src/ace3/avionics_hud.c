@@ -114,9 +114,9 @@ void drawAvionicsHud(MissionHudFrame *arg0)
         h = func_800A70E8();
         projectSight(arg0, 0);
         drawPitchLadder(arg0, 0);
-        func_800A7138(0x78);
+        SetGeomScreen(0x78);
         drawCompassRing(arg0, 0);
-        func_800A7138(h);
+        SetGeomScreen(h);
         drawSightCorners(arg0, 0);
     }
     if (stageScene->sceneState & 4) {

@@ -963,7 +963,7 @@ int stepCardFormat(int a)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    s = func_800AD808(a << 4);
+    s = _card_format(a << 4);
     resetMenuCardPorts();
     if (s == 1) {
         return 1;

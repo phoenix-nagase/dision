@@ -503,3 +503,6 @@ accountInitialName = 0x800CC4BC; // align:4 type:u8 size:0x8 force_not_migration
 D_800CC4C4 = 0x800CC4C4; // force_not_migration:True
 
 overlayTag = 0x800CBFE8; // size:0x4
+_card_format = 0x800AD808; // type:func absolute:True
+lseek = 0x800AF3E8; // type:func absolute:True
+decodeUlz = 0x800AFD08; // type:func absolute:True

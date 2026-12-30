@@ -502,6 +502,6 @@ D_800CC4C4 = 0x800CC4DC; // force_not_migration:True
 
 overlayTag = 0x800CC018; // size:0x4
 resetPadProfiles = 0x80028BC0; // type:func absolute:True
-func_800AD808 = 0x800AD7FC; // type:func absolute:True
-func_800AF3E8 = 0x800AF3DC; // type:func absolute:True
-func_800AFD08 = 0x800AFCFC; // type:func absolute:True
+_card_format = 0x800AD7FC; // type:func absolute:True
+lseek = 0x800AF3DC; // type:func absolute:True
+decodeUlz = 0x800AFCFC; // type:func absolute:True

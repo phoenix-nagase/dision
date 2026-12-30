@@ -704,7 +704,7 @@ void drawMenuTimer(void)
     if (p[0] == 0)
         fraction = 0;
     else if (((MenuLists *)p)->time < ticks / 30)
-        fraction = func_800ADD48() % 30 + 30;
+        fraction = rand() % 30 + 30;
     else
         fraction = (ticks % 30 * 100) / 30;
     setOverlayTextPosition(30, 0x153);

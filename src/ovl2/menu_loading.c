@@ -450,7 +450,7 @@ void initOverlaySceneCamera(void)
     TransposeMatrix(&stageScene->cameraMatrix, &stageScene->viewMatrix);
     halveGroundMatrixRowsXZ(&stageScene->viewMatrix);
     SetGeomOffset(0, 0);
-    func_800A7138(stageScene->activeCamera->projectionScale);
+    SetGeomScreen(stageScene->activeCamera->projectionScale);
 }
 
 void resetPictureMovieDecoder(void) {
