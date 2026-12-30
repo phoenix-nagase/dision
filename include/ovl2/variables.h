@@ -14,6 +14,9 @@ extern char *gameDisplayState;
 extern char *menuEffects;
 extern PictureMenuState *pictureMenuState;
 extern volatile int *menuGridState;
+/* Read the pointer with the grid's original volatile qualification.
+ * The bytes of the selected record itself are ordinary memory. */
+#define MENU_GRID_SELECTION (((volatile MenuGridPrefix *)menuGridState)->selection)
 extern int *menuGraphics;
 #define OVL2_GS ((Ovl2Gs *)menuGraphics)
 typedef struct {

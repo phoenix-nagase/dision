@@ -121,9 +121,9 @@ void *readMoviePointAndParticleCommand(void *command)
     return p + 0x18;
 }
 
-void *skipMovieCommandWord(void *arg0)
+void *skipMovieCommandWord(void *cursor)
 {
-    return (u8 *)arg0 + 4;
+    return (u8 *)cursor + 4;
 }
 
 void *readMovieLineCommand(void *arg) {

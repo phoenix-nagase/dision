@@ -48,57 +48,57 @@ s32 stepDirectLeveling(s32 idx)
     return 0;
 }
 
-s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
+s32 requestLocalGoalTurn(s32 objectSlot, VECTOR *localGoal, s16 angleLimit, SVECTOR *turn)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
 
-    if (arg2 < 0x80)
+    if (angleLimit < 0x80)
         return 0;
-    arg3->vx = angleAtan2(-arg1->vy, arg1->vz);
-    arg3->vy = angleAtan2(arg1->vx, arg1->vz);
-    if (arg2 < 0x300) {
-        arg3->vz = -e->rotation.vz;
-    } else if (arg2 >= 0x1FFF) {
-        arg3->vz = 0;
+    turn->vx = angleAtan2(-localGoal->vy, localGoal->vz);
+    turn->vy = angleAtan2(localGoal->vx, localGoal->vz);
+    if (angleLimit < 0x300) {
+        turn->vz = -e->rotation.vz;
+    } else if (angleLimit >= 0x1FFF) {
+        turn->vz = 0;
     } else {
-        arg3->vz = angleAtan2(arg1->vx, -arg1->vy);
-        if (arg3->vx < 0) {
-            if (arg3->vx >= -0x3FF) {
-                if (arg3->vy < 0x200) {
-                    if (arg3->vy >= -0x1FF)
-                        arg3->vz += 0x2000;
+        turn->vz = angleAtan2(localGoal->vx, -localGoal->vy);
+        if (turn->vx < 0) {
+            if (turn->vx >= -0x3FF) {
+                if (turn->vy < 0x200) {
+                    if (turn->vy >= -0x1FF)
+                        turn->vz += 0x2000;
                 }
             }
         }
-        arg3->vz &= 0x3FFF;
-        arg3->vx &= 0x3FFF;
-        if (arg3->vz >= 0x2000)
-            arg3->vz -= 0x4000;
-        if (arg3->vx >= 0x2000)
-            arg3->vx -= 0x4000;
+        turn->vz &= 0x3FFF;
+        turn->vx &= 0x3FFF;
+        if (turn->vz >= 0x2000)
+            turn->vz -= 0x4000;
+        if (turn->vx >= 0x2000)
+            turn->vx -= 0x4000;
     }
-    p->pendingTurn.vz = arg3->vz;
-    if ((u16)(arg3->vz + 0x7F) < 0xFF) {
-        p->pendingTurn.vx = arg3->vx;
-        if ((u16)(arg3->vx + 0x7F) < 0xFF)
-            p->pendingTurn.vy = arg3->vy;
+    p->pendingTurn.vz = turn->vz;
+    if ((u16)(turn->vz + 0x7F) < 0xFF) {
+        p->pendingTurn.vx = turn->vx;
+        if ((u16)(turn->vx + 0x7F) < 0xFF)
+            p->pendingTurn.vy = turn->vy;
     }
     return 1;
 }
 
-s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
+s32 requestPitchForHeight(s32 objectSlot, VECTOR *goal)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 ang;
     s32 lim;
 
     p->pendingTurn.vz = -e->rotation.vz;
     if (p->pendingTurn.vz != 0)
         return 1;
-    ang = angleAtan2(-((arg1->vy - e->position.vy) >> 12), 0x800);
-    lim = primaryObjectBindings[arg0].flightParams->heightPitchLimit;
+    ang = angleAtan2(-((goal->vy - e->position.vy) >> 12), 0x800);
+    lim = primaryObjectBindings[objectSlot].flightParams->heightPitchLimit;
     if (lim == 0)
         lim = 0xE38;
     if (ang > lim)
@@ -262,32 +262,32 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
     return p->pitchRate;
 }
 
-s32 updateObjectYawRate(s32 arg0, s32 arg1)
+s32 updateObjectYawRate(s32 objectSlot, s32 yawDelta)
 {
-    ObjectController *p = &objectControllers[arg0];
-    PrimaryFlightProfile *e = primaryObjectBindings[arg0].flightParams;
+    ObjectController *p = &objectControllers[objectSlot];
+    PrimaryFlightProfile *e = primaryObjectBindings[objectSlot].flightParams;
 
-    if (arg1 == 0) {
+    if (yawDelta == 0) {
         p->yawRate = 0;
-    } else if (arg1 > 0) {
-        if (arg1 < e->yawStep)
-            p->yawRate = arg1;
+    } else if (yawDelta > 0) {
+        if (yawDelta < e->yawStep)
+            p->yawRate = yawDelta;
         else
             p->yawRate = e->yawStep;
     } else {
-        if (-e->yawStep >= arg1)
+        if (-e->yawStep >= yawDelta)
             p->yawRate = -e->yawStep;
         else
-            p->yawRate = arg1;
+            p->yawRate = yawDelta;
     }
     return p->yawRate;
 }
 
-void applyPendingObjectTurn(s32 arg0)
+void applyPendingObjectTurn(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
-    ObjectSlotState *q = objectSlotState[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
+    ObjectSlotState *q = objectSlotState[objectSlot];
     s32 v;
 
     if (q != 0 && q->playerDistance < 0x4000) {
@@ -305,18 +305,18 @@ void applyPendingObjectTurn(s32 arg0)
     } else {
         e->modelFlags &= ~8;
     }
-    v = updateObjectPitchRate(arg0, p->pendingTurn.vx);
+    v = updateObjectPitchRate(objectSlot, p->pendingTurn.vx);
     if (v != 0) {
         e->orientationDelta.vx = v;
         e->motionAndHitFlags |= 0x800000;
         p->pendingTurn.vx -= v;
     }
-    v = updateObjectRollRate(arg0, p->pendingTurn.vz);
+    v = updateObjectRollRate(objectSlot, p->pendingTurn.vz);
     if (v != 0) {
         e->rotation.vz += v;
         p->pendingTurn.vz -= v;
     }
-    v = updateObjectYawRate(arg0, p->pendingTurn.vy);
+    v = updateObjectYawRate(objectSlot, p->pendingTurn.vy);
     if (v != 0) {
         e->orientationDelta.vy = v;
         e->motionAndHitFlags |= 0x800000;

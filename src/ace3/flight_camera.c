@@ -206,65 +206,65 @@ int setCameraRange(StageCamera *view, int lower, int upper, int scale, s16 *thre
     return 1;
 }
 
-void requestCameraDeltaReset(StageCamera *arg0)
+void requestCameraDeltaReset(StageCamera *camera)
 {
-    arg0->flagsAndSlot |= 0x400;
+    camera->flagsAndSlot |= CAMERA_RESET_DELTA;
 }
 
-void initCamera(StageCamera *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
+void initCamera(StageCamera *camera, s32 projectionScale, s32 depthCueNear, s32 depthCueFar, SVECTOR *boom)
 {
-    arg0->flagsAndSlot = 0;
-    arg0->projectionScale = arg1;
-    arg0->hiddenObjectSlot = 0;
-    arg0->sourceObjectSlot = 0;
-    arg0->viewportLeft = -0xA0;
-    arg0->viewportTop = -RENDER_CENTER_Y;
-    arg0->screenWidth = 0x140;
-    arg0->screenHeight = RENDER_HEIGHT;
-    arg0->depthCueNear = arg2;
-    arg0->depthCueFar = arg3;
-    arg0->boomX = arg4->vx << 6;
-    arg0->boomY = arg4->vy << 6;
-    arg0->boomZ = arg4->vz << 6;
-    arg0->positionX = 0;
-    arg0->positionY = 0xFFB50000;
-    arg0->positionZ = 0;
-    arg0->angleX = 0;
-    arg0->angleY = 0;
-    arg0->angleZ = 0;
-    arg0->lookAngleX = 0;
-    arg0->lookAngleY = 0;
-    arg0->lookAngleZ = 0;
-    arg0->cameraTargetSlot = -1;
-    arg0->trackingSlot = -1;
-    arg0->replayModeIndex = 0;
-    arg0->replayOrderCursor = 0;
-    arg0->replayPlayerAngleX = 0;
-    arg0->replayPlayerAngleY = 0;
-    arg0->replayPlayerAngleZ = 0;
-    arg0->replayPlayerX = 0;
-    arg0->replayPlayerY = 0;
-    arg0->replayPlayerZ = 0;
-    arg0->replayTargetAngleX = 0;
-    arg0->replayTargetAngleY = 0;
-    arg0->replayTargetAngleZ = 0;
-    arg0->replayTargetX = 0;
-    arg0->replayTargetY = 0;
-    arg0->replayTargetZ = 0;
-    arg0->replayPlayerDeltaX = 0;
-    arg0->replayPlayerDeltaY = 0;
-    arg0->replayPlayerDeltaZ = 0;
-    arg0->replayTargetDeltaX = 0;
-    arg0->replayTargetDeltaY = 0;
-    arg0->replayTargetDeltaZ = 0;
-    arg0->replayTargetMode = 0;
-    arg0->restartReplayShot = 0;
+    camera->flagsAndSlot = 0;
+    camera->projectionScale = projectionScale;
+    camera->hiddenObjectSlot = 0;
+    camera->sourceObjectSlot = 0;
+    camera->viewportLeft = -0xA0;
+    camera->viewportTop = -RENDER_CENTER_Y;
+    camera->screenWidth = 0x140;
+    camera->screenHeight = RENDER_HEIGHT;
+    camera->depthCueNear = depthCueNear;
+    camera->depthCueFar = depthCueFar;
+    camera->boomX = boom->vx << 6;
+    camera->boomY = boom->vy << 6;
+    camera->boomZ = boom->vz << 6;
+    camera->positionX = 0;
+    camera->positionY = 0xFFB50000;
+    camera->positionZ = 0;
+    camera->angleX = 0;
+    camera->angleY = 0;
+    camera->angleZ = 0;
+    camera->lookAngleX = 0;
+    camera->lookAngleY = 0;
+    camera->lookAngleZ = 0;
+    camera->cameraTargetSlot = -1;
+    camera->trackingSlot = -1;
+    camera->replayModeIndex = 0;
+    camera->replayOrderCursor = 0;
+    camera->replayPlayerAngleX = 0;
+    camera->replayPlayerAngleY = 0;
+    camera->replayPlayerAngleZ = 0;
+    camera->replayPlayerX = 0;
+    camera->replayPlayerY = 0;
+    camera->replayPlayerZ = 0;
+    camera->replayTargetAngleX = 0;
+    camera->replayTargetAngleY = 0;
+    camera->replayTargetAngleZ = 0;
+    camera->replayTargetX = 0;
+    camera->replayTargetY = 0;
+    camera->replayTargetZ = 0;
+    camera->replayPlayerDeltaX = 0;
+    camera->replayPlayerDeltaY = 0;
+    camera->replayPlayerDeltaZ = 0;
+    camera->replayTargetDeltaX = 0;
+    camera->replayTargetDeltaY = 0;
+    camera->replayTargetDeltaZ = 0;
+    camera->replayTargetMode = 0;
+    camera->restartReplayShot = 0;
     if (gameDisplayState->playerCameraChoice != 0) {
-        arg0->mode = 2;
+        camera->mode = 2;
     } else {
-        arg0->mode = 1;
+        camera->mode = 1;
     }
-    setCameraMode(arg0, arg0->mode, sceneObjectSlots[arg0->sourceObjectSlot]);
+    setCameraMode(camera, camera->mode, sceneObjectSlots[camera->sourceObjectSlot]);
 }
 
 void getCameraTargetAngles(s32 *a0, s32 n, short *out)
@@ -284,7 +284,7 @@ void getCameraTargetAngles(s32 *a0, s32 n, short *out)
 /* The distance between two values, each side written out as the game has it (no abs). */
 #define ADIFF(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 
-void updateCameraLookRotation(StageCamera *arg0)
+void updateCameraLookRotation(StageCamera *camera)
 {
     SVECTOR r;
     SVECTOR *rot;
@@ -295,11 +295,13 @@ void updateCameraLookRotation(StageCamera *arg0)
     s32 n;
 
     if (gameDisplayState->input.held & 0x2000) {
-        n = arg0->cameraTargetSlot;
+        n = camera->cameraTargetSlot;
     } else {
         n = -1;
     }
-    getCameraTargetAngles((arg0->flagsAndSlot & 0x100) ? (s32 *)arg0->sourcePose : &arg0->positionX, n, (short *)&r);
+    getCameraTargetAngles((camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE)
+                              ? (s32 *)camera->sourcePose : &camera->positionX,
+                          n, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -326,67 +328,67 @@ void updateCameraLookRotation(StageCamera *arg0)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->lookAngleY - dy < -0x2000) {
-        arg0->lookAngleY += 0x4000;
+    if (camera->lookAngleY - dy < -0x2000) {
+        camera->lookAngleY += 0x4000;
     }
-    if (arg0->lookAngleY - dy > 0x2000) {
-        arg0->lookAngleY -= 0x4000;
+    if (camera->lookAngleY - dy > 0x2000) {
+        camera->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->lookAngleX = dx;
-        arg0->lookAngleY = dy;
-        arg0->lookAngleZ = dz;
-        requestCameraDeltaReset(arg0);
+        camera->lookAngleX = dx;
+        camera->lookAngleY = dy;
+        camera->lookAngleZ = dz;
+        requestCameraDeltaReset(camera);
     } else {
-        sx = (ADIFF(arg0->lookAngleX, dx) >> 2) + 2;
-        sy = (ADIFF(arg0->lookAngleY, dy) >> 2) + 2;
-        sz = (ADIFF(arg0->lookAngleZ, dz) >> 2) + 2;
-        if (arg0->lookAngleX < dx) {
-            arg0->lookAngleX += sx;
+        sx = (ADIFF(camera->lookAngleX, dx) >> 2) + 2;
+        sy = (ADIFF(camera->lookAngleY, dy) >> 2) + 2;
+        sz = (ADIFF(camera->lookAngleZ, dz) >> 2) + 2;
+        if (camera->lookAngleX < dx) {
+            camera->lookAngleX += sx;
         }
-        if (dx < arg0->lookAngleX) {
-            arg0->lookAngleX -= sx;
+        if (dx < camera->lookAngleX) {
+            camera->lookAngleX -= sx;
         }
-        if (arg0->lookAngleY < dy) {
-            arg0->lookAngleY += sy;
+        if (camera->lookAngleY < dy) {
+            camera->lookAngleY += sy;
         }
-        if (dy < arg0->lookAngleY) {
-            arg0->lookAngleY -= sy;
+        if (dy < camera->lookAngleY) {
+            camera->lookAngleY -= sy;
         }
-        if (arg0->lookAngleZ < dz) {
-            arg0->lookAngleZ += sz;
+        if (camera->lookAngleZ < dz) {
+            camera->lookAngleZ += sz;
         }
-        if (dz < arg0->lookAngleZ) {
-            arg0->lookAngleZ -= sz;
+        if (dz < camera->lookAngleZ) {
+            camera->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->lookAngleX, dx) < sx) {
-            arg0->lookAngleX = dx;
+        if (ADIFF(camera->lookAngleX, dx) < sx) {
+            camera->lookAngleX = dx;
         }
-        if (ADIFF(arg0->lookAngleY, dy) < sy) {
-            arg0->lookAngleY = dy;
+        if (ADIFF(camera->lookAngleY, dy) < sy) {
+            camera->lookAngleY = dy;
         }
-        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
-            arg0->lookAngleZ = dz;
+        if (ADIFF(camera->lookAngleZ, dz) < sz) {
+            camera->lookAngleZ = dz;
         }
     }
-    rot = (SVECTOR *)&arg0->lookAngleX;
-    if (arg0->flagsAndSlot & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
+    rot = (SVECTOR *)&camera->lookAngleX;
+    if (camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE) {
+        composeOrientationDelta((SVECTOR *)((char *)camera->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
-        dx = r.vx - arg0->angleX;
-        dy = r.vy - arg0->angleY;
-        dz = r.vz - arg0->angleZ;
+        composeOrientationDelta((SVECTOR *)&camera->angleX, rot, &r);
+        dx = r.vx - camera->angleX;
+        dy = r.vy - camera->angleY;
+        dz = r.vz - camera->angleZ;
     }
-    arg0->angleOffsetX = dx;
-    arg0->angleOffsetY = dy;
-    arg0->angleOffsetZ = dz;
+    camera->angleOffsetX = dx;
+    camera->angleOffsetY = dy;
+    camera->angleOffsetZ = dz;
 }
 
-void updateCameraBoomAndRotation(StageCamera *arg0)
+void updateCameraBoomAndRotation(StageCamera *camera)
 {
     SVECTOR r;
     VECTOR out;
@@ -402,11 +404,13 @@ void updateCameraBoomAndRotation(StageCamera *arg0)
     s32 n;
 
     if (gameDisplayState->input.held & 0x2000) {
-        n = arg0->cameraTargetSlot;
+        n = camera->cameraTargetSlot;
     } else {
         n = -1;
     }
-    getCameraTargetAngles((arg0->flagsAndSlot & 0x100) ? (s32 *)arg0->sourcePose : &arg0->positionX, n, (short *)&r);
+    getCameraTargetAngles((camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE)
+                              ? (s32 *)camera->sourcePose : &camera->positionX,
+                          n, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -433,79 +437,79 @@ void updateCameraBoomAndRotation(StageCamera *arg0)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->lookAngleY - dy < -0x2000) {
-        arg0->lookAngleY += 0x4000;
+    if (camera->lookAngleY - dy < -0x2000) {
+        camera->lookAngleY += 0x4000;
     }
-    if (arg0->lookAngleY - dy > 0x2000) {
-        arg0->lookAngleY -= 0x4000;
+    if (camera->lookAngleY - dy > 0x2000) {
+        camera->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->lookAngleX = dx;
-        arg0->lookAngleY = dy;
-        arg0->lookAngleZ = dz;
-        requestCameraDeltaReset(arg0);
+        camera->lookAngleX = dx;
+        camera->lookAngleY = dy;
+        camera->lookAngleZ = dz;
+        requestCameraDeltaReset(camera);
     } else {
-        sx = (ADIFF(arg0->lookAngleX, dx) + 2) >> 2;
-        sy = (ADIFF(arg0->lookAngleY, dy) + 2) >> 2;
-        sz = (ADIFF(arg0->lookAngleZ, dz) + 2) >> 2;
-        if (arg0->lookAngleX < dx) {
-            arg0->lookAngleX += sx;
+        sx = (ADIFF(camera->lookAngleX, dx) + 2) >> 2;
+        sy = (ADIFF(camera->lookAngleY, dy) + 2) >> 2;
+        sz = (ADIFF(camera->lookAngleZ, dz) + 2) >> 2;
+        if (camera->lookAngleX < dx) {
+            camera->lookAngleX += sx;
         }
-        if (dx < arg0->lookAngleX) {
-            arg0->lookAngleX -= sx;
+        if (dx < camera->lookAngleX) {
+            camera->lookAngleX -= sx;
         }
-        if (arg0->lookAngleY < dy) {
-            arg0->lookAngleY += sy;
+        if (camera->lookAngleY < dy) {
+            camera->lookAngleY += sy;
         }
-        if (dy < arg0->lookAngleY) {
-            arg0->lookAngleY -= sy;
+        if (dy < camera->lookAngleY) {
+            camera->lookAngleY -= sy;
         }
-        if (arg0->lookAngleZ < dz) {
-            arg0->lookAngleZ += sz;
+        if (camera->lookAngleZ < dz) {
+            camera->lookAngleZ += sz;
         }
-        if (dz < arg0->lookAngleZ) {
-            arg0->lookAngleZ -= sz;
+        if (dz < camera->lookAngleZ) {
+            camera->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->lookAngleX, dx) < sx) {
-            arg0->lookAngleX = dx;
+        if (ADIFF(camera->lookAngleX, dx) < sx) {
+            camera->lookAngleX = dx;
         }
-        if (ADIFF(arg0->lookAngleY, dy) < sy) {
-            arg0->lookAngleY = dy;
+        if (ADIFF(camera->lookAngleY, dy) < sy) {
+            camera->lookAngleY = dy;
         }
-        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
-            arg0->lookAngleZ = dz;
+        if (ADIFF(camera->lookAngleZ, dz) < sz) {
+            camera->lookAngleZ = dz;
         }
     }
     pm1 = &m1;
-    buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
-    rot = (SVECTOR *)&arg0->lookAngleX;
+    buildYxzRotationQ12((SVECTOR *)((char *)camera->sourcePose + 0x10), pm1);
+    rot = (SVECTOR *)&camera->lookAngleX;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
     gte_SetRotMatrix(pm1);
-    gte_ldv0(&arg0->boomX);
+    gte_ldv0(&camera->boomX);
     gte_rtv0();
     gte_stlvnl(&out);
-    arg0->positionOffsetX = out.vx << 6;
-    arg0->positionOffsetY = out.vy << 6;
-    arg0->positionOffsetZ = out.vz << 6;
-    if (arg0->flagsAndSlot & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
+    camera->positionOffsetX = out.vx << 6;
+    camera->positionOffsetY = out.vy << 6;
+    camera->positionOffsetZ = out.vz << 6;
+    if (camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE) {
+        composeOrientationDelta((SVECTOR *)((char *)camera->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
-        dx = r.vx - arg0->angleX;
-        dy = r.vy - arg0->angleY;
-        dz = r.vz - arg0->angleZ;
+        composeOrientationDelta((SVECTOR *)&camera->angleX, rot, &r);
+        dx = r.vx - camera->angleX;
+        dy = r.vy - camera->angleY;
+        dz = r.vz - camera->angleZ;
     }
-    arg0->angleOffsetX = dx;
-    arg0->angleOffsetY = dy;
-    arg0->angleOffsetZ = dz;
+    camera->angleOffsetX = dx;
+    camera->angleOffsetY = dy;
+    camera->angleOffsetZ = dz;
 }
 
-void updateTargetTrackingCamera(StageCamera *arg0, s32 arg1)
+void updateTargetTrackingCamera(StageCamera *camera, s32 targetSlot)
 {
     SVECTOR r;
     VECTOR out;
@@ -519,7 +523,9 @@ void updateTargetTrackingCamera(StageCamera *arg0, s32 arg1)
     s32 f;
     s32 b;
 
-    getCameraTargetAngles((arg0->flagsAndSlot & 0x100) ? (s32 *)arg0->sourcePose : &arg0->positionX, arg1, (short *)&r);
+    getCameraTargetAngles((camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE)
+                              ? (s32 *)camera->sourcePose : &camera->positionX,
+                          targetSlot, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -546,79 +552,79 @@ void updateTargetTrackingCamera(StageCamera *arg0, s32 arg1)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->lookAngleY - dy < -0x2000) {
-        arg0->lookAngleY += 0x4000;
+    if (camera->lookAngleY - dy < -0x2000) {
+        camera->lookAngleY += 0x4000;
     }
-    if (arg0->lookAngleY - dy > 0x2000) {
-        arg0->lookAngleY -= 0x4000;
+    if (camera->lookAngleY - dy > 0x2000) {
+        camera->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->lookAngleX = dx;
-        arg0->lookAngleY = dy;
-        arg0->lookAngleZ = dz;
-        requestCameraDeltaReset(arg0);
+        camera->lookAngleX = dx;
+        camera->lookAngleY = dy;
+        camera->lookAngleZ = dz;
+        requestCameraDeltaReset(camera);
     } else {
-        sx = (ADIFF(arg0->lookAngleX, dx) + 2) >> 2;
-        sy = (ADIFF(arg0->lookAngleY, dy) + 2) >> 2;
-        sz = (ADIFF(arg0->lookAngleZ, dz) + 2) >> 2;
-        if (arg0->lookAngleX < dx) {
-            arg0->lookAngleX += sx;
+        sx = (ADIFF(camera->lookAngleX, dx) + 2) >> 2;
+        sy = (ADIFF(camera->lookAngleY, dy) + 2) >> 2;
+        sz = (ADIFF(camera->lookAngleZ, dz) + 2) >> 2;
+        if (camera->lookAngleX < dx) {
+            camera->lookAngleX += sx;
         }
-        if (dx < arg0->lookAngleX) {
-            arg0->lookAngleX -= sx;
+        if (dx < camera->lookAngleX) {
+            camera->lookAngleX -= sx;
         }
-        if (arg0->lookAngleY < dy) {
-            arg0->lookAngleY += sy;
+        if (camera->lookAngleY < dy) {
+            camera->lookAngleY += sy;
         }
-        if (dy < arg0->lookAngleY) {
-            arg0->lookAngleY -= sy;
+        if (dy < camera->lookAngleY) {
+            camera->lookAngleY -= sy;
         }
-        if (arg0->lookAngleZ < dz) {
-            arg0->lookAngleZ += sz;
+        if (camera->lookAngleZ < dz) {
+            camera->lookAngleZ += sz;
         }
-        if (dz < arg0->lookAngleZ) {
-            arg0->lookAngleZ -= sz;
+        if (dz < camera->lookAngleZ) {
+            camera->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->lookAngleX, dx) < sx) {
-            arg0->lookAngleX = dx;
+        if (ADIFF(camera->lookAngleX, dx) < sx) {
+            camera->lookAngleX = dx;
         }
-        if (ADIFF(arg0->lookAngleY, dy) < sy) {
-            arg0->lookAngleY = dy;
+        if (ADIFF(camera->lookAngleY, dy) < sy) {
+            camera->lookAngleY = dy;
         }
-        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
-            arg0->lookAngleZ = dz;
+        if (ADIFF(camera->lookAngleZ, dz) < sz) {
+            camera->lookAngleZ = dz;
         }
     }
     pm1 = &m1;
-    buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
-    rot = (SVECTOR *)&arg0->lookAngleX;
+    buildYxzRotationQ12((SVECTOR *)((char *)camera->sourcePose + 0x10), pm1);
+    rot = (SVECTOR *)&camera->lookAngleX;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
     gte_SetRotMatrix(pm1);
-    gte_ldv0(&arg0->boomX);
+    gte_ldv0(&camera->boomX);
     gte_rtv0();
     gte_stlvnl(&out);
-    arg0->positionOffsetX = out.vx << 6;
-    arg0->positionOffsetY = out.vy << 6;
-    arg0->positionOffsetZ = out.vz << 6;
-    if (arg0->flagsAndSlot & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
+    camera->positionOffsetX = out.vx << 6;
+    camera->positionOffsetY = out.vy << 6;
+    camera->positionOffsetZ = out.vz << 6;
+    if (camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE) {
+        composeOrientationDelta((SVECTOR *)((char *)camera->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
-        dx = r.vx - arg0->angleX;
-        dy = r.vy - arg0->angleY;
-        dz = r.vz - arg0->angleZ;
+        composeOrientationDelta((SVECTOR *)&camera->angleX, rot, &r);
+        dx = r.vx - camera->angleX;
+        dy = r.vy - camera->angleY;
+        dz = r.vz - camera->angleZ;
     }
-    arg0->angleOffsetX = dx;
-    arg0->angleOffsetY = dy;
-    arg0->angleOffsetZ = dz;
+    camera->angleOffsetX = dx;
+    camera->angleOffsetY = dy;
+    camera->angleOffsetZ = dz;
 }
 
-void applyCameraInput(StageCamera *arg0)
+void applyCameraInput(StageCamera *camera)
 {
     int dx = 0, dy = 0, dz = 0;
     int f, b, sx, sy, sz;
@@ -646,53 +652,53 @@ void applyCameraInput(StageCamera *arg0)
     if (b & 0x80000) {
         dy += 0x1000;
     }
-    if (arg0->lookAngleY - dy < -0x2000) {
-        arg0->lookAngleY += 0x4000;
+    if (camera->lookAngleY - dy < -0x2000) {
+        camera->lookAngleY += 0x4000;
     }
-    if (arg0->lookAngleY - dy > 0x2000) {
-        arg0->lookAngleY -= 0x4000;
+    if (camera->lookAngleY - dy > 0x2000) {
+        camera->lookAngleY -= 0x4000;
     }
     if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
-        arg0->lookAngleX = dx;
-        arg0->lookAngleY = dy;
-        arg0->lookAngleZ = dz;
-        requestCameraDeltaReset(arg0);
+        camera->lookAngleX = dx;
+        camera->lookAngleY = dy;
+        camera->lookAngleZ = dz;
+        requestCameraDeltaReset(camera);
     } else {
-        sx = (ADIFF(arg0->lookAngleX, dx) + 2) >> 2;
-        sy = (ADIFF(arg0->lookAngleY, dy) + 2) >> 2;
-        sz = (ADIFF(arg0->lookAngleZ, dz) + 2) >> 2;
-        if (arg0->lookAngleX < dx) {
-            arg0->lookAngleX += sx;
+        sx = (ADIFF(camera->lookAngleX, dx) + 2) >> 2;
+        sy = (ADIFF(camera->lookAngleY, dy) + 2) >> 2;
+        sz = (ADIFF(camera->lookAngleZ, dz) + 2) >> 2;
+        if (camera->lookAngleX < dx) {
+            camera->lookAngleX += sx;
         }
-        if (dx < arg0->lookAngleX) {
-            arg0->lookAngleX -= sx;
+        if (dx < camera->lookAngleX) {
+            camera->lookAngleX -= sx;
         }
-        if (arg0->lookAngleY < dy) {
-            arg0->lookAngleY += sy;
+        if (camera->lookAngleY < dy) {
+            camera->lookAngleY += sy;
         }
-        if (dy < arg0->lookAngleY) {
-            arg0->lookAngleY -= sy;
+        if (dy < camera->lookAngleY) {
+            camera->lookAngleY -= sy;
         }
-        if (arg0->lookAngleZ < dz) {
-            arg0->lookAngleZ += sz;
+        if (camera->lookAngleZ < dz) {
+            camera->lookAngleZ += sz;
         }
-        if (dz < arg0->lookAngleZ) {
-            arg0->lookAngleZ -= sz;
+        if (dz < camera->lookAngleZ) {
+            camera->lookAngleZ -= sz;
         }
-        if (ADIFF(arg0->lookAngleX, dx) < sx) {
-            arg0->lookAngleX = dx;
+        if (ADIFF(camera->lookAngleX, dx) < sx) {
+            camera->lookAngleX = dx;
         }
-        if (ADIFF(arg0->lookAngleY, dy) < sy) {
-            arg0->lookAngleY = dy;
+        if (ADIFF(camera->lookAngleY, dy) < sy) {
+            camera->lookAngleY = dy;
         }
-        if (ADIFF(arg0->lookAngleZ, dz) < sz) {
-            arg0->lookAngleZ = dz;
+        if (ADIFF(camera->lookAngleZ, dz) < sz) {
+            camera->lookAngleZ = dz;
         }
     }
-    composeOrientationDelta((SVECTOR *)&arg0->angleX, (SVECTOR *)&arg0->lookAngleX, (SVECTOR *)&arg0->angleX);
+    composeOrientationDelta((SVECTOR *)&camera->angleX, (SVECTOR *)&camera->lookAngleX, (SVECTOR *)&camera->angleX);
 }
 
-void updateOscillatingCameraBoom(StageCamera *arg0)
+void updateOscillatingCameraBoom(StageCamera *camera)
 {
     SVECTOR r;
     VECTOR out;
@@ -707,22 +713,22 @@ void updateOscillatingCameraBoom(StageCamera *arg0)
     s32 sx, sy, sz;
 
     x = stageScene->sceneTicks << 6;
-    arg0->lookAngleZ = 0;
+    camera->lookAngleZ = 0;
     x = ((u16 *)angleSinTable)[x & 0xFC0];
     dy = 0x1000 - ((s16)x >> 2);
     dx = -dy;
     dy *= 2;
-    arg0->lookAngleX = dx;
-    arg0->lookAngleY = dy;
+    camera->lookAngleX = dx;
+    camera->lookAngleY = dy;
     pm1 = &m1;
-    buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
-    rot = (SVECTOR *)&arg0->lookAngleX;
+    buildYxzRotationQ12((SVECTOR *)((char *)camera->sourcePose + 0x10), pm1);
+    rot = (SVECTOR *)&camera->lookAngleX;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
-    sx = arg0->boomX;
-    sy = arg0->boomY;
-    sz = arg0->boomZ;
+    sx = camera->boomX;
+    sy = camera->boomY;
+    sz = camera->boomZ;
     v.vx = sx;
     v.vy = sy;
     v.vz = sz;
@@ -730,23 +736,23 @@ void updateOscillatingCameraBoom(StageCamera *arg0)
     gte_ldv0(&v);
     gte_rtv0();
     gte_stlvnl(&out);
-    arg0->positionOffsetX = out.vx << 6;
-    arg0->positionOffsetY = out.vy << 6;
-    arg0->positionOffsetZ = out.vz << 6;
-    if (arg0->flagsAndSlot & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
+    camera->positionOffsetX = out.vx << 6;
+    camera->positionOffsetY = out.vy << 6;
+    camera->positionOffsetZ = out.vz << 6;
+    if (camera->flagsAndSlot & CAMERA_USE_SOURCE_POSE) {
+        composeOrientationDelta((SVECTOR *)((char *)camera->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)camera->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
-        dx = r.vx - arg0->angleX;
-        dy = r.vy - arg0->angleY;
-        dz = r.vz - arg0->angleZ;
+        composeOrientationDelta((SVECTOR *)&camera->angleX, rot, &r);
+        dx = r.vx - camera->angleX;
+        dy = r.vy - camera->angleY;
+        dz = r.vz - camera->angleZ;
     }
-    arg0->angleOffsetX = dx;
-    arg0->angleOffsetY = dy;
-    arg0->angleOffsetZ = dz;
+    camera->angleOffsetX = dx;
+    camera->angleOffsetY = dy;
+    camera->angleOffsetZ = dz;
 }
 
 void stepReverseYawCrashOrbit(StageCamera *p)
@@ -1020,45 +1026,45 @@ void stepSiteCameraSweep(StageCamera *p)
     p->angleOffsetZ = dz;
 }
 
-void setCameraMode(StageCamera *arg0, s32 arg1, SceneObject *arg2)
+void setCameraMode(StageCamera *camera, s32 modeFlags, SceneObject *sourceObject)
 {
     s32 sel = -1;
     s32 idx = -1;
 
-    requestCameraDeltaReset(arg0);
-    if (arg1 & 0x401) {
-        sel = arg2->flags & 0x3F;
+    requestCameraDeltaReset(camera);
+    if (modeFlags & 0x401) {
+        sel = sourceObject->flags & CAMERA_SLOT_MASK;
     }
-    if (arg1 & 0xDFF) {
-        arg0->flagsAndSlot &= ~0x3F;
-        arg0->flagsAndSlot |= (arg2->flags & 0x3F) | 0x100;
-        arg0->sourceObjectSlot = arg2->flags & 0x3F;
-        arg0->sourcePose = &arg2->position;
-        arg0->positionOffsetX = 0;
-        arg0->positionOffsetY = 0;
-        arg0->positionOffsetZ = 0;
-        arg0->angleOffsetX = 0;
-        arg0->angleOffsetY = 0;
-        arg0->angleOffsetZ = 0;
-        idx = arg2->flags & 0x3F;
-        arg0->sourceObjectSlot = idx;
-        arg0->hiddenObjectSlot = sel;
+    if (modeFlags & 0xDFF) {
+        camera->flagsAndSlot &= ~CAMERA_SLOT_MASK;
+        camera->flagsAndSlot |= (sourceObject->flags & CAMERA_SLOT_MASK) | CAMERA_USE_SOURCE_POSE;
+        camera->sourceObjectSlot = sourceObject->flags & CAMERA_SLOT_MASK;
+        camera->sourcePose = &sourceObject->position;
+        camera->positionOffsetX = 0;
+        camera->positionOffsetY = 0;
+        camera->positionOffsetZ = 0;
+        camera->angleOffsetX = 0;
+        camera->angleOffsetY = 0;
+        camera->angleOffsetZ = 0;
+        idx = sourceObject->flags & CAMERA_SLOT_MASK;
+        camera->sourceObjectSlot = idx;
+        camera->hiddenObjectSlot = sel;
     } else {
-        arg0->hiddenObjectSlot = idx;
-        arg0->flagsAndSlot &= ~0x100;
+        camera->hiddenObjectSlot = idx;
+        camera->flagsAndSlot &= ~CAMERA_USE_SOURCE_POSE;
     }
-    arg0->mode = arg1;
-    arg0->modeFrame = 0;
-    arg0->replayPhase = 0;
-    arg0->orbitAngleX = 0;
-    arg0->orbitAngleY = 0;
-    arg0->orbitAngleZ = 0;
-    arg0->fDC = 0;
-    arg0->fE0 = 0;
-    arg0->orbitDistance = 0;
+    camera->mode = modeFlags;
+    camera->modeFrame = 0;
+    camera->replayPhase = 0;
+    camera->orbitAngleX = 0;
+    camera->orbitAngleY = 0;
+    camera->orbitAngleZ = 0;
+    camera->fDC = 0;
+    camera->fE0 = 0;
+    camera->orbitDistance = 0;
 }
 
-void setPlayerCameraMode(int arg0)
+void setPlayerCameraMode(int playerCameraChoice)
 {
     StageCamera *temp;
     int flag;
@@ -1067,7 +1073,7 @@ void setPlayerCameraMode(int arg0)
     flag = temp->mode;
     if (!(flag & 0x800)) {
         int mode = 1;
-        if (arg0)
+        if (playerCameraChoice)
             mode = 2;
         setCameraMode(temp, mode, sceneObjectSlots[0]);
         setStageHudVisible(1);
@@ -1081,20 +1087,20 @@ void restorePlayerCameraMode(void)
 
 const CameraModeTable cameraPresetModes = {{16, 32, 64}};
 
-void setCrashCameraPreset(s32 arg0)
+void setCrashCameraPreset(s32 presetIndex)
 {
     CameraModeTable local = cameraPresetModes;
 
-    setCameraMode(stageScene->activeCamera, local.modes[arg0], *sceneObjectSlots);
+    setCameraMode(stageScene->activeCamera, local.modes[presetIndex], *sceneObjectSlots);
     setStageHudVisible(0);
 }
 
-void setSiteDecelerationCamera(s32 arg0)
+void setSiteDecelerationCamera(s32 hideHud)
 {
     s32 n;
     s32 a;
 
-    if (arg0 != 0) {
+    if (hideHud != 0) {
         n = 0x100;
         a = 0;
     } else {
@@ -1105,22 +1111,22 @@ void setSiteDecelerationCamera(s32 arg0)
     setCameraMode(stageScene->activeCamera, n, *sceneObjectSlots);
 }
 
-void setInitialFlightCamera(s32 arg0)
+void setInitialFlightCamera(s32 flightFlags)
 {
-    s32 arg1;
+    s32 mode;
 
-    arg0 &= 0x6300;
-    if (arg0 != 0) {
-        arg1 = 0x400;
+    flightFlags &= 0x6300;
+    if (flightFlags != 0) {
+        mode = 0x400;
     } else {
         if (gameDisplayState->playerCameraChoice != 0) {
-            arg1 = 2;
+            mode = 2;
         } else {
-            arg1 = 1;
+            mode = 1;
         }
     }
 
-    setCameraMode(stageScene->activeCamera, arg1, sceneObjectSlots[0]);
+    setCameraMode(stageScene->activeCamera, mode, sceneObjectSlots[0]);
     setStageHudVisible(1);
 }
 

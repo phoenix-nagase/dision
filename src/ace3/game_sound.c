@@ -230,14 +230,14 @@ int playGameSampleOnVoice(int a0, int a1)
     return a1;
 }
 
-int playGameSampleOnFreeVoice(int arg0)
+int playGameSampleOnFreeVoice(int sampleId)
 {
     int v;
 
     v = reservePooledVoice();
     if (v == 0xFF)
         return 0xFF;
-    initGameVoice(arg0, v);
+    initGameVoice(sampleId, v);
     return v;
 }
 
@@ -838,10 +838,10 @@ u8 updateApproachSound(void *a_, void *b_)
     return b->voiceIndex;
 }
 
-void initVoiceModulation(u8 *arg0, u8 arg1)
+void initVoiceModulation(u8 *modulation, u8 initialValue)
 {
-    arg0[0] = 0;
-    arg0[1] = arg1;
+    modulation[0] = 0;
+    modulation[1] = initialValue;
 }
 
 void setVoiceVolumeModulation(unsigned char *a0, unsigned char a1, unsigned char a2)
@@ -1156,7 +1156,7 @@ extern TrackedVoicePreset trackedVoicePresets[5];
 void limitGameVoiceVolumeStep(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3);
 
 /* Each slot drives three channels. The first and third also run effect envelopes. */
-void updateTrackedVoices(void *arg0)
+void updateTrackedVoices(void *listener)
 {
 #ifdef REGION_INTERNATIONAL
     enum { TRACKED_VOLUME_PERCENT = 60 };
@@ -1216,7 +1216,7 @@ void updateTrackedVoices(void *arg0)
             setGameVoiceVolume(third, 0, 0);
             continue;
         }
-        updateSoundDirection(dir, arg0, pos);
+        updateSoundDirection(dir, listener, pos);
         setGameVoiceVolume(third, 0x1000, 0x1000);
         stepVoiceModulation((EffA *)thirdEffect);
         attenuateGameVoiceByDistance(third, dir, 4);
@@ -1323,7 +1323,7 @@ void stopEngineVoices(void)
 /* Updates the three engine sounds from the flight state: starts them on the
  * first call, then sets each one's pitch and stereo volume. Retail keeps v0
  * live to the exit, so it is not a void function, though it sets no value. */
-s32 updateEngineVoices(FlightAudio *arg0)
+s32 updateEngineVoices(FlightAudio *audio)
 {
     /* The fields of a gameSampleDescriptors record this function reads. */
     typedef struct {
@@ -1345,19 +1345,19 @@ s32 updateEngineVoices(FlightAudio *arg0)
         engineVoicesStarted++;
     }
     if (engineVoiceSlot2 != 0xFF) {
-        setGameVoiceNote(engineVoiceSlot2, offsetPackedNote(SOUNDS[engineSampleId2].pitch, (s16)arg0->throttle >> 4));
-        t = (s16)arg0->throttle >> 2;
+        setGameVoiceNote(engineVoiceSlot2, offsetPackedNote(SOUNDS[engineSampleId2].pitch, (s16)audio->throttle >> 4));
+        t = (s16)audio->throttle >> 2;
         setGameVoiceVolume(engineVoiceSlot2, SOUNDS[engineSampleId2].left + t, SOUNDS[engineSampleId2].right + t);
     }
     if (engineVoiceSlot1 != 0xFF) {
-        setGameVoiceNote(engineVoiceSlot1, offsetPackedNote(SOUNDS[engineSampleId1].pitch, ((arg0->speed - 0x24000) << 9) >> 16));
-        t = arg0->retainedRollRate << 2;
+        setGameVoiceNote(engineVoiceSlot1, offsetPackedNote(SOUNDS[engineSampleId1].pitch, ((audio->speed - 0x24000) << 9) >> 16));
+        t = audio->retainedRollRate << 2;
         setGameVoiceVolume(engineVoiceSlot1, SOUNDS[engineSampleId1].left - t, SOUNDS[engineSampleId1].right + t);
     }
     if (engineVoiceSlot0 != 0xFF) {
-        setGameVoiceNote(engineVoiceSlot0, offsetPackedNote(SOUNDS[engineSampleId0].pitch, (abs(arg0->retainedPitchRate) << 18) >> 16));
-        t = abs(arg0->retainedPitchRate) << 3;
-        v = arg0->groundClearance - 0x200000;
+        setGameVoiceNote(engineVoiceSlot0, offsetPackedNote(SOUNDS[engineSampleId0].pitch, (abs(audio->retainedPitchRate) << 18) >> 16));
+        t = abs(audio->retainedPitchRate) << 3;
+        v = audio->groundClearance - 0x200000;
         if (v < 0) {
             v = 0;
         }

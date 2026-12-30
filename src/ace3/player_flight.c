@@ -1834,7 +1834,7 @@ s32 probeGroundHeight(V3_800711FC *a0, s16 *a1, s32 *a2) {
     return 0;
 }
 
-void queuePlayerGunParticle(s32 arg0)
+void queuePlayerGunParticle(s32 particleKind)
 {
     MATRIX m;
     SceneObject *obj = sceneObjectSlots[0];
@@ -1854,7 +1854,7 @@ void queuePlayerGunParticle(s32 arg0)
     rotatedPose.rotation.vx = obj->rotation.vx;
     rotatedPose.rotation.vy = obj->rotation.vy;
     rotatedPose.rotation.vz = obj->rotation.vz;
-    queueParticleKind(obj->flags, &rotatedPose, &obj->velocity, arg0);
+    queueParticleKind(obj->flags, &rotatedPose, &obj->velocity, particleKind);
 }
 
 void playGunFirePadEffect(int);
@@ -1948,25 +1948,25 @@ void fireGun6(void)
     }
 }
 
-void buildPlayerWeaponLaunchPose(SceneObject *arg0, ObjectPose *arg1)
+void buildPlayerWeaponLaunchPose(SceneObject *player, ObjectPose *launchPose)
 {
     MATRIX m;
     SVECTOR *v = &displayScene->secondary.effects->weaponLaunchOffsets[playerFlightOutput->weaponAmmo & 1];
 
-    buildYxzRotationQ12(&arg0->rotation, &m);
+    buildYxzRotationQ12(&player->rotation, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(v);
     gte_rtv0();
-    gte_stlvnl(&arg1->position);
-    arg1->position.vx <<= 4;
-    arg1->position.vy <<= 4;
-    arg1->position.vz <<= 4;
-    arg1->position.vx += arg0->position.vx;
-    arg1->position.vy += arg0->position.vy;
-    arg1->position.vz += arg0->position.vz;
-    arg1->rotation.vx = arg0->rotation.vx;
-    arg1->rotation.vy = arg0->rotation.vy;
-    arg1->rotation.vz = arg0->rotation.vz;
+    gte_stlvnl(&launchPose->position);
+    launchPose->position.vx <<= 4;
+    launchPose->position.vy <<= 4;
+    launchPose->position.vz <<= 4;
+    launchPose->position.vx += player->position.vx;
+    launchPose->position.vy += player->position.vy;
+    launchPose->position.vz += player->position.vz;
+    launchPose->rotation.vx = player->rotation.vx;
+    launchPose->rotation.vy = player->rotation.vy;
+    launchPose->rotation.vz = player->rotation.vz;
 }
 
 int countFreeAndArmFirstWeaponSlot(char *p, int n, char c)
@@ -2183,14 +2183,14 @@ void firePlayerUnguidedProjectile(char *a0)
     spawnUnguidedProjectile(s->flags, &buf, &s->velocity, playerFlightOutput->lockedTargetSlot);
 }
 
-void firePlayerBallisticAreaProjectile(char *arg0)
+void firePlayerBallisticAreaProjectile(char *weaponSlots)
 {
     SceneObject *s0;
     ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
         return;
-    if (countFreeAndArmFirstWeaponSlot(arg0, playerFlightOutput->weaponSlotCount, 0xB4) == 0)
+    if (countFreeAndArmFirstWeaponSlot(weaponSlots, playerFlightOutput->weaponSlotCount, 0xB4) == 0)
         return;
     playerFlightState->flightEventFlags |= 0x4000;
     playerFlightOutput->weaponAmmo--;

@@ -123,31 +123,31 @@ _Static_assert(sizeof(Track) == 12, "stream track stride");
 _Static_assert(sizeof(narrowChannelOffsets[0]) == 16, "paired channel offsets");
 #endif
 
-void selectMissionFlightControl(s32 arg0)
+void selectMissionFlightControl(s32 controlFlags)
 {
     s32 kind = sceneObjectSlots[0]->objectTypeId;
-    s32 idx = arg0 & 0xFF;
+    s32 idx = controlFlags & 0xFF;
 
-    if (arg0 & 0x100) {
+    if (controlFlags & 0x100) {
         flightTargetMode = 0;
         selectedTargetSite = &targetSites[idx];
-    } else if (arg0 & 0x200) {
+    } else if (controlFlags & 0x200) {
         flightTargetMode = 1;
         selectedTargetSite = &targetSites[idx];
-    } else if (arg0 & 0x400) {
+    } else if (controlFlags & 0x400) {
         flightTargetMode = 2;
         selectedTargetObject = &targetObjectOffsets[idx];
         selectedTargetAircraft = &targetAircraftOffsets[kind];
-    } else if (arg0 & 0x800) {
+    } else if (controlFlags & 0x800) {
         flightTargetMode = 3;
         selectedTargetObject = &targetObjectOffsets[idx];
         selectedTargetAircraft = &targetAircraftOffsets[kind];
-    } else if (arg0 & 0x1000) {
+    } else if (controlFlags & 0x1000) {
         flightTargetMode = 4;
-    } else if (arg0 & 0x2000) {
+    } else if (controlFlags & 0x2000) {
         flightTargetMode = 5;
         selectedTargetSite = &targetSites[idx];
-    } else if (arg0 & 0x4000) {
+    } else if (controlFlags & 0x4000) {
         flightTargetMode = 6;
         selectedTargetSite = &targetSites[idx];
     }
@@ -396,7 +396,7 @@ void stepPlayerCrash(SceneObject *o, PlayerFlightState *s)
     }
 }
 
-void setSiteDecelerationCamera(s32 arg0);
+void setSiteDecelerationCamera(s32 hideHud);
 
 void stepSiteDeceleration(SceneObject *player, PlayerFlightState *st, s32 fast)
 {
@@ -1299,30 +1299,30 @@ void measureOffsetPoseDelta(CamPose *a, VECTOR *offsetA, CamPose *b, VECTOR *off
     }
 }
 
-s32 checkObjectApproachAlignment(SceneObject *player, TargetObjectOffset *target, TargetAircraftOffset *local, TargetView *arg3)
+s32 checkObjectApproachAlignment(SceneObject *player, TargetObjectOffset *target, TargetAircraftOffset *local, TargetView *approachView)
 {
     s32 ret;
     s32 a;
     s32 b;
 
     measureOffsetPoseDelta((CamPose *)&sceneObjectSlots[target->objectIndex]->position, &target->offset,
-                  (CamPose *)&player->position, &local->offset, arg3);
-    a = abs(arg3->delta.rot.vx);
-    b = abs(arg3->delta.rot.vy);
+                  (CamPose *)&player->position, &local->offset, approachView);
+    a = abs(approachView->delta.rot.vx);
+    b = abs(approachView->delta.rot.vy);
     ret = a < 0x16D;
     if (b >= 0x16D) {
         ret = 0;
     }
-    if (abs(arg3->delta.rot.vz) >= 0x16D) {
+    if (abs(approachView->delta.rot.vz) >= 0x16D) {
         ret = 0;
     }
-    if (abs(arg3->delta.pos.vx) > 0x32000) {
+    if (abs(approachView->delta.pos.vx) > 0x32000) {
         ret = 0;
     }
-    if (abs(arg3->delta.pos.vy) > 0x50000) {
+    if (abs(approachView->delta.pos.vy) > 0x50000) {
         ret = 0;
     }
-    if (abs(arg3->delta.pos.vz) > 0x96000) {
+    if (abs(approachView->delta.pos.vz) > 0x96000) {
         ret = 0;
     }
     return ret;
@@ -1358,10 +1358,10 @@ s32 isZeroGravityDescentAligned(VECTOR *pos, TargetSite *camera)
     return abs(y) < 0x1C8;
 }
 
-void setSiteApproachControl(s32 arg0, s32 arg1)
+void setSiteApproachControl(s32 variant, s32 pairIndex)
 {
     s32 modes[] = {8, 8, 0x10, 0x10, 0x20, 0x40};
-    s32 i = arg1 * 2 + arg0;
+    s32 i = pairIndex * 2 + variant;
 
     if (modes[i] == 8) {
         playerFlightState->controlFlags = 4;
@@ -1382,10 +1382,10 @@ void setSiteApproachControl(s32 arg0, s32 arg1)
     playerFlightState->modeStep = 0;
 }
 
-void setObjectApproachControl(s32 arg0, s32 arg1)
+void setObjectApproachControl(s32 variant, s32 pairIndex)
 {
     s32 modes[] = {0x100, 0x100, 0x200, 0x200, 0x400, 0x400, 0x800, 0x1000};
-    s32 i = arg1 * 2 + arg0;
+    s32 i = pairIndex * 2 + variant;
 
     if (modes[i] == 0x100) {
         playerFlightState->controlFlags = 8;
@@ -1419,10 +1419,10 @@ void setTakeoffHoldControl(void)
     a->modeStep = 0;
 }
 
-void setTakeoffControl(s32 arg0, s32 arg1)
+void setTakeoffControl(s32 variant, s32 pairIndex)
 {
     s32 modes[] = {0x4000, 0x8000, 0x10000, 0x10000, 4, 4};
-    s32 i = arg1 * 2 + arg0;
+    s32 i = pairIndex * 2 + variant;
 
     if (modes[i] == 0x4000 || modes[i] == 0x8000) {
         playerFlightState->takeoffVoice = -1;

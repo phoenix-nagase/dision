@@ -32,7 +32,7 @@ void runMenuPageFrame(void)
     if (SAVE_MENU->hidePortSelection == 0)
         setDrawSelectionByte(0x10, SAVE_MENU->port);
     else
-        *(u8 *)(menuGridState[0x17] + 0x10) = 2;
+        ((u8 *)MENU_GRID_SELECTION)[0x10] = 2;
     setDrawSelectionByte(0x11, 0);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
@@ -428,21 +428,21 @@ int copyOffsetListPointers(int **source, int **out)
     return count;
 }
 
-int uploadMenuTimBundle(int arg)
+int uploadMenuTimBundle(int bundleAddress)
 {
     int *p;
     int val;
     s32 **q;
 
     p = (int *)allocResidentBytes(0x30000);
-    if (*(int *)arg == 0x1A7A6C55) {
-        decodeUlz((void *)arg, p);
+    if (*(int *)bundleAddress == 0x1A7A6C55) {
+        decodeUlz((void *)bundleAddress, p);
         q = relocateOffsetList(p);
         val = *p;
         uploadTimList(q, val);
     } else {
-        q = relocateOffsetList((void *)arg);
-        val = *(int *)arg;
+        q = relocateOffsetList((void *)bundleAddress);
+        val = *(int *)bundleAddress;
         uploadTimList(q, val);
     }
     DrawSync(0);
@@ -450,24 +450,24 @@ int uploadMenuTimBundle(int arg)
     return 1;
 }
 
-int uploadMenuTimBundleWithScratchSize(int arg, int a1)
+int uploadMenuTimBundleWithScratchSize(int bundleAddress, int scratchSize)
 {
     int r;
     s32 **images;
 
-    r = (int)allocResidentBytes(a1);
-    if (*(int *)arg == 0x1A7A6C55)
+    r = (int)allocResidentBytes(scratchSize);
+    if (*(int *)bundleAddress == 0x1A7A6C55)
     {
-        decodeUlz((void *)arg, (void *)r);
+        decodeUlz((void *)bundleAddress, (void *)r);
         images = relocateOffsetList((void *)r);
-        a1 = *(int *)r;
+        scratchSize = *(int *)r;
     }
     else
     {
-        images = relocateOffsetList((void *)arg);
-        a1 = *(int *)arg;
+        images = relocateOffsetList((void *)bundleAddress);
+        scratchSize = *(int *)bundleAddress;
     }
-    uploadTimList(images, a1);
+    uploadTimList(images, scratchSize);
     DrawSync(0);
     setResidentArenaCursor(r);
     return 1;
@@ -497,45 +497,45 @@ int uploadMenuTimsIndividually(int *p)
     return 1;
 }
 
-void uploadMenuTim(int arg)
+void uploadMenuTim(int timAddress)
 {
     int s0;
 
     s0 = (int)allocResidentBytes(0x9000);
-    if (*(int *)arg == 0x1A7A6C55)
+    if (*(int *)timAddress == 0x1A7A6C55)
     {
-        decodeUlz((void *)arg, (void *)s0);
+        decodeUlz((void *)timAddress, (void *)s0);
         uploadTim((void *)s0);
     }
     else
     {
-        uploadTim((void *)arg);
+        uploadTim((void *)timAddress);
     }
     DrawSync(0);
     setResidentArenaCursor(s0);
 }
 
-void uploadMenuTimAt(int a0, int a1, int a2, int a3, short arg4)
+void uploadMenuTimAt(int timAddress, int x, int y, int clutX, short clutY)
 {
     int s1;
 
     s1 = (int)allocResidentBytes(0x9000);
-    if (*(int *)a0 == 0x1A7A6C55) {
-        decodeUlz((void *)a0, (void *)s1);
-        uploadTimAt((u_long *)s1, (short)a1, (short)a2, (short)a3, arg4);
+    if (*(int *)timAddress == 0x1A7A6C55) {
+        decodeUlz((void *)timAddress, (void *)s1);
+        uploadTimAt((u_long *)s1, (short)x, (short)y, (short)clutX, clutY);
     } else {
-        uploadTimAt((u_long *)a0, (short)a1, (short)a2, (short)a3, arg4);
+        uploadTimAt((u_long *)timAddress, (short)x, (short)y, (short)clutX, clutY);
     }
     DrawSync(0);
     setResidentArenaCursor(s1);
 }
 
-void uploadMenuTimsAndPreparePaletteFade(int arg) {
+void uploadMenuTimsAndPreparePaletteFade(int bundleAddress) {
     Ovl2Gs *p;
     int i;
     int c;
 
-    uploadMenuTimBundleWithScratchSize(arg, 0x10000);
+    uploadMenuTimBundleWithScratchSize(bundleAddress, 0x10000);
     p = (Ovl2Gs *)*(int * volatile *)&menuGraphics;
     StoreImage(&p->paletteRect, (u_long *)p->paletteTo);
     DrawSync(0);

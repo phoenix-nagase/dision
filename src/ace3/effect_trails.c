@@ -290,7 +290,7 @@ void emitTimedVelocityEffect(void *a0, void *a1, u32 a2, u32 a3)
     dispatchVelocityEffect(a0, a1, a3);
 }
 
-void emitPlayerCrashExplosion(void *arg0, void *arg1)
+void emitPlayerCrashExplosion(void *position, void *velocity)
 {
     extern void emitMovingFlashExplosion(s32, s32, s32);
     EffectPoint *e;
@@ -301,9 +301,9 @@ void emitPlayerCrashExplosion(void *arg0, void *arg1)
     s32 life;
     s32 i;
 
-    x = ((s32 *)arg0)[0];
-    y = ((s32 *)arg0)[1];
-    z = ((s32 *)arg0)[2];
+    x = ((s32 *)position)[0];
+    y = ((s32 *)position)[1];
+    z = ((s32 *)position)[2];
     if (stageScene->flags & 0x100) {
         emitMovingFlashExplosion(x, y, z);
         return;
@@ -325,9 +325,9 @@ void emitPlayerCrashExplosion(void *arg0, void *arg1)
         p->z = z;
         *(s32 *)&p->drawKind = 0x2BC0000;
     }
-    vy = -((s32 *)arg1)[1] >> 12;
-    vz = -((s32 *)arg1)[2] >> 12;
-    vx = -((s32 *)arg1)[0] >> 12;
+    vy = -((s32 *)velocity)[1] >> 12;
+    vz = -((s32 *)velocity)[2] >> 12;
+    vx = -((s32 *)velocity)[0] >> 12;
     life = (vx & 0x3F) + 0x258;
     for (i = 0; i < 20; i++) {
         s32 r;
@@ -445,10 +445,10 @@ void recordAndEmitPlayerCrashTrail(void *a0, void *a1, int a2)
     emitPlayerCrashTrail(a0, a1, a2);
 }
 
-void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3)
+void emitSurfaceOrFlashTrail(void *position, void *velocity, int effectKind, unsigned int unused)
 {
-    s32 *p = (s32 *)arg0;
-    s32 *v = (s32 *)arg1;
+    s32 *p = (s32 *)position;
+    s32 *v = (s32 *)velocity;
     EffectPoint *e;
     StageParticle *q;
     s32 vx, vy, vz;
@@ -465,7 +465,7 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
     pz = p[2] + vz + (((rand() & 0x3F) - 0x20) << 12);
     vz >>= 9;
     r = rand();
-    if (arg2 == 1) {
+    if (effectKind == 1) {
         emitSurfaceParticle((VECTOR *)p, 0x200);
     } else {
         e = (EffectPoint *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
@@ -597,16 +597,16 @@ void emitAlternatingParticles(s32 *a0, int a1)
     }
 }
 
-void recordAndEmitAlternatingParticles(void *arg0, int arg1)
+void recordAndEmitAlternatingParticles(void *position, int variant)
 {
     int *p;
 
     if (stageScene->flags & 0x100)
         return;
 
-    p = queuePositionEffect(2, arg0);
-    p[1] = (p[1] & ~0xF00) | ((arg1 & 0xF) << 8);
-    emitAlternatingParticles(arg0, arg1);
+    p = queuePositionEffect(2, position);
+    p[1] = (p[1] & ~0xF00) | ((variant & 0xF) << 8);
+    emitAlternatingParticles(position, variant);
 }
 
 void emitPresetTrailParticle(void *pos, void *velocity, int c)
@@ -709,7 +709,7 @@ void emitScrapeSparkTowardContact(int *a, int *velocity, int *b, int arg)
     recordAndEmitScrapeSpark(v, velocity, arg);
 }
 
-void emitReverseTrailParticle(void *arg0, void *arg1)
+void emitReverseTrailParticle(void *position, void *velocity)
 {
     s32 x, y, z;
     EffectPoint *p;
@@ -719,12 +719,12 @@ void emitReverseTrailParticle(void *arg0, void *arg1)
     if (p == 0)
         return;
 
-    x = ((s32 *)arg1)[0];
-    y = ((s32 *)arg1)[1];
-    z = ((s32 *)arg1)[2];
-    p->x = ((s32 *)arg0)[0] - x;
-    p->y = ((s32 *)arg0)[1] - y;
-    p->z = ((s32 *)arg0)[2] - z;
+    x = ((s32 *)velocity)[0];
+    y = ((s32 *)velocity)[1];
+    z = ((s32 *)velocity)[2];
+    p->x = ((s32 *)position)[0] - x;
+    p->y = ((s32 *)position)[1] - y;
+    p->z = ((s32 *)position)[2] - z;
     p->motionFlags = 0x87;
 
     r = rand();

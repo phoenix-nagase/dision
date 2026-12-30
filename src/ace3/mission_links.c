@@ -145,32 +145,32 @@ void applyMissionObjectLinks(void)
     }
 }
 
-void enableMissionObjectLink(s32 arg0)
+void enableMissionObjectLink(s32 linkIndex)
 {
     ObjectLinkDef *p;
     s32 *t = objectSlotFlags;
     /* FAKE(expr): both addresses are summed as integers, index first; as
        pointer arithmetic the sums come out base first. */
-    s32 *q = (s32 *)(arg0 * 4 + (s32)missionObjectLinkFlags);
+    s32 *q = (s32 *)(linkIndex * 4 + (s32)missionObjectLinkFlags);
 
     *q |= 1;
-    p = (ObjectLinkDef *)(arg0 * 0x14 + (s32)objectLinkDefs);
+    p = (ObjectLinkDef *)(linkIndex * 0x14 + (s32)objectLinkDefs);
     t[p->sourceSlot] |= 0x200000;
     t[p->destinationSlot] |= 0x400000;
 }
 
-void disableMissionObjectLink(s32 arg0)
+void disableMissionObjectLink(s32 linkIndex)
 {
     /* FAKE(expr): both addresses are summed as integers, index first, as
        in enableMissionObjectLink. */
-    s32 *q = (s32 *)(arg0 * 4 + (s32)missionObjectLinkFlags);
+    s32 *q = (s32 *)(linkIndex * 4 + (s32)missionObjectLinkFlags);
 
     if (*q & 1) {
         ObjectLinkDef *p;
         s32 *t = objectSlotFlags;
 
         *q &= ~1;
-        p = (ObjectLinkDef *)(arg0 * 0x14 + (s32)objectLinkDefs);
+        p = (ObjectLinkDef *)(linkIndex * 0x14 + (s32)objectLinkDefs);
         t[p->sourceSlot] &= ~0x200000;
         t[p->destinationSlot] &= ~0x400000;
     }
@@ -771,9 +771,9 @@ void resetPlayerFlightFromMissionPose(s32 unused)
     resetPlayerFlightAtPose(&v);
 }
 
-s32 resetObjectSlotState(s32 arg0)
+s32 resetObjectSlotState(s32 objectSlot)
 {
-    ObjectSlotState *p = objectSlotState[arg0];
+    ObjectSlotState *p = objectSlotState[objectSlot];
 
     p->trackingFlags = 0;
     p->playerDistance = 0x100000;

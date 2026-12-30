@@ -258,7 +258,7 @@ void showRecordPage(void)
     *recordPageState = one;
     uploadPageRows(recordPageState[5]);
     uploadRecordPageSelection(recordPageState[4]);
-    ((MenuDrawSelection *)menuGridState[0x17])->recordPageVisible = one;
+    MENU_GRID_SELECTION->recordPageVisible = one;
 }
 
 /* Frames the page arrow stays lit after a page change. */
@@ -268,7 +268,7 @@ extern int pageArrowFrames;
 #define PG_PAGE (((RecordPage *)recordPageState)->page)
 #define PG_COUNT (((RecordPage *)recordPageState)->count)
 #define PG_LAST ((PG_COUNT - 1) / 4)
-#define PG_ARROWS (((MenuDrawSelection *)menuGridState[0x17])->view.list.pageArrow)
+#define PG_ARROWS (MENU_GRID_SELECTION->view.list.pageArrow)
 #define PAD_HELD (*(int *)(gameDisplayState + 0x128))
 #define PAD_NEW (*(int *)(gameDisplayState + 0x12C))
 #define PAD_REPEAT (*(int *)(gameDisplayState + 0x130))
@@ -352,7 +352,7 @@ void handleRecordPageInput(void)
         recordPageState[0] = 2;
         playGameSample(0x3B);
     }
-    ((MenuDrawSelection *)menuGridState[0x17])->view.list.selectedRow = PG_ROW;
+    MENU_GRID_SELECTION->view.list.selectedRow = PG_ROW;
 }
 
 void applyRecordPageAction(void) {
@@ -380,7 +380,7 @@ void showRecordDifficultyMenu(void)
 
 void handleRecordDifficultyInput(void)
 {
-    ((MenuDrawSelection *)menuGridState[0x17])->view.recordDifficulty.pageArrow = 0;
+    MENU_GRID_SELECTION->view.recordDifficulty.pageArrow = 0;
     if (OVL2_CX->pressedOrRepeat & 2) {
         int a = ((GameDisplayState *)gameDisplayState)->difficulty;
         if (a < 2) {
@@ -411,7 +411,7 @@ void handleRecordDifficultyInput(void)
             playGameSample(0x3B);
         }
     }
-    ((MenuDrawSelection *)menuGridState[0x17])->view.recordDifficulty.difficulty =
+    MENU_GRID_SELECTION->view.recordDifficulty.difficulty =
         *(u8 *)&((GameDisplayState *)gameDisplayState)->difficulty;
 }
 

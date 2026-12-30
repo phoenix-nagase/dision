@@ -91,9 +91,9 @@ void beginStageHandoff(void)
     retractMenuPathSprites();
     playGameSample(0x68);
     if (OVL2_CX->menuModeFlags & 0x10) {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x2E] = 0;
+        ((unsigned char *)((MenuGridPrefix *)menuGridState)->selection)[0x2E] = 0;
     } else {
-        ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x2E] = 1;
+        ((unsigned char *)((MenuGridPrefix *)menuGridState)->selection)[0x2E] = 1;
     }
 }
 

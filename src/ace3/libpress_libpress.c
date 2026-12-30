@@ -8,7 +8,7 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-u32 *DecDCTGetEnv(u32 *arg0);
+u32 *DecDCTGetEnv(u32 *environment);
 u32 *DecDCTPutEnv(u32 *a0);
 void startMdecInputDma(u32 *p, u32 x);   /* MDEC_in */
 int resetMdecOnTimeout(const char *);
@@ -26,27 +26,27 @@ void DecDCTReset(int arg)
     resetMdec(arg);
 }
 
-u32 *DecDCTGetEnv(u32 *arg0) {
+u32 *DecDCTGetEnv(u32 *environment) {
     int i;
     u32 *dst;
     u32 *src;
 
-    dst = arg0;
+    dst = environment;
     src = mdecQuant.luma;
     for (i = 15; i != -1; i--) {
         *dst++ = *src++;
     }
-    dst = arg0 + 16;
+    dst = environment + 16;
     src = mdecQuant.chroma;
     for (i = 15; i != -1; i--) {
         *dst++ = *src++;
     }
-    dst = arg0 + 32;
+    dst = environment + 32;
     src = mdecScale.coefficients;
     for (i = 31; i != -1; i--) {
         *dst++ = *src++;
     }
-    return arg0;
+    return environment;
 }
 
 u32 *DecDCTPutEnv(u32 *a0)

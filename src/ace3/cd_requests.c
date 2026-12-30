@@ -202,7 +202,7 @@ void clearStreamRingStates(void);
 #define REQ cdReadRequestPtr
 #define CDS cdDriveStatePtr
 
-s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
+s32 submitCdIndexEntry(u32 *entry, s32 destinationAddress, s32 ringSize, void (*done)(s32), s32 flags)
 {
     s32 sync;
     s32 kind;
@@ -233,14 +233,14 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
     case 0:
         REQ->advance = advanceCdRead;
         REQ->poll = 0;
-        REQ->readCursor = arg1;
+        REQ->readCursor = destinationAddress;
         REQ->remaining = entry[0] & 0x7FFFF;
         REQ->endSector = REQ->startSector + (s32)((entry[0] & 0x7FFFF) - 1) / 512;
         break;
     case 1:
         REQ->advance = advanceCdStream;
         REQ->poll = pollCdStream;
-        REQ->readCursor = arg1;
+        REQ->readCursor = destinationAddress;
         REQ->flags |= 0x2000;
         REQ->filterByte0 = 1;
         REQ->channel = (entry[0] >> 19) & 0x1F;
@@ -254,7 +254,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         if (flags & 0x800) {
             CDS->deferWhileMdecBusy = 1;
         }
-        initStreamRing((s32 *)arg1, arg2, wait);
+        initStreamRing((s32 *)destinationAddress, ringSize, wait);
         clearStreamRingStates();
         REQ->deadlineTick = tick + 2;
         REQ->deadlineTick += SECTOR_TICKS(REQ->remaining);
@@ -287,7 +287,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         REQ->advance = advanceCdStream;
         REQ->poll = pollCdStream;
         REQ->flags |= 0x2000;
-        REQ->readCursor = arg1;
+        REQ->readCursor = destinationAddress;
         REQ->filterByte0 = 1;
         REQ->channel = (entry[0] >> 19) & 0x1F;
         REQ->remaining = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
@@ -297,7 +297,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
             wait = 0;
         }
         REQ->endSector = REQ->startSector + REQ->remaining - 1;
-        initStreamRing((s32 *)arg1, arg2, wait);
+        initStreamRing((s32 *)destinationAddress, ringSize, wait);
         clearStreamRingStates();
         REQ->deadlineTick = tick + 2;
         REQ->deadlineTick += SECTOR_TICKS(REQ->remaining);

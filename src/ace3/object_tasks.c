@@ -11,8 +11,8 @@ PrimaryObjectBinding *primaryObjectBindings;
 StageScene *stageScene;
 SceneObject **sceneObjectSlots;
 
-s32 updatePrimaryGun(s32 arg0);
-s32 updatePrimaryLauncher(s32 arg0);
+s32 updatePrimaryGun(s32 i);
+s32 updatePrimaryLauncher(s32 i);
 s32 getRadioCueState(void);
 int getGameVoiceState(int a0);
 extern ParticlePools *particlePools;
@@ -319,11 +319,11 @@ void updateObjectSteering(void)
     }
 }
 
-s32 checkObjectFloorApproach(s32 arg0)
+s32 checkObjectFloorApproach(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
-    s32 lim = primaryObjectBindings[arg0].behaviorParams->floorY;
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    PrimaryFlightProfile *q = primaryObjectBindings[objectSlot].flightParams;
+    s32 lim = primaryObjectBindings[objectSlot].behaviorParams->floorY;
     s32 y = e->position.vy;
     s32 t;
     s32 a;
@@ -351,11 +351,11 @@ s32 checkObjectFloorApproach(s32 arg0)
     return a >= t;
 }
 
-s32 checkObjectCeilingApproach(s32 arg0)
+s32 checkObjectCeilingApproach(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
-    s32 lim = primaryObjectBindings[arg0].behaviorParams->ceilingY;
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    PrimaryFlightProfile *q = primaryObjectBindings[objectSlot].flightParams;
+    s32 lim = primaryObjectBindings[objectSlot].behaviorParams->ceilingY;
     s32 y = e->position.vy;
     s32 t;
     s32 a;
@@ -383,9 +383,9 @@ s32 checkObjectCeilingApproach(s32 arg0)
     return a >= t;
 }
 
-s32 checkMissionBoundary(s32 arg0)
+s32 checkMissionBoundary(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
     s32 x;
     s32 y;
     s32 z;
@@ -415,10 +415,10 @@ s32 checkMissionBoundary(s32 arg0)
     return 0;
 }
 
-s32 updateTaskBoundsFlags(s32 arg0)
+s32 updateTaskBoundsFlags(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
     VECTOR tgt;
 
     p->flags |= 0x3000000;
@@ -804,10 +804,10 @@ void sampleDebriefPath(void)
     p->frames.ticks++;
 }
 
-void recordDebriefEvent(s32 arg0)
+void recordDebriefEvent(s32 objectSlot)
 {
     ReplayData *p = &gameDisplayState->replay;
-    SceneObject *obj = sceneObjectSlots[arg0];
+    SceneObject *obj = sceneObjectSlots[objectSlot];
     ReplayEvent *e = &gameDisplayState->replay.events[p->count];
     s32 v;
 #ifdef REGION_INTERNATIONAL
@@ -817,7 +817,7 @@ void recordDebriefEvent(s32 arg0)
 #endif
 
     e->id = obj->objectTypeId;
-    if (~objectSlotFlags[arg0] & 0x800) {
+    if (~objectSlotFlags[objectSlot] & 0x800) {
         return;
     }
     if (obj->objectTypeId == GROUP_TYPE) {
@@ -838,7 +838,7 @@ void recordDebriefEvent(s32 arg0)
     } else if (e->id == SECOND_ICON) {
         e->id = 0x73;
     } else if (e->id >= SECOND_ICON) {
-        if (objectSlotFlags[arg0] & 0x400) {
+        if (objectSlotFlags[objectSlot] & 0x400) {
             e->id = 0x70;
         } else {
             e->id = 0x71;
@@ -847,7 +847,7 @@ void recordDebriefEvent(s32 arg0)
     if (CURRENT_MISSION == 0x21 && obj->objectTypeId == OPPONENT_TYPE) {
         e->color = 1;
         missionPhaseState->opponentScore++;
-    } else if (objectSlotFlags[arg0] & 0x100) {
+    } else if (objectSlotFlags[objectSlot] & 0x100) {
         if (!(obj->hitSourceFlags & 0x3F)) {
             e->color = 4;
             missionPhaseState->playerScore++;
@@ -869,7 +869,7 @@ void recordDebriefEvent(s32 arg0)
         e->color = 1;
         missionPhaseState->opponentScore++;
     }
-    e->slot = arg0;
+    e->slot = objectSlot;
     v = ((obj->position.vx >> 12) + 0x40000) >> 11;
     if (v < 0) {
         v = 0;
@@ -919,9 +919,9 @@ s32 findLastColorZeroSlot(void)
     return -1;
 }
 
-s32 applyTerrainTileChanges(s32 arg0)
+s32 applyTerrainTileChanges(s32 changeSet)
 {
-    TerrainTileChange *p = &terrainTileChanges[terrainTileChangeStarts[arg0]];
+    TerrainTileChange *p = &terrainTileChanges[terrainTileChangeStarts[changeSet]];
 
     while (p->present != 0) {
         updateTerrainCellModel(p->column, p->row, p->replacementModel);
@@ -956,7 +956,7 @@ void resetPanelCue(void)
     panelCue.portraitSelector = 0;
 }
 
-s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2);
+s32 getPanelCueMaskBit(s32 selector, s32 mission, s32 cue);
 
 /* All callers supply events 0 through 9. */
 s32 requestPanelCue(s32 event, s32 delay, u8 selector)
@@ -1123,57 +1123,57 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
     return 1;
 }
 
-s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2)
+s32 getPanelCueMaskBit(s32 selector, s32 mission, s32 cue)
 {
-    if (arg1 < 0x1F) {
+    if (mission < 0x1F) {
         return 0;
     }
-    if (arg1 == 0x1F) {
-        arg1 = 0;
-    } else if (arg1 == 0x20) {
-        arg1 = 1;
-    } else if (arg1 == 0x21) {
-        arg1 = 2;
-    } else if (arg1 == 0x26) {
-        arg1 = 3;
-    } else if (arg1 == 0x27) {
-        arg1 = 4;
-    } else if (arg1 == 0x2F) {
-        arg1 = 5;
-    } else if (arg1 == 0x30) {
-        arg1 = 6;
-    } else if (arg1 == 0x35) {
-        arg1 = 7;
-    } else if (arg1 == 0x3A) {
-        arg1 = 8;
+    if (mission == 0x1F) {
+        mission = 0;
+    } else if (mission == 0x20) {
+        mission = 1;
+    } else if (mission == 0x21) {
+        mission = 2;
+    } else if (mission == 0x26) {
+        mission = 3;
+    } else if (mission == 0x27) {
+        mission = 4;
+    } else if (mission == 0x2F) {
+        mission = 5;
+    } else if (mission == 0x30) {
+        mission = 6;
+    } else if (mission == 0x35) {
+        mission = 7;
+    } else if (mission == 0x3A) {
+        mission = 8;
     } else {
         return 0;
     }
-    if (arg0 == 1) {
-        if (arg2 == 6) {
-            return panelCueMasks[arg1] & 0x10000000;
+    if (selector == 1) {
+        if (cue == 6) {
+            return panelCueMasks[mission] & 0x10000000;
         }
-        if (arg2 == 7) {
-            return panelCueMasks[arg1] & 0x100000;
+        if (cue == 7) {
+            return panelCueMasks[mission] & 0x100000;
         }
-        if (arg2 == 8) {
-            return panelCueMasks[arg1] & 0x1000;
+        if (cue == 8) {
+            return panelCueMasks[mission] & 0x1000;
         }
-        if (arg2 == 9) {
-            return panelCueMasks[arg1] & 0x10;
+        if (cue == 9) {
+            return panelCueMasks[mission] & 0x10;
         }
-    } else if (arg0 == 4) {
-        if (arg2 == 6) {
-            return panelCueMasks[arg1] & 0x1000000;
+    } else if (selector == 4) {
+        if (cue == 6) {
+            return panelCueMasks[mission] & 0x1000000;
         }
-        if (arg2 == 7) {
-            return panelCueMasks[arg1] & 0x10000;
+        if (cue == 7) {
+            return panelCueMasks[mission] & 0x10000;
         }
-        if (arg2 == 8) {
-            return panelCueMasks[arg1] & 0x100;
+        if (cue == 8) {
+            return panelCueMasks[mission] & 0x100;
         }
-        if (arg2 == 9) {
-            return panelCueMasks[arg1] & 1;
+        if (cue == 9) {
+            return panelCueMasks[mission] & 1;
         }
     }
     return 0;

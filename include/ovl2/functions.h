@@ -59,7 +59,7 @@ extern void queueViewerQuads(u_long *);
 extern int copyOffsetListPointers(int **, int **);
 extern void beginOverlayTextFrame(u_long *);
 #ifndef REGION_INTERNATIONAL
-extern void uploadMenuTimAt(int a0, int a1, int a2, int a3, short arg4);
+extern void uploadMenuTimAt(int timAddress, int x, int y, int clutX, short clutY);
 #endif
 extern int queuePictureRequest(void);
 extern void drawMenuTimer(void);

@@ -417,31 +417,31 @@ void queueReplayTerrainCellChange(int a0, int a1, int a2, int a3)
     p->newModelIndex = a2;
 }
 
-s32 getReplayObjectChangeMask(SceneObject *arg0, SceneObject *arg1)
+s32 getReplayObjectChangeMask(SceneObject *firstObject, SceneObject *secondObject)
 {
     s32 ret;
     s32 x0, y0, z0;
     s32 x1, y1, z1;
 
-    x0 = *(s16 *)&arg0->modelIndex;
-    x1 = *(s16 *)&arg1->modelIndex;
-    ret = (arg0->flags & 0x14000) != (arg1->flags & 0x14000);
+    x0 = *(s16 *)&firstObject->modelIndex;
+    x1 = *(s16 *)&secondObject->modelIndex;
+    ret = (firstObject->flags & 0x14000) != (secondObject->flags & 0x14000);
     if (x0 != x1) {
         ret |= 4;
     }
-    if (arg1->modelFlags & 4) {
-        x0 = (s16)arg0->modelFrameQ12;
-        x1 = (s16)arg1->modelFrameQ12;
+    if (secondObject->modelFlags & 4) {
+        x0 = (s16)firstObject->modelFrameQ12;
+        x1 = (s16)secondObject->modelFrameQ12;
         if (x0 != x1) {
             ret |= 8;
         }
     }
-    x0 = arg0->position.vx;
-    y0 = arg0->position.vy;
-    z0 = arg0->position.vz;
-    x1 = arg1->position.vx;
-    y1 = arg1->position.vy;
-    z1 = arg1->position.vz;
+    x0 = firstObject->position.vx;
+    y0 = firstObject->position.vy;
+    z0 = firstObject->position.vz;
+    x1 = secondObject->position.vx;
+    y1 = secondObject->position.vy;
+    z1 = secondObject->position.vz;
     x0 >>= 12;
     y0 >>= 12;
     z0 >>= 12;
@@ -457,12 +457,12 @@ s32 getReplayObjectChangeMask(SceneObject *arg0, SceneObject *arg1)
     if (z0 != z1) {
         ret |= 0x10;
     }
-    x0 = arg0->rotation.vx >> 2;
-    y0 = arg0->rotation.vy >> 2;
-    z0 = arg0->rotation.vz >> 2;
-    x1 = arg1->rotation.vx >> 2;
-    y1 = arg1->rotation.vy >> 2;
-    z1 = arg1->rotation.vz >> 2;
+    x0 = firstObject->rotation.vx >> 2;
+    y0 = firstObject->rotation.vy >> 2;
+    z0 = firstObject->rotation.vz >> 2;
+    x1 = secondObject->rotation.vx >> 2;
+    y1 = secondObject->rotation.vy >> 2;
+    z1 = secondObject->rotation.vz >> 2;
     if (x0 != x1) {
         ret |= 0x10;
     }

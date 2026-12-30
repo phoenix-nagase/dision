@@ -119,18 +119,18 @@ int measureTitleMenuCdLevel(void)
     return (short)((sum0 + sum1) / 2);
 }
 
-void initMenuHistory(s32 arg0)
+void initMenuHistory(s32 offsetList)
 {
     int i;
 
     menuHistory = (unsigned char *)allocResidentBytes(0xC);
-    *(s32 *)(menuHistory + 8) = (s32)relocateOffsetList((char *)arg0);
+    *(s32 *)(menuHistory + 8) = (s32)relocateOffsetList((char *)offsetList);
     for (i = 0; i < 8; i++)
         menuHistory[i] = 0;
     menuHistoryNoOp(i);
 }
 
-void menuHistoryNoOp(int arg0)
+void menuHistoryNoOp(int unused)
 {
     int i = 5;
 
@@ -158,9 +158,9 @@ int getMenuDiscCheckResult(void)
     return menuDiscCheck->result;
 }
 
-void setMenuDiscCheckStage(s32 arg0)
+void setMenuDiscCheckStage(s32 stage)
 {
-    menuDiscCheck->stage = arg0;
+    menuDiscCheck->stage = stage;
 }
 
 int resetMenuDiscCheck(void)
@@ -277,8 +277,8 @@ s16 getMenuSlotMode(int idx)
     return d->pageSlots[idx].mode;
 }
 
-void setMenuPageMask(s32 arg0) {
-    menuDrawContext->pageMask = arg0;
+void setMenuPageMask(s32 pageMask) {
+    menuDrawContext->pageMask = pageMask;
 }
 
 void setMenuTransition(s32 idx, s32 a1, s32 a2, s32 a3)
@@ -648,7 +648,7 @@ void drawScreenPositionGradients(void)
     titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
 }
 
-void drawAccountName(s16 x, s16 y, s32 arg2)
+void drawAccountName(s16 x, s16 y, s32 nameIndex)
 {
     LineQ q;
     s16 sx;
@@ -660,7 +660,7 @@ void drawAccountName(s16 x, s16 y, s32 arg2)
     setMenuTextRevealTick(getMenuTransitionTick(0xF));
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(x, y);
-    printMenuText(getAccountDisplayName(arg2));
+    printMenuText(getAccountDisplayName(nameIndex));
     if (menuDrawContext->accountDrawFlags & 4) {
         q.semi = 0;
         q.r = 0x28;
@@ -753,17 +753,17 @@ INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/title_transitions", downloadAccountLa
 INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/title_transitions", reopenAccountLabel);
 
 /* Draw the three entries of the card list, greyed "empty" where the mask
- * has no bit; arg1 == 1 hides the selected one. */
-void drawAccountList(s32 arg0, s32 arg1)
+ * has no bit. A hideSelected value of 1 masks the current slot. */
+void drawAccountList(s32 layout, s32 hideSelected)
 {
     s32 mask;
 
     mask = occupiedAccountMask();
-    if (arg1 == 1) {
+    if (hideSelected == 1) {
         mask &= ~(1 << titleMenuState->accountSlot);
     }
     if (menuDrawContext->accountDrawFlags & 2) {
-        if (arg0 == 0) {
+        if (layout == 0) {
             selectMenuFont(4);
             setMenuTextReveal(1, 1, 1);
             setMenuTextBlendMode(2);
@@ -793,7 +793,7 @@ void drawAccountList(s32 arg0, s32 arg1)
                 printMenuText(emptyAccountLabel);
             }
         }
-        if (arg0 == 1) {
+        if (layout == 1) {
             selectMenuFont(4);
             setMenuTextBlendMode(2);
             setMenuTextReveal(1, 1, 1);
@@ -803,8 +803,9 @@ void drawAccountList(s32 arg0, s32 arg1)
             } else {
                 setMenuTextOrigin(0x6A, 0xBD);
             }
-            arg0 = mask & 1;
-            if (arg0) {
+            /* The layout argument now holds each slot's occupancy bit. */
+            layout = mask & 1;
+            if (layout) {
                 setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(2, 0);
                 printMenuText(getAccountDisplayName(1));
@@ -818,8 +819,8 @@ void drawAccountList(s32 arg0, s32 arg1)
             } else {
                 setMenuTextOrigin(0x6A, 0xF2);
             }
-            arg0 = (mask >> 1) & 1;
-            if (arg0) {
+            layout = (mask >> 1) & 1;
+            if (layout) {
                 setMenuTextColor(0x80, 0x80, 0x80);
                 printMenuText(getAccountDisplayName(2));
             } else {
@@ -831,8 +832,8 @@ void drawAccountList(s32 arg0, s32 arg1)
             } else {
                 setMenuTextOrigin(0x6A, 0x125);
             }
-            arg0 = (mask >> 2) & 1;
-            if (arg0) {
+            layout = (mask >> 2) & 1;
+            if (layout) {
                 setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(4, 0);
                 printMenuText(getAccountDisplayName(3));

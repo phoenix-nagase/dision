@@ -60,8 +60,8 @@ void checkForAccountCards(void)
         setMenuTransition(1, 3, -1, -1);
         setMenuTransition(2, 1, 0, 0x14);
         p = titleMenuState;
-        v = *(unsigned short *)((char *)p + 0x4E);
-        *(unsigned short *)((char *)p + 0x4E) = v + 1;
+        v = *(unsigned short *)&p->pageStep;
+        *(unsigned short *)&p->pageStep = v + 1;
         setMenuScriptCondition(1, 0x18);
         pushMenuHistoryCode(0x17);
         p = titleMenuState;
@@ -191,8 +191,8 @@ void checkAccountCardError(void)
     setMenuScriptCondition(1, 0x1A);
     if (getCardPortStatus((*pp)->cardPort) == 1)
     {
-        t = *(u16 *)((char *)*pp + 0x4E);
-        *(u16 *)((char *)*pp + 0x4E) = t + 1;
+        t = *(u16 *)&(*pp)->pageStep;
+        *(u16 *)&(*pp)->pageStep = t + 1;
         resetMenuSlot(0x11);
         setMenuPageMask(0x20056);
         setMenuScriptCondition(1, 0x1C);
@@ -236,7 +236,7 @@ void updateAccountCardErrorPrompt(void)
 void checkAccountCardFormat(void)
 {
     if (getCardPortStatus(titleMenuState->cardPort) == 3) {
-        *(u16 *)((char *)titleMenuState + 0x4E) = *(u16 *)((char *)titleMenuState + 0x4E) + 1;
+        *(u16 *)&titleMenuState->pageStep = *(u16 *)&titleMenuState->pageStep + 1;
         resetMenuSlot(0x13);
         setMenuPageMask(0x80056);
         setMenuTransition(1, 3, -1, -1);
@@ -304,14 +304,14 @@ void checkAccountFileSpace(void)
     }
     if (r < 2) {
         p = (char *)titleMenuState;
-        v = *(u16 *)(p + 0x4E) + 1;
-        *(u16 *)(p + 0x4E) = v;
+        v = ((TitlePageStepView *)p)->pageStep + 1;
+        ((TitlePageStepView *)p)->pageStep = v;
         setMenuScriptCondition(1, 0x22);
         pushMenuHistoryCode(0x1E);
         setMenuPageMask(0x20016);
     } else {
         p = (char *)titleMenuState;
-        *(u16 *)(p + 0x4E) = *(u16 *)(p + 0x4E) + 2;
+        ((TitlePageStepView *)p)->pageStep = ((TitlePageStepView *)p)->pageStep + 2;
     }
 }
 
@@ -640,7 +640,7 @@ void updateAccountIndexWrite(void)
                       titleMenuState->accountSlot, 1);
     if (r == -1) {
         p = (char *)titleMenuState;
-        *(u16 *)(p + 0x4E) = *(u16 *)(p + 0x4E) + 2;
+        ((TitlePageStepView *)p)->pageStep = ((TitlePageStepView *)p)->pageStep + 2;
         setMenuScriptCondition(1, 0x28);
         setMenuPageMask(0x20016);
         pushMenuHistoryCode(0x23);
@@ -650,7 +650,7 @@ void updateAccountIndexWrite(void)
         copyWorkingAccountNameToPlayer();
         packWorkingAccount();
         p = (char *)titleMenuState;
-        *(u16 *)(p + 0x4E) = *(u16 *)(p + 0x4E) + 1;
+        ((TitlePageStepView *)p)->pageStep = ((TitlePageStepView *)p)->pageStep + 1;
     }
 }
 
@@ -730,9 +730,9 @@ void beginMenuDiscCheck(void)
     unsigned short n;
 
     p = titleMenuState;
-    n = *(unsigned short *)((char *)p + 0x4E);
+    n = *(unsigned short *)&p->pageStep;
     p->discPromptOffset = 0;
-    *(unsigned short *)((char *)p + 0x4E) = n + 1;
+    *(unsigned short *)&p->pageStep = n + 1;
     gameDisplayState->missionSlot = 1;
     setAccountNameDisplay(0x6F, 0x96, 0, 1);
 }

@@ -487,7 +487,7 @@ void saveSceneForMovie(void) {
 
 extern void resetEffectPools(void);
 
-void restoreSceneAfterMovie(int arg0)
+void restoreSceneAfterMovie(int restoreObjects)
 {
     StageCamera *p;
     s32 temp[8];
@@ -498,7 +498,7 @@ void restoreSceneAfterMovie(int arg0)
     copyWordsForward((int *)p, (int *)movieSceneSnapshot, 0x63);
     setCameraRange(p, p->depthCueNear, p->depthCueFar, p->projectionScale, stageScene->rangeThresholds);
 
-    if (arg0 != 0) {
+    if (restoreObjects != 0) {
         i = 0;
         off = 0x18C;
         for (; i < 0x40; i++, off += 0x20) {

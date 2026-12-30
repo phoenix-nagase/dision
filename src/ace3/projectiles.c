@@ -51,7 +51,7 @@ void tickDelayedEffects(void)
     }
 }
 
-WeaponProjectile *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 owner)
+WeaponProjectile *allocateWeaponProjectile(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
     u32 flags = particlePools->weaponProjectileMask;
     s32 i;
@@ -76,15 +76,15 @@ WeaponProjectile *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32
     r->renderFlags = 0;
     r->effectMask = 0x40;
     r->sourceFlags = kind;
-    r->positionX = ((s32 *)arg1)[0];
-    r->positionY = ((s32 *)arg1)[1];
-    r->positionZ = ((s32 *)arg1)[2];
-    r->pitch = ((s16 *)arg1)[8];
-    r->yaw = ((s16 *)arg1)[9];
-    r->roll = ((s16 *)arg1)[10];
-    r->velocityX = ((s32 *)arg2)[0];
-    r->velocityY = ((s32 *)arg2)[1];
-    r->velocityZ = ((s32 *)arg2)[2];
+    r->positionX = ((s32 *)launchPose)[0];
+    r->positionY = ((s32 *)launchPose)[1];
+    r->positionZ = ((s32 *)launchPose)[2];
+    r->pitch = ((s16 *)launchPose)[8];
+    r->yaw = ((s16 *)launchPose)[9];
+    r->roll = ((s16 *)launchPose)[10];
+    r->velocityX = ((s32 *)launchVelocity)[0];
+    r->velocityY = ((s32 *)launchVelocity)[1];
+    r->velocityZ = ((s32 *)launchVelocity)[2];
     v = gteVectorLength(r->velocityX >> 12, r->velocityY >> 12, r->velocityZ >> 12);
     r->initialSpeed = (u32)v << 12;
     r->localVelocityZ = (u32)v << 12;
@@ -127,12 +127,12 @@ u16 farTurnLimits[4] = {22, 30, 38};
 u16 farLaunchDelays[4] = {16, 13, 10};
 u16 farLifetimes[4] = {180, 240, 300};
 
-WeaponProjectile *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags)
+WeaponProjectile *spawnPresetMissile(s32 kind, void *launchPose, void *launchVelocity, s32 owner, s32 flags)
 {
     WeaponProjectile *p;
     s32 a, b, c;
 
-    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     if (p == 0) {
         return 0;
     }
@@ -157,7 +157,7 @@ WeaponProjectile *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3,
     b = (flags >> 8) & 0xFF;
     c = (flags >> 16) & 0xFF;
     if (a == 2) {
-        a = worldDistance(arg1, p->targetPosition) >= 5000;
+        a = worldDistance(launchPose, p->targetPosition) >= 5000;
     }
     switch (a) {
     case 0:
@@ -182,9 +182,9 @@ WeaponProjectile *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3,
     return p;
 }
 
-WeaponProjectile *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnBallisticAreaProjectile(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
-    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     s32 f0;
 
     if (p == 0)
@@ -203,11 +203,11 @@ WeaponProjectile *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2,
     return p;
 }
 
-WeaponProjectile *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnBoostedAreaProjectile(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
     WeaponProjectile *p;
 
-    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     if (p == 0)
     {
         return 0;
@@ -227,11 +227,11 @@ WeaponProjectile *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s
     return p;
 }
 
-WeaponProjectile *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnWideAreaProjectileWithTrail(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
     WeaponProjectile *p;
 
-    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     if (p == 0) {
         return 0;
     }
@@ -251,11 +251,11 @@ WeaponProjectile *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *a
     return p;
 }
 
-WeaponProjectile *spawnUnguidedProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnUnguidedProjectile(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
     WeaponProjectile *p;
 
-    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     if (p == 0)
     {
         return 0;
@@ -271,12 +271,12 @@ WeaponProjectile *spawnUnguidedProjectile(s32 arg0, void *arg1, void *arg2, s32 
     return p;
 }
 
-WeaponProjectile *spawnQuickLaunchMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnQuickLaunchMissile(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
     WeaponProjectile *p;
     u8 v;
 
-    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     if (p == 0)
     {
         return 0;
@@ -296,11 +296,11 @@ WeaponProjectile *spawnQuickLaunchMissile(s32 arg0, void *arg1, void *arg2, s32 
     return p;
 }
 
-int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+int spawnTerrainGuidedMissile(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
     WeaponProjectile *p;
 
-    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
 
     if (p == 0) {
         return 0;
@@ -320,9 +320,9 @@ int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return (int)p;
 }
 
-WeaponProjectile *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnSplittingMissile(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
-    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     s32 d;
 
     if (p == 0) {
@@ -340,9 +340,9 @@ WeaponProjectile *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 ar
     p->phase2Index = 0;
     p->guidanceAcceleration = 0xA00;
     p->renderFlags |= 0x18;
-    if (arg3 != -1) {
-        d = worldDistance(arg1, &sceneObjectSlots[arg3 & 0x3F]->position);
-        if (arg3 & 0x20) {
+    if (owner != -1) {
+        d = worldDistance(launchPose, &sceneObjectSlots[owner & 0x3F]->position);
+        if (owner & 0x20) {
             p->splitDistance = (d >> 2) + (d >> 1);
         } else {
             p->splitDistance = (d * 972) >> 10;
@@ -352,9 +352,9 @@ WeaponProjectile *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 ar
     return p;
 }
 
-WeaponProjectile *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnSplitMissileChild(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
-    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     s32 r;
     s16 t; /* FAKE(var): keeps the constant with the field, apart from the random term */
 
@@ -371,7 +371,7 @@ WeaponProjectile *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 a
     r = rand() & 0x3FF;
     t = p->roll - 0x200;
     p->roll = t + r;
-    if (arg3 & 0x20) {
+    if (owner & 0x20) {
         p->life = 0x96;
         p->turnLimit = 0x18;
         p->launchAcceleration = 0x1000;
@@ -390,11 +390,11 @@ WeaponProjectile *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 a
     return p;
 }
 
-WeaponProjectile *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnDelayedTargetStrike(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
     WeaponProjectile *p;
 
-    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
     if (p == 0)
     {
         return 0;
@@ -413,9 +413,9 @@ WeaponProjectile *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32
     return p;
 }
 
-WeaponProjectile *spawnQuickTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
+WeaponProjectile *spawnQuickTargetStrike(s32 kind, void *launchPose, void *launchVelocity, s32 owner)
 {
-    WeaponProjectile *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
+    WeaponProjectile *p = allocateWeaponProjectile(kind, launchPose, launchVelocity, owner);
 
     if (p == 0) {
         return 0;
@@ -441,42 +441,42 @@ void copyThreeWordsToFixedOffset(int *a0, int *a1)
     a0[0x14] = a1[2];
 }
 
-void updateNearMissileLaunch(WeaponProjectile *arg0)
+void updateNearMissileLaunch(WeaponProjectile *projectile)
 {
-    switch (arg0->substate) {
+    switch (projectile->substate) {
     case 0:
-        arg0->substate++;
+        projectile->substate++;
     case 1:
-        if (arg0->phaseTicks > arg0->launchDelay) {
-            if (arg0->flags & 1) {
-                arg0->substate++;
+        if (projectile->phaseTicks > projectile->launchDelay) {
+            if (projectile->flags & 1) {
+                projectile->substate++;
             } else {
-                arg0->phase = 1;
-                arg0->substate = 0;
-                arg0->phaseTicks = -1;
+                projectile->phase = 1;
+                projectile->substate = 0;
+                projectile->phaseTicks = -1;
             }
         }
-        arg0->speedGain += arg0->launchAcceleration;
-        arg0->localVelocityZ = arg0->speedGain + arg0->initialSpeed;
-        arg0->flags |= 0x4000;
+        projectile->speedGain += projectile->launchAcceleration;
+        projectile->localVelocityZ = projectile->speedGain + projectile->initialSpeed;
+        projectile->flags |= 0x4000;
         break;
     case 2:
         break;
     }
-    if (arg0->flags & 8) {
-        s32 lim = arg0->turnLimit << 2;
-        s32 v = arg0->roll;
+    if (projectile->flags & 8) {
+        s32 lim = projectile->turnLimit << 2;
+        s32 v = projectile->roll;
 
         if (abs(v) > lim) {
-            arg0->rollDelta = lim;
+            projectile->rollDelta = lim;
             if (v >= 0) {
-                arg0->rollDelta = -lim;
+                projectile->rollDelta = -lim;
             }
         } else {
-            arg0->rollDelta = -arg0->roll;
-            arg0->flags &= ~8;
+            projectile->rollDelta = -projectile->roll;
+            projectile->flags &= ~8;
         }
-        arg0->flags |= 0x2000;
+        projectile->flags |= 0x2000;
     }
 }
 

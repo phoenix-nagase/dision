@@ -441,7 +441,8 @@ void *emitDrawScriptTile(void *command, u_long *ot, MenuDrawMotion *record)
     volatile int *p;
 
     command = r + 1;
-    if (r->selectionIndex != 0 && r->selectionValue != ((u8 *)menuGridState[0x17])[r->selectionIndex]) {
+    if (r->selectionIndex != 0 &&
+        r->selectionValue != ((u8 *)MENU_GRID_SELECTION)[r->selectionIndex]) {
         return command;
     }
     q = (TILE *)menuGridState[1];
@@ -472,7 +473,8 @@ void *emitDrawScriptSprite(void *command, u_long *ot, MenuDrawMotion *record)
     volatile int *p;
 
     command = r + 1;
-    if (r->selectionIndex != 0 && r->selectionValue != ((u8 *)menuGridState[0x17])[r->selectionIndex]) {
+    if (r->selectionIndex != 0 &&
+        r->selectionValue != ((u8 *)MENU_GRID_SELECTION)[r->selectionIndex]) {
         return command;
     }
     q = (SPRT *)menuGridState[1];
@@ -557,7 +559,8 @@ void *emitDrawScriptScaledQuad(void *command, u_long *ot, MenuDrawMotion *record
     volatile int *p;
 
     command = r + 1;
-    if (r->slot != 0 && r->selection != ((u8 *)menuGridState[0x17])[r->slot]) {
+    if (r->slot != 0 &&
+        r->selection != ((u8 *)MENU_GRID_SELECTION)[r->slot]) {
         return command;
     }
 
@@ -651,7 +654,8 @@ void *emitDrawScriptLine(void *command, u_long *ot, MenuDrawMotion *record)
     int t;
 
     command = r + 1;
-    if (r->selectionIndex != 0 && r->selectionValue != ((u8 *)menuGridState[0x17])[r->selectionIndex]) {
+    if (r->selectionIndex != 0 &&
+        r->selectionValue != ((u8 *)MENU_GRID_SELECTION)[r->selectionIndex]) {
         return command;
     }
     q = (LINE_F2 *)menuGridState[1];

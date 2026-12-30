@@ -1646,6 +1646,64 @@ int main(void) {
 }
 """, flags=(f"-DREGION_{region}",))
 
+    def test_camera_mode_and_clamp(self):
+        flight = (ROOT / "src/ace3/flight_camera.c").read_text()
+        replay = (ROOT / "src/ace3/replay_camera.c").read_text()
+        run_c('#include "ace3/structs.h"',
+              definition(flight, "void requestCameraDeltaReset("),
+              definition(flight, "void setCameraMode("),
+              definition(replay, "void clampCameraPosition("), """
+int main(void) {
+    StageCamera camera = {.flagsAndSlot = 0x23F, .modeFrame = 9};
+    SceneObject source = {.flags = 0x10005};
+    setCameraMode(&camera, 1, &source);
+    assert(camera.flagsAndSlot == 0x705);
+    assert(camera.sourceObjectSlot == 5 && camera.hiddenObjectSlot == 5);
+    assert(camera.sourcePose == &source.position && camera.modeFrame == 0);
+    setCameraMode(&camera, 0x200, &source);
+    assert(camera.flagsAndSlot == 0x605 && camera.hiddenObjectSlot == -1);
+
+    int position[3] = {-12, 3, 99};
+    for (int i = 0; i < 3; ++i) {
+        camera.positionMin[i] = -10 + i;
+        camera.positionMax[i] = 10 + i;
+    }
+    clampCameraPosition(camera.positionMin, camera.positionMax, position);
+    assert(position[0] == -10 && position[1] == 3 && position[2] == 12);
+}
+""", display=False)
+
+    def test_camera_stage_limits(self):
+        source = (ROOT / "src/ace3/scene_dispatch.c").read_text()
+        for region, boxed, vertical, deferred in (
+            ("JPN1", 32, 55, 42), ("JPN", 47, 55, 58),
+            ("USA", 33, 32, 17), ("EUR", 34, 32, 37),
+        ):
+            with self.subTest(region=region):
+                run_c("""
+#include "ace3/structs.h"
+static StageScene scene, *stageScene = &scene;
+""", definition(source, "void configureStageBounds("), """
+int main(void) {
+    StageCamera *camera = &scene.camera;
+    scene.activeCamera = camera;
+    configureStageBounds(BOXED);
+    assert(scene.flags == 0x10);
+    assert(camera->positionMin[0] == (int)0xDE96E000);
+    assert(camera->positionMax[2] == 0x11764000);
+    configureStageBounds(VERTICAL);
+    assert(camera->positionMin[0] == -0x7fffffff);
+    assert(camera->positionMax[1] == (int)0xFFEF8000);
+    assert(camera->positionMax[2] == 0x7fffffff);
+    camera->flagsAndSlot = 5;
+    configureStageBounds(DEFERRED);
+    assert(camera->flagsAndSlot == 0x1005);
+    assert(camera->positionMax[1] == 0x7fffffff);
+    assert(scene.flags == 0x310);
+}
+""", flags=("-DREGION_" + region, f"-DBOXED={boxed}",
+            f"-DVERTICAL={vertical}", f"-DDEFERRED={deferred}"), display=False)
+
     def test_camera_offsets(self):
         source = (ROOT / "src/ace3/gun_shots.c").read_text()
         globals_c = """
@@ -3606,7 +3664,7 @@ static s32 objectSlotFlags[] = { 0x800 };
 static int calculateMissionRank(void) { return 2; }
 """, definition(replay, "void initDebriefReplay(void)\n{"),
                       definition(replay, "void finishDebriefReplay(void)\n{"),
-                      definition(replay, "void recordDebriefEvent(s32 arg0)\n{"),
+                      definition(replay, "void recordDebriefEvent("),
                       definition(scene, "void selectStageStream(int mission, int slot)\n{"), """
 int main(void) {
     const int save[] = {39, 58, 34}, resume[] = {58, 59, 54};

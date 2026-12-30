@@ -37,11 +37,11 @@ static const InternationalAircraftIds playerAircraftIds = {{
     20, 21,  0,  0
 }};
 #endif
-void configureStageBounds(int a0)
+void configureStageBounds(int stageIndex)
 {
-    int *r = (int *)stageScene->activeCamera;
+    StageCamera *camera = stageScene->activeCamera;
 
-    switch (a0) {
+    switch (stageIndex) {
 #ifdef REGION_INTERNATIONAL
     case 10:
 #else
@@ -54,12 +54,12 @@ void configureStageBounds(int a0)
         stageScene->bounds.minZ = 0x80000001;
         stageScene->bounds.maxZ = 0x7FFFFFFF;
         stageScene->flags |= 0x18;
-        r[0x7C/4] = 0x80000001;
-        r[0x80/4] = 0xFF6E0000;
-        r[0x84/4] = 0x80000001;
-        r[0x8C/4] = 0x7FFFFFFF;
-        r[0x90/4] = 0xFFEF8000;
-        r[0x94/4] = 0x7FFFFFFF;
+        camera->positionMin[0] = 0x80000001;
+        camera->positionMin[1] = 0xFF6E0000;
+        camera->positionMin[2] = 0x80000001;
+        camera->positionMax[0] = 0x7FFFFFFF;
+        camera->positionMax[1] = 0xFFEF8000;
+        camera->positionMax[2] = 0x7FFFFFFF;
         return;
 #ifdef REGION_INTERNATIONAL
     case 33:
@@ -76,12 +76,12 @@ void configureStageBounds(int a0)
         stageScene->bounds.minZ = 0x80000001;
         stageScene->bounds.maxZ = 0x7FFFFFFF;
         stageScene->flags |= 0x10;
-        r[0x7C/4] = 0xDE96E000;
-        r[0x80/4] = 0xFF5D4000;
-        r[0x84/4] = 0xEA906000;
-        r[0x8C/4] = 0x56F0000;
-        r[0x90/4] = 0xFFEF8000;
-        r[0x94/4] = 0x11764000;
+        camera->positionMin[0] = 0xDE96E000;
+        camera->positionMin[1] = 0xFF5D4000;
+        camera->positionMin[2] = 0xEA906000;
+        camera->positionMax[0] = 0x56F0000;
+        camera->positionMax[1] = 0xFFEF8000;
+        camera->positionMax[2] = 0x11764000;
         return;
 #ifdef REGION_INTERNATIONAL
     case 32:
@@ -95,12 +95,12 @@ void configureStageBounds(int a0)
         stageScene->bounds.minZ = 0x80000001;
         stageScene->bounds.maxZ = 0x7FFFFFFF;
         stageScene->flags |= 0x10;
-        r[0x7C/4] = 0x80000001;
-        r[0x80/4] = 0xFF5D4000;
-        r[0x84/4] = 0x80000001;
-        r[0x8C/4] = 0x7FFFFFFF;
-        r[0x90/4] = 0xFFEF8000;
-        r[0x94/4] = 0x7FFFFFFF;
+        camera->positionMin[0] = 0x80000001;
+        camera->positionMin[1] = 0xFF5D4000;
+        camera->positionMin[2] = 0x80000001;
+        camera->positionMax[0] = 0x7FFFFFFF;
+        camera->positionMax[1] = 0xFFEF8000;
+        camera->positionMax[2] = 0x7FFFFFFF;
         return;
 #ifdef REGION_INTERNATIONAL
     case 17:
@@ -117,23 +117,23 @@ void configureStageBounds(int a0)
             d->bounds.maxY = 0x7FFFFFFF;
             d->bounds.minZ = 0x80000001;
             d->bounds.maxZ = 0x7FFFFFFF;
-            r[0] |= 0x1000;
-            r[0x7C/4] = 0x80000001;
-            r[0x80/4] = 0x80000001;
-            r[0x84/4] = 0x80000001;
-            r[0x8C/4] = 0x7FFFFFFF;
-            r[0x90/4] = 0x7FFFFFFF;
-            r[0x94/4] = 0x7FFFFFFF;
+            camera->flagsAndSlot |= CAMERA_DEFER_CORRECTION;
+            camera->positionMin[0] = 0x80000001;
+            camera->positionMin[1] = 0x80000001;
+            camera->positionMin[2] = 0x80000001;
+            camera->positionMax[0] = 0x7FFFFFFF;
+            camera->positionMax[1] = 0x7FFFFFFF;
+            camera->positionMax[2] = 0x7FFFFFFF;
             d->flags |= 0x300;
         }
         return;
     default:
-        r[0x7C/4] = 0x80000001;
-        r[0x80/4] = 0x80000001;
-        r[0x84/4] = 0x80000001;
-        r[0x8C/4] = 0x7FFFFFFF;
-        r[0x90/4] = 0;
-        r[0x94/4] = 0x7FFFFFFF;
+        camera->positionMin[0] = 0x80000001;
+        camera->positionMin[1] = 0x80000001;
+        camera->positionMin[2] = 0x80000001;
+        camera->positionMax[0] = 0x7FFFFFFF;
+        camera->positionMax[1] = 0;
+        camera->positionMax[2] = 0x7FFFFFFF;
         stageScene->bounds.minX = 0x80000001;
         stageScene->bounds.maxX = 0x7FFFFFFF;
         stageScene->bounds.minY = 0x80000001;
@@ -150,8 +150,8 @@ void initMissionHud(void);
 void initMessageChannels(void);
 void initStageEffects(void);
 void allocateParticlePools(void);
-void initPlayerAircraft(SceneObject *arg0);
-void allocateStageDrawBuffers(u32 arg0);
+void initPlayerAircraft(SceneObject *p);
+void allocateStageDrawBuffers(u32 arenaCursor);
 void configureStageBounds(int a0);
 
 #define SYS ((StageSetupResources *)displayScene)
@@ -369,13 +369,13 @@ int initStageScene(void)
     return handleMissionSceneChange(0, 0);
 }
 
-void requestSceneChange(s32 arg0, s32 arg1)
+void requestSceneChange(s32 pendingState, s32 sceneArgument)
 {
     DisplayScene *p = displayScene;
     StageScene *q = stageScene;
 
-    p->pendingState = arg0;
-    p->pendingArgument = arg1;
+    p->pendingState = pendingState;
+    p->pendingArgument = sceneArgument;
     q->flags |= 0x20000000;
 }
 
@@ -497,9 +497,9 @@ void updateStageStreamPlayback(void)
     tickStageStream();
 }
 
-void buildStageCameraMatrices(SVECTOR *arg0, MATRIX *arg1, MATRIX *arg2) {
-    buildYxzRotationQ12((SVECTOR *)((char *)arg0 + 0x14), arg1);
-    TransposeMatrix(arg1, arg2);
+void buildStageCameraMatrices(StageCamera *camera, MATRIX *rotation, MATRIX *transpose) {
+    buildYxzRotationQ12((SVECTOR *)&camera->angleX, rotation);
+    TransposeMatrix(rotation, transpose);
 }
 
 extern u_long *drawMessageChannelTrails(u_long *, u_long *);
@@ -671,11 +671,11 @@ void submitStageHud(void)
     args->groundClearance = state->groundClearance;
 
     mode = camera->flagsAndSlot;
-    if (mode & 0x100) {
+    if (mode & CAMERA_USE_SOURCE_POSE) {
         SceneObject *object;
         int idx;
 
-        idx = mode & 0x3F;
+        idx = mode & CAMERA_SLOT_MASK;
         object = objects[idx];
         args->position = &object->position;
         args->angles = &object->rotation;
@@ -707,7 +707,7 @@ typedef void (*StageSetup)(void);
 
 void renderStageFrame(StageSetup setup)
 {
-    extern void updateCameraPose(StageCamera *arg0);
+    extern void updateCameraPose(StageCamera *camera);
     DRAWENV *env;
     u_long *p;
     s32 ox, oy;
@@ -727,7 +727,7 @@ void renderStageFrame(StageSetup setup)
     stageScene->centerOffsetY = 0;
     setup();
     updateCameraPose(stageScene->activeCamera);
-    buildStageCameraMatrices((SVECTOR *)stageScene->activeCamera, &stageScene->cameraMatrix, &stageScene->viewMatrix);
+    buildStageCameraMatrices(stageScene->activeCamera, &stageScene->cameraMatrix, &stageScene->viewMatrix);
     {
         GameFrame *f = &gameFrames[gameDisplayState->displayBufferIndex]; /* FAKE(var): the frame pointer is its own value */
 

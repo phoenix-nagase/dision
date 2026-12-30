@@ -398,7 +398,7 @@ void openControlBindingEditor(void)
     OVL2_DD->axisRow = 0;
     OVL2_DD->buttonRow = 0;
     for (i = 0; i < 0xF; i++) {
-        (*(char **)((char *)menuGridState + 0x5C))[i + 8] = 0;
+        ((char *)OVL2_DC0->selection)[i + 8] = 0;
     }
     if (OVL2_DD->controlPage == 0) {
         resetDrawSlotOffset(2, 4);

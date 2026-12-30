@@ -23,7 +23,7 @@ extern QueuedSound queuedSounds[32];
 extern const char cdFreeRingError[];
 extern const char cdRingCursor[16];
 
-s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags);
+s32 submitCdIndexEntry(u32 *entry, s32 destinationAddress, s32 ringSize, void (*done)(s32), s32 flags);
 int requestCdStreamPause(int requested);
 int getDiscStatus(void);
 int getCdRequestFlags(void);

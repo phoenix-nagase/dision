@@ -256,7 +256,7 @@ void beginAccountNameConfirmation(void)
 {
     unsigned short *p = (unsigned short *)titleMenuState;
 
-    p[0x27] = p[0x27] + 1;
+    ((TitlePageStepView *)p)->pageStep = ((TitlePageStepView *)p)->pageStep + 1;
     resetMenuSlot(0xC);
     setMenuPageMask(0x105E);
     setMenuScriptCondition(1, 0x10);
@@ -304,9 +304,9 @@ void beginDifficultyMenu(void)
     int h;
 
     p = titleMenuState;
-    h = *(u16 *)((char *)p + 0x4E);
+    h = *(u16 *)&p->pageStep;
     p->stepTimer = 0;
-    *(u16 *)((char *)p + 0x4E) = h + 1;
+    *(u16 *)&p->pageStep = h + 1;
     resetMenuSlot(10);
     setMenuPageMask(0x43E);
     setMenuTransition(0xF, 1, 0, 0x3C);
@@ -405,7 +405,7 @@ void beginSoundOptions(void)
 {
     void *v = titleMenuState;
 
-    *(unsigned short *)((char *)v + 0x4E) = *(unsigned short *)((char *)v + 0x4E) + 1;
+    ((TitlePageStepView *)v)->pageStep = ((TitlePageStepView *)v)->pageStep + 1;
     ((TitleMenuState *)v)->stepTimer = 0;
     resetMenuSlot(0xE);
     setMenuPageMask(0x4016);

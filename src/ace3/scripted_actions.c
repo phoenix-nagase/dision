@@ -125,17 +125,17 @@ s32 restoreMissionActorTasks(void)
     }
 }
 
-void enablePrimaryObjectModel(s32 arg0)
+void enablePrimaryObjectModel(s32 objectSlot)
 {
-    sceneObjectSlots[arg0]->flags |= 0x10000;
+    sceneObjectSlots[objectSlot]->flags |= 0x10000;
 }
 
-void activatePrimaryObject(s32 arg0)
+void activatePrimaryObject(s32 objectSlot)
 {
-    SceneObject *o = sceneObjectSlots[arg0];
-    PrimaryObjectDef *q = primaryObjectBindings[arg0].definition;
-    ObjectKindProfile *c = primaryObjectBindings[arg0].kindParams;
-    s32 *f = &objectSlotFlags[arg0];
+    SceneObject *o = sceneObjectSlots[objectSlot];
+    PrimaryObjectDef *q = primaryObjectBindings[objectSlot].definition;
+    ObjectKindProfile *c = primaryObjectBindings[objectSlot].kindParams;
+    s32 *f = &objectSlotFlags[objectSlot];
     *f |= 1;
     if (q->activationFlags & 1) {
         *f |= 0x100;
@@ -170,8 +170,8 @@ void activatePrimaryObject(s32 arg0)
     if ((*f & 0x1000) && o->objectTypeId != 0) {
         *f |= 0x800;
     }
-    configureTargetMarker(arg0, c);
-    configureRadarBlip(arg0, c);
+    configureTargetMarker(objectSlot, c);
+    configureRadarBlip(objectSlot, c);
     if (c->collisionMode == 1) {
         o->flags |= 0x800;
     } else if (c->collisionMode == 2) {
@@ -310,21 +310,21 @@ s32 enableGuidanceSecondaryModels(void)
     }
 }
 
-void enableSecondaryObjectModel(s32 arg0)
+void enableSecondaryObjectModel(s32 secondaryIndex)
 {
-    SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
-    SceneObject *p = sceneObjectSlots[arg0 + 0x20];
+    SecondaryObjectDef *q = secondaryObjectBindings[secondaryIndex].definition;
+    SceneObject *p = sceneObjectSlots[secondaryIndex + 0x20];
     if (q->modelIndex != 0xFF) {
         p->flags |= 0x10000;
     }
 }
 
-void activateSecondaryObject(s32 arg0)
+void activateSecondaryObject(s32 secondaryIndex)
 {
-    s32 *f = &objectSlotFlags[arg0 + 0x20];
-    SceneObject *o = sceneObjectSlots[arg0 + 0x20];
-    SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
-    ObjectKindProfile *c = secondaryObjectBindings[arg0].kindParams;
+    s32 *f = &objectSlotFlags[secondaryIndex + 0x20];
+    SceneObject *o = sceneObjectSlots[secondaryIndex + 0x20];
+    SecondaryObjectDef *q = secondaryObjectBindings[secondaryIndex].definition;
+    ObjectKindProfile *c = secondaryObjectBindings[secondaryIndex].kindParams;
     *f |= 1;
     if (q->activationFlags & 1) {
         *f |= 0x100;
@@ -356,8 +356,8 @@ void activateSecondaryObject(s32 arg0)
     if (*f & 0x1000) {
         *f |= 0x800;
     }
-    configureTargetMarker(arg0 + 0x20, c);
-    configureRadarBlip(arg0 + 0x20, c);
+    configureTargetMarker(secondaryIndex + 0x20, c);
+    configureRadarBlip(secondaryIndex + 0x20, c);
     if (c->collisionMode == 1) {
         o->flags |= 0x800;
     } else if (c->collisionMode == 2) {
@@ -377,31 +377,31 @@ void activateSecondaryObject(s32 arg0)
     }
 }
 
-s32 configureTargetMarker(s32 arg0, ObjectKindProfile *arg1)
+s32 configureTargetMarker(s32 objectSlot, ObjectKindProfile *kindProfile)
 {
-    TargetMarkerSlot *q = targetMarkerSlots[arg0];
+    TargetMarkerSlot *q = targetMarkerSlots[objectSlot];
     SceneObject *o;
     if (q == 0) {
         return -1;
     }
-    o = sceneObjectSlots[arg0];
-    if (arg1->markerEnabled == 0) {
+    o = sceneObjectSlots[objectSlot];
+    if (kindProfile->markerEnabled == 0) {
         q->markerStyleFlags = 0;
-    } else if ((~arg1->targetingFlags & 2) == 0) {
-        if (arg1->radarStyle == 0) {
+    } else if ((~kindProfile->targetingFlags & 2) == 0) {
+        if (kindProfile->radarStyle == 0) {
             q->markerStyleFlags = 1;
-        } else if (arg1->radarStyle == 1) {
+        } else if (kindProfile->radarStyle == 1) {
             q->markerStyleFlags = 2;
         }
     } else {
         q->markerStyleFlags = 3;
     }
-    if (arg1->useRadarLockBrightness == 1) {
+    if (kindProfile->useRadarLockBrightness == 1) {
         q->markerStyleFlags |= 0x80;
     }
-    q->smallLabelIndex = arg1->panelCueSelector;
+    q->smallLabelIndex = kindProfile->panelCueSelector;
     q->labelIndex = o->objectTypeId;
-    if (objectSlotFlags[arg0] & 0x100) {
+    if (objectSlotFlags[objectSlot] & 0x100) {
         q->iconKind = 1;
     } else if (o->flags & 0x40) {
         q->iconKind = 3;
@@ -413,31 +413,31 @@ s32 configureTargetMarker(s32 arg0, ObjectKindProfile *arg1)
 }
 
 /* Both callers discard the result. A void declaration fills the last branch delay slot. */
-s32 configureRadarBlip(s32 arg0, ObjectKindProfile *arg1)
+s32 configureRadarBlip(s32 objectSlot, ObjectKindProfile *kindProfile)
 {
-    RadarBlip *p = &radarBlips[arg0];
-    if (arg1->useRadarLockBrightness == 1) {
+    RadarBlip *p = &radarBlips[objectSlot];
+    if (kindProfile->useRadarLockBrightness == 1) {
         p->flags |= 0x10;
     }
-    if (arg1->radarStyle == 0) {
+    if (kindProfile->radarStyle == 0) {
         p->style = 0;
-    } else if (arg1->radarStyle == 1) {
+    } else if (kindProfile->radarStyle == 1) {
         p->style = 1;
     }
-    if (objectSlotFlags[arg0] & 0x100) {
+    if (objectSlotFlags[objectSlot] & 0x100) {
         p->color = 1;
-    } else if (sceneObjectSlots[arg0]->flags & 0x40) {
+    } else if (sceneObjectSlots[objectSlot]->flags & 0x40) {
         p->color = 2;
-    } else if (sceneObjectSlots[arg0]->flags & 0x100) {
+    } else if (sceneObjectSlots[objectSlot]->flags & 0x100) {
         p->color = 3;
     } else {
         p->color = 0;
     }
 }
 
-void stepPredictedTargetAction(s32 arg0)
+void stepPredictedTargetAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     SceneObject *o = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
@@ -446,23 +446,23 @@ void stepPredictedTargetAction(s32 arg0)
     p->steeringGoal.position.vy = o->position.vy + o->velocity.vy;
     p->steeringGoal.position.vz = o->position.vz + o->velocity.vz;
     p->steeringGoal.rotation = o->rotation;
-    clampObjectGoal(arg0, &p->steeringGoal.position);
+    clampObjectGoal(objectSlot, &p->steeringGoal.position);
     p->requestedSteeringId = 4;
     p->speedMode = 4;
 }
 
-void stepTargetOffsetAction(s32 arg0)
+void stepTargetOffsetAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *o = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *o = sceneObjectSlots[objectSlot];
     SceneObject *t = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
     transformLocalPoint((ObjectPose *)&t->position, &p->actionVector, &p->steeringGoal.position);
-    clampObjectGoal(arg0, &p->steeringGoal.position);
+    clampObjectGoal(objectSlot, &p->steeringGoal.position);
     if (p->goalDistance < 0x2000) {
-        objectSlotFlags[arg0] |= 0x20;
+        objectSlotFlags[objectSlot] |= 0x20;
         p->requestedSteeringId = 0;
     } else {
         p->requestedSteeringId = 4;
@@ -474,15 +474,15 @@ void stepTargetOffsetAction(s32 arg0)
     }
 }
 
-void stepFormationOffsetAction(s32 arg0)
+void stepFormationOffsetAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     SceneObject *o = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
     transformLocalPoint((ObjectPose *)&o->position, &p->actionVector, &p->steeringGoal.position);
-    clampObjectGoal(arg0, &p->steeringGoal.position);
+    clampObjectGoal(objectSlot, &p->steeringGoal.position);
     if (p->goalDistance < 0x2000) {
         p->requestedSteeringId = 7;
     } else {
@@ -491,27 +491,27 @@ void stepFormationOffsetAction(s32 arg0)
     p->speedMode = 5;
 }
 
-void stepDirectTargetAction(s32 arg0)
+void stepDirectTargetAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     SceneObject *o = sceneObjectSlots[p->actionTargetSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
     }
     p->steeringGoal.position = o->position;
-    clampObjectGoal(arg0, &p->steeringGoal.position);
+    clampObjectGoal(objectSlot, &p->steeringGoal.position);
     p->requestedSteeringId = 4;
     p->speedMode = 6;
 }
 
 /* As with stepVerticalLimitAction, the caller must ignore the result. */
-s32 stepPlayerFollowAction(s32 arg0)
+s32 stepPlayerFollowAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *o = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *o = sceneObjectSlots[objectSlot];
     SceneObject *lead = sceneObjectSlots[0];
-    PrimaryBehaviorProfile *k = primaryObjectBindings[arg0].behaviorParams;
-    PrimaryFlightProfile *r = primaryObjectBindings[arg0].flightParams;
+    PrimaryBehaviorProfile *k = primaryObjectBindings[objectSlot].behaviorParams;
+    PrimaryFlightProfile *r = primaryObjectBindings[objectSlot].flightParams;
     s32 clock;
     s32 a;
 
@@ -534,7 +534,7 @@ s32 stepPlayerFollowAction(s32 arg0)
             p->steeringGoal.position.vx += (u32)(sine * k->responseScale) << 12;
             p->steeringGoal.position.vz += (u32)(cosine * k->responseScale) << 12;
         }
-        clampObjectGoal(arg0, &p->steeringGoal.position);
+        clampObjectGoal(objectSlot, &p->steeringGoal.position);
         p->requestedSteeringId = 4;
         p->speedMode = 3;
         if (--p->actionCounter == 0) {
@@ -618,13 +618,13 @@ s32 stepPlayerFollowAction(s32 arg0)
     }
 }
 
-void stepPointAction(s32 arg0)
+void stepPointAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
         p->steeringGoal.position = p->actionVector;
-        clampObjectGoal(arg0, &p->steeringGoal.position);
+        clampObjectGoal(objectSlot, &p->steeringGoal.position);
         p->speedMode = 0;
     }
     if (p->flags & 0x2000000) {
@@ -641,13 +641,13 @@ extern s32 actorPitchShift[];
 /* The per-object indices at +8 correspond to ParticlePools.slots[64]. */
 typedef struct { char pad0[8]; u8 projectileSlotByTarget[0x40]; } ProjectileTargetMap;
 
-s32 stepThreatResponseAction(s32 arg0)
+s32 stepThreatResponseAction(s32 objectSlot)
 {
-    PrimaryBehaviorProfile *w = primaryObjectBindings[arg0].behaviorParams;
-    PrimaryFlightProfile *k = primaryObjectBindings[arg0].flightParams;
-    SceneObject *o = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
-    WeaponProjectile *m = &particlePools->weaponProjectiles[((ProjectileTargetMap *)particlePools)->projectileSlotByTarget[arg0]];
+    PrimaryBehaviorProfile *w = primaryObjectBindings[objectSlot].behaviorParams;
+    PrimaryFlightProfile *k = primaryObjectBindings[objectSlot].flightParams;
+    SceneObject *o = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
+    WeaponProjectile *m = &particlePools->weaponProjectiles[((ProjectileTargetMap *)particlePools)->projectileSlotByTarget[objectSlot]];
     s32 lvl;
     s16 ang;
 
@@ -657,8 +657,8 @@ s32 stepThreatResponseAction(s32 arg0)
         }
         p->actionPhase = 1;
         p->actionCounter = w->threatResponseTicks + (w->baseThreatDelayTicks - (w->responseScale - 0x16));
-        if (~objectSlotFlags[arg0] & 0x800000) {
-            s32 fl = particlePools->weaponProjectiles[((ProjectileTargetMap *)particlePools)->projectileSlotByTarget[arg0]].sourceFlags;
+        if (~objectSlotFlags[objectSlot] & 0x800000) {
+            s32 fl = particlePools->weaponProjectiles[((ProjectileTargetMap *)particlePools)->projectileSlotByTarget[objectSlot]].sourceFlags;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
                 p->actionPhase = 0x10;
@@ -792,9 +792,9 @@ s32 stepThreatResponseAction(s32 arg0)
 #endif
 }
 
-s32 stepVerticalLimitAction(s32 arg0)
+s32 stepVerticalLimitAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
         p->requestedSteeringId = 0x1E;
@@ -808,9 +808,9 @@ s32 stepVerticalLimitAction(s32 arg0)
     }
 }
 
-void stepMissionBoundaryAction(s32 arg0)
+void stepMissionBoundaryAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
         p->requestedSteeringId = 0x1F;
@@ -821,12 +821,12 @@ void stepMissionBoundaryAction(s32 arg0)
     }
 }
 
-void stepDyingObjectAction(s32 arg0)
+void stepDyingObjectAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *o = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *o = sceneObjectSlots[objectSlot];
     if (p->actionPhase == 0) {
-        s32 k = primaryObjectBindings[arg0].flightParams->flightMode;
+        s32 k = primaryObjectBindings[objectSlot].flightParams->flightMode;
         if (k == 1 || k == 3) {
             p->requestedSteeringId = 0x2B;
 #ifdef REGION_INTERNATIONAL
@@ -849,9 +849,9 @@ void stepDyingObjectAction(s32 arg0)
     p->speedMode = 9;
 }
 
-void stepSpiralDescentAction(s32 arg0)
+void stepSpiralDescentAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
         p->requestedSteeringId = 0x19;
@@ -859,10 +859,10 @@ void stepSpiralDescentAction(s32 arg0)
     p->speedMode = 9;
 }
 
-void stepVerticalClimbAction(s32 arg0)
+void stepVerticalClimbAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *o = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *o = sceneObjectSlots[objectSlot];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
         o->position.vy -= 0x1000000;
@@ -871,10 +871,10 @@ void stepVerticalClimbAction(s32 arg0)
     p->speedMode = 9;
 }
 
-s32 stepSpawnAndClimbAction(s32 arg0)
+s32 stepSpawnAndClimbAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *o = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *o = sceneObjectSlots[objectSlot];
     if (p->actionPhase == 0) {
         s32 k = 0;
         s32 n = findLastColorZeroSlot();
@@ -916,10 +916,10 @@ s32 stepSpawnAndClimbAction(s32 arg0)
     }
 }
 
-void stepHeadingOscillation(s32 arg0)
+void stepHeadingOscillation(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *o = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *o = sceneObjectSlots[objectSlot];
     SceneObject *t = sceneObjectSlots[p->actionTargetSlot];
 
     if (p->actionPhase == 0) {
@@ -944,9 +944,9 @@ void stepHeadingOscillation(s32 arg0)
     }
 }
 
-void stepDelayedPoseAction(s32 arg0)
+void stepDelayedPoseAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     if (p->actionPhase == 0) {
         p->requestedSteeringId = 0x1B;
         p->speedMode = 9;
@@ -954,9 +954,9 @@ void stepDelayedPoseAction(s32 arg0)
     }
 }
 
-void stepLevelAndHoldAction(s32 arg0)
+void stepLevelAndHoldAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     if (p->actionPhase == 0) {
         p->pendingTurn.vx = 0;
         p->pendingTurn.vy = 0;
@@ -967,9 +967,9 @@ void stepLevelAndHoldAction(s32 arg0)
     p->requestedSteeringId = 0;
 }
 
-void stepDelayedPitchUpAction(s32 arg0)
+void stepDelayedPitchUpAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 v = p->actionPhase;
     if (v == 0) {
         s32 m = CURRENT_MISSION;
@@ -979,7 +979,7 @@ void stepDelayedPitchUpAction(s32 arg0)
         } else if (m == 0x1F) {
             p->actionCounter = 0x168;
         } else if (m == 0x29) {
-            if (arg0 == 2) {
+            if (objectSlot == 2) {
                 p->actionCounter = 0xF0;
             } else {
                 p->actionCounter = 0x1A4;
@@ -1006,7 +1006,7 @@ void stepDelayedPitchUpAction(s32 arg0)
         p->actionPhase = 3;
     } else if (p->flags & 0x400000) {
         p->requestedActionId = 0xFF;
-        primaryObjectBindings[arg0].stepIndex = -1;
+        primaryObjectBindings[objectSlot].stepIndex = -1;
     }
     p->speedMode = 9;
     if (p->actionCounter > 0) {
@@ -1014,9 +1014,9 @@ void stepDelayedPitchUpAction(s32 arg0)
     }
 }
 
-void stepHudCueRollAndPitchAction(s32 arg0)
+void stepHudCueRollAndPitchAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 v = p->actionPhase;
     if (v == 0) {
         p->requestedSteeringId = 0;
@@ -1040,7 +1040,7 @@ void stepHudCueRollAndPitchAction(s32 arg0)
         p->requestedSteeringId = 0;
     }
     if (stageScene->sceneState & 0x800) {
-        ObjectSlotState *e = objectSlotState[arg0];
+        ObjectSlotState *e = objectSlotState[objectSlot];
         if (e->playerDistance <= 0x1000 || (e->trackingFlags & 2)) {
             if (!(missionPhaseState->guidanceCounter & 0xF)) {
                 if (CURRENT_MISSION == 7) {
@@ -1070,9 +1070,9 @@ void stepHudCueRollAndPitchAction(s32 arg0)
     p->speedMode = 8;
 }
 
-void stepNegativeRollAndPitchAction(s32 arg0)
+void stepNegativeRollAndPitchAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 v = p->actionPhase;
     if (v == 0) {
         p->requestedSteeringId = 0;
@@ -1093,51 +1093,51 @@ void stepNegativeRollAndPitchAction(s32 arg0)
     p->speedMode = 8;
 }
 
-void clampObjectGoal(s32 arg0, VECTOR *arg1)
+void clampObjectGoal(s32 objectSlot, VECTOR *goal)
 {
     s32 v;
-    clampObjectGoalY(arg0, arg1);
+    clampObjectGoalY(objectSlot, goal);
     v = missionParameters->minX + 0x4000000;
-    if (arg1->vx < v) {
-        arg1->vx = v;
+    if (goal->vx < v) {
+        goal->vx = v;
     }
     v = missionParameters->maxX - 0x4000000;
-    if (v < arg1->vx) {
-        arg1->vx = v;
+    if (v < goal->vx) {
+        goal->vx = v;
     }
     v = missionParameters->minZ + 0x4000000;
-    if (arg1->vz < v) {
-        arg1->vz = v;
+    if (goal->vz < v) {
+        goal->vz = v;
     }
     v = missionParameters->maxZ - 0x4000000;
-    if (v < arg1->vz) {
-        arg1->vz = v;
+    if (v < goal->vz) {
+        goal->vz = v;
     }
 }
 
-void clampObjectGoalY(s32 arg0, VECTOR *arg1)
+void clampObjectGoalY(s32 objectSlot, VECTOR *goal)
 {
     s32 v;
-    v = primaryObjectBindings[arg0].behaviorParams->floorY;
-    if (v < arg1->vy) {
-        arg1->vy = v;
+    v = primaryObjectBindings[objectSlot].behaviorParams->floorY;
+    if (v < goal->vy) {
+        goal->vy = v;
     }
-    v = primaryObjectBindings[arg0].behaviorParams->ceilingY;
-    if (arg1->vy < v) {
-        arg1->vy = v;
+    v = primaryObjectBindings[objectSlot].behaviorParams->ceilingY;
+    if (goal->vy < v) {
+        goal->vy = v;
     }
 }
 
-void resetActionAndSteeringRequests(s32 arg0)
+void resetActionAndSteeringRequests(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     p->requestedActionId = 0;
     p->requestedSteeringId = 0;
 }
 
-s32 updateDefaultPursuitTask(s32 arg0)
+s32 updateDefaultPursuitTask(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 k = p->pursuitTargetSlot;
     if (k == 0xFF) {
         p->requestedActionId = 0;
@@ -1146,7 +1146,7 @@ s32 updateDefaultPursuitTask(s32 arg0)
         if (p->flags & 0x2000000) {
             return 1;
         }
-        p->pursuitTargetSlot = chooseObjectParent(arg0);
+        p->pursuitTargetSlot = chooseObjectParent(objectSlot);
         if (p->pursuitTargetSlot == k) {
             return 1;
         }
@@ -1162,29 +1162,29 @@ s32 updateDefaultPursuitTask(s32 arg0)
     }
     if (p->currentActionId == 1) {
         if (!(p->flags & 0x1000000)) {
-            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->rangeLimit) {
+            if (p->targetDistance < primaryObjectBindings[objectSlot].launcherParams->rangeLimit) {
                 p->requestedActionId = 4;
             }
             return 1;
         }
     } else if (p->currentActionId == 4) {
         if (!(p->flags & 0x1000000)) {
-            if (primaryObjectBindings[arg0].launcherParams->rangeLimit < p->targetDistance) {
+            if (primaryObjectBindings[objectSlot].launcherParams->rangeLimit < p->targetDistance) {
                 p->requestedActionId = 1;
             }
             return 1;
         }
     }
-    p->pursuitTargetSlot = detachObjectLink(arg0);
+    p->pursuitTargetSlot = detachObjectLink(objectSlot);
     p->requestedActionId = 0;
     p->actionTargetSlot = 0xFF;
     p->actionVector = p->stepTargetPoint;
     return 1;
 }
 
-s32 updateSlotPursuitTask(s32 arg0)
+s32 updateSlotPursuitTask(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 t = p->stepTargetSlot;
     s32 k;
     s32 j;
@@ -1199,13 +1199,13 @@ s32 updateSlotPursuitTask(s32 arg0)
         k = p->pursuitTargetSlot;
         if (k == 0xFF) {
             if (p->taskId == 2) {
-                p->pursuitTargetSlot = attachObjectLink(arg0, p->stepTargetSlot);
+                p->pursuitTargetSlot = attachObjectLink(objectSlot, p->stepTargetSlot);
             }
             j = p->pursuitTargetSlot;
             if (j == k) {
-                p->pursuitTargetSlot = chooseObjectParent(arg0);
+                p->pursuitTargetSlot = chooseObjectParent(objectSlot);
                 if (p->pursuitTargetSlot == j) {
-                    requestTargetOffsetAction(arg0);
+                    requestTargetOffsetAction(objectSlot);
                     return 1;
                 }
             }
@@ -1217,13 +1217,13 @@ s32 updateSlotPursuitTask(s32 arg0)
             return 1;
         }
         if (p->currentActionId == 1) {
-            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->rangeLimit) {
+            if (p->targetDistance < primaryObjectBindings[objectSlot].launcherParams->rangeLimit) {
                 p->requestedActionId = 4;
             }
             return 1;
         }
         if (p->currentActionId == 4) {
-            if (primaryObjectBindings[arg0].launcherParams->rangeLimit < p->targetDistance) {
+            if (primaryObjectBindings[objectSlot].launcherParams->rangeLimit < p->targetDistance) {
                 p->requestedActionId = 1;
             }
             return 1;
@@ -1232,14 +1232,14 @@ s32 updateSlotPursuitTask(s32 arg0)
             return 1;
         }
     }
-    p->pursuitTargetSlot = detachObjectLink(arg0);
-    requestTargetOffsetAction(arg0);
+    p->pursuitTargetSlot = detachObjectLink(objectSlot);
+    requestTargetOffsetAction(objectSlot);
     return 1;
 }
 
-void requestTargetOffsetAction(s32 arg0)
+void requestTargetOffsetAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     p->actionTargetSlot = p->stepTargetSlot;
     if (p->requestedActionId != 2) {
         s32 k = p->taskId;
@@ -1250,18 +1250,18 @@ void requestTargetOffsetAction(s32 arg0)
             p->actionVector.vz = 0x1000000;
         } else if (k == 4) {
             s32 y, z;
-            p->actionVector.vx = angleSinTable[((arg0 & 0xF) << 10) & 0x3FFF] << 7;
+            p->actionVector.vx = angleSinTable[((objectSlot & 0xF) << 10) & 0x3FFF] << 7;
             y = (rand() & 0x1FF) - 0x100;
-            z = angleSinTable[(((arg0 & 0xF) << 10) & 0x3FFF) + 0x1000];
+            z = angleSinTable[(((objectSlot & 0xF) << 10) & 0x3FFF) + 0x1000];
             p->actionVector.vy = y << 7;
             p->actionVector.vz = z << 7;
         }
     }
 }
 
-s32 updateFixedTargetPursuitTask(s32 arg0)
+s32 updateFixedTargetPursuitTask(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 t = p->stepTargetSlot;
     s32 n;
     if (sceneObjectSlots[t]->hitPoints <= 0) {
@@ -1270,7 +1270,7 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
     }
     p->actionTargetSlot = t;
     p->pursuitTargetSlot = p->stepTargetSlot;
-    objectSlotFlags[arg0] |= 0x10000;
+    objectSlotFlags[objectSlot] |= 0x10000;
     n = p->taskCounter;
     if (n == 0) {
         p->requestedActionId = 1;
@@ -1287,21 +1287,21 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
         p->taskCounter++;
         return 1;
     }
-    if (n == primaryObjectBindings[arg0].behaviorParams->pursuitCounterLimit) {
+    if (n == primaryObjectBindings[objectSlot].behaviorParams->pursuitCounterLimit) {
         p->requestedActionId = 0;
         p->actionVector = sceneObjectSlots[0]->position;
         p->taskCounter++;
         return 1;
     }
     if (p->currentActionId == 1) {
-        if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->rangeLimit) {
+        if (p->targetDistance < primaryObjectBindings[objectSlot].launcherParams->rangeLimit) {
             p->requestedActionId = 4;
         }
         p->taskCounter++;
         return 1;
     }
     if (p->currentActionId == 4) {
-        if (primaryObjectBindings[arg0].launcherParams->rangeLimit < p->targetDistance) {
+        if (primaryObjectBindings[objectSlot].launcherParams->rangeLimit < p->targetDistance) {
             p->requestedActionId = 1;
         }
         p->taskCounter++;
@@ -1325,10 +1325,10 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
     return 1;
 }
 
-s32 updateScriptedSteeringTask(s32 arg0)
+s32 updateScriptedSteeringTask(s32 slotOrFlags)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SteeringStep *tbl = objectSteps[primaryObjectBindings[arg0].activeStep->tableIndex];
+    ObjectController *p = &objectControllers[slotOrFlags];
+    SteeringStep *tbl = objectSteps[primaryObjectBindings[slotOrFlags].activeStep->tableIndex];
     SteeringStep *e;
     SceneObject *o;
     SceneObject *pl;
@@ -1338,25 +1338,25 @@ s32 updateScriptedSteeringTask(s32 arg0)
         loadObjectSteeringStep(p, &tbl[p->taskCounter]);
         return 1;
     }
-    o = sceneObjectSlots[arg0];
+    o = sceneObjectSlots[slotOrFlags];
     pl = sceneObjectSlots[0];
     if (o->objectTypeId == STEERING_OBJECT && pl->hitPoints < 0) {
         p->requestedSteeringId = 0x32;
         p->speedMode = 9;
         return 0;
     }
-    arg0 = p->flags; /* FAKE(var): the flags share the parameter's variable; a local of their own swaps two registers */
+    slotOrFlags = p->flags; /* FAKE(var): the flags share the parameter's variable; a local of their own swaps two registers */
     e = &tbl[p->taskCounter];
-    if (!(arg0 & 0x400000)) {
+    if (!(slotOrFlags & 0x400000)) {
         switch (e->advanceCondition) {
         case 1:
             if (p->goalDistance < e->advanceThreshold) {
-                p->flags = arg0 | 0x400000;
+                p->flags = slotOrFlags | 0x400000;
             }
             break;
         case 2:
             if (p->steeringTicks >= e->advanceThreshold) {
-                p->flags = arg0 | 0x400000;
+                p->flags = slotOrFlags | 0x400000;
             }
             break;
         }
@@ -1376,22 +1376,22 @@ end:
     return 1;
 }
 
-s32 loadObjectSteeringStep(ObjectController *arg0, SteeringStep *arg1)
+s32 loadObjectSteeringStep(ObjectController *controller, SteeringStep *steeringStep)
 {
-    arg0->requestedSteeringId = arg1->steeringId;
-    arg0->steeringGoal = arg1->steeringGoal;
-    if (arg0->requestedSteeringId == 0x32 || arg0->requestedSteeringId == 0x33) {
-        arg0->speedMode = 9;
+    controller->requestedSteeringId = steeringStep->steeringId;
+    controller->steeringGoal = steeringStep->steeringGoal;
+    if (controller->requestedSteeringId == 0x32 || controller->requestedSteeringId == 0x33) {
+        controller->speedMode = 9;
     } else {
-        arg0->speedMode = 0;
+        controller->speedMode = 0;
     }
 }
 
-s32 updateScriptedPathTask(s32 arg0)
+s32 updateScriptedPathTask(s32 objectSlot)
 {
     VECTOR v;
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *o = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *o = sceneObjectSlots[objectSlot];
     ObjectPathPoint *tbl;
     ObjectPathPoint *a;
     ObjectPathPoint *b;
@@ -1403,7 +1403,7 @@ s32 updateScriptedPathTask(s32 arg0)
     if (CURRENT_MISSION == 3) {
         o->modelFlags |= 8;
     }
-    tbl = objectPaths[primaryObjectBindings[arg0].activeStep->tableIndex];
+    tbl = objectPaths[primaryObjectBindings[objectSlot].activeStep->tableIndex];
     n = p->taskCounter / 8;
     f = p->taskCounter % 8;
     a = &tbl[n];
@@ -1456,10 +1456,10 @@ s32 updateScriptedPathTask(s32 arg0)
     return 1;
 }
 
-s32 selectProfileAndStageAction(s32 arg0)
+s32 selectProfileAndStageAction(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    s32 k = primaryObjectBindings[arg0].flightParams->flightMode;
+    ObjectController *p = &objectControllers[objectSlot];
+    s32 k = primaryObjectBindings[objectSlot].flightParams->flightMode;
     if (k == 7) {
         p->requestedActionId = 0xE;
     } else if (k == 8) {
@@ -1478,9 +1478,9 @@ s32 selectProfileAndStageAction(s32 arg0)
     }
 }
 
-s32 finishTaskOnActionEnd(s32 arg0)
+s32 finishTaskOnActionEnd(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 v = p->requestedActionId;
     if (v == 0xFF) {
         p->taskId = v;

@@ -591,20 +591,20 @@ int drawPicturePanelsAndStepText(void)
     return ret;
 }
 
-int pictureDrawSlotForCategory(short arg)
+int pictureDrawSlotForCategory(short category)
 {
-    if (arg == 0) return 0x12;
-    if (arg == 1) return 0x12;
-    if (arg == 2) return 0x13;
-    if (arg == 3) return 0x10;
-    if (arg == 4) return 0x10;
-    if (arg == 5) return 0x10;
-    if (arg == 6) return 0x10;
-    if (arg == 7) return 0x10;
-    if (arg == 8) return 0x11;
-    if (arg == 0xB) return 0x11;
-    if (arg == 9) return 0x16;
-    if (arg == 0xA) return 0x12;
+    if (category == 0) return 0x12;
+    if (category == 1) return 0x12;
+    if (category == 2) return 0x13;
+    if (category == 3) return 0x10;
+    if (category == 4) return 0x10;
+    if (category == 5) return 0x10;
+    if (category == 6) return 0x10;
+    if (category == 7) return 0x10;
+    if (category == 8) return 0x11;
+    if (category == 0xB) return 0x11;
+    if (category == 9) return 0x16;
+    if (category == 0xA) return 0x12;
 }
 
 /* All three callers pass the unsigned category byte. Negative inputs
@@ -625,14 +625,14 @@ int usesRectangularPictureFrame(int category)
     }
 }
 
-int resetAndSelectPictureRamp(int arg0) {
+int resetAndSelectPictureRamp(int category) {
     setMenuRamp(1, 0, 0, 0);
     setMenuRamp(2, 0, 0, 0);
     setMenuRamp(3, 0, 0, 0);
     setMenuRamp(4, 0, 0, 0);
     setMenuRamp(5, 0, 0, 0);
 
-    switch (arg0) {
+    switch (category) {
     case 0:
     case 1:
     case 2:

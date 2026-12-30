@@ -88,7 +88,7 @@ void updateTargetHud(void)
     updateLockReticle();
 }
 
-void drawTargetHud(MissionHudFrame *arg0)
+void drawTargetHud(MissionHudFrame *hudFrame)
 {
     beginTargetHudPackets();
     drawTargetMarkers();
@@ -680,9 +680,9 @@ void drawTargetIcon(s32 kind, s32 x, s32 y)
     }
 }
 
-void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
+void drawTargetLabel(s32 labelIndex, s32 x, s32 y)
 {
-    HudTextureRect *t = &hudLabelRects[arg0];
+    HudTextureRect *t = &hudLabelRects[labelIndex];
     TargetSpritePacket *p;
 
     if (t->width != 0) {
@@ -690,8 +690,8 @@ void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
         p->r0 = 0;
         p->g0 = 0x83;
         p->b0 = 0;
-        p->x0 = arg1 - t->width - 2;
-        p->y0 = arg2;
+        p->x0 = x - t->width - 2;
+        p->y0 = y;
         p->u0 = t->u;
         p->v0 = t->v;
         p->w = t->width;
@@ -701,9 +701,9 @@ void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 }
 
 #ifndef REGION_INTERNATIONAL
-void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
+void drawSmallTargetLabel(s32 labelIndex, s32 x, s32 y)
 {
-    HudTextureRect *t = &hudSmallLabelRects[arg0];
+    HudTextureRect *t = &hudSmallLabelRects[labelIndex];
     TargetSpritePacket *p;
 
     if (t->width != 0) {
@@ -711,8 +711,8 @@ void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
         p->r0 = 0;
         p->g0 = 0x83;
         p->b0 = 0;
-        p->x0 = arg1 + 2;
-        p->y0 = arg2;
+        p->x0 = x + 2;
+        p->y0 = y;
         p->u0 = t->u;
         p->v0 = t->v;
         p->w = t->width;
@@ -731,13 +731,13 @@ void resetLockReticle(void)
     reticle.size = 0x40;
 }
 
-s32 tryStartLockReticle(s32 arg0)
+s32 tryStartLockReticle(s32 targetSlot)
 {
     if (reticle.state == 0) {
         reticle.state = 1;
         reticle.x = 0xA0;
         reticle.y = RENDER_CENTER_Y;
-        reticle.slot = arg0;
+        reticle.slot = targetSlot;
         reticle.size = 2;
         return 1;
     } else {
@@ -749,7 +749,7 @@ s32 cancelLockReticle(
 #ifdef REGION_INTERNATIONAL
     void
 #else
-    s32 arg0
+    s32 unused
 #endif
 )
 {

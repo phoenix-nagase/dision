@@ -515,34 +515,34 @@ void markPictureMovieStreamEnded(s32 result)
     menuMovieDecoder->stopRequested = 1;
 }
 
-char *initPictureMovieDecoderArena(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
-                    unsigned arg5, int arg6, int arg7, int arg8, int arg9)
+char *initPictureMovieDecoderArena(int streamId, int rgb24, char *buf, unsigned ringBytes, unsigned inputSize,
+                                   unsigned outputSize, int page0X, int page0Y, int page1X, int page1Y)
 {
     MovieDecoderInit s;
     int i;
 
     menuMovieDecoder = (MenuMovieDecoder *)buf;
     buf += sizeof(*menuMovieDecoder);
-    a3 = ((a3 + 3) >> 2) << 2;
+    ringBytes = ((ringBytes + 3) >> 2) << 2;
     s.buffer = buf;
-    buf = buf + a3;
-    s.stream = a0;
-    s.size = a3;
+    buf = buf + ringBytes;
+    s.stream = streamId;
+    s.size = ringBytes;
     s.input[0] = buf;
-    arg4 = (arg4 + 3) >> 2;
-    arg5 = (arg5 + 3) >> 2;
-    buf = buf + arg4 * 4;
+    inputSize = (inputSize + 3) >> 2;
+    outputSize = (outputSize + 3) >> 2;
+    buf = buf + inputSize * 4;
     s.input[1] = buf;
-    buf = buf + arg4 * 4;
+    buf = buf + inputSize * 4;
     for (i = 0; i < 10; i++) {
         s.output[i] = buf;
-        buf = buf + arg5 * 4;
+        buf = buf + outputSize * 4;
     }
-    s.phase[0].x = arg6;
-    s.phase[0].y = arg7;
-    s.phase[1].x = arg8;
-    s.phase[1].y = arg9;
-    s.mode = a1;
+    s.phase[0].x = page0X;
+    s.phase[0].y = page0Y;
+    s.phase[1].x = page1X;
+    s.phase[1].y = page1Y;
+    s.mode = rgb24;
     configurePictureMovieBuffers(&s);
     resetPictureMovieDecoder();
     requestStreamReset(0, 0);
@@ -578,7 +578,7 @@ int primePictureMovieFrame(int nonblocking)
     return 1;
 }
 
-int decodeAvailablePictureMovieFrame(int arg)
+int decodeAvailablePictureMovieFrame(int nonblocking)
 {
     if (menuMovieDecoder->stopRequested)
         return 1;
@@ -586,7 +586,7 @@ int decodeAvailablePictureMovieFrame(int arg)
         menuMovieDecoder->outputDone = 0;
         DecDCTin(menuMovieDecoder->input[menuMovieDecoder->inputIndex], menuMovieDecoder->rgb24 | 2);
         DecDCTout(menuMovieDecoder->output[menuMovieDecoder->outputIndex], menuMovieDecoder->sliceWords);
-        syncPictureMovieFrameOutput(menuMovieDecoder, arg);
+        syncPictureMovieFrameOutput(menuMovieDecoder, nonblocking);
         menuMovieDecoder->timeout = 300;
     } else if (menuMovieDecoder->timeout > 0) {
         menuMovieDecoder->timeout--;

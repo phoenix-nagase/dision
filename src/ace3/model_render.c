@@ -7,10 +7,10 @@ typedef struct {
     TerrainCell *node;
 } TerrainRecord;
 
-void drawFarModels(void *arg, SceneDrawScratch *arg1)
+void drawFarModels(void *arg, SceneDrawScratch *scratch)
 {
 #define record ((TerrainRecord *)arg)
-    TerrainDraw *draw = (TerrainDraw *)arg1;
+    TerrainDraw *draw = (TerrainDraw *)scratch;
     TerrainCell *node;
     int *v;
     int *q;
@@ -305,9 +305,9 @@ _Static_assert(__builtin_offsetof(PartDraw, normalsAddress) == 0x3F0 &&
 void emitPlainModelTriangles(PartDraw *);
 void emitPlainModelQuads(PartDraw *);
 
-void drawPlainModels(void *arg0, SceneDrawScratch *arg1)
+void drawPlainModels(void *drawEntries, SceneDrawScratch *scratch)
 {
-#define rec ((PartRecord *)arg0)
+#define rec ((PartRecord *)drawEntries)
     int *v;
     int *q;
     int *out;
@@ -317,16 +317,16 @@ void drawPlainModels(void *arg0, SceneDrawScratch *arg1)
     unsigned int hi;
     int t;
 
-    for (; rec->lod >= 0; arg0 = rec + 1) {
-        arg1->lodShift = (void *)rec->lod;
+    for (; rec->lod >= 0; drawEntries = rec + 1) {
+        scratch->lodShift = (void *)rec->lod;
         gte_SetRotMatrix(&rec->m);
         gte_SetTransMatrix(&rec->m);
         if (rec->setup != 0) {
-            rec->setup(arg1);
+            rec->setup(scratch);
         }
-        out = (int *)&arg1->outputCursor;
+        out = (int *)&scratch->outputCursor;
         v = rec->mesh;
-        h = (short *)((char *)arg1 + 0x29E);
+        h = (short *)((char *)scratch + 0x29E);
         q = v + 1;
         n = v[0];
         w0 = v[1];
@@ -361,10 +361,10 @@ void drawPlainModels(void *arg0, SceneDrawScratch *arg1)
             gte_mfc2_n(t, 19);
             gte_sho(t, h, 4);
         } while (n > 0);
-        arg1->polygonList = rec->model->triangles;
-        emitPlainModelTriangles((PartDraw *)arg1);
-        arg1->polygonList = rec->model->quads;
-        emitPlainModelQuads((PartDraw *)arg1);
+        scratch->polygonList = rec->model->triangles;
+        emitPlainModelTriangles((PartDraw *)scratch);
+        scratch->polygonList = rec->model->quads;
+        emitPlainModelQuads((PartDraw *)scratch);
     }
 }
 #undef rec

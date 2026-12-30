@@ -14,27 +14,27 @@ ObjectController *objectControllers;
 StageScene *stageScene;
 SceneObject **sceneObjectSlots;
 SceneObject **extendedSceneObjects;
-SecondaryUpdateResult updateObjectGroup(s32 arg0);
-s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
-s32 requestObjectLeveling(s32 arg0);
+SecondaryUpdateResult updateObjectGroup(s32 groupId);
+s32 requestLocalGoalTurn(s32 objectSlot, VECTOR *localGoal, s16 angleLimit, SVECTOR *turn);
+s32 requestObjectLeveling(s32 objectSlot);
 void submitDisplayMessagePrimitives(void);
 void clearDisplayMessage(void);
 void beginDisplayMessageFrame(void);
-void startObjectRemovalCountdown(s32 arg0);
-s32 stepDirectLeveling(s32 arg0);
-s32 requestPitchForHeight(s32 arg0, VECTOR *arg1);
-s32 stepBankedHeading(s32 arg0, VECTOR *arg1);
-void appendMessageLine(MessageLine *arg0);
-void activateSecondaryObject(s32 arg0);
-void disableMissionObjectLink(s32 arg0);
+void startObjectRemovalCountdown(s32 idx);
+s32 stepDirectLeveling(s32 idx);
+s32 requestPitchForHeight(s32 objectSlot, VECTOR *goal);
+s32 stepBankedHeading(s32 index, VECTOR *target);
+void appendMessageLine(MessageLine *line);
+void activateSecondaryObject(s32 secondaryIndex);
+void disableMissionObjectLink(s32 linkIndex);
 extern ParticlePools *particlePools;
 
-void steerToSampledGoal(s32 arg0)
+void steerToSampledGoal(s32 objectSlot)
 {
     SVECTOR sp10;
 
-    objectSlotFlags[arg0] |= 0x20;
-    requestLocalGoalTurn(arg0, &objectControllers[arg0].localGoalDelta, objectControllers[arg0].goalAngle, &sp10);
+    objectSlotFlags[objectSlot] |= 0x20;
+    requestLocalGoalTurn(objectSlot, &objectControllers[objectSlot].localGoalDelta, objectControllers[objectSlot].goalAngle, &sp10);
 }
 
 /* The caller ignores v0. Some paths leave it unspecified. */
@@ -100,19 +100,19 @@ s32 stepAimThenAdjustHeight(s32 i)
     }
 }
 
-void stepFormationAlignment(s32 arg0)
+void stepFormationAlignment(s32 objectSlot)
 {
 #ifdef REGION_INTERNATIONAL
     enum { FORMATION_TURN_DIVISOR = 64 };
 #else
     enum { FORMATION_TURN_DIVISOR = 4 };
 #endif
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *e = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *e = sceneObjectSlots[objectSlot];
     SceneObject *t = sceneObjectSlots[p->actionTargetSlot];
     s32 d;
 
-    objectSlotFlags[arg0] |= 0x20;
+    objectSlotFlags[objectSlot] |= 0x20;
     switch (p->steeringPhase) {
     case 0:
         p->steeringPhase = 1;
@@ -146,22 +146,22 @@ void stepFormationAlignment(s32 arg0)
     }
 }
 
-s32 stepPointSteering(s32 arg0)
+s32 stepPointSteering(s32 objectSlot)
 {
     ObjectController *p;
     SVECTOR sp10;
 
-    objectSlotFlags[arg0] |= 0x20;
-    p = &objectControllers[arg0];
+    objectSlotFlags[objectSlot] |= 0x20;
+    p = &objectControllers[objectSlot];
     switch (p->steeringPhase) {
     case 0:
         p->steeringPhase = 1;
         break;
     case 1:
-        requestLocalGoalTurn(arg0, &p->localGoalDelta, p->goalAngle, &sp10);
+        requestLocalGoalTurn(objectSlot, &p->localGoalDelta, p->goalAngle, &sp10);
         break;
     case 2:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->steeringPhase = 3;
         }
         break;
@@ -214,16 +214,16 @@ s32 stepBankedGoalTracking(s32 i)
     }
 }
 
-void stepGoalYawAndHeight(s32 arg0)
+void stepGoalYawAndHeight(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    PrimaryFlightProfile *q = primaryObjectBindings[objectSlot].flightParams;
     ObjectController *p;
     s32 dy;
     s16 d;
 
-    objectSlotFlags[arg0] |= 0x20;
-    p = &objectControllers[arg0];
+    objectSlotFlags[objectSlot] |= 0x20;
+    p = &objectControllers[objectSlot];
     switch (p->steeringPhase) {
     case 0:
         e->orientationDelta.vz = 0;
@@ -256,12 +256,12 @@ void stepGoalYawAndHeight(s32 arg0)
         }
         break;
     case 2:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->steeringPhase = 0;
         }
         break;
     case 3:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->requestedSteeringId = 0xFF;
         }
         p->steeringPhase = 0;
@@ -272,13 +272,13 @@ void stepGoalYawAndHeight(s32 arg0)
     }
 }
 
-s32 stepLevelAndHold(s32 arg0)
+s32 stepLevelAndHold(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
 
     switch (p->steeringPhase) {
     case 0:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->steeringPhase = 1;
         }
         break;
@@ -293,9 +293,9 @@ s32 stepLevelAndHold(s32 arg0)
     }
 }
 
-s32 stepSteeringHold(s32 arg0)
+s32 stepSteeringHold(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
 
     switch (p->steeringPhase) {
     case 0:
@@ -312,23 +312,23 @@ s32 stepSteeringHold(s32 arg0)
     }
 }
 
-s32 stepHighSpeedPointSteering(s32 arg0)
+s32 stepHighSpeedPointSteering(s32 objectSlot)
 {
     ObjectController *p;
     SVECTOR sp10;
 
-    objectSlotFlags[arg0] |= 0x20;
-    p = &objectControllers[arg0];
+    objectSlotFlags[objectSlot] |= 0x20;
+    p = &objectControllers[objectSlot];
     p->speedMode = 1;
     switch (p->steeringPhase) {
     case 0:
         p->steeringPhase = 1;
         break;
     case 1:
-        requestLocalGoalTurn(arg0, &p->localGoalDelta, p->goalAngle, &sp10);
+        requestLocalGoalTurn(objectSlot, &p->localGoalDelta, p->goalAngle, &sp10);
         break;
     case 2:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->steeringPhase = 3;
         }
         break;
@@ -341,10 +341,10 @@ s32 stepHighSpeedPointSteering(s32 arg0)
     }
 }
 
-s32 stepMotionReset(s32 arg0)
+s32 stepMotionReset(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
-    SceneObject *e = sceneObjectSlots[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
+    SceneObject *e = sceneObjectSlots[objectSlot];
 
     switch (p->steeringPhase) {
     case 0:
@@ -424,13 +424,13 @@ s32 stepTurnAndApproach(int a)
     }
 }
 
-s32 stepFullPitchTurn(s32 arg0)
+s32 stepFullPitchTurn(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
 
     switch (p->steeringPhase) {
     case 0:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->steeringPhase = 1;
             p->pendingTurn.vx = 0x4000;
         }
@@ -449,13 +449,13 @@ s32 stepFullPitchTurn(s32 arg0)
     }
 }
 
-s32 stepHalfPitchTurn(s32 arg0)
+s32 stepHalfPitchTurn(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
 
     switch (p->steeringPhase) {
     case 0:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->steeringPhase = 1;
             p->pendingTurn.vx = 0x2000;
         }
@@ -466,7 +466,7 @@ s32 stepHalfPitchTurn(s32 arg0)
         }
         break;
     case 2:
-        if (requestObjectLeveling(arg0) == 0) {
+        if (requestObjectLeveling(objectSlot) == 0) {
             p->steeringPhase = 3;
         }
         break;
@@ -479,10 +479,10 @@ s32 stepHalfPitchTurn(s32 arg0)
     }
 }
 
-s32 stepPositionBasedRoll(s32 arg0)
+s32 stepPositionBasedRoll(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
 
     switch (p->steeringPhase) {
     case 0:
@@ -512,10 +512,10 @@ s32 stepPositionBasedRoll(s32 arg0)
     }
 }
 
-s32 stepRollWithLocalYSpeed(s32 arg0)
+s32 stepRollWithLocalYSpeed(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
 
     switch (p->steeringPhase) {
     case 0:
@@ -546,14 +546,14 @@ s32 stepRollWithLocalYSpeed(s32 arg0)
     }
 }
 
-s32 stepRollAndPitch(s32 arg0)
+s32 stepRollAndPitch(s32 objectSlot)
 {
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
 
 #ifdef REGION_INTERNATIONAL
-    if (primaryObjectBindings[arg0].behaviorParams->behaviorMode < 2 || activeMissionId == 0x20 || activeMissionId == 0x2F || activeMissionId == 0x35) {
+    if (primaryObjectBindings[objectSlot].behaviorParams->behaviorMode < 2 || activeMissionId == 0x20 || activeMissionId == 0x2F || activeMissionId == 0x35) {
 #else
-    if (primaryObjectBindings[arg0].behaviorParams->behaviorMode < 2 || gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
+    if (primaryObjectBindings[objectSlot].behaviorParams->behaviorMode < 2 || gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
 #endif
         switch (p->steeringPhase) {
         case 0:
@@ -666,10 +666,10 @@ s32 stepPitchAndSpeedRecovery(s32 a)
     }
 }
 
-void stepSpiralDescent(s32 arg0)
+void stepSpiralDescent(s32 objectSlot)
 {
-    SceneObject *obj = sceneObjectSlots[arg0];
-    ObjectController *c = &objectControllers[arg0];
+    SceneObject *obj = sceneObjectSlots[objectSlot];
+    ObjectController *c = &objectControllers[objectSlot];
     s32 duration;
     s32 step;
     s32 t; /* FAKE(var): one local holds the angle, then the frames left */
@@ -739,11 +739,11 @@ void stepSpiralDescent(s32 arg0)
     }
 }
 
-s32 stepVerticalClimb(s32 arg0)
+s32 stepVerticalClimb(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
-    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
+    PrimaryFlightProfile *q = primaryObjectBindings[objectSlot].flightParams;
 
     p->speedMode = 9;
     switch (p->steeringPhase) {
@@ -776,11 +776,11 @@ s32 stepVerticalClimb(s32 arg0)
     }
 }
 
-void updateDelayedPose(s32 arg0)
+void updateDelayedPose(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
     SceneObject *lead = sceneObjectSlots[0];
-    ObjectController *p = &objectControllers[arg0];
+    ObjectController *p = &objectControllers[objectSlot];
     ObjectPose *h;
     u8 *fl;
     s32 i;
@@ -824,18 +824,18 @@ void updateDelayedPose(s32 arg0)
     }
 }
 
-void stepVerticalLimitRecovery(s32 arg0)
+void stepVerticalLimitRecovery(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
-    PrimaryBehaviorProfile *h = primaryObjectBindings[arg0].behaviorParams;
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
+    PrimaryBehaviorProfile *h = primaryObjectBindings[objectSlot].behaviorParams;
     s32 hi = h->floorY;
     s32 lo = h->ceilingY;
     VECTOR v;
 
     switch (p->steeringPhase) {
     case 0:
-        if (stepDirectLeveling(arg0) == 0) {
+        if (stepDirectLeveling(objectSlot) == 0) {
             if (e->position.vy > hi) {
                 p->steeringPhase = 1;
             } else if (e->position.vy < lo) {
@@ -850,12 +850,12 @@ void stepVerticalLimitRecovery(s32 arg0)
             v.vz = 0;
             v.vx = 0;
             v.vy = lo;
-            requestPitchForHeight(arg0, &v);
+            requestPitchForHeight(objectSlot, &v);
         } else if (e->position.vy < lo) {
             v.vz = 0;
             v.vx = 0;
             v.vy = hi;
-            requestPitchForHeight(arg0, &v);
+            requestPitchForHeight(objectSlot, &v);
         } else {
             p->steeringPhase = 2;
         }
@@ -869,10 +869,10 @@ void stepVerticalLimitRecovery(s32 arg0)
     }
 }
 
-void stepMissionBoundaryTurn(s32 arg0)
+void stepMissionBoundaryTurn(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
     VECTOR v;
     s16 d;
 
@@ -934,10 +934,10 @@ void stepMissionBoundaryTurn(s32 arg0)
     }
 }
 
-void stepImmediateDestruction(s32 arg0)
+void stepImmediateDestruction(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 flag = 0;
 
     switch (p->steeringPhase) {
@@ -956,7 +956,7 @@ void stepImmediateDestruction(s32 arg0)
         p->steeringPhase = 2;
         break;
     case 2:
-        startObjectRemovalCountdown(arg0);
+        startObjectRemovalCountdown(objectSlot);
         break;
     default:
         p->steeringPhase = 0;
@@ -964,10 +964,10 @@ void stepImmediateDestruction(s32 arg0)
     }
 }
 
-void stepDelayedDestruction(s32 arg0)
+void stepDelayedDestruction(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
     VECTOR *pos;
     void *vel;
 
@@ -986,7 +986,7 @@ void stepDelayedDestruction(s32 arg0)
         }
         break;
     case 2:
-        startObjectRemovalCountdown(arg0);
+        startObjectRemovalCountdown(objectSlot);
         break;
     default:
         p->steeringPhase = 0;
@@ -994,10 +994,10 @@ void stepDelayedDestruction(s32 arg0)
     }
 }
 
-void stepSpinningDestruction(s32 arg0)
+void stepSpinningDestruction(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
     s32 lim;
     s32 r;
 
@@ -1053,7 +1053,7 @@ void stepSpinningDestruction(s32 arg0)
         }
         break;
     case 2:
-        startObjectRemovalCountdown(arg0);
+        startObjectRemovalCountdown(objectSlot);
         break;
     default:
         p->steeringPhase = 0;
@@ -1061,10 +1061,10 @@ void stepSpinningDestruction(s32 arg0)
     }
 }
 
-void stepBankingDestruction(s32 arg0)
+void stepBankingDestruction(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
     VECTOR *pos;
     void *vel;
 
@@ -1103,7 +1103,7 @@ void stepBankingDestruction(s32 arg0)
         }
         break;
     case 2:
-        startObjectRemovalCountdown(arg0);
+        startObjectRemovalCountdown(objectSlot);
         break;
     default:
         p->steeringPhase = 0;
@@ -1111,11 +1111,11 @@ void stepBankingDestruction(s32 arg0)
     }
 }
 
-void stepAccelerationAndPitchUp(s32 arg0)
+void stepAccelerationAndPitchUp(s32 objectSlot)
 {
-    SceneObject *e = sceneObjectSlots[arg0];
-    ObjectController *p = &objectControllers[arg0];
-    PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
+    SceneObject *e = sceneObjectSlots[objectSlot];
+    ObjectController *p = &objectControllers[objectSlot];
+    PrimaryFlightProfile *q = primaryObjectBindings[objectSlot].flightParams;
 
     switch (p->steeringPhase) {
     case 0:
@@ -1136,7 +1136,7 @@ void stepAccelerationAndPitchUp(s32 arg0)
         }
         break;
     case 2:
-        if (e->position.vy < primaryObjectBindings[arg0].behaviorParams->floorY) {
+        if (e->position.vy < primaryObjectBindings[objectSlot].behaviorParams->floorY) {
             p->steeringPhase = 3;
         }
         break;
@@ -1161,13 +1161,13 @@ void updateActiveObjectGroups(void)
     }
 }
 
-SecondaryUpdateResult updateObjectGroup(s32 arg0)
+SecondaryUpdateResult updateObjectGroup(s32 groupId)
 {
-    void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2);
-    void releaseObjectGroup(s32 arg0);
+    void getGroupMemberOffset(s32 groupId, s32 memberIndex, VECTOR *offset);
+    void releaseObjectGroup(s32 groupId);
     u8 members[8];
-    ObjectGroupDef *group = &objectGroupDefs[arg0];
-    GroupState *state = &objectGroupStates[arg0];
+    ObjectGroupDef *group = &objectGroupDefs[groupId];
+    GroupState *state = &objectGroupStates[groupId];
     ObjectSlotState *lead;
     ObjectController *c;
     s32 count = 0;
@@ -1195,7 +1195,7 @@ SecondaryUpdateResult updateObjectGroup(s32 arg0)
     }
     state->memberCount = count;
     if (state->memberCount < 2) {
-        releaseObjectGroup(arg0);
+        releaseObjectGroup(groupId);
     }
     lead = objectSlotState[state->leaderSlot];
     if (lead == 0) {
@@ -1221,7 +1221,7 @@ SecondaryUpdateResult updateObjectGroup(s32 arg0)
                 c->steeringGoal.rotation.vz = c->actionVector.vx >> 7;
             }
             if (c->flags & 0x400000) {
-                releaseObjectGroup(arg0);
+                releaseObjectGroup(groupId);
                 c->requestedActionId = 0xFF;
                 c->requestedSteeringId = 0xFF;
             }
@@ -1234,26 +1234,26 @@ SecondaryUpdateResult updateObjectGroup(s32 arg0)
     state->modeTicks++;
 }
 
-void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2)
+void getGroupMemberOffset(s32 groupId, s32 memberIndex, VECTOR *offset)
 {
-    *arg2 = groupOffsets[groupOffsetIndices[arg0 - 2][arg1]];
+    *offset = groupOffsets[groupOffsetIndices[groupId - 2][memberIndex]];
 }
 
-void getGroupMemberRoll(s32 arg0, s32 arg1, SVECTOR *arg2)
+void getGroupMemberRoll(s32 groupId, s32 memberIndex, SVECTOR *rotation)
 {
-    arg2->vx = 0;
-    arg2->vy = 0;
-    arg2->vz = groupRolls[groupRollIndices[arg0 - 2][arg1]];
+    rotation->vx = 0;
+    rotation->vy = 0;
+    rotation->vz = groupRolls[groupRollIndices[groupId - 2][memberIndex]];
 }
 
-void releaseObjectGroup(s32 arg0)
+void releaseObjectGroup(s32 groupId)
 {
-    GroupState *q = &objectGroupStates[arg0];
+    GroupState *q = &objectGroupStates[groupId];
     ObjectGroupDef *p;
     s32 i;
 
     q->flags &= ~1;
-    p = &objectGroupDefs[arg0];
+    p = &objectGroupDefs[groupId];
     for (i = 0; i < p->memberCount; i++) {
         objectSlotFlags[p->memberSlots[i]] &= ~0x100000;
     }

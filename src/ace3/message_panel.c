@@ -121,11 +121,11 @@ void initPanelPackets(void)
     clearHudCueMessage();
 }
 
-void drawHudPanel(MissionHudFrame *arg0)
+void drawHudPanel(MissionHudFrame *state)
 {
     beginPanelPackets();
     if ((stageScene->sceneState & 4) && (~gameDisplayState->flags & 0x20000000))
-        updatePanelSelection(arg0);
+        updatePanelSelection(state);
     if (stageScene->sceneState & 0x2C00)
         drawHudCueMessage();
     layoutPanelFrame(panelTransition.timer);
@@ -223,7 +223,7 @@ int updatePanelTransition(void)
     return 0;
 }
 
-void layoutPanelFrame(s32 arg0)
+void layoutPanelFrame(s32 slideOffset)
 {
     PanelFrameSprite *r;
     HudLineOrTile *q;
@@ -234,11 +234,11 @@ void layoutPanelFrame(s32 arg0)
     r = (PanelFrameSprite *)panelPacketBase;
     r->r0 = sharedHudState.dimRed;
     r->g0 = sharedHudState.dimGreen;
-    b = 0x140 - arg0;
+    b = 0x140 - slideOffset;
     r->b0 = sharedHudState.dimBlue;
-    r->x0 = 0x10F - arg0;
+    r->x0 = 0x10F - slideOffset;
     r->y0 = PANEL_TOP_Y;
-    r->u0 = (arg0 != 0) ? 0x78 : 0xAA;
+    r->u0 = (slideOffset != 0) ? 0x78 : 0xAA;
     r = (PanelFrameSprite *)(panelPacketBase + 0x14);
     r->r0 = sharedHudState.dimRed;
     r->g0 = sharedHudState.dimGreen;
@@ -246,9 +246,9 @@ void layoutPanelFrame(s32 arg0)
     r->x0 = b;
     r->y0 = PANEL_TOP_Y;
     t = 0;
-    if (arg0 >= 0xF)
-        t = arg0 - 0xE;
-    a = 0x14E - arg0;
+    if (slideOffset >= 0xF)
+        t = slideOffset - 0xE;
+    a = 0x14E - slideOffset;
     q = (HudLineOrTile *)(panelPacketBase + 0x28);
     q->x0 = a;
     q->y0 = PANEL_TOP_Y;
@@ -261,7 +261,7 @@ void layoutPanelFrame(s32 arg0)
     q->r0 = 0;
     q->g0 = 0;
     q->b0 = 0;
-    q->x0 = 0x149 - arg0;
+    q->x0 = 0x149 - slideOffset;
     q->y0 = PANEL_TOP_Y + 3;
     q->x1OrWidth = t + 5;
     q->y1OrHeight = 0x22;
@@ -283,33 +283,33 @@ void resetPanelPortrait(void)
     panelState.openingTick = 0;
 }
 
-s32 setPanelPortrait(s32 arg0, s32 arg1, s32 arg2)
+s32 setPanelPortrait(s32 portraitId, s32 baseX, s32 baseY)
 {
     PortraitState *p;
 
-    if (arg0 == 0) {
+    if (portraitId == 0) {
         hidePanelPortrait(1);
     } else {
         p = &panelState;
-        arg0--;
-        if (p->portraitIndex != arg0) {
+        portraitId--;
+        if (p->portraitIndex != portraitId) {
             p->phase = 1;
             panelState.openingTick = 0;
-            p->baseX = arg1;
-            p->baseY = arg2;
-            p->portraitIndex = arg0;
+            p->baseX = baseX;
+            p->baseY = baseY;
+            p->portraitIndex = portraitId;
         }
     }
 }
 
-void hidePanelPortrait(s32 arg0)
+void hidePanelPortrait(s32 animate)
 {
     PortraitState *p = &panelState;
     s32 v = p->phase;
 
     panelState.openingTick = 0;
     if (v != 0) {
-        if (arg0 == 1)
+        if (animate == 1)
             p->phase = 3;
         else
             p->phase = 0;
@@ -438,7 +438,7 @@ s32 drawPanelPortrait(void)
 
 s32 getDisplayMessageId(void);
 
-s32 stepAndDrawHudMessage(PanelIndicator *arg0)
+s32 stepAndDrawHudMessage(PanelIndicator *indicator)
 {
     u_long *ot = stageScene->activeOrderingTable;
     HudMessageLayout *r;
@@ -450,25 +450,25 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
     s32 low;
     u8 *t;
 
-    if (arg0->active == 0)
+    if (indicator->active == 0)
         return 0;
-    if (arg0->layoutIndex == 0xFF)
+    if (indicator->layoutIndex == 0xFF)
         return 0;
-    r = &hudMessageLayouts[arg0->layoutIndex];
+    r = &hudMessageLayouts[indicator->layoutIndex];
     if (~gameDisplayState->flags & 0x20000000) {
-        if (arg0->elapsedTicks == r->cueTick) {
+        if (indicator->elapsedTicks == r->cueTick) {
             if (getDisplayMessageId() == 0xFF)
                 playGameSample(r->cue);
         }
-        arg0->elapsedTicks++;
-        if (arg0->elapsedTicks >= r->duration)
-            arg0->active = 0;
+        indicator->elapsedTicks++;
+        if (indicator->elapsedTicks >= r->duration)
+            indicator->active = 0;
     }
 #ifndef REGION_INTERNATIONAL
     kind = r->style & 0xF0;
 #endif
     low = r->style & 0xF;
-    if (!(low == 1 ? arg0->elapsedTicks & 6 : low == 2 ? arg0->elapsedTicks & 2 : 1))
+    if (!(low == 1 ? indicator->elapsedTicks & 6 : low == 2 ? indicator->elapsedTicks & 2 : 1))
         goto end; /* FAKE(goto): the blink phase skips the drawing but still returns the live flag; an early return duplicates the load */
     p = (SPRT *)(panelPacketBase + 0x68 + panelPacketLists[2] * 20);
     t = hudMessageRects[r->first];
@@ -552,7 +552,7 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
     addPrim(ot, dm);
     panelPacketLists[3]++;
 end:
-    return arg0->active;
+    return indicator->active;
 }
 
 void resetPanelSelection(void)
@@ -624,16 +624,16 @@ void updatePanelSelection(MissionHudFrame *state)
     }
 }
 
-void selectPanelMessagePair(s32 arg0)
+void selectPanelMessagePair(s32 choiceIndex)
 {
     PanelMessageSelection *p = &panelSelection;
     PanelIndicator *q;
     PanelMessageChoice *t;
     s32 v, v2;
 
-    if (panelSelection.choiceIndex == -1 || arg0 < panelSelection.choiceIndex) {
-        t = &panelChoices[arg0];
-        panelSelection.choiceIndex = arg0;
+    if (panelSelection.choiceIndex == -1 || choiceIndex < panelSelection.choiceIndex) {
+        t = &panelChoices[choiceIndex];
+        panelSelection.choiceIndex = choiceIndex;
         p->ticksRemaining = t->durationTicks;
         p->firstMessage.active = 1;
         v = t->firstLayoutIndex;
@@ -658,12 +658,12 @@ void drawHudCueMessage(void)
     stepAndDrawHudMessage(&hudCueMessage.cue);
 }
 
-void startHudCueMessage(s32 arg0)
+void startHudCueMessage(s32 cueIndex)
 {
     PanelIndicator *p;
 
     hudCueMessage.cue.active = 1;
     p = &hudCueMessage.cue;
-    p->layoutIndex = arg0 + 12;
+    p->layoutIndex = cueIndex + 12;
     p->elapsedTicks = 0;
 }

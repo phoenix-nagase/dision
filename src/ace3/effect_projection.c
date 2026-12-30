@@ -18,10 +18,10 @@ int approximateSquareRoot(int a0)
     return (a0 << n) >> 12;
 }
 
-s32 worldDistance(void *arg0, void *arg1)
+s32 worldDistance(void *firstPoint, void *secondPoint)
 {
-    VECTOR *a = arg0;
-    VECTOR *b = arg1;
+    VECTOR *a = firstPoint;
+    VECTOR *b = secondPoint;
     int dx, dy, dz;
     int x, y, z;
     int shift;
@@ -289,9 +289,9 @@ u_long *drawScreenNoise(u_long *ot, u_long *buf, int a2)
     return q + 4;
 }
 
-u_long *drawScreenNoiseFade(u_long *ot, u_long *buf, s32 arg2)
+u_long *drawScreenNoiseFade(u_long *ot, u_long *buf, s32 fadeLevel)
 {
-    int n = arg2 >> 8;
+    int n = fadeLevel >> 8;
     u_long *p;
     u_short *c;
     u_long *t;
