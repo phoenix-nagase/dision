@@ -185,6 +185,18 @@ class TrackerTest(unittest.TestCase):
         self.raw = json.loads(RAW.read_text())
         self.spans = inventory()
 
+    def test_recomp_manifest(self):
+        game = load()
+        manifest = json.loads((RAW.parents[1] / ".recomp.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["game"], game.name)
+        self.assertEqual((manifest["system"], manifest["type"]), ("PS1", "decomp"))
+        # Both Japanese discs have the same boot filename. Keep Rev 1 first.
+        originals = manifest["original"]
+        self.assertEqual([disc["serial"] for disc in originals], [
+            game.release(tag).boot.replace("_", "-").replace(".", "") for tag in REPORTS
+        ])
+        self.assertEqual([disc.get("revision") for disc in originals[:2]], ["Rev 1", "Original"])
+
     def test_reference_layout(self):
         # Sorted (address, size) pairs from the verified jpn1 code milestone.
         # Ignore names, unit layout and whether an entry is C or assembly.
