@@ -1,4 +1,4 @@
-# Publish the full categorized report to decmp.dev and ByteMatch.
+# Publish the full categorized report to decmp.dev, ByteMatch and recomp.fyi.
 # The complete local report remains in progress/ for reconciliation.
 name: progress
 on:
@@ -27,7 +27,7 @@ jobs:
         run: |
           python scripts/test_tracker.py
           mkdir -p build
-          python scripts/tracker.py --version ${{ matrix.version }} build/${{ matrix.version }}.json
+          python scripts/tracker.py --version ${{ matrix.version }} build/report.json
 
       # decmp.dev's uploader as a plain script (the upload action's own
       # action.yml does not load): a fixed release, checked against its
@@ -38,10 +38,11 @@ jobs:
           echo "10fb0039a067b4ffe67510959356a691efa6efbb0aae16450c04f8c64da0a5f8  $RUNNER_TEMP/decmp.mjs" | sha256sum -c
           node "$RUNNER_TEMP/decmp.mjs"
         env:
-          DECMP_REPORT: build/${{ matrix.version }}.json
+          DECMP_REPORT: build/report.json
           DECMP_VERSION: ${{ matrix.version }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.version }}_report
-          path: build/${{ matrix.version }}.json
+          path: build/report.json
+          if-no-files-found: error

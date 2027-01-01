@@ -70,13 +70,15 @@ byte-identical.
 With Python 3.12 and the tools submodule, `python3 scripts/tracker.py`
 reads the committed Rev 1 report without a disc. Use `--region jpn`,
 `--region usa` or `--region eur` to select another release. Pass an output
-path to write the categorized JSON used by both trackers.
+path to write the categorized JSON used by the progress trackers.
 
 After a verified build, refresh the corresponding raw report in
 [progress/](progress/). For example, the US command is
 `python3 tools/objdiff_report.py usa -o progress/SLUS_009.72.json`.
 The [progress workflow](.github/workflows/progress.yml) publishes all
-four versions on pushes to main.
+four versions on pushes to main. ByteMatch and [recomp.board](https://recomp.fyi/)
+read the same objdiff artifacts. The [project manifest](.recomp.json)
+lists the supported discs with Japan Rev 1 first.
 
 ### Running checks without a disc
 
@@ -215,7 +217,7 @@ docs/           source guide, runtime notes and assembly inventory
 include/        headers
 config/         splat configuration and symbols, per release
 scripts/        disc extraction, table generation and assembler driver
-progress/       raw reports for decmp.dev and ByteMatch
+progress/       raw objdiff reports for the progress trackers
 tools/          the toolkit (Stagecoach), as a submodule
 ```
 

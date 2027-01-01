@@ -1,0 +1,16 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "project": "Dision",
+  "game": "Ace Combat 3: Electrosphere",
+  "system": "PS1",
+  "type": "decomp",
+  "original": [
+    { "region": "Japan", "revision": "Rev 1", "serial": "SLPS-02020" },
+    { "region": "Japan", "revision": "Original", "serial": "SLPS-02020" },
+    { "region": "USA", "serial": "SLUS-00972" },
+    { "region": "Europe", "serial": "SCES-02066" }
+  ],
+  "toolchain": ["Splat", "GCC", "maspsx"],
+  "approach": "Matching C and MIPS assembly, with byte-for-byte checks against the original PlayStation executables and overlays.",
+  "notes": "Japan Rev 1 is the reference release. Each build uses data extracted from the player's own disc."
+}
